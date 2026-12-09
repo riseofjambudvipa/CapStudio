@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 CapStudio Contributors -->
+<!-- Licensed under the GNU General Public License v3.0 (GPL-3.0-only). -->
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="CapStudio — 100% Offline AI Caption Studio & Video Subtitle Editor. Frame-accurate animated subtitles, viral shorts clipping, and local Whisper speech recognition.">
+  <meta name="keywords" content="captions, subtitles, whisper, video editor, local ai, speech to text, video clipping, open source, offline">
+  <meta name="author" content="CapStudio Contributors">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <!-- Open Graph / Facebook / Discord -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CapStudio">
+  <meta property="og:title" content="CapStudio — 100% Offline AI Caption Studio & Video Editor">
+  <meta property="og:description" content="Professional on-device AI video caption editor and shorts clipping studio powered by local Whisper speech recognition. Zero cloud dependency, 100% private.">
+  <meta property="og:image" content="icons/Icon-512.png">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@CapStudio">
+  <meta name="twitter:title" content="CapStudio — 100% Offline AI Caption Studio">
+  <meta name="twitter:description" content="Professional on-device AI video caption editor and shorts clipping studio powered by local Whisper speech recognition.">
+  <meta name="twitter:image" content="icons/Icon-512.png">
+
+  <!-- Mobile & PWA Theme Colors -->
+  <meta name="theme-color" content="#09090B">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090B">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F97316">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CapStudio">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>CapStudio — 100% Offline AI Caption Studio</title>
+  <link rel="manifest" href="manifest.json">
+  <script src="coi-serviceworker.js"></script>
+  
+  <!-- Hugging Face transformers.js for client-side Whisper. The library is
+       vendored locally (web/vendor/) so the app shell works without a CDN.
+       Model weights are still fetched on demand from HuggingFace. -->
+  <script type="module">
+    import { pipeline, env } from './vendor/transformers.min.js';
+    window.pipeline = pipeline;
+    window.transformersEnv = env;
+  </script>
+  
+  <!-- ffmpeg.wasm for client-side video rendering — vendored locally so no CDN is required. -->
+  <script src="vendor/ffmpeg.min.js"></script>
+  
+  <!-- Local WebAssembly module scripts -->
+  <script src="whisper_web.js"></script>
+  <script src="ffmpeg_web.js"></script>
+
+  <style>
+    /* Branded Loading Splash Screen */
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #09090B;
+      color: #FAFAFA;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    #loading-splash {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #09090B;
+      z-index: 99999;
+      transition: opacity 0.4s ease-out, visibility 0.4s ease-out;
+    }
+
+    #loading-splash.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo {
+      width: 88px;
+      height: 88px;
+      margin-bottom: 24px;
+      border-radius: 20px;
+      box-shadow: 0 0 35px rgba(249, 115, 22, 0.35);
+      animation: pulse 2.2s infinite ease-in-out;
+    }
+
+    .splash-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin: 0 0 8px 0;
+      color: #FFFFFF;
+    }
+
+    .splash-subtitle {
+      font-size: 13px;
+      color: #A1A1AA;
+      margin: 0 0 32px 0;
+      letter-spacing: 0.2px;
+    }
+
+    .progress-bar-container {
+      width: 180px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-bar-indicator {
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, #F97316, #FBBF24);
+      border-radius: 999px;
+      position: absolute;
+      animation: progress-indeterminate 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 25px rgba(249, 115, 22, 0.25);
+      }
+      50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 45px rgba(249, 115, 22, 0.55);
+      }
+    }
+
+    @keyframes progress-indeterminate {
+      0% {
+        left: -45%;
+      }
+      100% {
+        left: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- High-Performance Branded Initial Loader -->
+  <div id="loading-splash">
+    <img src="icons/Icon-192.png" alt="CapStudio Logo" class="splash-logo" onerror="this.style.display='none'">
+    <h1 class="splash-title">CapStudio</h1>
+    <p class="splash-subtitle">100% Offline AI Caption Studio</p>
+    <div class="progress-bar-container">
+      <div class="progress-bar-indicator"></div>
+    </div>
+  </div>
+
+  <script>
+    // Smoothly remove splash screen when Flutter renders its first frame
+    function hideSplashScreen() {
+      const splash = document.getElementById('loading-splash');
+      if (splash && !splash.classList.contains('fade-out')) {
+        splash.classList.add('fade-out');
+        setTimeout(() => splash.remove(), 500);
+      }
+    }
+
+    window.addEventListener('flutter-first-frame', hideSplashScreen);
+
+    // Fallback in case the event is intercepted or delayed
+    const observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (mutation.addedNodes.length) {
+          for (const node of mutation.addedNodes) {
+            if (node.tagName === 'FLUTTER-VIEW' || node.tagName === 'CANVAS') {
+              hideSplashScreen();
+              observer.disconnect();
+              return;
+            }
+          }
+        }
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    // Safety timeout ensures the UI is never permanently blocked
+    setTimeout(hideSplashScreen, 10000);
+  </script>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

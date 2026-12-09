@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=CapStudio
+GenericName=AI Caption Studio & Video Subtitle Editor
+Comment=100% Offline AI Caption Studio & Video Subtitle Editor
+Exec=capstudio %U
+Icon=capstudio
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+MimeType=application/x-capstudio;application/x-cappreset;video/mp4;video/quicktime;video/x-matroska;video/webm;
+Keywords=caption;subtitle;whisper;speech-to-text;video;editor;karaoke;ai;offline;
+StartupNotify=true
+StartupWMClass=com.capstudio.ai

@@ -1,0 +1,844 @@
+import 'dart:io';
+import 'dart:convert';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+import '../../../../core/assets/asset_path_service.dart';
+import '../../../../core/subtitle/srt_importer.dart';
+import '../../../../core/video/video_web_helper.dart';
+import 'package:uuid/uuid.dart';
+import 'package:path/path.dart' as p;
+import '../../../../core/database/isar_service.dart';
+import '../../../../core/database/schemas/project.dart';
+import '../../../../core/database/schemas/word.dart';
+import '../../../../core/utils/mock_transcription.dart';
+import '../../../../core/whisper/whisper_service.dart';
+import '../../../../core/utils/app_dirs.dart';
+import '../../../../core/utils/permission_service.dart';
+import '../../../../core/settings/settings_service.dart';
+import '../../../editor/domain/auto_enhancement_service.dart';
+import '../../../../core/logger/logger_service.dart';
+import '../../../../core/ffmpeg/ffmpeg_locator.dart';
+import '../../../../core/ffmpeg/ffmpeg_service.dart';
+import '../../../../core/video/video_probe.dart';
+import '../../../../core/utils/schema_clones.dart';
+import '../../../../core/project/project_bundle_service.dart';
+import '../../../../core/video/retention_progress_bar_service.dart';
+import '../../../../core/video/background_music_service.dart';
+import '../../../../core/video/hook_title_models.dart';
+import '../../../../core/video/b_roll_storage_service.dart';
+import '../../../../core/video/editor_extended_prefs_service.dart';
+import '../../../../core/collaboration/project_collaboration_service.dart';
+
+class DashboardState {
+  final List<Project> projects;
+  final bool isLoading;
+  final String? errorMessage;
+  final double importProgress; // 0.0 to 1.0
+  final String importStatusText;
+
+  const DashboardState({
+    this.projects = const [],
+    this.isLoading = false,
+    this.errorMessage,
+    this.importProgress = 0.0,
+    this.importStatusText = '',
+  });
+
+  DashboardState copyWith({
+    List<Project>? projects,
+    bool? isLoading,
+    Object? errorMessage = const Object(),
+    double? importProgress,
+    String? importStatusText,
+  }) {
+    return DashboardState(
+      projects: projects ?? this.projects,
+      isLoading: isLoading ?? this.isLoading,
+      errorMessage: errorMessage == const Object()
+          ? this.errorMessage
+          : (errorMessage as String?),
+      importProgress: importProgress ?? this.importProgress,
+      importStatusText: importStatusText ?? this.importStatusText,
+    );
+  }
+}
+
+class DashboardController extends StateNotifier<DashboardState> {
+  final IsarService _dbService = IsarService.instance;
+  final _uuid = const Uuid();
+
+  /// Mockable process runner for unit testing offline
+  Future<ProcessResult> Function(
+    String executable,
+    List<String> arguments, {
+    Encoding? stdoutEncoding,
+    Encoding? stderrEncoding,
+  })? processRunner;
+
+  DashboardController() : super(const DashboardState()) {
+    Future.microtask(() => loadProjects());
+  }
+
+  /// Load recent projects from Isar
+  Future<void> loadProjects() async {
+    LoggerService.instance
+        .log(LogLevel.info, 'Dashboard', 'loadProjects called');
+    state = state.copyWith(isLoading: true);
+    try {
+      if (_dbService.isInitialized) {
+        LoggerService.instance.log(LogLevel.info, 'Dashboard',
+            'Database is initialized, calling getAllProjects');
+        final list = await _dbService.getAllProjects();
+        LoggerService.instance.log(LogLevel.info, 'Dashboard',
+            'getAllProjects returned ${list.length} projects');
+        state = state.copyWith(projects: list, isLoading: false);
+        LoggerService.instance.log(LogLevel.info, 'Dashboard',
+            'loadProjects successfully completed, state updated');
+      } else {
+        state = state.copyWith(
+            isLoading: false, errorMessage: 'Database not initialized');
+        LoggerService.instance.log(LogLevel.error, 'Dashboard',
+            'Database not initialized during loadProjects');
+      }
+    } catch (e, stackTrace) {
+      state = state.copyWith(
+          isLoading: false, errorMessage: 'Failed to load projects: $e');
+      LoggerService.instance.log(LogLevel.error, 'Dashboard',
+          'Failed to load projects: $e. Stack: $stackTrace');
+    }
+  }
+
+  Future<void> deleteProject(String projectId) async {
+    try {
+      if (_dbService.isInitialized) {
+        LoggerService.instance
+            .log(LogLevel.action, 'Dashboard', 'Deleting project: $projectId');
+        final project = await _dbService.getProject(projectId);
+        if (project != null) {
+          await _dbService.deleteProject(project.id);
+        }
+
+        // Cleanup thumbnail
+        if (!kIsWeb && AppDirs.isInitialized) {
+          try {
+            final thumbPath =
+                p.join(AppDirs.support, 'thumbnails', '$projectId.jpg');
+            final thumbFile = File(thumbPath);
+            if (await thumbFile.exists()) {
+              await thumbFile.delete();
+              LoggerService.instance.log(LogLevel.info, 'Dashboard',
+                  'Deleted thumbnail for project: $projectId');
+            }
+          } catch (e) {
+            LoggerService.instance.log(LogLevel.debug, 'Dashboard',
+                'Failed to delete thumbnail for project $projectId: $e');
+          }
+        }
+
+        await loadProjects();
+      }
+    } catch (e) {
+      state = state.copyWith(errorMessage: 'Failed to delete project: $e');
+      LoggerService.instance
+          .log(LogLevel.error, 'Dashboard', 'Failed to delete project: $e');
+    }
+  }
+
+  Future<void> renameProject(String projectId, String newName) async {
+    try {
+      if (_dbService.isInitialized) {
+        final project = await _dbService.getProject(projectId);
+        if (project != null) {
+          LoggerService.instance.log(LogLevel.action, 'Dashboard',
+              'Renaming project: $projectId to "$newName"');
+          // Clone: never mutate an Isar-managed object in-place.
+          final updated = SchemaClones.cloneProjectDeep(project)
+            ..name = newName;
+          await _dbService.saveProject(updated);
+          await loadProjects();
+        }
+      }
+    } catch (e) {
+      state = state.copyWith(errorMessage: 'Failed to rename project: $e');
+      LoggerService.instance
+          .log(LogLevel.error, 'Dashboard', 'Failed to rename project: $e');
+    }
+  }
+
+  /// Import a video, transcribing it (or running a premium demo mock fallback)
+  Future<Project?> importVideo({
+    required String videoPath,
+    required String projectName,
+    required bool useMockTranscription,
+    String? subtitlePath,
+    String? language,
+    String? modelSize,
+    String? whisperCliPath,
+    String? whisperModelPath,
+    String? ffmpegCliPath,
+    bool? useVad,
+    double? vadThreshold,
+    bool? translate,
+  }) async {
+    LoggerService.instance.log(LogLevel.action, 'Dashboard',
+        'Importing new video: $projectName ($videoPath), useMock: $useMockTranscription, VAD: $useVad ($vadThreshold), translate: $translate');
+    state = state.copyWith(
+      isLoading: true,
+      importProgress: 0.0,
+      importStatusText: 'Checking storage permissions...',
+    );
+
+    // On Android, ensure All Files permission before any file I/O.
+    // On Android 11+ this opens the system Settings screen; the method returns
+    // false and the user must re-try import after granting. On older Android and
+    // all other platforms this returns true immediately.
+    if (!kIsWeb && Platform.isAndroid) {
+      final granted = await PermissionService.requestStoragePermission();
+      if (!granted) {
+        state = state.copyWith(
+          isLoading: false,
+          importStatusText: '',
+          errorMessage:
+              'Storage permission required. Please grant "All files access" in Settings and try again.',
+        );
+        LoggerService.instance.log(LogLevel.warning, 'Dashboard',
+            'importVideo aborted: MANAGE_EXTERNAL_STORAGE not yet granted.');
+        return null;
+      }
+    }
+
+    state = state.copyWith(
+      importStatusText: 'Analyzing video file...',
+    );
+
+    try {
+      if (!kIsWeb) {
+        final videoFile = File(videoPath);
+        if (!await videoFile.exists()) {
+          throw FileSystemException('Video file does not exist', videoPath);
+        }
+      }
+
+      String finalVideoPath = videoPath;
+      if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+        state = state.copyWith(
+          importStatusText: 'Copying video to app storage...',
+        );
+        final docDir = await getApplicationDocumentsDirectory();
+        final videosDir = Directory(p.join(docDir.path, 'videos'));
+        if (!await videosDir.exists()) {
+          await videosDir.create(recursive: true);
+        }
+
+        final ext = p.extension(videoPath);
+        final newFileName =
+            'vid_${DateTime.now().millisecondsSinceEpoch}_${_uuid.v4().substring(0, 8)}$ext';
+        final newPath = p.join(videosDir.path, newFileName);
+
+        LoggerService.instance.log(LogLevel.info, 'Dashboard',
+            'Copying picked video from $videoPath to persistent path: $newPath');
+        await File(videoPath).copy(newPath);
+        finalVideoPath = newPath;
+      }
+
+      final videoMeta = await getVideoMetadata(finalVideoPath);
+      final double duration = videoMeta.duration;
+      if (duration <= 0.0) {
+        throw Exception(
+            'Failed to retrieve video duration. The file may be empty or corrupted.');
+      }
+      final dimensions = (width: videoMeta.width, height: videoMeta.height);
+      LoggerService.instance.log(LogLevel.info, 'Dashboard',
+          'Video analysis complete. Duration: ${duration}s, Dimensions: ${dimensions.width}x${dimensions.height}');
+
+      List<WordSchema> words = [];
+      String? detectedLanguage = language;
+
+      if (subtitlePath != null && subtitlePath.isNotEmpty) {
+        state = state.copyWith(
+            importProgress: 0.5,
+            importStatusText: 'Importing subtitles from file...');
+        try {
+          final bytes = await File(subtitlePath).readAsBytes();
+          words = SrtImporter.parseSrtBytes(bytes);
+          LoggerService.instance.log(LogLevel.info, 'Dashboard',
+              'Successfully loaded ${words.length} words from subtitle file: $subtitlePath');
+        } catch (e) {
+          LoggerService.instance.log(LogLevel.error, 'Dashboard',
+              'Failed to import subtitle file: $e');
+          throw Exception('Failed to read subtitle file: $e');
+        }
+      } else if (useMockTranscription) {
+        state = state.copyWith(
+            importProgress: 0.7, importStatusText: 'Loading demo subtitles...');
+        if (kIsWeb) {
+          try {
+            final isLandscape = finalVideoPath.contains('landscape');
+            final assetPath = isLandscape
+                ? 'assets/demo/landscape/demo_subtitles.srt'
+                : 'assets/demo/portrait/demo_subtitles.srt';
+            final byteData = await rootBundle.load(assetPath);
+            words = SrtImporter.parseSrtBytes(byteData.buffer
+                .asUint8List(byteData.offsetInBytes, byteData.lengthInBytes));
+          } catch (e) {
+            LoggerService.instance.log(LogLevel.warning, 'Dashboard',
+                'Failed to load web demo subtitles: $e');
+            words = generateMockWords(duration);
+          }
+        } else {
+          final baseWithoutExt = p.withoutExtension(videoPath);
+          final srtCandidates = [
+            '${baseWithoutExt}_subtitles.srt',
+            '$baseWithoutExt.srt',
+          ];
+          String? matchedSrtPath;
+          for (final candidate in srtCandidates) {
+            if (await File(candidate).exists()) {
+              matchedSrtPath = candidate;
+              break;
+            }
+          }
+          if (matchedSrtPath != null) {
+            try {
+              final bytes = await File(matchedSrtPath).readAsBytes();
+              words = SrtImporter.parseSrtBytes(bytes);
+              LoggerService.instance.log(LogLevel.info, 'Dashboard',
+                  'Loaded ${words.length} real subtitles from $matchedSrtPath for demo.');
+            } catch (e) {
+              LoggerService.instance.log(LogLevel.warning, 'Dashboard',
+                  'Failed to parse srt file: $e');
+              words = generateMockWords(duration);
+            }
+          } else {
+            words = generateMockWords(duration);
+          }
+        }
+        state = state.copyWith(
+            importProgress: 0.8, importStatusText: 'Finalizing database...');
+      } else {
+        String? wavPath;
+        try {
+          if (kIsWeb) {
+            wavPath = finalVideoPath;
+          } else {
+            state = state.copyWith(
+                importProgress: 0.2,
+                importStatusText: 'Extracting audio track...');
+            final tempDir = AssetPathService.instance.tempDir;
+            wavPath = await WhisperService.instance.extractAudio(
+                finalVideoPath, tempDir,
+                ffmpegCliPath: ffmpegCliPath);
+          }
+
+          state = state.copyWith(
+              importProgress: 0.5,
+              importStatusText: 'Running local speech-to-text...');
+
+          final result = await WhisperService.instance.transcribe(
+            wavPath: wavPath,
+            modelPath: whisperModelPath,
+            language: language,
+            useVad: useVad,
+            vadThreshold: vadThreshold,
+            expectedDuration: duration,
+            whisperCliPath: whisperCliPath,
+            translate: translate,
+            onWebProgress: (progress, status) {
+              final mapped = 0.5 + progress * 0.3;
+              state = state.copyWith(
+                  importProgress: mapped, importStatusText: status);
+            },
+          );
+          words = result.words;
+          if (result.language.trim().isNotEmpty) {
+            detectedLanguage = result.language.trim();
+          }
+        } finally {
+          if (!kIsWeb && wavPath != null) {
+            try {
+              final f = File(wavPath);
+              if (await f.exists()) {
+                await f.delete();
+              }
+            } catch (e) {
+              LoggerService.instance.debug('Failed to delete temp wav in dashboard import: $e');
+            }
+          }
+        }
+      }
+
+      // 2. Set default premium video styling parameters: Default (Glass Capsule with Space Grotesk & Gold Highlight)
+      final style = StyleConfigSchema()
+        ..fontFamily = 'Space Grotesk'
+        ..fontWeight = '700'
+        ..textTransform = 'none'
+        ..color = '#ffffff' // White text
+        ..fontSize = 34.0
+        ..top = 76.0; // Place captions 76% down the screen (lower third)
+
+      final highlight = HighlightStyleSchema()
+        ..mainColor = '#facc15' // Gold active word highlight matching reference
+        ..secondColor = '#38bdf8'
+        ..thirdColor = '#4ade80';
+
+      final subs = SubtitleConfigSchema()
+        ..chunkSize = 4
+        ..chunkLineMaxLength = 28;
+
+      final config = ProjectConfigSchema()
+        ..name = 'cap_popular_1'
+        ..style = style
+        ..highlightStyle = highlight
+        ..subs = subs
+        ..animation = 'wordReveal'
+        ..shadow = 'soft'
+        ..stroke = 'none'
+        ..background = 'none'
+        ..emojiPack = 'notoColorEmoji';
+
+      if (words.isNotEmpty) {
+        final settings = SettingsService.instance;
+        final resolvedLang = (detectedLanguage != null && detectedLanguage.isNotEmpty && detectedLanguage != 'auto')
+            ? detectedLanguage
+            : (settings.defaultLanguage != 'auto' ? settings.defaultLanguage : null);
+        if (settings.autoApplyEmojis) {
+          AutoEnhancementService.instance.autoApplyEmojis(
+            words,
+            pack: config.emojiPack ?? 'notoColorEmoji',
+            language: resolvedLang,
+          );
+        }
+        if (settings.autoApplySfx) {
+          AutoEnhancementService.instance.autoApplySfx(
+            words,
+            language: resolvedLang,
+          );
+        }
+      }
+
+      final project = Project()
+        ..projectId =
+            'proj_${DateTime.now().millisecondsSinceEpoch}_${_uuid.v4().substring(0, 8)}'
+        ..name = projectName
+        ..videoPath = finalVideoPath
+        ..duration = duration
+        ..width = dimensions.width
+        ..height = dimensions.height
+        ..createdAt = DateTime.now()
+        ..trimStart = 0.0
+        ..trimEnd = duration
+        ..status = 'draft'
+        ..config = config
+        ..words = words;
+
+      // 3. Save to database
+      if (_dbService.isInitialized) {
+        await _dbService.saveProject(project);
+        await _generateThumbnail(project);
+      }
+
+      state = state.copyWith(
+        isLoading: false,
+        importProgress: 1.0,
+        importStatusText: 'Complete!',
+      );
+
+      await loadProjects();
+      return project;
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        importProgress: 0.0,
+        importStatusText: '',
+        errorMessage: 'Import failed: $e',
+      );
+      return null;
+    }
+  }
+
+  /// Direct programmatic project creation for Faceless Videos, Talking Avatar, and Magic Clips
+  Future<Project?> createDirectProject({
+    required String name,
+    required String videoPath,
+    required double duration,
+    required int width,
+    required int height,
+    required List<WordSchema> words,
+    String? fontFamily,
+    String? fontWeight,
+    String? textTransform,
+    String? color,
+    double? fontSize,
+    double? top,
+    String? mainColor,
+    String? secondColor,
+    String? thirdColor,
+    String? animation,
+    String? shadow,
+    String? stroke,
+    String? emojiPack,
+    String? thumbnailPath,
+  }) async {
+    final style = StyleConfigSchema()
+      ..fontFamily = fontFamily ?? 'Space Grotesk'
+      ..fontWeight = fontWeight ?? '700'
+      ..textTransform = textTransform ?? 'none'
+      ..color = color ?? '#ffffff'
+      ..fontSize = fontSize ?? 34.0
+      ..top = top ?? 76.0
+      ..left = 50.0;
+
+    final highlight = HighlightStyleSchema()
+      ..mainColor = mainColor ?? '#facc15'
+      ..secondColor = secondColor ?? '#38bdf8'
+      ..thirdColor = thirdColor ?? '#4ade80';
+
+    final subs = SubtitleConfigSchema()
+      ..chunkSize = 4
+      ..chunkLineMaxLength = 28;
+
+    final config = ProjectConfigSchema()
+      ..name = 'cap_popular_1'
+      ..style = style
+      ..highlightStyle = highlight
+      ..subs = subs
+      ..animation = animation ?? 'wordReveal'
+      ..shadow = shadow ?? 'soft'
+      ..stroke = stroke ?? 'none'
+      ..background = 'none'
+      ..emojiPack = emojiPack ?? 'notoColorEmoji';
+
+    final project = Project()
+      ..projectId = 'proj_${DateTime.now().millisecondsSinceEpoch}_${_uuid.v4().substring(0, 8)}'
+      ..name = name
+      ..videoPath = videoPath
+      ..duration = duration
+      ..width = width
+      ..height = height
+      ..createdAt = DateTime.now()
+      ..trimStart = 0.0
+      ..trimEnd = duration
+      ..status = 'draft'
+      ..thumbnailPath = thumbnailPath
+      ..config = config
+      ..words = words;
+
+    if (_dbService.isInitialized) {
+      await _dbService.saveProject(project);
+      if (thumbnailPath == null && !kIsWeb && File(videoPath).existsSync()) {
+        try {
+          await _generateThumbnail(project);
+        } catch (e) { LoggerService.instance.debug('Non-fatal fallback catch: $e'); }
+      }
+    }
+
+    await loadProjects();
+    return project;
+  }
+
+  /// Extracts video duration and dimensions (adjusted for rotation) in a single ffprobe run.
+  Future<({double duration, int width, int height})> getVideoMetadata(
+      String path) async {
+    if (kIsWeb) {
+      final meta = await getVideoMetadataWeb(path);
+      return (
+        duration: meta.duration > 0 ? meta.duration : 60.0,
+        width: meta.width,
+        height: meta.height,
+      );
+    }
+    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+      try {
+        final info = await FfmpegService.instance.probeVideo(path);
+        final int w = (info['width'] as num?)?.toInt() ?? 1920;
+        final int h = (info['height'] as num?)?.toInt() ?? 1080;
+        final dur = (info['duration'] as num?)?.toDouble() ?? 0.0;
+
+        return (
+          duration: dur,
+          width: w,
+          height: h,
+        );
+      } catch (e) {
+        LoggerService.instance
+            .log(LogLevel.warning, 'Dashboard', 'probeVideo failed: $e');
+        return (duration: 60.0, width: 1920, height: 1080);
+      }
+    }
+
+    try {
+      final metadata = await probeVideoMetadata(
+        videoPath: path,
+        ffprobePath: FfmpegLocator.instance.resolveFfprobe(
+          configured: SettingsService.instance.ffmpegCliPath,
+        ),
+        ffmpegPath: FfmpegLocator.instance.resolve(
+          configured: SettingsService.instance.ffmpegCliPath,
+        ),
+        processRunner: processRunner,
+      );
+      if (metadata != null && metadata.duration > 0.0) {
+        return (
+          duration: metadata.duration,
+          width: metadata.width,
+          height: metadata.height,
+        );
+      }
+    } catch (e) {
+      LoggerService.instance.log(LogLevel.warning, 'Dashboard',
+          'Single-run ffprobe metadata extraction failed: $e');
+    }
+    return (duration: 60.0, width: 1920, height: 1080); // Fallback
+  }
+
+  Future<void> _generateThumbnail(Project project) async {
+    if (kIsWeb) return;
+    try {
+      final thumbDir = Directory(p.join(AppDirs.support, 'thumbnails'));
+      if (!await thumbDir.exists()) {
+        await thumbDir.create(recursive: true);
+      }
+      final thumbPath = p.join(thumbDir.path, '${project.projectId}.jpg');
+
+      if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+        await FfmpegService.instance
+            .generateThumbnail(project.videoPath, thumbPath);
+      } else {
+        final ffmpegPath = FfmpegLocator.instance.resolve(
+          configured: SettingsService.instance.ffmpegCliPath,
+        );
+        final result = processRunner != null
+            ? await processRunner!(ffmpegPath, [
+                '-y',
+                '-i',
+                project.videoPath,
+                '-ss',
+                '00:00:01',
+                '-vframes',
+                '1',
+                '-vf',
+                'scale=320:-1',
+                '-q:v',
+                '5',
+                thumbPath,
+              ])
+            : await Process.run(ffmpegPath, [
+                '-y',
+                '-i',
+                project.videoPath,
+                '-ss',
+                '00:00:01',
+                '-vframes',
+                '1',
+                '-vf',
+                'scale=320:-1',
+                '-q:v',
+                '5',
+                thumbPath,
+              ]).timeout(const Duration(seconds: 30));
+        if (result.exitCode != 0) {
+          throw ProcessException(
+              ffmpegPath, [], 'Thumbnail generation failed', result.exitCode);
+        }
+      }
+
+      if (await File(thumbPath).exists()) {
+        // Never mutate the caller-provided project object directly.
+        // Build a proper clone with only the thumbnailPath updated,
+        // then persist it and reload the project list.
+        final updated = _cloneProjectForThumbnail(project, thumbPath);
+        if (_dbService.isInitialized) {
+          await _dbService.saveProject(updated);
+        }
+      }
+    } catch (e) {
+      LoggerService.instance.log(
+          LogLevel.warning, 'Dashboard', 'Failed to generate thumbnail: $e');
+    }
+  }
+
+  Future<void> duplicateProject(String projectId) async {
+    try {
+      if (!_dbService.isInitialized) return;
+      final original = await _dbService.getProject(projectId);
+      if (original == null) return;
+
+      state = state.copyWith(isLoading: true);
+
+      // Duplicate config via SchemaClones to ensure all style and animation properties are preserved.
+      final config = SchemaClones.cloneConfig(original.config)
+        ..name = '${original.config.name} Copy';
+
+      // Words still get fresh IDs on duplication (a duplicated project's
+      // words must not share IDs with the original's) — clone first via
+      // SchemaClones (correct, complete field copy), then assign new IDs.
+      final words = original.words.map((w) {
+        final cloned = SchemaClones.cloneWord(w);
+        cloned.wordId = _uuid.v4();
+        return cloned;
+      }).toList();
+
+      final newProjectId =
+          'proj_${DateTime.now().millisecondsSinceEpoch}_${_uuid.v4().substring(0, 8)}';
+
+      String? copyThumbPath;
+      if (!kIsWeb &&
+          AppDirs.isInitialized &&
+          original.thumbnailPath != null &&
+          original.thumbnailPath!.isNotEmpty) {
+        try {
+          final origThumbFile = File(original.thumbnailPath!);
+          if (await origThumbFile.exists()) {
+            final thumbDir = Directory(p.join(AppDirs.support, 'thumbnails'));
+            if (!await thumbDir.exists()) {
+              await thumbDir.create(recursive: true);
+            }
+            final destPath = p.join(thumbDir.path, '$newProjectId.jpg');
+            await origThumbFile.copy(destPath);
+            copyThumbPath = destPath;
+            LoggerService.instance.log(LogLevel.info, 'Dashboard',
+                'Cloned thumbnail for duplicated project: $newProjectId');
+          }
+        } catch (e) {
+          LoggerService.instance.log(LogLevel.warning, 'Dashboard',
+              'Failed to clone thumbnail during duplication: $e');
+        }
+      } else if (kIsWeb) {
+        copyThumbPath = original.thumbnailPath;
+      }
+
+      final copy = Project()
+        ..projectId = newProjectId
+        ..name = '${original.name} (Copy)'
+        ..videoPath = original.videoPath
+        ..duration = original.duration
+        ..width = original.width
+        ..height = original.height
+        ..createdAt = DateTime.now()
+        ..trimStart = original.trimStart
+        ..trimEnd = original.trimEnd
+        ..status = original.status
+        ..config = config
+        ..words = words
+        ..thumbnailPath = copyThumbPath
+        ..segments = original.segments?.map(SchemaClones.cloneSegment).toList();
+
+      await _dbService.saveProject(copy);
+
+      // Copy companion per-project configurations (Retention Bar, BGM, Hook Title, B-Roll, Extended Prefs, Collaboration Comments)
+      try {
+        final rbConfig = await RetentionProgressBarService.instance.loadConfig(projectId);
+        await RetentionProgressBarService.instance.saveConfig(newProjectId, rbConfig);
+
+        final bgmConfig = await BackgroundMusicService.instance.loadConfig(projectId);
+        await BackgroundMusicService.instance.saveConfig(newProjectId, bgmConfig);
+
+        final hookConfig = await HookTitleService.instance.loadConfig(projectId);
+        await HookTitleService.instance.saveConfig(newProjectId, hookConfig);
+
+        final bRollClips = await BRollStorageService.instance.loadClips(projectId);
+        if (bRollClips.isNotEmpty) {
+          await BRollStorageService.instance.saveClips(newProjectId, bRollClips);
+        }
+
+        final extPrefs = await EditorExtendedPrefsService.instance.loadPrefs(projectId);
+        await EditorExtendedPrefsService.instance.savePrefs(newProjectId, extPrefs);
+
+        final comments = await ProjectCollaborationService.instance.getComments(projectId);
+        if (comments.isNotEmpty) {
+          final clonedComments = comments
+              .map((c) => c.copyWith(projectId: newProjectId))
+              .toList();
+          await ProjectCollaborationService.instance.saveComments(newProjectId, clonedComments);
+        }
+      } catch (e) {
+        LoggerService.instance.log(LogLevel.debug, 'Dashboard',
+            'Non-fatal error cloning companion configs for $newProjectId: $e');
+      }
+
+      await loadProjects();
+    } catch (e) {
+      state = state.copyWith(
+          isLoading: false, errorMessage: 'Failed to duplicate project: $e');
+      LoggerService.instance
+          .log(LogLevel.error, 'Dashboard', 'Failed to duplicate project: $e');
+    }
+  }
+
+  /// Imports a project bundle from a .capstudio file or JSON map/list.
+  Future<Project?> importProjectBundle({
+    String? filePath,
+    Map<String, dynamic>? jsonMap,
+    dynamic rawJson,
+    String? overrideVideoPath,
+  }) async {
+    try {
+      state = state.copyWith(isLoading: true, errorMessage: null);
+
+      Project project;
+      if (filePath != null) {
+        project = await ProjectBundleService.instance.importProjectFromFile(
+          filePath,
+          generateNewId: true,
+          overrideVideoPath: overrideVideoPath,
+        );
+      } else if (rawJson != null || jsonMap != null) {
+        project = ProjectBundleService.instance.deserializeDynamic(
+          rawJson ?? jsonMap,
+          generateNewId: true,
+          overrideVideoPath: overrideVideoPath,
+        );
+        await _dbService.saveProject(project);
+      } else {
+        throw ArgumentError('Either filePath, jsonMap, or rawJson must be provided');
+      }
+
+      await loadProjects();
+      state = state.copyWith(isLoading: false);
+      LoggerService.instance.action('Dashboard', 'Imported project bundle "${project.name}"');
+      return project;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: 'Failed to import project bundle: $e');
+      LoggerService.instance.log(LogLevel.error, 'Dashboard', 'Failed to import project bundle: $e');
+      return null;
+    }
+  }
+
+  /// Creates a shallow clone of [project] with [newThumbPath] applied.
+  /// Used exclusively by [_generateThumbnail] to avoid mutating Isar-managed objects.
+  ///
+  /// NOTE (found in second-pass review): intentionally shallow (config/words/
+  /// segments copied by reference, not deep-cloned) since this only needs to
+  /// change one field and isn't racing with concurrent mutation the way
+  /// undo/redo or pre-save cloning are — SchemaClones.cloneProjectDeep would
+  /// be needlessly expensive here. Not wired to SchemaClones for that reason,
+  /// but it still hand-lists Project's fields, so if a field is added to
+  /// Project, this is one more place (alongside SchemaClones itself) that
+  /// needs updating — low risk since it's a simple wrapper, but worth
+  /// checking during future schema changes.
+  Project _cloneProjectForThumbnail(Project project, String newThumbPath) {
+    return Project()
+      ..id = project.id
+      ..projectId = project.projectId
+      ..name = project.name
+      ..videoPath = project.videoPath
+      ..duration = project.duration
+      ..width = project.width
+      ..height = project.height
+      ..createdAt = project.createdAt
+      ..trimStart = project.trimStart
+      ..trimEnd = project.trimEnd
+      ..status = project.status
+      ..thumbnailPath = newThumbPath
+      ..config = project.config
+      ..words = project.words
+      ..segments = project.segments;
+  }
+}
+
+final dashboardProvider =
+    StateNotifierProvider<DashboardController, DashboardState>((ref) {
+  return DashboardController();
+});

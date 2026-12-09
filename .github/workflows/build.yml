@@ -1,0 +1,1436 @@
+name: CapStudio Build & Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Publish GitHub Release'
+        required: true
+        type: boolean
+        default: true
+      tag_name:
+        description: 'CapStudio Release Tag Name'
+        required: false
+        type: string
+        default: 'stable'
+      release_title:
+        description: 'CapStudio Release Title'
+        required: false
+        type: string
+        default: 'CapStudio v'
+      build_mode:
+        description: 'Build Mode (Release or Debug / Developer)'
+        required: true
+        type: choice
+        default: 'release'
+        options:
+          - 'release'
+          - 'debug'
+      run_tests:
+        description: 'Run Analyze & Tests before building'
+        required: true
+        type: boolean
+        default: true
+      build_windows:
+        description: 'Build Windows Desktop (.zip, .msix, .exe)'
+        required: true
+        type: boolean
+        default: true
+      build_linux:
+        description: 'Build Linux Packages (.deb, .tar.gz, .AppImage)'
+        required: true
+        type: boolean
+        default: true
+      build_android:
+        description: 'Build Android (APK & AAB)'
+        required: true
+        type: boolean
+        default: true
+      build_macos:
+        description: 'Build macOS App (.dmg)'
+        required: true
+        type: boolean
+        default: true
+      build_ios:
+        description: 'Build iOS (.ipa)'
+        required: true
+        type: boolean
+        default: true
+      build_web:
+        description: 'Build Web App (.zip)'
+        required: true
+        type: boolean
+        default: true
+      pack_source_code:
+        description: 'Pack Clean Source Code Archive (.zip)'
+        required: true
+        type: boolean
+        default: true
+      whisper_ffmpeg_tag:
+        description: 'Whisper & FFmpeg Release Tag Name'
+        required: false
+        type: string
+        default: 'whisper-ffmpeg'
+      whisper_ffmpeg_title:
+        description: 'Whisper & FFmpeg Release Title'
+        required: false
+        type: string
+        default: 'Whisper & FFmpeg Binaries'
+      build_whispers:
+        description: 'Build Whisper CLI Binaries (Windows, macOS, Linux)'
+        required: true
+        type: boolean
+        default: true
+      pack_ffmpeg:
+        description: 'Package FFmpeg Binaries (Windows, macOS, Linux)'
+        required: true
+        type: boolean
+        default: true
+      whisper_tag:
+        description: 'Whisper.cpp Git Tag / Version (e.g. v1.9.5)'
+        required: false
+        type: string
+        default: 'v1.9.5'
+      ffmpeg_tag:
+        description: 'FFmpeg Version (e.g. 9.0.2)'
+        required: false
+        type: string
+        default: '9.0.2'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # =========================================================================
+  # 0. CODE QUALITY CHECKS
+  # =========================================================================
+  analyze_and_test:
+    name: Analyze & Test
+    if: ${{ inputs.run_tests }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          channel: 'stable'
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  # =========================================================================
+  # 1. WINDOWS DESKTOP
+  # =========================================================================
+  build_windows:
+    name: Build Windows
+    needs: [analyze_and_test]
+    if: ${{ always() && !cancelled() && (needs.analyze_and_test.result == 'success' || needs.analyze_and_test.result == 'skipped') && inputs.build_windows }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~\AppData\Local\Pub\Cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - run: flutter pub get
+
+      - name: Exclude mobile-only FFmpegKit from Windows Desktop
+        shell: pwsh
+        run: |
+          $roots = @($env:PUB_CACHE, "$env:LOCALAPPDATA\Pub\Cache", "$env:USERPROFILE\.pub-cache") | Where-Object { $_ -and (Test-Path $_) }
+          foreach ($r in $roots) {
+            Get-ChildItem -Path $r -Filter "pubspec.yaml" -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.FullName -like "*ffmpeg_kit_flutter_new-*" } | ForEach-Object {
+              $c = Get-Content $_.FullName -Raw
+              $c = $c -replace "(?ms)^      macos:.*?(?=^dependencies:)", "`r`n"
+              Set-Content $_.FullName -Value $c -NoNewline
+              Write-Host "Excluded desktop platforms from: $($_.FullName)"
+            }
+          }
+          Remove-Item -Force ".flutter-plugins-dependencies" -ErrorAction SilentlyContinue
+          flutter pub get
+
+      - name: Build Windows
+        run: flutter build windows --${{ inputs.build_mode }} --no-pub
+
+      - name: Bundle FFmpeg into Windows release
+        shell: pwsh
+        run: |
+          $ffmpegVer = "${{ inputs.ffmpeg_tag }}"
+          $mode = "${{ inputs.build_mode }}"
+          $targetDir = if ($mode -eq "debug") { "Debug" } else { "Release" }
+          $dist = "build/windows/x64/runner/$targetDir"
+          if (!(Test-Path $dist)) { New-Item -ItemType Directory -Force -Path $dist }
+          $tempDir = [System.IO.Path]::GetTempPath()
+          $zip = Join-Path $tempDir "ffmpeg-essentials.zip"
+          Write-Host "Downloading official GyanD Windows FFmpeg essentials ${ffmpegVer}..."
+          Invoke-WebRequest -Uri "https://github.com/GyanD/codexffmpeg/releases/download/${ffmpegVer}/ffmpeg-${ffmpegVer}-essentials_build.zip" -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath (Join-Path $tempDir "ffmpeg_extracted") -Force
+          $binFiles = Get-ChildItem -Path (Join-Path $tempDir "ffmpeg_extracted") -Recurse -Include "ffmpeg.exe", "ffprobe.exe"
+          Copy-Item $binFiles.FullName -Destination $dist -Force
+          if ($mode -eq "debug") {
+            $releaseDir = "build/windows/x64/runner/Release"
+            if (!(Test-Path $releaseDir)) { New-Item -ItemType Directory -Force -Path $releaseDir }
+            Copy-Item "$dist\*" -Destination $releaseDir -Recurse -Force
+          }
+          Write-Host "Successfully bundled FFmpeg and ffprobe into Windows release bundle"
+
+      - name: Package Windows Portable ZIP, MSIX (UWP), and Setup Installer (.exe)
+        shell: pwsh
+        run: |
+          $mode = "${{ inputs.build_mode }}"
+          $targetDir = if ($mode -eq "debug") { "Debug" } else { "Release" }
+          # 1. Portable ZIP
+          Compress-Archive -Path "build/windows/x64/runner/$targetDir/*" -DestinationPath build/windows/x64/runner/CapStudio-Windows-x64.zip -Force
+          Write-Host "Built CapStudio-Windows-x64.zip"
+
+          # 2. Windows UWP / MSIX App Package
+          # A fresh self-signed cert is generated each CI run (PFX is gitignored as a secret).
+          # Public .cer and 1-click install helper are packaged alongside the MSIX.
+          $env:CAPSTUDIO_CERT_PASSWORD = "capstudio-release-cert"
+          .\third_party\scripts\certificate\windows\create_cert.ps1
+          dart run msix:create --build-windows false --certificate-password $env:CAPSTUDIO_CERT_PASSWORD --install-certificate false --output-path build/windows/x64/runner --output-name CapStudio-Windows-x64
+          if (Test-Path "third_party\scripts\certificate\windows\CapStudio-MSIX-Certificate.cer") {
+            Copy-Item "third_party\scripts\certificate\windows\CapStudio-MSIX-Certificate.cer" -Destination "build\windows\x64\runner\CapStudio-MSIX-Certificate.cer" -Force
+            $batContent = @(
+              "@echo off",
+              "echo ============================================================",
+              "echo CapStudio MSIX Certificate Installer",
+              "echo ============================================================",
+              "echo Installing certificate into TrustedPeople certificate store...",
+              'certutil -addstore -f "TrustedPeople" "%~dp0CapStudio-MSIX-Certificate.cer"',
+              "if %errorlevel% equ 0 (",
+              "    echo.",
+              "    echo Certificate installed successfully!",
+              "    echo You can now double-click CapStudio-Windows-x64.msix to install.",
+              ") else (",
+              "    echo.",
+              "    echo Failed to install certificate. Please right-click this .bat file and select 'Run as Administrator'.",
+              ")",
+              "pause"
+            )
+            Set-Content -Path "build\windows\x64\runner\Install-MSIX-Certificate.bat" -Value $batContent -Encoding ASCII
+          }
+          Write-Host "Built CapStudio-Windows-x64.msix"
+
+          # 3. Windows Inno Setup Installer (.exe) - Recommended 1-Click Installer
+          iscc "/Obuild\windows\x64\runner" "/FCapStudio-Windows-x64-Setup" "third_party\scripts\capstudio_setup.iss"
+          Write-Host "Built CapStudio-Windows-x64-Setup.exe"
+
+          # 4. Generate SHA256 Checksums for Windows Deliverables
+          $artifacts = @("CapStudio-Windows-x64-Setup.exe", "CapStudio-Windows-x64.zip", "CapStudio-Windows-x64.msix")
+          foreach ($item in $artifacts) {
+            $fullPath = "build\windows\x64\runner\$item"
+            if (Test-Path $fullPath) {
+              $sha = (Get-FileHash -Path $fullPath -Algorithm SHA256).Hash.ToLower()
+              Set-Content -Path "$fullPath.sha256" -Value "$sha  $item" -Encoding ASCII
+              Write-Host "Generated SHA256 for $item"
+            }
+          }
+
+      - name: Upload Windows Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-release
+          path: |
+            build/windows/x64/runner/CapStudio-Windows-x64-Setup.exe
+            build/windows/x64/runner/CapStudio-Windows-x64.zip
+            build/windows/x64/runner/CapStudio-Windows-x64.msix
+            build/windows/x64/runner/*.sha256
+            build/windows/x64/runner/CapStudio-MSIX-Certificate.cer
+            build/windows/x64/runner/Install-MSIX-Certificate.bat
+
+  # =========================================================================
+  # 2. LINUX PACKAGES (.deb, .tar.gz, .AppImage)
+  # =========================================================================
+  build_linux:
+    name: Build Linux
+    needs: [analyze_and_test]
+    if: ${{ always() && !cancelled() && (needs.analyze_and_test.result == 'success' || needs.analyze_and_test.result == 'skipped') && inputs.build_linux }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Install Linux deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config \
+            libgtk-3-dev liblzma-dev libstdc++-12-dev \
+            libgl1-mesa-dev libgles2-mesa-dev libmpv-dev \
+            libvlc-dev vlc-bin libasound2-dev libpulse-dev \
+            libjson-glib-dev file desktop-file-utils
+
+      - run: flutter pub get
+
+      - name: Exclude mobile-only FFmpegKit from Linux Desktop
+        run: |
+          for p in $(find ~/.pub-cache -path "*/ffmpeg_kit_flutter_new-*/pubspec.yaml" 2>/dev/null); do
+            python3 -c '
+          import sys, re
+          p = sys.argv[1]
+          s = open(p).read()
+          s = re.sub(r"(?ms)^      macos:.*?(?=^dependencies:)", "\n", s)
+          open(p, "w").write(s)
+          print("Excluded desktop platforms from", p)
+          ' "$p"
+          done
+          rm -f .flutter-plugins-dependencies
+          flutter pub get
+
+      - name: Build Linux
+        run: flutter build linux --${{ inputs.build_mode }} --no-pub
+
+      - name: Bundle FFmpeg into Linux bundle
+        run: |
+          set -e
+          MODE="${{ inputs.build_mode }}"
+          CONFIG_DIR=$( [ "$MODE" = "debug" ] && echo "debug" || echo "release" )
+          mkdir -p /tmp/ffmpeg-linux
+          echo "Downloading static FFmpeg & FFprobe from official BtbN build on GitHub..."
+          if ! curl -fsSL --connect-timeout 15 --max-time 120 --retry 3 -o /tmp/ffmpeg.tar.xz "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz"; then
+            echo "BtbN download failed, falling back to mirror..."
+            curl -fsSL --connect-timeout 15 --max-time 120 --retry 3 -o /tmp/ffmpeg.tar.xz "https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz"
+          fi
+          tar -xf /tmp/ffmpeg.tar.xz -C /tmp/ffmpeg-linux
+          FFMPEG_BIN=$(find /tmp/ffmpeg-linux -name ffmpeg -type f | head -1)
+          FFPROBE_BIN=$(find /tmp/ffmpeg-linux -name ffprobe -type f | head -1)
+          BUNDLE_BIN="$GITHUB_WORKSPACE/build/linux/x64/$CONFIG_DIR/bundle/bin"
+          mkdir -p "$BUNDLE_BIN"
+          if [ -n "$FFMPEG_BIN" ]; then
+            cp "$FFMPEG_BIN" "$BUNDLE_BIN/ffmpeg"
+            chmod +x "$BUNDLE_BIN/ffmpeg"
+            echo "Bundled static FFmpeg into bundle/bin/"
+          else
+            echo "Error: ffmpeg binary not found in extracted archive"
+            exit 1
+          fi
+          if [ -n "$FFPROBE_BIN" ]; then
+            cp "$FFPROBE_BIN" "$BUNDLE_BIN/ffprobe"
+            chmod +x "$BUNDLE_BIN/ffprobe"
+            echo "Bundled static ffprobe into bundle/bin/"
+          fi
+          # Ensure create_deb.sh finds bundle at build/linux/x64/release/bundle even in debug mode
+          if [ "$CONFIG_DIR" = "debug" ]; then
+            mkdir -p "$GITHUB_WORKSPACE/build/linux/x64/release"
+            cp -r "$GITHUB_WORKSPACE/build/linux/x64/debug/bundle" "$GITHUB_WORKSPACE/build/linux/x64/release/"
+          fi
+
+      - name: Build Debian Package (.deb)
+        run: |
+          chmod +x third_party/scripts/create_deb.sh
+          ./third_party/scripts/create_deb.sh
+
+      - name: Build Portable Tarball (.tar.gz) & Universal AppImage (.AppImage)
+        run: |
+          set -e
+          MODE="${{ inputs.build_mode }}"
+          CONFIG_DIR=$( [ "$MODE" = "debug" ] && echo "debug" || echo "release" )
+          BUNDLE_DIR="$GITHUB_WORKSPACE/build/linux/x64/$CONFIG_DIR/bundle"
+          if [ -f "$BUNDLE_DIR/CapStudio" ] && [ ! -f "$BUNDLE_DIR/capstudio" ]; then
+            cp "$BUNDLE_DIR/CapStudio" "$BUNDLE_DIR/capstudio"
+          fi
+          chmod +x "$BUNDLE_DIR/CapStudio" "$BUNDLE_DIR/capstudio" 2>/dev/null || true
+
+          # 1. Portable Linux x64 Tarball (works on Fedora, Arch, openSUSE, Ubuntu, etc.)
+          tar -czf "CapStudio-Linux-x64.tar.gz" -C "$BUNDLE_DIR" .
+          echo "Built CapStudio-Linux-x64.tar.gz"
+
+          # 2. Universal Linux x86_64 AppImage
+          APPDIR="/tmp/CapStudio.AppDir"
+          rm -rf "$APPDIR"
+          mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/icons/hicolor/256x256/apps"
+          cp -r "$BUNDLE_DIR/." "$APPDIR/usr/bin/"
+          if [ -f "assets/logo/logo.png" ]; then
+            cp "assets/logo/logo.png" "$APPDIR/capstudio.png"
+            cp "assets/logo/logo.png" "$APPDIR/usr/share/icons/hicolor/256x256/apps/capstudio.png"
+          fi
+
+          cat > "$APPDIR/AppRun" << 'EOF'
+          #!/bin/bash
+          SELF=$(readlink -f "$0")
+          HERE=${SELF%/*}
+          export PATH="${HERE}/usr/bin:${HERE}/usr/bin/bin:${PATH}"
+          export LD_LIBRARY_PATH="${HERE}/usr/bin/lib:${LD_LIBRARY_PATH}"
+          if [ -x "${HERE}/usr/bin/capstudio" ]; then
+            exec "${HERE}/usr/bin/capstudio" "$@"
+          else
+            exec "${HERE}/usr/bin/CapStudio" "$@"
+          fi
+          EOF
+          sed -i 's/^          //' "$APPDIR/AppRun"
+          chmod +x "$APPDIR/AppRun"
+
+          cat > "$APPDIR/capstudio.desktop" << 'EOF'
+          [Desktop Entry]
+          Name=CapStudio
+          GenericName=AI Caption Studio & Video Subtitle Editor
+          Comment=100% offline AI video caption editor and shorts clipper
+          Exec=capstudio %U
+          Icon=capstudio
+          Type=Application
+          Terminal=false
+          StartupWMClass=capstudio
+          Categories=AudioVideo;Video;AudioVideoEditing;
+          Keywords=caption;subtitles;video;whisper;transcribe;ai;editor;karaoke;
+          MimeType=application/x-capstudio;application/x-cappreset;video/mp4;video/x-matroska;video/webm;video/avi;video/quicktime;
+          EOF
+          sed -i 's/^          //' "$APPDIR/capstudio.desktop"
+
+          mkdir -p "$APPDIR/usr/share/applications"
+          cp "$APPDIR/capstudio.desktop" "$APPDIR/usr/share/applications/capstudio.desktop"
+
+          mkdir -p "$APPDIR/usr/share/metainfo"
+          if [ -f "linux/com.capstudio.app.metainfo.xml" ]; then
+            cp "linux/com.capstudio.app.metainfo.xml" "$APPDIR/usr/share/metainfo/com.capstudio.app.metainfo.xml"
+          fi
+          rm -rf /tmp/squashfs-root
+          cd /tmp
+          curl -fsSL --retry 5 -o appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+          chmod +x appimagetool
+          ./appimagetool --appimage-extract
+          cd "$GITHUB_WORKSPACE"
+          ARCH=x86_64 /tmp/squashfs-root/AppRun --no-appstream "$APPDIR" "$GITHUB_WORKSPACE/CapStudio-Linux-x86_64.AppImage"
+          chmod +x "$GITHUB_WORKSPACE/CapStudio-Linux-x86_64.AppImage"
+          echo "Built CapStudio-Linux-x86_64.AppImage"
+
+          # 3. Standardize Debian package name and generate SHA256 Checksums
+          for f in capstudio_*.deb; do
+            if [ -f "$f" ]; then
+              mv "$f" "CapStudio-Linux-amd64.deb"
+              sha256sum "CapStudio-Linux-amd64.deb" > "CapStudio-Linux-amd64.deb.sha256"
+            fi
+          done
+          sha256sum CapStudio-Linux-x64.tar.gz > CapStudio-Linux-x64.tar.gz.sha256
+          sha256sum CapStudio-Linux-x86_64.AppImage > CapStudio-Linux-x86_64.AppImage.sha256
+
+      - name: Upload Linux Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-release
+          path: |
+            CapStudio-Linux-amd64.deb
+            CapStudio-Linux-amd64.deb.sha256
+            CapStudio-Linux-x64.tar.gz
+            CapStudio-Linux-x64.tar.gz.sha256
+            CapStudio-Linux-x86_64.AppImage
+            CapStudio-Linux-x86_64.AppImage.sha256
+
+  # =========================================================================
+  # 3. ANDROID (APK & AAB)
+  # =========================================================================
+  build_android:
+    name: Build Android
+    needs: [analyze_and_test]
+    if: ${{ always() && !cancelled() && (needs.analyze_and_test.result == 'success' || needs.analyze_and_test.result == 'skipped') && inputs.build_android }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Free Disk Space (Ubuntu)
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/share/boost
+          sudo rm -rf /opt/ghc
+          sudo rm -rf "/usr/local/share/chromium-driver"
+          sudo rm -rf "/usr/local/lib/node_modules"
+          df -h
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Cache Gradle
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Setup NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r28b
+
+      - name: Setup signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        if: github.event_name != 'pull_request' && env.KEYSTORE_BASE64 != ''
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+          echo "KEYSTORE_FILE=$PWD/release.jks" >> $GITHUB_ENV
+          echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> $GITHUB_ENV
+          echo "KEY_ALIAS=$KEY_ALIAS" >> $GITHUB_ENV
+          echo "KEY_PASSWORD=$KEY_PASSWORD" >> $GITHUB_ENV
+
+      - run: flutter pub get
+
+      - name: Build Android APK (Universal & Per-ABI Splits)
+        run: |
+          MODE="${{ inputs.build_mode }}"
+          # 1. Build Universal FAT APK (runs on all architectures)
+          flutter build apk --$MODE --no-pub
+          find build/app/outputs/flutter-apk -name "app-$MODE.apk" -exec cp {} build/app/outputs/flutter-apk/CapStudio-Android-Universal.apk \;
+          [ ! -f build/app/outputs/flutter-apk/CapStudio-Android-Universal.apk ] && find build/app/outputs/flutter-apk -name "*.apk" | head -1 | xargs -I{} cp {} build/app/outputs/flutter-apk/CapStudio-Android-Universal.apk
+
+          # 2. Build Per-ABI Architecture-specific APKs
+          flutter build apk --$MODE --split-per-abi --no-pub
+          [ -f build/app/outputs/flutter-apk/app-arm64-v8a-$MODE.apk ] && cp build/app/outputs/flutter-apk/app-arm64-v8a-$MODE.apk build/app/outputs/flutter-apk/CapStudio-Android-arm64-v8a.apk
+          [ -f build/app/outputs/flutter-apk/app-armeabi-v7a-$MODE.apk ] && cp build/app/outputs/flutter-apk/app-armeabi-v7a-$MODE.apk build/app/outputs/flutter-apk/CapStudio-Android-armeabi-v7a.apk
+          [ -f build/app/outputs/flutter-apk/app-x86_64-$MODE.apk ] && cp build/app/outputs/flutter-apk/app-x86_64-$MODE.apk build/app/outputs/flutter-apk/CapStudio-Android-x86_64.apk
+
+          # 3. Generate SHA256 checksums for all APKs
+          cd build/app/outputs/flutter-apk
+          for f in CapStudio-Android-*.apk; do
+            [ -f "$f" ] && sha256sum "$f" > "$f.sha256"
+          done
+          cd - >/dev/null
+
+      - name: Build Android App Bundle (AAB)
+        run: |
+          MODE="${{ inputs.build_mode }}"
+          flutter build appbundle --$MODE --no-pub
+          find build/app/outputs/bundle -name "app-$MODE.aab" -exec cp {} build/app/outputs/bundle/CapStudio-Android.aab \;
+          if [ ! -f build/app/outputs/bundle/CapStudio-Android.aab ]; then
+            find build/app/outputs/bundle -name "*.aab" | head -1 | xargs -I{} cp {} build/app/outputs/bundle/CapStudio-Android.aab
+          fi
+          if [ -f build/app/outputs/bundle/CapStudio-Android.aab ]; then
+            cd build/app/outputs/bundle && sha256sum CapStudio-Android.aab > CapStudio-Android.aab.sha256 && cd - >/dev/null
+          fi
+
+      - name: Upload Android Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-release
+          path: |
+            build/app/outputs/flutter-apk/CapStudio-Android-*.apk
+            build/app/outputs/flutter-apk/CapStudio-Android-*.apk.sha256
+            build/app/outputs/bundle/**/CapStudio-Android.aab
+            build/app/outputs/bundle/CapStudio-Android.aab
+            build/app/outputs/bundle/CapStudio-Android.aab.sha256
+
+  # =========================================================================
+  # 4. MACOS APP
+  # =========================================================================
+  build_macos:
+    name: Build macOS
+    needs: [analyze_and_test]
+    if: ${{ always() && !cancelled() && (needs.analyze_and_test.result == 'success' || needs.analyze_and_test.result == 'skipped') && inputs.build_macos }}
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - run: flutter config --no-enable-swift-package-manager
+      - run: flutter pub get
+
+      - name: Exclude mobile-only FFmpegKit from macOS Desktop
+        run: |
+          echo "COPYFILE_DISABLE=1" >> $GITHUB_ENV
+          echo "COPY_EXTENDED_ATTRIBUTES_DISABLE=1" >> $GITHUB_ENV
+          export COPYFILE_DISABLE=1
+          export COPY_EXTENDED_ATTRIBUTES_DISABLE=1
+
+          for p in $(find ~/.pub-cache -path "*/ffmpeg_kit_flutter_new-*/pubspec.yaml" 2>/dev/null); do
+            python3 -c '
+          import sys, re
+          p = sys.argv[1]
+          s = open(p).read()
+          s = re.sub(r"(?ms)^      macos:.*?(?=^dependencies:)", "\n", s)
+          open(p, "w").write(s)
+          print("Excluded desktop platforms from", p)
+          ' "$p"
+          done
+          rm -f .flutter-plugins-dependencies
+          flutter pub get
+          find -L ~/.pub-cache macos -name '._*' -delete 2>/dev/null || true
+          xattr -crs ~/.pub-cache macos 2>/dev/null || true
+
+      - name: Build macOS
+        run: flutter build macos --${{ inputs.build_mode }} --no-pub
+
+      - name: Bundle FFmpeg into macOS app
+        run: |
+          set -e
+          MODE="${{ inputs.build_mode }}"
+          CONFIG_DIR=$( [ "$MODE" = "debug" ] && echo "Debug" || echo "Release" )
+          RES_DIR="$GITHUB_WORKSPACE/build/macos/Build/Products/$CONFIG_DIR/CapStudio.app/Contents/Resources"
+          mkdir -p "$RES_DIR/bin" /tmp/ffmpeg_dl
+
+          echo "Downloading official static FFmpeg & FFprobe for macOS (arm64 & x64) from GitHub CDN..."
+          BASE_URL="https://github.com/shaka-project/static-ffmpeg-binaries/releases/latest/download"
+          curl -fsSL --connect-timeout 15 --max-time 60 --retry 3 -o /tmp/ffmpeg_dl/ffmpeg-arm64 "$BASE_URL/ffmpeg-osx-arm64"
+          curl -fsSL --connect-timeout 15 --max-time 60 --retry 3 -o /tmp/ffmpeg_dl/ffmpeg-x64 "$BASE_URL/ffmpeg-osx-x64"
+          curl -fsSL --connect-timeout 15 --max-time 60 --retry 3 -o /tmp/ffmpeg_dl/ffprobe-arm64 "$BASE_URL/ffprobe-osx-arm64"
+          curl -fsSL --connect-timeout 15 --max-time 60 --retry 3 -o /tmp/ffmpeg_dl/ffprobe-x64 "$BASE_URL/ffprobe-osx-x64"
+
+          if [ ! -s /tmp/ffmpeg_dl/ffmpeg-arm64 ] || [ ! -s /tmp/ffmpeg_dl/ffmpeg-x64 ]; then
+            echo "Falling back to ffbinaries..."
+            curl -fsSL --connect-timeout 15 --max-time 60 -o /tmp/ffmpeg_dl/ffmpeg.zip \
+              "https://github.com/ffbinaries/ffbinaries-prebuilt/releases/download/v6.1/ffmpeg-6.1-macos-64.zip"
+            curl -fsSL --connect-timeout 15 --max-time 60 -o /tmp/ffmpeg_dl/ffprobe.zip \
+              "https://github.com/ffbinaries/ffbinaries-prebuilt/releases/download/v6.1/ffprobe-6.1-macos-64.zip"
+            unzip -q -o /tmp/ffmpeg_dl/ffmpeg.zip -d "$RES_DIR/bin"
+            unzip -q -o /tmp/ffmpeg_dl/ffprobe.zip -d "$RES_DIR/bin"
+          else
+            echo "Creating true Universal (Apple Silicon M1-M4 & Intel x86_64) binaries with lipo..."
+            lipo -create /tmp/ffmpeg_dl/ffmpeg-arm64 /tmp/ffmpeg_dl/ffmpeg-x64 -output "$RES_DIR/bin/ffmpeg"
+            lipo -create /tmp/ffmpeg_dl/ffprobe-arm64 /tmp/ffmpeg_dl/ffprobe-x64 -output "$RES_DIR/bin/ffprobe"
+          fi
+
+          chmod +x "$RES_DIR/bin/ffmpeg" "$RES_DIR/bin/ffprobe"
+          echo "Universal FFmpeg architectures:"
+          lipo -info "$RES_DIR/bin/ffmpeg" 2>/dev/null || file "$RES_DIR/bin/ffmpeg"
+          echo "Bundled ffmpeg and ffprobe into CapStudio.app/Contents/Resources/bin/"
+
+      - name: Ad-hoc CodeSign app bundle
+        run: |
+          MODE="${{ inputs.build_mode }}"
+          CONFIG_DIR=$( [ "$MODE" = "debug" ] && echo "Debug" || echo "Release" )
+          APP="build/macos/Build/Products/$CONFIG_DIR/CapStudio.app"
+          ENTITLEMENTS=$( [ "$MODE" = "debug" ] && echo "macos/Runner/DebugProfile.entitlements" || echo "macos/Runner/Release.entitlements" )
+          if [ -d "$APP" ]; then
+            echo "Cleaning extended attributes and metadata..."
+            dot_clean -m "$APP" 2>/dev/null || true
+            find -L "$APP" -name "._*" -delete 2>/dev/null || true
+            xattr -crs "$APP" 2>/dev/null || true
+
+            echo "Signing all embedded frameworks, dylibs, and libraries inside-out..."
+            find "$APP/Contents/Frameworks" -type f \( -name "*.dylib" -o -name "*.so" \) 2>/dev/null | while read -r f; do
+              codesign --force --timestamp=none --sign - "$f"
+            done
+            find "$APP/Contents/Frameworks" -type d -name "*.framework" 2>/dev/null | while read -r f; do
+              codesign --force --deep --timestamp=none --sign - "$f"
+            done
+
+            if [ -d "$APP/Contents/Resources/bin" ]; then
+              echo "Signing standalone tools in Resources/bin..."
+              find "$APP/Contents/Resources/bin" -type f 2>/dev/null | while read -r f; do
+                codesign --force --timestamp=none --sign - "$f"
+              done
+            fi
+
+            echo "Signing main executable with entitlements ($ENTITLEMENTS)..."
+            codesign --force --timestamp=none --entitlements "$ENTITLEMENTS" --sign - "$APP/Contents/MacOS/CapStudio"
+
+            echo "Signing outer app bundle with entitlements ($ENTITLEMENTS)..."
+            codesign --force --timestamp=none --entitlements "$ENTITLEMENTS" --sign - "$APP"
+
+            echo "Verifying embedded Mach-O entitlements on main executable:"
+            codesign -d --entitlements :- "$APP/Contents/MacOS/CapStudio" || true
+
+            echo "Verifying full signature integrity..."
+            codesign --verify --deep --strict --verbose=2 "$APP"
+          fi
+
+      - name: Package macOS DMG
+        run: |
+          MODE="${{ inputs.build_mode }}"
+          CONFIG_DIR=$( [ "$MODE" = "debug" ] && echo "Debug" || echo "Release" )
+          APP="build/macos/Build/Products/$CONFIG_DIR/CapStudio.app"
+          STAGING="build/macos/dmg_staging"
+          rm -rf "$STAGING"
+          mkdir -p "$STAGING"
+          echo "Copying CapStudio.app preserving symlinks, Mach-O headers, and signatures with ditto..."
+          ditto "$APP" "$STAGING/CapStudio.app"
+          ln -s /Applications "$STAGING/Applications"
+          printf "============================================================\n" > "$STAGING/HOW_TO_OPEN_ON_MAC.txt"
+          printf "CapStudio for macOS - How to Open\n" >> "$STAGING/HOW_TO_OPEN_ON_MAC.txt"
+          printf "============================================================\n" >> "$STAGING/HOW_TO_OPEN_ON_MAC.txt"
+          printf "CapStudio is a 100%% offline, free and open-source application.\n" >> "$STAGING/HOW_TO_OPEN_ON_MAC.txt"
+          printf "Because it is distributed on GitHub without a paid commercial\n" >> "$STAGING/HOW_TO_OPEN_ON_MAC.txt"
+          printf "Apple Developer ID, macOS Gatekeeper may show a security notice\n" >> "$STAGING/HOW_TO_OPEN_ON_MAC.txt"
+          printf "on first launch.\n\n" >> "$STAGING/HOW_TO_OPEN_ON_MAC.txt"
+          printf "To open CapStudio:\n" >> "$STAGING/HOW_TO_OPEN_ON_MAC.txt"
+          printf "1. Drag CapStudio to your Applications folder.\n" >> "$STAGING/HOW_TO_OPEN_ON_MAC.txt"
+          printf "2. In Applications, Right-Click (or Control-Click) CapStudio\n" >> "$STAGING/HOW_TO_OPEN_ON_MAC.txt"
+          printf "   and choose 'Open', then click 'Open'.\n\n" >> "$STAGING/HOW_TO_OPEN_ON_MAC.txt"
+          printf "Alternatively, open Terminal and run:\n" >> "$STAGING/HOW_TO_OPEN_ON_MAC.txt"
+          printf "   xattr -cr /Applications/CapStudio.app\n" >> "$STAGING/HOW_TO_OPEN_ON_MAC.txt"
+          printf "============================================================\n" >> "$STAGING/HOW_TO_OPEN_ON_MAC.txt"
+          hdiutil create -volname "CapStudio" -format UDZO -srcfolder "$STAGING" "build/macos/Build/Products/$CONFIG_DIR/CapStudio-macOS-Universal.dmg"
+          shasum -a 256 "build/macos/Build/Products/$CONFIG_DIR/CapStudio-macOS-Universal.dmg" > "build/macos/Build/Products/$CONFIG_DIR/CapStudio-macOS-Universal.dmg.sha256"
+
+      - name: Upload macOS Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-release
+          path: |
+            build/macos/Build/Products/*/CapStudio-macOS-Universal.dmg
+            build/macos/Build/Products/*/CapStudio-macOS-Universal.dmg.sha256
+
+  # =========================================================================
+  # 5. IOS RUNNER
+  # =========================================================================
+  build_ios:
+    name: Build iOS
+    needs: [analyze_and_test]
+    if: ${{ always() && !cancelled() && (needs.analyze_and_test.result == 'success' || needs.analyze_and_test.result == 'skipped') && inputs.build_ios }}
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Build whisper.xcframework
+        run: |
+          chmod +x third_party/scripts/build/build_whisper_ios.sh
+          ./third_party/scripts/build/build_whisper_ios.sh
+
+      - run: flutter config --no-enable-swift-package-manager
+      - run: flutter pub get
+
+      - name: Install CocoaPods
+        run: cd ios && pod install && cd ..
+
+      - name: Build iOS (no-codesign)
+        run: flutter build ios --${{ inputs.build_mode }} --no-codesign --no-pub
+
+      - name: Package iOS Runner (IPA & tar)
+        run: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -r CapStudio-iOS.ipa Payload
+          tar -czf CapStudio-iOS-arm64.tar.gz -C build/ios/iphoneos Runner.app
+          rm -rf Payload
+          shasum -a 256 CapStudio-iOS.ipa > CapStudio-iOS.ipa.sha256
+          shasum -a 256 CapStudio-iOS-arm64.tar.gz > CapStudio-iOS-arm64.tar.gz.sha256
+
+      - name: Upload iOS Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-release
+          path: |
+            CapStudio-iOS.ipa
+            CapStudio-iOS.ipa.sha256
+            CapStudio-iOS-arm64.tar.gz
+            CapStudio-iOS-arm64.tar.gz.sha256
+
+  # =========================================================================
+  # 6. WEB APPLICATION
+  # =========================================================================
+  build_web:
+    name: Build Web
+    needs: [analyze_and_test]
+    if: ${{ always() && !cancelled() && (needs.analyze_and_test.result == 'success' || needs.analyze_and_test.result == 'skipped') && inputs.build_web }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - run: flutter pub get
+
+      - name: Build Web
+        run: flutter build web --${{ inputs.build_mode }} --no-pub --no-wasm-dry-run
+
+      - name: Compress Web Distribution
+        run: |
+          rm -rf build/web/assets/assets/models/
+          cd build/web && zip -r ../../CapStudio-Web.zip . && cd ../..
+          sha256sum CapStudio-Web.zip > CapStudio-Web.zip.sha256
+
+      - name: Upload Web Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-release
+          path: |
+            CapStudio-Web.zip
+            CapStudio-Web.zip.sha256
+
+  # =========================================================================
+  # 7. CLEAN SOURCE CODE ARCHIVE
+  # =========================================================================
+  pack_source_code:
+    name: Pack Source Code
+    if: ${{ inputs.pack_source_code }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Archive Clean Source Code
+        run: |
+          mkdir -p dist
+          SRC_ZIP="dist/CapStudio-Source-Code.zip"
+          git archive --format=zip --output="$SRC_ZIP" HEAD
+          sha256sum "$SRC_ZIP" > "$SRC_ZIP.sha256"
+          ls -lh dist/
+
+      - name: Upload Source Archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: source-artifact
+          path: |
+            dist/CapStudio-Source-Code.zip
+            dist/CapStudio-Source-Code.zip.sha256
+
+  # =========================================================================
+  # 8. WHISPER CLI BINARIES (WINDOWS, MACOS, LINUX)
+  # =========================================================================
+  whisper_windows:
+    name: Build Whisper CLI (Windows x64 & ARM64)
+    if: ${{ inputs.build_whispers }}
+    runs-on: windows-latest
+    steps:
+      - name: Checkout whisper.cpp
+        uses: actions/checkout@v7
+        with:
+          repository: 'ggml-org/whisper.cpp'
+          ref: ${{ inputs.whisper_tag }}
+          path: 'whisper_src'
+          submodules: recursive
+
+      - name: Build Windows AVX2 (Modern CPUs)
+        shell: pwsh
+        run: |
+          cmake -S whisper_src -B build_avx `
+            -DCMAKE_POLICY_DEFAULT_CMP0194=NEW `
+            -DGGML_CCACHE=OFF `
+            -DCMAKE_CXX_FLAGS="/EHsc /wd4068 /wd4530" `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DGGML_AVX2=ON `
+            -DGGML_AVX=ON `
+            -DGGML_FMA=ON `
+            -DGGML_F16C=ON `
+            -DBUILD_SHARED_LIBS=OFF `
+            -DWHISPER_BUILD_TESTS=OFF `
+            -DWHISPER_BUILD_EXAMPLES=ON
+          cmake --build build_avx --config Release --target whisper-cli || cmake --build build_avx --config Release --target main
+
+          New-Item -ItemType Directory -Path dist/win_avx -Force | Out-Null
+          $exe = Get-ChildItem -Path build_avx -Filter "whisper-cli.exe" -Recurse | Select-Object -First 1
+          if (-not $exe) {
+            $exe = Get-ChildItem -Path build_avx -Filter "main.exe" -Recurse | Select-Object -First 1
+          }
+          Copy-Item $exe.FullName dist/win_avx/whisper-cli.exe
+          Copy-Item whisper_src/LICENSE dist/win_avx/whisper_LICENSE.txt
+
+          Compress-Archive -Path dist/win_avx/* -DestinationPath dist/whisper-cli-win-x64-avx.zip -Force
+          $hash = (Get-FileHash -Path dist/whisper-cli-win-x64-avx.zip -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path dist/whisper-cli-win-x64-avx.zip.sha256 -Value "$hash  whisper-cli-win-x64-avx.zip"
+
+      - name: Build Windows Generic / No-AVX (Older CPUs)
+        shell: pwsh
+        run: |
+          cmake -S whisper_src -B build_noavx `
+            -DCMAKE_POLICY_DEFAULT_CMP0194=NEW `
+            -DGGML_CCACHE=OFF `
+            -DCMAKE_CXX_FLAGS="/EHsc /wd4068 /wd4530" `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DGGML_NATIVE=OFF `
+            -DGGML_AVX2=OFF `
+            -DGGML_AVX=OFF `
+            -DGGML_FMA=OFF `
+            -DGGML_F16C=OFF `
+            -DBUILD_SHARED_LIBS=OFF `
+            -DWHISPER_BUILD_TESTS=OFF `
+            -DWHISPER_BUILD_EXAMPLES=ON
+          cmake --build build_noavx --config Release --target whisper-cli || cmake --build build_noavx --config Release --target main
+
+          New-Item -ItemType Directory -Path dist/win_noavx -Force | Out-Null
+          $exe = Get-ChildItem -Path build_noavx -Filter "whisper-cli.exe" -Recurse | Select-Object -First 1
+          if (-not $exe) {
+            $exe = Get-ChildItem -Path build_noavx -Filter "main.exe" -Recurse | Select-Object -First 1
+          }
+          Copy-Item $exe.FullName dist/win_noavx/whisper-cli.exe
+          Copy-Item whisper_src/LICENSE dist/win_noavx/whisper_LICENSE.txt
+
+          Compress-Archive -Path dist/win_noavx/* -DestinationPath dist/whisper-cli-win-x64-noavx.zip -Force
+          $hash = (Get-FileHash -Path dist/whisper-cli-win-x64-noavx.zip -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path dist/whisper-cli-win-x64-noavx.zip.sha256 -Value "$hash  whisper-cli-win-x64-noavx.zip"
+
+      - name: Build Windows ARM64 (Snapdragon / Surface)
+        shell: pwsh
+        run: |
+          cmake -S whisper_src -B build_win_arm64 `
+            -A ARM64 `
+            -DCMAKE_POLICY_DEFAULT_CMP0194=NEW `
+            -DGGML_CCACHE=OFF `
+            -DCMAKE_CXX_FLAGS="/EHsc /wd4068 /wd4530" `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DGGML_NATIVE=ON `
+            -DBUILD_SHARED_LIBS=OFF `
+            -DWHISPER_BUILD_TESTS=OFF `
+            -DWHISPER_BUILD_EXAMPLES=ON
+          cmake --build build_win_arm64 --config Release --target whisper-cli || cmake --build build_win_arm64 --config Release --target main
+
+          New-Item -ItemType Directory -Path dist/win_arm64 -Force | Out-Null
+          $exe = Get-ChildItem -Path build_win_arm64 -Filter "whisper-cli.exe" -Recurse | Select-Object -First 1
+          if (-not $exe) {
+            $exe = Get-ChildItem -Path build_win_arm64 -Filter "main.exe" -Recurse | Select-Object -First 1
+          }
+          if ($exe) {
+            Copy-Item $exe.FullName dist/win_arm64/whisper-cli.exe
+          }
+          Copy-Item whisper_src/LICENSE dist/win_arm64/whisper_LICENSE.txt
+
+          Compress-Archive -Path dist/win_arm64/* -DestinationPath dist/whisper-cli-win-arm64.zip -Force
+          $hash = (Get-FileHash -Path dist/whisper-cli-win-arm64.zip -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path dist/whisper-cli-win-arm64.zip.sha256 -Value "$hash  whisper-cli-win-arm64.zip"
+
+      - name: Upload Windows Whisper Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: whisper-windows-artifacts
+          path: |
+            dist/*.zip
+            dist/*.sha256
+
+  whisper_macos:
+    name: Build Whisper CLI (macOS Universal M1-M4 & Intel)
+    if: ${{ inputs.build_whispers }}
+    runs-on: macos-14
+    steps:
+      - name: Checkout whisper.cpp
+        uses: actions/checkout@v7
+        with:
+          repository: 'ggml-org/whisper.cpp'
+          ref: ${{ inputs.whisper_tag }}
+          path: 'whisper_src'
+          submodules: recursive
+
+      - name: Build macOS Binary (Native Universal via lipo)
+        run: |
+          # --- Slice 1: Apple Silicon arm64 (native ARM NEON + Metal GPU) ---
+          cmake -S whisper_src -B build_mac_arm64 \
+            -DGGML_CCACHE=OFF \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64" \
+            -DCMAKE_C_FLAGS="-w" \
+            -DCMAKE_CXX_FLAGS="-w" \
+            -DGGML_METAL=ON \
+            -DGGML_METAL_EMBED_LIBRARY=ON \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DWHISPER_BUILD_TESTS=OFF \
+            -DWHISPER_BUILD_EXAMPLES=ON \
+            --no-warn-unused-cli 2>&1 | grep -v "^CMake Warning (deprecated)"
+          cmake --build build_mac_arm64 --config Release --target whisper-cli || cmake --build build_mac_arm64 --config Release --target main
+
+          # --- Slice 2: Intel x86_64 (native AVX2 + Metal GPU) ---
+          cmake -S whisper_src -B build_mac_x86_64 \
+            -DGGML_CCACHE=OFF \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="x86_64" \
+            -DCMAKE_C_FLAGS="-w" \
+            -DCMAKE_CXX_FLAGS="-w" \
+            -DGGML_METAL=ON \
+            -DGGML_METAL_EMBED_LIBRARY=ON \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DWHISPER_BUILD_TESTS=OFF \
+            -DWHISPER_BUILD_EXAMPLES=ON \
+            --no-warn-unused-cli 2>&1 | grep -v "^CMake Warning (deprecated)"
+          cmake --build build_mac_x86_64 --config Release --target whisper-cli || cmake --build build_mac_x86_64 --config Release --target main
+
+          # --- Merge slices into true Universal binary ---
+          mkdir -p dist/mac
+          ARM64_BIN=$(find build_mac_arm64 \( -name "whisper-cli" -o -name "main" \) -type f | head -n 1)
+          X86_BIN=$(find build_mac_x86_64 \( -name "whisper-cli" -o -name "main" \) -type f | head -n 1)
+          lipo -create "$ARM64_BIN" "$X86_BIN" -output dist/mac/whisper-cli
+          chmod +x dist/mac/whisper-cli
+          echo "Universal binary architectures:"
+          lipo -info dist/mac/whisper-cli
+          cp whisper_src/LICENSE dist/mac/whisper_LICENSE.txt
+
+          cd dist/mac
+          zip -r ../whisper-cli-mac-universal.zip *
+          cd ../..
+          shasum -a 256 dist/whisper-cli-mac-universal.zip > dist/whisper-cli-mac-universal.zip.sha256
+
+      - name: Upload macOS Whisper Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: whisper-macos-artifacts
+          path: |
+            dist/*.zip
+            dist/*.sha256
+
+  whisper_linux:
+    name: Build Whisper CLI (Linux x64 & ARM64)
+    if: ${{ inputs.build_whispers }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout whisper.cpp
+        uses: actions/checkout@v7
+        with:
+          repository: 'ggml-org/whisper.cpp'
+          ref: ${{ inputs.whisper_tag }}
+          path: 'whisper_src'
+          submodules: recursive
+
+      - name: Install Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential libsdl2-dev gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
+
+      - name: Build Linux x64 Binary
+        run: |
+          cmake -S whisper_src -B build_linux_x64 \
+            -DGGML_CCACHE=OFF \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DWHISPER_BUILD_TESTS=OFF \
+            -DWHISPER_BUILD_EXAMPLES=ON
+          cmake --build build_linux_x64 --config Release --target whisper-cli || cmake --build build_linux_x64 --config Release --target main
+
+          mkdir -p dist/linux_x64
+          CLI_BIN=$(find build_linux_x64 \( -name "whisper-cli" -o -name "main" \) -type f | head -n 1)
+          cp "$CLI_BIN" dist/linux_x64/whisper-cli
+          chmod +x dist/linux_x64/whisper-cli
+          cp whisper_src/LICENSE dist/linux_x64/whisper_LICENSE.txt
+
+          cd dist/linux_x64
+          zip -r ../whisper-cli-linux-x64.zip *
+          cd ../..
+          sha256sum dist/whisper-cli-linux-x64.zip > dist/whisper-cli-linux-x64.zip.sha256
+
+      - name: Build Linux ARM64 (aarch64) Binary
+        run: |
+          export SOURCE_DATE_EPOCH=1234567890
+          cmake -S whisper_src -B build_linux_arm64 \
+            -DGGML_CCACHE=OFF \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=aarch64-linux-gnu-gcc \
+            -DCMAKE_CXX_COMPILER=aarch64-linux-gnu-g++ \
+            -DCMAKE_SYSTEM_NAME=Linux \
+            -DCMAKE_SYSTEM_PROCESSOR=aarch64 \
+            -DGGML_NATIVE=OFF \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DWHISPER_BUILD_TESTS=OFF \
+            -DWHISPER_BUILD_EXAMPLES=ON
+          cmake --build build_linux_arm64 --config Release --target whisper-cli || cmake --build build_linux_arm64 --config Release --target main
+
+          mkdir -p dist/linux_arm64
+          CLI_BIN=$(find build_linux_arm64 \( -name "whisper-cli" -o -name "main" \) -type f | head -n 1)
+          cp "$CLI_BIN" dist/linux_arm64/whisper-cli
+          chmod +x dist/linux_arm64/whisper-cli
+          cp whisper_src/LICENSE dist/linux_arm64/whisper_LICENSE.txt
+
+          cd dist/linux_arm64
+          zip -r ../whisper-cli-linux-arm64.zip *
+          cd ../..
+          sha256sum dist/whisper-cli-linux-arm64.zip > dist/whisper-cli-linux-arm64.zip.sha256
+
+      - name: Upload Linux Whisper Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: whisper-linux-artifacts
+          path: |
+            dist/*.zip
+            dist/*.sha256
+
+  # =========================================================================
+  # 9. FFMPEG BINARIES PACKAGING (WINDOWS, MACOS, LINUX)
+  # =========================================================================
+  pack_ffmpeg:
+    name: Package FFmpeg Binaries (All Platforms & Architectures)
+    if: ${{ inputs.pack_ffmpeg }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Install Archive Utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl unzip p7zip-full xz-utils
+
+      - name: Package Windows FFmpeg (GyanD Essentials)
+        run: |
+          FFMPEG_VER="${{ inputs.ffmpeg_tag }}"
+          mkdir -p ffmpeg_win/dist ffmpeg_win/extracted dist
+          echo "Downloading official GyanD Windows FFmpeg essentials ${FFMPEG_VER}..."
+          curl -fsSL --retry 5 --retry-connrefused -o ffmpeg_win/ffmpeg.zip "https://github.com/GyanD/codexffmpeg/releases/download/${FFMPEG_VER}/ffmpeg-${FFMPEG_VER}-essentials_build.zip"
+          unzip -q ffmpeg_win/ffmpeg.zip -d ffmpeg_win/extracted
+          find ffmpeg_win/extracted -name "ffmpeg.exe" -exec cp {} ffmpeg_win/dist/ \;
+          find ffmpeg_win/extracted -name "ffprobe.exe" -exec cp {} ffmpeg_win/dist/ \;
+          find ffmpeg_win/extracted -name "*.dll" -exec cp {} ffmpeg_win/dist/ \;
+          find ffmpeg_win/extracted -name "LICENSE.txt" -exec cp {} ffmpeg_win/dist/ffmpeg_LICENSE.txt \;
+          if [ ! -f ffmpeg_win/dist/ffmpeg_LICENSE.txt ]; then
+            echo "FFmpeg is licensed under the LGPL/GPL. Official build by GyanD: https://www.gyan.dev/ffmpeg/" > ffmpeg_win/dist/ffmpeg_LICENSE.txt
+          fi
+          cd ffmpeg_win/dist
+          zip -r ../../dist/ffmpeg-windows.zip ./*
+          cd ../..
+          sha256sum dist/ffmpeg-windows.zip > dist/ffmpeg-windows.zip.sha256
+
+      - name: Package Windows ARM64 FFmpeg (BtbN GPL)
+        run: |
+          mkdir -p ffmpeg_win_arm64/dist ffmpeg_win_arm64/extracted dist
+          echo "Packaging Windows ARM64 FFmpeg from official BtbN build..."
+          curl -fsSL --retry 5 --retry-connrefused -o ffmpeg_win_arm64/ffmpeg.zip "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-winarm64-gpl.zip"
+          unzip -q ffmpeg_win_arm64/ffmpeg.zip -d ffmpeg_win_arm64/extracted
+          find ffmpeg_win_arm64/extracted -name "ffmpeg.exe" -exec cp {} ffmpeg_win_arm64/dist/ \;
+          find ffmpeg_win_arm64/extracted -name "ffprobe.exe" -exec cp {} ffmpeg_win_arm64/dist/ \;
+          find ffmpeg_win_arm64/extracted -name "*.dll" -exec cp {} ffmpeg_win_arm64/dist/ \;
+          find ffmpeg_win_arm64/extracted -name "LICENSE*" -o -name "GPL*" -exec cp {} ffmpeg_win_arm64/dist/ffmpeg_LICENSE.txt \;
+          if [ ! -f ffmpeg_win_arm64/dist/ffmpeg_LICENSE.txt ]; then
+            echo "FFmpeg static build (GPL): https://github.com/BtbN/FFmpeg-Builds" > ffmpeg_win_arm64/dist/ffmpeg_LICENSE.txt
+          fi
+          cd ffmpeg_win_arm64/dist
+          zip -r ../../dist/ffmpeg-windows-arm64.zip ./*
+          cd ../..
+          sha256sum dist/ffmpeg-windows-arm64.zip > dist/ffmpeg-windows-arm64.zip.sha256
+
+      - name: Package macOS FFmpeg (Static Prebuilt arm64 & x64)
+        run: |
+          mkdir -p ffmpeg_mac_arm64/dist ffmpeg_mac_x64/dist dist /tmp/ffmpeg_mac_dl
+          echo "Downloading macOS FFmpeg & FFprobe from official GitHub CDN..."
+          BASE_URL="https://github.com/shaka-project/static-ffmpeg-binaries/releases/latest/download"
+          curl -fsSL --connect-timeout 15 --max-time 60 --retry 3 -o /tmp/ffmpeg_mac_dl/ffmpeg-osx-arm64 "$BASE_URL/ffmpeg-osx-arm64"
+          curl -fsSL --connect-timeout 15 --max-time 60 --retry 3 -o /tmp/ffmpeg_mac_dl/ffprobe-osx-arm64 "$BASE_URL/ffprobe-osx-arm64"
+          curl -fsSL --connect-timeout 15 --max-time 60 --retry 3 -o /tmp/ffmpeg_mac_dl/ffmpeg-osx-x64 "$BASE_URL/ffmpeg-osx-x64"
+          curl -fsSL --connect-timeout 15 --max-time 60 --retry 3 -o /tmp/ffmpeg_mac_dl/ffprobe-osx-x64 "$BASE_URL/ffprobe-osx-x64"
+
+          # Fallback to ffbinaries if needed
+          if [ ! -s /tmp/ffmpeg_mac_dl/ffmpeg-osx-x64 ]; then
+            echo "Falling back to ffbinaries..."
+            curl -fsSL --connect-timeout 15 --max-time 60 -o /tmp/ffmpeg_mac_dl/ffmpeg-x64.zip \
+              "https://github.com/ffbinaries/ffbinaries-prebuilt/releases/download/v6.1/ffmpeg-6.1-macos-64.zip"
+            curl -fsSL --connect-timeout 15 --max-time 60 -o /tmp/ffmpeg_mac_dl/ffprobe-x64.zip \
+              "https://github.com/ffbinaries/ffbinaries-prebuilt/releases/download/v6.1/ffprobe-6.1-macos-64.zip"
+            unzip -q -o /tmp/ffmpeg_mac_dl/ffmpeg-x64.zip -d ffmpeg_mac_x64/dist
+            unzip -q -o /tmp/ffmpeg_mac_dl/ffprobe-x64.zip -d ffmpeg_mac_x64/dist
+          else
+            cp /tmp/ffmpeg_mac_dl/ffmpeg-osx-x64 ffmpeg_mac_x64/dist/ffmpeg
+            cp /tmp/ffmpeg_mac_dl/ffprobe-osx-x64 ffmpeg_mac_x64/dist/ffprobe
+          fi
+
+          if [ -s /tmp/ffmpeg_mac_dl/ffmpeg-osx-arm64 ]; then
+            cp /tmp/ffmpeg_mac_dl/ffmpeg-osx-arm64 ffmpeg_mac_arm64/dist/ffmpeg
+            cp /tmp/ffmpeg_mac_dl/ffprobe-osx-arm64 ffmpeg_mac_arm64/dist/ffprobe
+          fi
+
+          LICENSE_NOTICE="FFmpeg is licensed under the LGPL 2.1+ / GPL 3.0+. See: https://ffmpeg.org/legal.html"
+          echo "$LICENSE_NOTICE" > ffmpeg_mac_x64/dist/ffmpeg_LICENSE.txt
+          echo "$LICENSE_NOTICE" > ffmpeg_mac_arm64/dist/ffmpeg_LICENSE.txt
+          chmod +x ffmpeg_mac_x64/dist/* ffmpeg_mac_arm64/dist/* 2>/dev/null || true
+
+          # 1. Package macOS Apple Silicon (arm64)
+          if [ -f ffmpeg_mac_arm64/dist/ffmpeg ]; then
+            cd ffmpeg_mac_arm64/dist
+            zip -r ../../dist/ffmpeg-macos-arm64.zip ./*
+            cd ../..
+            sha256sum dist/ffmpeg-macos-arm64.zip > dist/ffmpeg-macos-arm64.zip.sha256
+            cp dist/ffmpeg-macos-arm64.zip dist/ffmpeg-macos-universal.zip
+            cp dist/ffmpeg-macos-arm64.zip.sha256 dist/ffmpeg-macos-universal.zip.sha256
+          fi
+
+          # 2. Package macOS Intel (x64) and standard alias
+          cd ffmpeg_mac_x64/dist
+          zip -r ../../dist/ffmpeg-macos.zip ./*
+          cd ../..
+          sha256sum dist/ffmpeg-macos.zip > dist/ffmpeg-macos.zip.sha256
+
+      - name: Package Linux FFmpeg (Official Prebuilt Static amd64 & arm64)
+        run: |
+          mkdir -p ffmpeg_linux_amd64/dist ffmpeg_linux_amd64/extracted dist
+          echo "Packaging Linux amd64 static FFmpeg from official BtbN build..."
+          curl -fsSL --retry 5 --retry-connrefused -o ffmpeg_linux_amd64/ffmpeg.tar.xz "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz"
+          tar -xf ffmpeg_linux_amd64/ffmpeg.tar.xz -C ffmpeg_linux_amd64/extracted
+          find ffmpeg_linux_amd64/extracted -name "ffmpeg" -type f -exec cp {} ffmpeg_linux_amd64/dist/ \;
+          find ffmpeg_linux_amd64/extracted -name "ffprobe" -type f -exec cp {} ffmpeg_linux_amd64/dist/ \;
+          find ffmpeg_linux_amd64/extracted -name "LICENSE*" -o -name "GPL*" -exec cp {} ffmpeg_linux_amd64/dist/ffmpeg_LICENSE.txt \;
+          if [ ! -f ffmpeg_linux_amd64/dist/ffmpeg_LICENSE.txt ]; then
+            echo "FFmpeg static build (GPL): https://github.com/BtbN/FFmpeg-Builds" > ffmpeg_linux_amd64/dist/ffmpeg_LICENSE.txt
+          fi
+          chmod +x ffmpeg_linux_amd64/dist/*
+          cd ffmpeg_linux_amd64/dist
+          zip -r ../../dist/ffmpeg-linux.zip ./*
+          cd ../..
+          sha256sum dist/ffmpeg-linux.zip > dist/ffmpeg-linux.zip.sha256
+
+          mkdir -p ffmpeg_linux_arm64/dist ffmpeg_linux_arm64/extracted
+          echo "Packaging Linux arm64 static FFmpeg from official BtbN build..."
+          curl -fsSL --retry 5 --retry-connrefused -o ffmpeg_linux_arm64/ffmpeg.tar.xz "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linuxarm64-gpl.tar.xz"
+          tar -xf ffmpeg_linux_arm64/ffmpeg.tar.xz -C ffmpeg_linux_arm64/extracted
+          find ffmpeg_linux_arm64/extracted -name "ffmpeg" -type f -exec cp {} ffmpeg_linux_arm64/dist/ \;
+          find ffmpeg_linux_arm64/extracted -name "ffprobe" -type f -exec cp {} ffmpeg_linux_arm64/dist/ \;
+          find ffmpeg_linux_arm64/extracted -name "LICENSE*" -o -name "GPL*" -exec cp {} ffmpeg_linux_arm64/dist/ffmpeg_LICENSE.txt \;
+          if [ ! -f ffmpeg_linux_arm64/dist/ffmpeg_LICENSE.txt ]; then
+            echo "FFmpeg static build (GPL): https://github.com/BtbN/FFmpeg-Builds" > ffmpeg_linux_arm64/dist/ffmpeg_LICENSE.txt
+          fi
+          chmod +x ffmpeg_linux_arm64/dist/*
+          cd ffmpeg_linux_arm64/dist
+          zip -r ../../dist/ffmpeg-linux-arm64.zip ./*
+          cd ../..
+          sha256sum dist/ffmpeg-linux-arm64.zip > dist/ffmpeg-linux-arm64.zip.sha256
+
+      - name: Upload FFmpeg Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ffmpeg-artifacts
+          path: |
+            dist/*.zip
+            dist/*.sha256
+
+  # =========================================================================
+  # 10. PUBLISH CAPSTUDIO APP RELEASE
+  # =========================================================================
+  release:
+    name: Create GitHub Release (CapStudio)
+    needs: [build_windows, build_linux, build_android, build_macos, build_ios, build_web, pack_source_code, whisper_windows, whisper_macos, whisper_linux, pack_ffmpeg]
+    if: ${{ always() && !cancelled() && inputs.create_release }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download all generated artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: all_artifacts
+
+      - name: Organize Release Assets
+        run: |
+          mkdir -p release_assets staging
+
+          # -- 1. Flatten all build artifacts into staging --------------------
+          find all_artifacts/ -type f \( \
+            -name "*.zip" -o -name "*.apk" -o -name "*.aab" \
+            -o -name "*.dmg" -o -name "*.deb" -o -name "*.tar.gz" \
+            -o -name "*.AppImage" -o -name "*.msix" -o -name "*.exe" \
+            -o -name "*.cer" -o -name "*.bat" -o -name "*.ipa" \
+          \) -exec cp {} staging/ \;
+
+          # -- 2. Bundle Windows MSIX + Certificate + install script into one zip --
+          # One download for Windows MSIX users  -  cert and helper are inside.
+          if ls staging/CapStudio-Windows-*.msix 1>/dev/null 2>&1; then
+            mkdir -p msix_bundle
+            cp staging/CapStudio-Windows-*.msix        msix_bundle/ 2>/dev/null || true
+            cp staging/CapStudio-MSIX-Certificate.cer  msix_bundle/ 2>/dev/null || true
+            cp staging/Install-MSIX-Certificate.bat    msix_bundle/ 2>/dev/null || true
+            {
+              echo "CapStudio - Windows MSIX Bundle"
+              echo "================================"
+              echo "STEP 1: Run Install-MSIX-Certificate.bat as Administrator."
+              echo "        This installs the self-signed cert into your Local Machine"
+              echo "        Trusted Root store (required once per machine)."
+              echo ""
+              echo "STEP 2: Double-click CapStudio-Windows-x64.msix to install."
+              echo ""
+              echo "PowerShell alternative (run as Administrator):"
+              echo "  Import-Certificate -FilePath .\CapStudio-MSIX-Certificate.cer \`"
+              echo "    -CertStoreLocation Cert:\LocalMachine\Root"
+            } > msix_bundle/README.txt
+            (cd msix_bundle && zip -r ../release_assets/CapStudio-Windows-x64-MSIX-Bundle.zip .)
+          fi
+
+          # -- 3. Copy CapStudio app assets  -  skip whisper/ffmpeg/msix-raw --------------------
+          for f in staging/*; do
+            base=$(basename "$f")
+            [[ "$base" == whisper-cli-*                  ]] && continue
+            [[ "$base" == ffmpeg-*                        ]] && continue
+            [[ "$base" == ffprobe-*                       ]] && continue
+            [[ "$base" == CapStudio-Windows-*.msix        ]] && continue
+            [[ "$base" == CapStudio-MSIX-Certificate.cer  ]] && continue
+            [[ "$base" == Install-MSIX-Certificate.bat    ]] && continue
+            [[ "$base" == *.sha256                        ]] && continue
+            cp "$f" release_assets/
+          done
+
+          # -- 4. Single clean SHA256SUMS.txt (no individual .sha256 sidecar spam) --
+          cd release_assets
+          sha256sum $(find . -maxdepth 1 -type f ! -name "SHA256SUMS.txt" | sort) > SHA256SUMS.txt
+          echo "=== CapStudio Release Assets ==="
+          ls -lh
+
+      - name: Publish CapStudio Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ inputs.tag_name }}
+          name: ${{ inputs.release_title }}
+          draft: false
+          prerelease: false
+          make_latest: true
+          generate_release_notes: false
+          body: |
+            ## CapStudio Downloads
+
+            ### 🖥️ Windows
+            - **Setup Installer (Recommended):** `CapStudio-Windows-x64-Setup.exe`
+            - **MSIX Bundle (with Certificate & Helper):** `CapStudio-Windows-x64-MSIX-Bundle.zip`
+            - **Portable Archive:** `CapStudio-Windows-x64.zip`
+
+            ### 🐧 Linux
+            - **Debian / Ubuntu Package:** `CapStudio-Linux-amd64.deb`
+            - **Universal AppImage:** `CapStudio-Linux-x86_64.AppImage`
+            - **Tarball Archive:** `CapStudio-Linux-x64.tar.gz`
+
+            ### 🤖 Android
+            - **Universal APK:** `CapStudio-Android-Universal.apk`
+            - **ARM64 APK (Modern Devices):** `CapStudio-Android-arm64-v8a.apk`
+            - **ARMv7 APK (Older Devices):** `CapStudio-Android-armeabi-v7a.apk`
+            - **x86_64 APK (Emulators / Tablets):** `CapStudio-Android-x86_64.apk`
+            - **Google Play App Bundle:** `CapStudio-Android.aab`
+
+            ### 🍏 macOS
+            - **Universal DMG (Apple Silicon & Intel):** `CapStudio-macOS-Universal.dmg`
+
+            ### 📱 iOS
+            - **Sideload IPA (AltStore / Sideloadly):** `CapStudio-iOS.ipa`
+            - **App Archive:** `CapStudio-iOS-arm64.tar.gz`
+
+            ### 🌐 Web
+            - **Offline Web Application:** `CapStudio-Web.zip`
+
+            ### 📦 Source Code
+            - **Clean Source Archive:** `CapStudio-Source-Code.zip`
+
+            ---
+            *Verify all package checksums against `SHA256SUMS.txt`.*
+          files: release_assets/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # =========================================================================
+  # 11. PUBLISH WHISPER + FFMPEG BINARIES RELEASE (separate tag)
+  # =========================================================================
+  release_whisper_ffmpeg:
+    name: Publish Whisper & FFmpeg Binaries Release
+    needs: [whisper_windows, whisper_macos, whisper_linux, pack_ffmpeg]
+    if: ${{ always() && !cancelled() && inputs.create_release && (inputs.build_whispers || inputs.pack_ffmpeg) }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download Whisper & FFmpeg artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: all_artifacts
+
+      - name: Organize Whisper & FFmpeg Assets
+        run: |
+          mkdir -p wf_assets
+
+          find all_artifacts/ -type f \( \
+            -name "whisper-cli-*.zip" \
+            -o -name "ffmpeg-*.zip"   \
+            -o -name "ffprobe-*.zip"  \
+          \) -exec cp {} wf_assets/ \;
+
+          cd wf_assets
+          sha256sum $(find . -maxdepth 1 -type f ! -name "SHA256SUMS.txt" | sort) > SHA256SUMS.txt
+          echo "=== Whisper & FFmpeg Release Assets ==="
+          ls -lh
+
+      - name: Publish Whisper & FFmpeg Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ inputs.whisper_ffmpeg_tag }}
+          name: "${{ inputs.whisper_ffmpeg_title }} (${{ inputs.whisper_tag }} / FFmpeg ${{ inputs.ffmpeg_tag }})"
+          draft: false
+          prerelease: false
+          make_latest: false
+          generate_release_notes: false
+          body: |
+            ## Whisper CLI & FFmpeg Pre-compiled Binaries
+
+            Static binaries bundled by CapStudio CI. **You do not need to
+            download these manually**  -  CapStudio downloads the correct binary
+            for your platform on first run.
+
+            | File | Platform | Arch |
+            |------|----------|------|
+            | `whisper-cli-win-x64.zip`       | Windows | x86_64 AVX2  |
+            | `whisper-cli-win-noavx.zip`      | Windows | x86_64 No-AVX |
+            | `whisper-cli-win-arm64.zip`      | Windows | ARM64        |
+            | `whisper-cli-mac-universal.zip`  | macOS   | Universal (M1-M4 + Intel) |
+            | `whisper-cli-linux-x64.zip`      | Linux   | x86_64       |
+            | `whisper-cli-linux-arm64.zip`    | Linux   | ARM64        |
+            | `ffmpeg-win-x64.zip`             | Windows | x86_64       |
+            | `ffmpeg-win-arm64.zip`           | Windows | ARM64        |
+            | `ffmpeg-mac-arm64.zip`           | macOS   | Apple Silicon |
+            | `ffmpeg-mac-x64.zip`             | macOS   | Intel        |
+            | `ffmpeg-linux-x64.zip`           | Linux   | x86_64       |
+            | `ffmpeg-linux-arm64.zip`         | Linux   | ARM64        |
+
+            **whisper.cpp** `${{ inputs.whisper_tag }}` | **FFmpeg** `${{ inputs.ffmpeg_tag }}`
+          files: wf_assets/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

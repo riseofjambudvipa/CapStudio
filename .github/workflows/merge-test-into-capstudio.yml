@@ -1,0 +1,78 @@
+
+name: Full Merge Test into CapStudio with Git LFS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  merge:
+    name: Full Repository Merge and LFS Migration
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout CapStudio
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          lfs: true
+          token: ${{ secrets.CAPSTUDIO_PAT }}
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Install Git LFS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git-lfs
+          git lfs install --local
+          git lfs version
+
+      - name: Fetch Test Repository
+        run: |
+          git remote add test-repo https://github.com/riseofjambudvipa/test.git
+          git fetch test-repo main
+
+      - name: Migrate Large Files to Git LFS
+        run: |
+          git lfs migrate info \
+            --include-ref=refs/remotes/test-repo/main
+
+          git lfs migrate import \
+            --above=50MB \
+            --include-ref=refs/remotes/test-repo/main
+
+          git lfs ls-files
+
+      - name: Merge Complete Repository
+        run: |
+          git merge --no-commit --allow-unrelated-histories -s ours test-repo/main
+          git read-tree --reset -u test-repo/main
+          git checkout HEAD -- .github/workflows/clean-history.yml .github/workflows/merge-test-into-capstudio.yml
+          git commit --no-edit
+
+      - name: Verify Repository
+        run: |
+          git status
+          git log --oneline --graph --all -20
+          git lfs ls-files
+
+      - name: Upload Git LFS Objects
+        run: |
+          git lfs push origin --all
+
+      - name: Push Complete Merge
+        run: |
+          git push origin HEAD:main
+
+      - name: Verify Final Commit
+        run: |
+          git fetch origin main
+          git log -1 origin/main
+          echo "Full merge completed successfully."

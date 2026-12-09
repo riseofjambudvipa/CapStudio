@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 CapStudio Contributors -->
+<!-- License: GPL-3.0-only. Metadata License: CC0-1.0. -->
+<component type="desktop-application">
+  <id>com.capstudio.app</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>CapStudio</name>
+  <summary>100% Offline AI Caption Studio &amp; Video Subtitle Editor</summary>
+  <description>
+    <p>
+      CapStudio is a professional, 100% on-device, offline-first open-source AI video
+      caption editor and shorts clipping studio. Built with Flutter, native C++ whisper.cpp
+      neural inference, and static FFmpeg, it empowers content creators to generate
+      frame-accurate animated subtitles with zero cloud subscriptions, zero telemetry,
+      and zero audio or video data leaving your machine.
+    </p>
+    <p>Key Capabilities:</p>
+    <ul>
+      <li>On-Device Speech-to-Text: Embedded whisper.cpp neural inference with word-level timestamps.</li>
+      <li>Vector Subtitle Engine: Advanced SubStation Alpha (.ass) karaoke animations (pop, bounce, typewriter).</li>
+      <li>Viral Shorts Clipper: AI-assisted heuristic silence detection and high-engagement clip trimmer.</li>
+      <li>Offline Font &amp; Emoji Library: 52 bundled offline fonts and 5 animated and static emoji packs.</li>
+      <li>Multi-Speaker Diarization: Label speakers with custom color tags and avatars.</li>
+      <li>Hardware Accelerated Export: Fast NVENC, VAAPI, VideoToolbox, and QSV video encoding.</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">capstudio.desktop</launchable>
+  <url type="homepage">https://github.com/riseofjambudvipa/CapStudio</url>
+  <url type="bugtracker">https://github.com/riseofjambudvipa/CapStudio/issues</url>
+  <url type="vcs-browser">https://github.com/riseofjambudvipa/CapStudio</url>
+  <developer>
+    <name>CapStudio Contributors</name>
+  </developer>
+  <screenshots>
+    <screenshot type="default">
+      <caption>CapStudio 100% Offline AI Caption Studio</caption>
+      <image>https://raw.githubusercontent.com/riseofjambudvipa/CapStudio/master/assets/logo/capstudio_logo.png</image>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+    <category>AudioVideoEditing</category>
+  </categories>
+  <keywords>
+    <keyword>caption</keyword>
+    <keyword>subtitle</keyword>
+    <keyword>whisper</keyword>
+    <keyword>speech-to-text</keyword>
+    <keyword>video</keyword>
+    <keyword>editor</keyword>
+    <keyword>karaoke</keyword>
+    <keyword>ai</keyword>
+    <keyword>offline</keyword>
+  </keywords>
+  <mimetypes>
+    <mimetype>application/x-capstudio</mimetype>
+    <mimetype>application/x-cappreset</mimetype>
+    <mimetype>video/mp4</mimetype>
+    <mimetype>video/quicktime</mimetype>
+    <mimetype>video/x-matroska</mimetype>
+    <mimetype>video/webm</mimetype>
+  </mimetypes>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="1.1.0" date="2026-10-15">
+      <description>
+        <p>CapStudio 1.1.0 release:</p>
+        <ul>
+          <li>Hardware-accelerated video export with FFmpeg 7.1.</li>
+          <li>Full 6-platform deployment (Windows, Linux, macOS, Android, iOS, and Web WASM).</li>
+          <li>Refined typography registry with 52 bundled offline fonts.</li>
+          <li>Enhanced silence detection and viral hook scoring.</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>
