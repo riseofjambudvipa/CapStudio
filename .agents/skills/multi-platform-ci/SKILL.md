@@ -42,7 +42,7 @@ The primary build pipeline is triggered via `workflow_dispatch` with granular co
   - `CapStudio-Linux-x86_64.AppImage`: Standalone AppImage with official AppStream 0.16 specification (`linux/com.capstudio.app.metainfo.xml`).
 - **Dependencies**: Bundled static amd64 FFmpeg and FFprobe (from official BtbN builds) and fontconfig integration.
 
-### 3. macOS Desktop (`macos-14` Apple Silicon runner)
+### 3. macOS Desktop (`macos-15` Apple Silicon runner)
 - **Deliverables**:
   - `CapStudio-macOS-Universal.dmg`: Universal Fat DMG supporting Apple Silicon (M1-M4) and Intel (x86_64) with custom volume naming (`-volname "CapStudio"`), `/Applications` symlink, and Gatekeeper onboarding guide.
 - **Code Signing, Document Types & Entitlements**:
@@ -61,11 +61,11 @@ The primary build pipeline is triggered via `workflow_dispatch` with granular co
   - `CapStudio-Android-x86_64.apk`: Chromebooks and Android Studio emulators.
   - `CapStudio-Android.aab`: Optimized Google Play Store App Bundle.
 - **Toolchain & System Integration**:
-  - Android NDK `28.2.13676358` (`r28b`), `splits.abi` enabled, `org.gradle.vfs.watch=false`.
+  - Android NDK `28.2.13676358` (`r28c`), `splits.abi` enabled, `org.gradle.vfs.watch=false`.
   - Android 12+ (API 31+) SplashScreen API integration via `values-v31/styles.xml` to prevent launch flash.
   - Intent filters for direct opening of `.capstudio` project bundles, `.cappreset` files, and `capstudio://` deep links.
 
-### 5. iOS Mobile (`macos-14`)
+### 5. iOS Mobile (`macos-15`)
 - **Deliverables**:
   - `CapStudio-iOS.ipa`: Packaged iOS application archive.
   - `CapStudio-iOS-arm64.tar.gz`: Un-codesigned `Runner.app` archive for ad-hoc re-signing or AltStore/TrollStore.

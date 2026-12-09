@@ -100,6 +100,9 @@ on:
 permissions:
   contents: write
 
+env:
+  NO_COLOR: "1"
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -502,7 +505,20 @@ jobs:
       - name: Setup NDK
         uses: nttld/setup-ndk@v1
         with:
-          ndk-version: r28b
+          ndk-version: r28c
+          link-to-sdk: true
+
+      - name: Verify Android NDK & Accept SDK Licenses
+        run: |
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          [ ! -x "$SDKMANAGER" ] && SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+            if [ ! -d "${ANDROID_HOME}/ndk/28.2.13676358" ]; then
+              yes | "$SDKMANAGER" --install "ndk;28.2.13676358"
+            fi
+          fi
+          ls -la "${ANDROID_HOME}/ndk/28.2.13676358"
 
       - name: Setup signing
         env:
@@ -571,7 +587,7 @@ jobs:
     name: Build macOS
     needs: [analyze_and_test]
     if: ${{ always() && !cancelled() && (needs.analyze_and_test.result == 'success' || needs.analyze_and_test.result == 'skipped') && inputs.build_macos }}
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -734,7 +750,7 @@ jobs:
     name: Build iOS
     needs: [analyze_and_test]
     if: ${{ always() && !cancelled() && (needs.analyze_and_test.result == 'success' || needs.analyze_and_test.result == 'skipped') && inputs.build_ios }}
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -973,7 +989,7 @@ jobs:
   whisper_macos:
     name: Build Whisper CLI (macOS Universal M1-M4 & Intel)
     if: ${{ inputs.build_whispers }}
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout whisper.cpp
         uses: actions/checkout@v7
