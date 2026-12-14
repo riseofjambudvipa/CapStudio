@@ -1,0 +1,158 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! Local secret, OS home path, email, and project-title redactor enforcing ADR-004 privacy.
+
+use serde::{Deserialize, Serialize};
+
+/// Output of a local redaction pass with an exact count of scrubbed sensitive tokens.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RedactionAudit {
+    pub redacted_text: String,
+    pub redaction_count: usize,
+}
+
+/// Deterministic privacy redactor scrubbing API keys, Bearer tokens, OS user paths, emails,
+/// and user-supplied project titles before any diagnostic bundle is previewed or exported.
+#[derive(Debug, Default, Clone)]
+pub struct DiagnosticRedactor {
+    extra_sensitive_phrases: Vec<String>,
+}
+
+impl DiagnosticRedactor {
+    /// Creates a default `DiagnosticRedactor`.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Registers an additional user-specific phrase (such as an active project title)
+    /// that must always be scrubbed from exported logs.
+    #[must_use]
+    pub fn with_sensitive_phrase(mut self, phrase: impl Into<String>) -> Self {
+        let p = phrase.into();
+        if !p.trim().is_empty() {
+            self.extra_sensitive_phrases.push(p);
+        }
+        self
+    }
+
+    /// Runs full token- and phrase-level redaction over `input`.
+    #[must_use]
+    pub fn redact(&self, input: &str) -> RedactionAudit {
+        let mut working = input.to_owned();
+        let mut redaction_count = 0_usize;
+
+        for phrase in &self.extra_sensitive_phrases {
+            let matches = working.matches(phrase.as_str()).count();
+            if matches > 0 {
+                working = working.replace(phrase.as_str(), "[REDACTED_PROJECT]");
+                redaction_count += matches;
+            }
+        }
+
+        let mut out = String::with_capacity(working.len());
+        let mut token_start: Option<usize> = None;
+        let mut prev_was_bearer = false;
+
+        for (idx, ch) in working.char_indices() {
+            if ch.is_whitespace() {
+                if let Some(start) = token_start.take() {
+                    let token = &working[start..idx];
+                    let (replaced, is_bearer) =
+                        push_redacted_token(&mut out, token, prev_was_bearer);
+                    if replaced {
+                        redaction_count += 1;
+                    }
+                    prev_was_bearer = is_bearer;
+                }
+                out.push(ch);
+            } else if token_start.is_none() {
+                token_start = Some(idx);
+            }
+        }
+        if let Some(start) = token_start {
+            let token = &working[start..];
+            let (replaced, _) = push_redacted_token(&mut out, token, prev_was_bearer);
+            if replaced {
+                redaction_count += 1;
+            }
+        }
+
+        RedactionAudit {
+            redacted_text: out,
+            redaction_count,
+        }
+    }
+}
+
+fn push_redacted_token(out: &mut String, token: &str, prev_was_bearer: bool) -> (bool, bool) {
+    if prev_was_bearer {
+        out.push_str("[REDACTED]");
+        return (true, false);
+    }
+
+    if token.eq_ignore_ascii_case("bearer") {
+        out.push_str(token);
+        return (false, true);
+    }
+
+    if let Some((prefix, value)) = token.split_once('=')
+        && (is_sensitive_token(value) || is_email_token(value))
+    {
+        out.push_str(prefix);
+        out.push_str("=[REDACTED]");
+        return (true, false);
+    }
+
+    if is_email_token(token) {
+        out.push_str("[REDACTED_EMAIL]");
+        return (true, false);
+    }
+
+    if is_sensitive_token(token) {
+        out.push_str("[REDACTED]");
+        return (true, false);
+    }
+
+    out.push_str(token);
+    (false, false)
+}
+
+fn is_sensitive_token(token: &str) -> bool {
+    let trimmed = token.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | ')' | '('));
+    let lower = trimmed.to_ascii_lowercase();
+    trimmed.starts_with("sk-or-")
+        || trimmed.starts_with("sk-")
+        || trimmed.starts_with("ghp_")
+        || trimmed.starts_with("github_pat_")
+        || trimmed.starts_with("AIza")
+        || trimmed.starts_with("gsk_")
+        || trimmed.starts_with("xoxb-")
+        || trimmed.starts_with("xoxp-")
+        || trimmed.starts_with("/home/")
+        || trimmed.starts_with("/Users/")
+        || is_windows_user_path(&lower)
+}
+
+fn is_windows_user_path(lower: &str) -> bool {
+    let bytes = lower.as_bytes();
+    bytes.len() >= 9
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && (lower[2..].starts_with("\\users\\") || lower[2..].starts_with("/users/"))
+}
+
+fn is_email_token(token: &str) -> bool {
+    let trimmed = token.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | ')' | '(' | '<' | '>'));
+    if let Some((local, domain)) = trimmed.split_once('@') {
+        !local.is_empty()
+            && !domain.is_empty()
+            && domain.contains('.')
+            && !domain.starts_with('.')
+            && !domain.ends_with('.')
+            && !local.contains('@')
+            && !domain.contains('@')
+    } else {
+        false
+    }
+}
