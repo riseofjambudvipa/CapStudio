@@ -1,16 +1,15 @@
 [package]
 name = "capstudio-text"
-version = "0.1.0"
-edition = "2024"
-rust-version = "1.95"
-license = "Apache-2.0"
-authors = ["CapStudio Contributors"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
 description = "Cross-platform font catalog (fontique, Devanagari/RTL/COLR v1), kurbo arclength SVG stroke-draw trim_path, and offline CLDR + Ultra-HD Emoji Pack index for CapStudio."
 
-[workspace]
 
 [dependencies]
 fontique = { version = "0.13", default-features = false, features = ["std"] }
 kurbo = "0.13"
-serde = { version = "1", features = ["derive"] }
-thiserror = "2"
+serde.workspace = true
+thiserror.workspace = true

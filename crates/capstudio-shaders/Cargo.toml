@@ -1,15 +1,14 @@
 [package]
 name = "capstudio-shaders"
-version = "0.1.0"
-edition = "2024"
-rust-version = "1.95"
-license = "Apache-2.0"
-authors = ["CapStudio Contributors"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
 description = "WGSL shader registry, single-pass chroma key + despill + light-wrap, Oklab MKL color match, and 2.5D virtual relighting passes for CapStudio."
 
-[workspace]
 
 [dependencies]
 naga = { version = "31", features = ["wgsl-in"] }
-serde = { version = "1", features = ["derive"] }
-thiserror = "2"
+serde.workspace = true
+thiserror.workspace = true

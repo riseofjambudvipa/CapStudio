@@ -19,14 +19,14 @@
 ## Milestone 2 — Storage, Media, GPU & Diagnostics (In Progress)
 - [x] `crates/capstudio-storage` — Single SQLite WAL project database, schema migrations, atomic save/load.
 - [x] `crates/capstudio-graph` — Incremental evaluation graph (`petgraph`) & sandboxed `rhai` (`compact_str`) expressions.
-- [ ] `crates/capstudio-container` — Zero-GPL MP4/fMP4 (`shiguredo_mp4`) & crash-resilient chunked export resume.
-- [ ] `crates/capstudio-audio` — Zero-GPL Audio DSP (`ebur128`, J/L-cut cosine crossfade, beat/plosive snap, and **Captiono-style sound-synced caption SFX**: per-character/per-word humanized typewriter/mechanical-keystroke/pop/whoosh triggers with round-robin pitch/gain micro-variation and voice auto-ducking).
-- [ ] `crates/capstudio-render` — 1:1 GPU Preview = Export compositor (`wgpu` + `vello` + `MemoryHints::MemoryUsage`).
-- [ ] `crates/capstudio-shaders` — WGSL shader registry, chroma key + despill + light-wrap, Oklab color match, 2.5D relighting.
-- [ ] `crates/capstudio-text` — System fonts (`fontique`/`parley`, Devanagari/RTL/COLR v1), `kurbo` SVG stroke-draw, 153-language offline Unicode CLDR + custom Ultra-HD Emoji Pack index (`ADR-005`).
+- [x] `crates/capstudio-container` — Zero-GPL MP4/fMP4 (`shiguredo_mp4`) & crash-resilient chunked export resume.
+- [x] `crates/capstudio-audio` — Zero-GPL Audio DSP (`ebur128`, J/L-cut cosine crossfade, beat/plosive snap, and **Captiono-style sound-synced caption SFX**: per-character/per-word humanized typewriter/mechanical-keystroke/pop/whoosh triggers with round-robin pitch/gain micro-variation and voice auto-ducking).
+- [x] `crates/capstudio-render` — 1:1 GPU Preview = Export compositor (`wgpu` + `vello` + `MemoryHints::MemoryUsage`).
+- [x] `crates/capstudio-shaders` — WGSL shader registry, chroma key + despill + light-wrap, Oklab color match, 2.5D relighting.
+- [x] `crates/capstudio-text` — System fonts (`fontique`/`parley`, Devanagari/RTL/COLR v1), `kurbo` SVG stroke-draw, 153-language offline Unicode CLDR + custom Ultra-HD Emoji Pack index (`ADR-005`).
 - [ ] `crates/capstudio-ingest` — Pure-Rust Evidence Wall PDF (`hayro`), zero-Chromium link metadata, Oklab Brand-Kit + WCAG contrast.
 - [ ] `crates/capstudio-ai-offline` — Quantized ONNX runtime adapters (ASR/TTS/matting + multilingual semantic emoji fallback per `ADR-005`) & `strsim` voice-synced teleprompter tracker.
-- [ ] `crates/capstudio-mcp` — Hardened localhost MCP (`2026-07-28`), `json-patch` dry-run diff, `.vskill` Ed25519 verification.
+- [x] `crates/capstudio-mcp` — Hardened localhost MCP (`2026-07-28`), `json-patch` dry-run diff, `.vskill` Ed25519 verification.
 - [ ] `crates/capstudio-diagnostics` — Opt-in redacted anonymous bug report builder & pre-filled GitHub Issue URL exporter (`ADR-004`).
 
 ## Milestone 3 — VFX, Publishing & 6-Platform Flutter Features

@@ -6,6 +6,12 @@ members = [
     "crates/capstudio-ai-provider",
     "crates/capstudio-storage",
     "crates/capstudio-graph",
+    "crates/capstudio-container",
+    "crates/capstudio-audio",
+    "crates/capstudio-render",
+    "crates/capstudio-shaders",
+    "crates/capstudio-text",
+    "crates/capstudio-mcp",
     "crates/capstudio-cli",
 ]
 
