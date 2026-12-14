@@ -2,15 +2,18 @@
 """
 CapStudio — Mechanical Architecture & Quality Guard
 Module:      tools/capstudio-arch-guard.py
-Purpose:     Enforce CapStudio invariants across Rust, Dart, WGSL, and Docs:
+Purpose:     Enforce CapStudio engineering standards across Rust, Dart, WGSL,
+             and Docs:
              - Max 500 LOC per source file
              - Mandatory SPDX-License-Identifier: Apache-2.0 header
              - Zero forbidden version tags in branding
+             - Zero AI-meta/noob naming (wave_, batch_, lane_, team_, run_, w_1)
              - Zero stubs (todo!, unimplemented!, UnimplementedError)
-             - Strict crate layer isolation (zero forbidden cross-layer imports)
+             - Zero hollow tests (assert!(true), expect(true, isTrue))
+             - Strict crate layer isolation
              - Mandatory A-to-Z living documentation files present
 Platforms:   Windows, macOS, Linux (CI & Local)
-Invariants:  Exits non-zero on any architectural or license violation.
+Invariants:  Exits non-zero on any architectural, naming, or license violation.
 License:     SPDX-License-Identifier: Apache-2.0
 Copyright:   2026 CapStudio Contributors
 """
@@ -40,14 +43,16 @@ REQUIRED_DOCS = [
     "docs/adr/ADR-001-apache-2-and-zero-gpl-firewall.md",
     "docs/adr/ADR-002-software-api-first-command-bus-and-rational-timeline.md",
     "docs/adr/ADR-003-provider-agnostic-ai-openrouter-and-offline-onnx.md",
+    "docs/adr/ADR-004-opt-in-anonymous-github-diagnostics-and-real-qa.md",
 ]
 
 SOURCE_EXTS = {".rs", ".dart", ".wgsl"}
 IGNORE_DIRS = {"target", ".dart_tool", "build", ".git", "linux", "macos", "windows", "android", "ios", "web"}
 STUB_PATTERN = re.compile(r"\b(todo!|unimplemented!|UnimplementedError)\b")
 FORBIDDEN_BRAND_PATTERN = re.compile(r"\bCapStudio[\s_-]?v2\b", re.IGNORECASE)
+NOOB_FILENAME_PATTERN = re.compile(r"(^|[_-])(wave|batch|lane|team|schedule|w_\d+|run_\d+)([_.-]|$)", re.IGNORECASE)
+HOLLOW_TEST_PATTERN = re.compile(r"(assert!\(\s*true\s*\)|expect\(\s*true\s*,\s*isTrue\s*\))")
 
-# Crate layer isolation rules: crate -> forbidden crate imports
 FORBIDDEN_IMPORTS = {
     "capstudio-api": ["capstudio_timeline", "capstudio_ai_provider", "capstudio_cli", "rusqlite", "wgpu"],
     "capstudio-timeline": ["capstudio_cli", "capstudio_ai_provider", "wgpu"],
@@ -59,6 +64,9 @@ def check_file(path: pathlib.Path, errors: list[str]) -> None:
     rel = path.relative_to(ROOT).as_posix()
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
+
+    if NOOB_FILENAME_PATTERN.search(path.name):
+        errors.append(f"[NAMING] {rel} uses forbidden AI-meta filename (wave/batch/lane/team/schedule/w_)")
 
     if len(lines) > MAX_LOC:
         errors.append(f"[LOC>{MAX_LOC}] {rel} has {len(lines)} lines")
@@ -73,7 +81,9 @@ def check_file(path: pathlib.Path, errors: list[str]) -> None:
     if STUB_PATTERN.search(text):
         errors.append(f"[STUB] {rel} contains stub macro/error (todo!/unimplemented!/UnimplementedError)")
 
-    # Layer isolation check for Rust crates
+    if HOLLOW_TEST_PATTERN.search(text):
+        errors.append(f"[HOLLOW_TEST] {rel} contains a meaningless green-pass assertion")
+
     parts = path.relative_to(ROOT).parts
     if len(parts) >= 2 and parts[0] == "crates":
         crate_name = parts[1]
