@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! CapStudio hardened localhost MCP (`2026-07-28`) security middleware,
+//! RFC 6902 `json-patch` dry-run diff preview planner, and Ed25519 `.vskill` verifier.
+
+#![deny(clippy::all)]
+#![deny(missing_docs)]
+
+pub mod dry_run;
+pub mod error;
+pub mod security;
+pub mod vskill;
+
+pub use dry_run::{DryRunPreview, plan_dry_run_patch, plan_dry_run_patch_json};
+pub use error::{McpError, McpResult};
+pub use security::{
+    MCP_PROTOCOL_VERSION, MIN_BEARER_TOKEN_BYTES, McpHttpRequestMeta, McpSecurityPolicy,
+    validate_localhost_request,
+};
+pub use vskill::{SignedVSkillBundle, VSkillManifest, sign_vskill_bundle, verify_vskill_bundle};
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    fn test_policy() -> McpSecurityPolicy {
+        McpSecurityPolicy {
+            bearer_token: "capstudio_session_token_0123456789abcdef".to_string(),
+            allowed_ports: vec![43_120],
+            max_body_bytes: 64 * 1024,
+        }
+    }
+
+    #[test]
+    fn localhost_mcp_middleware_accepts_valid_post_and_blocks_attacks() {
+        let policy = test_policy();
+        let auth = format!("Bearer {}", policy.bearer_token);
+
+        let valid = McpHttpRequestMeta {
+            method: "POST",
+            host: Some("127.0.0.1:43120"),
+            origin: Some("http://localhost:43120"),
+            authorization: Some(&auth),
+            protocol_version: Some(MCP_PROTOCOL_VERSION),
+            content_type: Some("application/json; charset=utf-8"),
+            body_bytes: 256,
+        };
+        validate_localhost_request(&policy, &valid).expect("valid localhost request");
+
+        // Block GET requests
+        let mut get_req = valid.clone();
+        get_req.method = "GET";
+        assert!(matches!(
+            validate_localhost_request(&policy, &get_req),
+            Err(McpError::MethodNotAllowed(_))
+        ));
+
+        // Block outdated protocol version
+        let mut bad_proto = valid.clone();
+        bad_proto.protocol_version = Some("2025-03-26");
+        assert!(matches!(
+            validate_localhost_request(&policy, &bad_proto),
+            Err(McpError::InvalidProtocolVersion(_))
+        ));
+
+        // Block DNS rebinding Host
+        let mut rebind = valid.clone();
+        rebind.host = Some("attacker.example:43120");
+        assert!(matches!(
+            validate_localhost_request(&policy, &rebind),
+            Err(McpError::ForbiddenHost(_))
+        ));
+
+        // Block cross-origin browser request
+        let mut csrf = valid.clone();
+        csrf.origin = Some("https://evil.example");
+        assert!(matches!(
+            validate_localhost_request(&policy, &csrf),
+            Err(McpError::ForbiddenOrigin(_))
+        ));
+
+        // Block bad bearer token
+        let mut bad_auth = valid;
+        bad_auth.authorization = Some("Bearer wrong_token_000000000000000000000000");
+        assert!(matches!(
+            validate_localhost_request(&policy, &bad_auth),
+            Err(McpError::Unauthorized(_))
+        ));
+    }
+
+    #[test]
+    fn json_patch_dry_run_previews_changes_without_mutating_live_state() {
+        let live_state = json!({
+            "project": "capstudio_demo",
+            "fps": 30,
+            "tracks": [
+                { "id": "v1", "muted": false }
+            ]
+        });
+
+        let patch_json = r#"[
+            { "op": "test", "path": "/fps", "value": 30 },
+            { "op": "replace", "path": "/fps", "value": 60 },
+            { "op": "replace", "path": "/tracks/0/muted", "value": true }
+        ]"#;
+
+        let preview =
+            plan_dry_run_patch_json(&live_state, patch_json).expect("dry run should succeed");
+
+        assert!(preview.has_changes);
+        assert_eq!(live_state["fps"], 30);
+        assert_eq!(preview.after["fps"], 60);
+        assert_eq!(preview.after["tracks"][0]["muted"], true);
+        assert_eq!(
+            preview.touched_paths,
+            vec!["/fps".to_string(), "/tracks/0/muted".to_string()]
+        );
+
+        // Failing `test` precondition must fail closed.
+        let bad_patch = r#"[{ "op": "test", "path": "/fps", "value": 24 }]"#;
+        assert!(matches!(
+            plan_dry_run_patch_json(&live_state, bad_patch),
+            Err(McpError::DryRunPatchFailed(_))
+        ));
+    }
+
+    #[test]
+    fn vskill_ed25519_verification_accepts_signed_bundle_and_rejects_tampering() {
+        let seed = [0x42_u8; 32];
+        let manifest = VSkillManifest {
+            skill_id: "org.capstudio.kinetic_captions".to_string(),
+            version: "0.1.0".to_string(),
+            author: "CapStudio Maintainers".to_string(),
+            capabilities: vec!["timeline.read".to_string(), "captions.preview".to_string()],
+            min_capstudio_version: "0.1.0".to_string(),
+        };
+
+        let bundle = sign_vskill_bundle(manifest, b"{\"preset\":\"captiono_typewriter\"}".to_vec(), &seed)
+            .expect("sign vskill");
+
+        let trusted_keys = [bundle.public_key_hex.as_str()];
+        verify_vskill_bundle(&bundle, &trusted_keys).expect("verify trusted vskill");
+
+        // Reject untrusted signer
+        let untrusted_err = verify_vskill_bundle(&bundle, &[]);
+        assert!(matches!(
+            untrusted_err,
+            Err(McpError::InvalidSkillSignature(_))
+        ));
+
+        // Reject tampered payload
+        let mut tampered_payload = bundle.clone();
+        tampered_payload.payload[0] ^= 0x01;
+        assert!(matches!(
+            verify_vskill_bundle(&tampered_payload, &trusted_keys),
+            Err(McpError::InvalidSkillSignature(_))
+        ));
+
+        // Reject tampered manifest capabilities
+        let mut tampered_manifest = bundle.clone();
+        tampered_manifest
+            .manifest
+            .capabilities
+            .push("shell.exec".to_string());
+        assert!(matches!(
+            verify_vskill_bundle(&tampered_manifest, &trusted_keys),
+            Err(McpError::InvalidSkillSignature(_))
+        ));
+    }
+}
