@@ -81,6 +81,10 @@ run_flutter() {
   echo "==> Running Flutter analyze and tests in apps/capstudio_app"
   (
     cd "$REPO_ROOT/apps/capstudio_app"
+    if ! flutter pub get --offline >/dev/null 2>&1; then
+      echo "==> Hydrating Flutter pub cache in $PUB_CACHE"
+      flutter pub get
+    fi
     flutter analyze --fatal-infos --fatal-warnings
     flutter test --reporter expanded
   )
