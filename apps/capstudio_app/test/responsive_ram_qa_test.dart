@@ -4,6 +4,7 @@
 import 'package:capstudio_app/features/ai_studio/ai_studio_screen.dart';
 import 'package:capstudio_app/features/autopilot/autopilot_screen.dart';
 import 'package:capstudio_app/features/code_studio/code_studio_screen.dart';
+import 'package:capstudio_app/features/diagnostics/bug_report_dialog.dart';
 import 'package:capstudio_app/features/timeline/timeline_screen.dart';
 import 'package:capstudio_app/main.dart';
 import 'package:flutter/foundation.dart';
@@ -27,6 +28,8 @@ void main() {
         'AutopilotDashboardScreen': () =>
             const MaterialApp(home: AutopilotDashboardScreen()),
         'AiStudioScreen': () => const MaterialApp(home: AiStudioScreen()),
+        'BugReportPreviewDialog': () =>
+            const MaterialApp(home: BugReportPreviewDialog()),
       };
 
   group('Micro-Screen (120px) to 4K Zero-Overflow Matrix QA', () {
