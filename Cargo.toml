@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/capstudio-api",
+    "crates/capstudio-timeline",
+    "crates/capstudio-ai-provider",
+    "crates/capstudio-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+authors = ["CapStudio Contributors"]
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+capstudio-api = { path = "crates/capstudio-api" }
+capstudio-timeline = { path = "crates/capstudio-timeline" }
+capstudio-ai-provider = { path = "crates/capstudio-ai-provider" }

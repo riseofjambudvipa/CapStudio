@@ -1,0 +1,13 @@
+[package]
+name = "capstudio-timeline"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Exact rational timeline engine with atomic grouped Undo/Redo transactions for CapStudio."
+
+[dependencies]
+capstudio-api.workspace = true
+serde.workspace = true
+serde_json.workspace = true

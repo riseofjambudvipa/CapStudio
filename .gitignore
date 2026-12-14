@@ -1,0 +1,8 @@
+/target/
+**/*.rs.bk
+.DS_Store
+.capstudio-build.lock
+apps/capstudio_app/.dart_tool/
+apps/capstudio_app/build/
+apps/capstudio_app/.flutter-plugins
+apps/capstudio_app/.flutter-plugins-dependencies

@@ -1,0 +1,45 @@
+# CapStudio — Zero-GPL & Commercial License Firewall (cargo-deny)
+# SPDX-License-Identifier: Apache-2.0
+
+[graph]
+all-features = false
+
+[advisories]
+version = 2
+ignore = []
+
+[licenses]
+version = 2
+confidence-threshold = 0.8
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "CC0-1.0",
+    "Unlicense",
+    "MPL-2.0",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+deny = [
+    { name = "evalexpr", reason = "AGPL-3.0-only — use rhai with compact_str" },
+    { name = "vst3-sys", reason = "GPL-3.0 — use clack-host / vst3 / vst3-host (MIT)" },
+    { name = "zenquant", reason = "AGPL-3.0-or-later — use quantette (MIT OR Apache-2.0)" },
+    { name = "imagequant", reason = "GPL-3.0-or-later — use quantette or libimgquant (BSD-2-Clause)" },
+    { name = "ttf-parser", reason = "RUSTSEC-2026-0192 unmaintained — use skrifa" },
+    { name = "smartstring", reason = "RUSTSEC-2026-0249 — use compact_str (MIT)" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
