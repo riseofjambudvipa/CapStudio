@@ -1,0 +1,15 @@
+[package]
+name = "capstudio-render"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+authors = ["CapStudio Contributors"]
+description = "1:1 GPU Preview = Export render graph contract, wgpu MemoryHints::MemoryUsage VRAM budget planner, and deterministic CPU reference oracle for CapStudio."
+
+[workspace]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+wgpu-types = "31"
