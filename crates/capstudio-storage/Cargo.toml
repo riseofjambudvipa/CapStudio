@@ -1,0 +1,20 @@
+[package]
+name = "capstudio-storage"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+authors = ["CapStudio Contributors"]
+description = "Crash-safe single SQLite WAL project storage, schema migrations, and atomic recovery snapshots for CapStudio."
+
+# Temporary standalone boundary until wired into root workspace members.
+[workspace]
+
+[dependencies]
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"

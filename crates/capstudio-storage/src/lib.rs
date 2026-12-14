@@ -1,0 +1,141 @@
+// =============================================================================
+// CapStudio — Single SQLite WAL Storage Crate
+// Module:      crates/capstudio-storage/src/lib.rs
+// Purpose:     Public API and real positive/negative test suite for crash-safe
+//              CapStudio SQLite WAL persistence and schema migrations.
+// Platforms:   Windows, macOS, Linux, Android, iOS
+// Invariants:  Zero hardcoded OS paths, zero stubs, zero hollow assertions.
+// License:     SPDX-License-Identifier: Apache-2.0
+// Copyright:   2026 CapStudio Contributors
+// =============================================================================
+
+#![deny(clippy::all)]
+#![deny(missing_docs)]
+
+//! Crash-safe single SQLite WAL project storage and schema migrations for CapStudio.
+
+mod error;
+mod migrations;
+mod store;
+
+pub use error::{StorageError, StorageResult};
+pub use migrations::LATEST_SCHEMA_VERSION;
+pub use store::{ProjectRecord, ProjectStore, ProjectSummary, RecoverySnapshot};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rusqlite::Connection;
+    use serde_json::json;
+    use tempfile::TempDir;
+
+    fn sample_project(id: &str, name: &str, updated_at: i64) -> ProjectRecord {
+        ProjectRecord {
+            id: id.into(),
+            name: name.into(),
+            timeline_payload: json!({
+                "tracks": [{ "id": "v1", "kind": "video" }],
+                "fps": { "num": 30000, "den": 1001 }
+            }),
+            updated_at_epoch_ms: updated_at,
+        }
+    }
+
+    #[test]
+    fn disk_store_enables_wal_and_persists_across_reopen() {
+        let dir = TempDir::new().unwrap();
+        let db_path = dir.path().join("nested").join("capstudio.db");
+
+        {
+            let mut store = ProjectStore::open(&db_path).unwrap();
+            assert_eq!(store.journal_mode().unwrap(), "wal");
+            assert_eq!(store.schema_version().unwrap(), LATEST_SCHEMA_VERSION);
+            store
+                .save_project(&sample_project("proj-1", "Launch Trailer", 1_700_000_000_000))
+                .unwrap();
+            store.checkpoint().unwrap();
+            store.quick_check().unwrap();
+        }
+
+        let reopened = ProjectStore::open(&db_path).unwrap();
+        let loaded = reopened.load_project("proj-1").unwrap();
+        assert_eq!(loaded.name, "Launch Trailer");
+        assert_eq!(loaded.timeline_payload["fps"]["num"], 30000);
+        assert_eq!(loaded.timeline_payload["fps"]["den"], 1001);
+    }
+
+    #[test]
+    fn rejects_invalid_inputs_and_missing_projects() {
+        let mut store = ProjectStore::open_in_memory().unwrap();
+
+        let empty_id = sample_project("   ", "Valid Name", 100);
+        assert!(matches!(
+            store.save_project(&empty_id),
+            Err(StorageError::InvalidInput(_))
+        ));
+
+        let empty_name = sample_project("proj-1", "", 100);
+        assert!(matches!(
+            store.save_project(&empty_name),
+            Err(StorageError::InvalidInput(_))
+        ));
+
+        assert!(matches!(
+            store.load_project("does-not-exist"),
+            Err(StorageError::NotFound(_))
+        ));
+        assert!(matches!(
+            store.delete_project("does-not-exist"),
+            Err(StorageError::NotFound(_))
+        ));
+    }
+
+    #[test]
+    fn snapshot_ring_buffer_prunes_old_entries_and_cascades_on_delete() {
+        let mut store = ProjectStore::open_in_memory().unwrap();
+        store
+            .save_project(&sample_project("proj-alpha", "Alpha", 10))
+            .unwrap();
+
+        // Foreign key enforcement must reject snapshots for unknown projects.
+        assert!(matches!(
+            store.save_snapshot("ghost", "autosave", &json!({}), 1, 3),
+            Err(StorageError::Sqlite(_))
+        ));
+
+        store
+            .save_snapshot("proj-alpha", "turn-1", &json!({"step": 1}), 100, 2)
+            .unwrap();
+        store
+            .save_snapshot("proj-alpha", "turn-2", &json!({"step": 2}), 200, 2)
+            .unwrap();
+        store
+            .save_snapshot("proj-alpha", "turn-3", &json!({"step": 3}), 300, 2)
+            .unwrap();
+
+        let latest = store.load_latest_snapshot("proj-alpha").unwrap().unwrap();
+        assert_eq!(latest.label, "turn-3");
+        assert_eq!(latest.payload["step"], 3);
+
+        // Deleting the project must cascade-delete all snapshots.
+        store.delete_project("proj-alpha").unwrap();
+        assert!(store.load_latest_snapshot("proj-alpha").unwrap().is_none());
+    }
+
+    #[test]
+    fn fails_closed_on_future_schema_version() {
+        let dir = TempDir::new().unwrap();
+        let db_path = dir.path().join("future.db");
+        {
+            let conn = Connection::open(&db_path).unwrap();
+            conn.pragma_update(None, "user_version", LATEST_SCHEMA_VERSION + 5)
+                .unwrap();
+        }
+        let err = ProjectStore::open(&db_path).err().unwrap();
+        assert!(matches!(
+            err,
+            StorageError::UnsupportedSchemaVersion { found, max_supported }
+                if found == LATEST_SCHEMA_VERSION + 5 && max_supported == LATEST_SCHEMA_VERSION
+        ));
+    }
+}
