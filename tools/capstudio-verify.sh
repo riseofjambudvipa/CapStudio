@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Prevent $BASH_ENV (~/.bashrc) from silently running `cd /working_dir` inside
-# bash-based CLI wrappers like `flutter`.
+# Prevent $BASH_ENV (~/.bashrc) from silently changing cwd inside bash-based CLI wrappers.
 unset BASH_ENV
 
+TMP_ROOT="${TMPDIR:-/tmp}"
 export PATH="$HOME/.cargo/bin:/usr/local/cargo/bin:$HOME/flutter/bin:$PATH"
-export CARGO_TARGET_DIR="/tmp/cargo_target"
-export PUB_CACHE="/tmp/pub_cache"
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$TMP_ROOT/cargo_target}"
+export PUB_CACHE="${PUB_CACHE:-$TMP_ROOT/pub_cache}"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
@@ -46,12 +46,12 @@ while [[ $# -gt 0 ]]; do
 done
 
 echo "==> Storage check"
-df -h /home/spark /tmp
+df -h "$HOME" "$TMP_ROOT" 2>/dev/null || true
 
 if [[ -d "$CARGO_TARGET_DIR" ]]; then
   TARGET_KB=$(du -sk "$CARGO_TARGET_DIR" | awk '{print $1}')
   if (( TARGET_KB > 8388608 )); then
-    echo "==> Pruning /tmp/cargo_target (>8 GiB)"
+    echo "==> Pruning $CARGO_TARGET_DIR (>8 GiB)"
     rm -rf "$CARGO_TARGET_DIR"
   fi
 fi
