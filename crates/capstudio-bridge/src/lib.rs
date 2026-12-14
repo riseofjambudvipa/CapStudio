@@ -1,0 +1,292 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! Typed Flutter-Rust FFI bridge contracts, Android `SurfaceProducer` lifecycle management,
+//! and 6-platform OS adapter traits for CapStudio.
+
+pub mod error;
+pub mod ffi_contract;
+pub mod platform_adapter;
+pub mod surface_lifecycle;
+
+pub use error::{BridgeError, BridgeResult};
+pub use ffi_contract::{
+    BridgeCommand, BridgePayload, BridgeRequest, BridgeResponse, BridgeRouter,
+    FFI_PROTOCOL_VERSION, FfiWireCodec, MAX_FFI_PAYLOAD_BYTES,
+};
+pub use platform_adapter::{
+    GraphicsBackend, MemoryTier, OsPlatformAdapter, PlatformCapabilities, StaticPlatformAdapter,
+    TargetPlatform,
+};
+pub use surface_lifecycle::{
+    MAX_SURFACE_HEIGHT, MAX_SURFACE_WIDTH, SurfaceDescriptor, SurfacePixelFormat,
+    SurfaceProducerRegistry, SurfaceState, validate_surface_dimensions,
+};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ffi_codec_and_router_handle_handshake_seek_and_reject_invalid_inputs() {
+        let codec = FfiWireCodec::new(1024);
+        let adapter = StaticPlatformAdapter::compliant_default(TargetPlatform::Android, 4096);
+        let mut router = BridgeRouter::new(adapter);
+
+        let handshake_req = BridgeRequest {
+            request_id: 1,
+            protocol_version: FFI_PROTOCOL_VERSION,
+            command: BridgeCommand::Handshake {
+                viewport_width: 360,
+                viewport_height: 640,
+                device_pixel_ratio: 2.0,
+            },
+        };
+        let encoded = codec.encode_request(&handshake_req).expect("encode handshake");
+        let decoded = codec.decode_request(&encoded).expect("decode handshake");
+        let response = router.dispatch(decoded).expect("handshake succeeds");
+
+        match response.payload {
+            BridgePayload::HandshakeAck {
+                protocol_version,
+                capabilities,
+            } => {
+                assert_eq!(protocol_version, FFI_PROTOCOL_VERSION);
+                assert_eq!(capabilities.platform, TargetPlatform::Android);
+                assert_eq!(capabilities.memory_tier, MemoryTier::Budget);
+                assert_eq!(capabilities.flutter_image_cache_cap_mib, 50);
+                assert_eq!(capabilities.android_page_size_bytes, Some(16_384));
+            }
+            other => panic!("unexpected payload: {other:?}"),
+        }
+
+        let seek_resp = router
+            .dispatch(BridgeRequest {
+                request_id: 2,
+                protocol_version: FFI_PROTOCOL_VERSION,
+                command: BridgeCommand::SeekRational {
+                    numerator: 1001,
+                    denominator: 30_000,
+                },
+            })
+            .expect("valid rational seek");
+        assert_eq!(router.last_seek(), (1001, 30_000));
+        assert_eq!(
+            seek_resp.payload,
+            BridgePayload::SeekAck {
+                numerator: 1001,
+                denominator: 30_000,
+            }
+        );
+
+        // Negative cases: zero denominator, non-finite DPR, and oversized wire payload.
+        let bad_seek = router.dispatch(BridgeRequest {
+            request_id: 3,
+            protocol_version: FFI_PROTOCOL_VERSION,
+            command: BridgeCommand::SeekRational {
+                numerator: 10,
+                denominator: 0,
+            },
+        });
+        assert!(matches!(
+            bad_seek,
+            Err(BridgeError::InvalidFrameDenominator { denominator: 0 })
+        ));
+
+        let bad_dpr = router.dispatch(BridgeRequest {
+            request_id: 4,
+            protocol_version: FFI_PROTOCOL_VERSION,
+            command: BridgeCommand::Handshake {
+                viewport_width: 120,
+                viewport_height: 240,
+                device_pixel_ratio: f32::NAN,
+            },
+        });
+        assert!(matches!(bad_dpr, Err(BridgeError::InvalidDevicePixelRatio)));
+
+        let oversized = vec![b' '; 2048];
+        assert!(matches!(
+            codec.decode_request(&oversized),
+            Err(BridgeError::PayloadTooLarge {
+                actual_bytes: 2048,
+                max_bytes: 1024
+            })
+        ));
+    }
+
+    #[test]
+    fn android_surface_producer_blocks_writes_when_paused_and_bumps_generation_on_resume() {
+        let adapter = StaticPlatformAdapter::compliant_default(TargetPlatform::Android, 6144);
+        let mut router = BridgeRouter::new(adapter);
+
+        let created = router
+            .dispatch(BridgeRequest {
+                request_id: 10,
+                protocol_version: FFI_PROTOCOL_VERSION,
+                command: BridgeCommand::RegisterSurface {
+                    flutter_texture_id: 77,
+                    width: 1080,
+                    height: 1920,
+                    pixel_format: SurfacePixelFormat::Rgba8UnormSrgb,
+                },
+            })
+            .expect("register surface");
+        let surface_id = match created.payload {
+            BridgePayload::SurfaceState(desc) => {
+                assert_eq!(desc.state, SurfaceState::Active);
+                assert_eq!(desc.generation, 1);
+                desc.surface_id
+            }
+            other => panic!("unexpected payload: {other:?}"),
+        };
+
+        // Present frame while active.
+        let presented = router
+            .dispatch(BridgeRequest {
+                request_id: 11,
+                protocol_version: FFI_PROTOCOL_VERSION,
+                command: BridgeCommand::PresentSurfaceFrame { surface_id },
+            })
+            .expect("present while active");
+        assert!(matches!(
+            presented.payload,
+            BridgePayload::SurfaceState(SurfaceDescriptor {
+                frames_presented: 1,
+                ..
+            })
+        ));
+
+        // Android background event: onSurfaceCleanup transitions surface to PausedNeedsRecreate.
+        let paused = router
+            .dispatch(BridgeRequest {
+                request_id: 12,
+                protocol_version: FFI_PROTOCOL_VERSION,
+                command: BridgeCommand::SurfaceCleanup { surface_id },
+            })
+            .expect("cleanup succeeds");
+        assert!(matches!(
+            paused.payload,
+            BridgePayload::SurfaceState(SurfaceDescriptor {
+                state: SurfaceState::PausedNeedsRecreate,
+                ..
+            })
+        ));
+
+        // Presenting while paused MUST fail closed to prevent dangling native surface writes.
+        let blocked_present = router.dispatch(BridgeRequest {
+            request_id: 13,
+            protocol_version: FFI_PROTOCOL_VERSION,
+            command: BridgeCommand::PresentSurfaceFrame { surface_id },
+        });
+        assert!(matches!(
+            blocked_present,
+            Err(BridgeError::InvalidSurfaceState {
+                operation: "present_frame",
+                state: "PausedNeedsRecreate",
+                ..
+            })
+        ));
+
+        // Android foreground resume: onSurfaceAvailable bumps generation and re-enables rendering.
+        let resumed = router
+            .dispatch(BridgeRequest {
+                request_id: 14,
+                protocol_version: FFI_PROTOCOL_VERSION,
+                command: BridgeCommand::SurfaceAvailable {
+                    surface_id,
+                    width: 1920,
+                    height: 1080,
+                },
+            })
+            .expect("resume succeeds");
+        assert!(matches!(
+            resumed.payload,
+            BridgePayload::SurfaceState(SurfaceDescriptor {
+                state: SurfaceState::Active,
+                generation: 2,
+                width: 1920,
+                height: 1080,
+                ..
+            })
+        ));
+
+        // Destroy surface and confirm use-after-destroy is rejected.
+        router
+            .dispatch(BridgeRequest {
+                request_id: 15,
+                protocol_version: FFI_PROTOCOL_VERSION,
+                command: BridgeCommand::DestroySurface { surface_id },
+            })
+            .expect("destroy succeeds");
+        let after_destroy = router.dispatch(BridgeRequest {
+            request_id: 16,
+            protocol_version: FFI_PROTOCOL_VERSION,
+            command: BridgeCommand::SurfaceAvailable {
+                surface_id,
+                width: 1080,
+                height: 1920,
+            },
+        });
+        assert!(matches!(
+            after_destroy,
+            Err(BridgeError::InvalidSurfaceState {
+                state: "Destroyed",
+                ..
+            })
+        ));
+    }
+
+    #[test]
+    fn platform_compliance_gates_enforce_android_16kb_web_coop_and_budget_ram_cap() {
+        for platform in [
+            TargetPlatform::Windows,
+            TargetPlatform::MacOs,
+            TargetPlatform::Linux,
+            TargetPlatform::Android,
+            TargetPlatform::Ios,
+            TargetPlatform::Web,
+        ] {
+            let adapter = StaticPlatformAdapter::compliant_default(platform, 4096);
+            assert!(
+                adapter.verify_runtime_gates().is_ok(),
+                "compliant default should pass for {}",
+                platform.as_str()
+            );
+        }
+
+        // Negative: Android with legacy 4 KB page size must fail compliance gate.
+        let mut bad_android =
+            StaticPlatformAdapter::compliant_default(TargetPlatform::Android, 4096).capabilities();
+        bad_android.android_page_size_bytes = Some(4096);
+        assert!(matches!(
+            bad_android.validate_compliance(),
+            Err(BridgeError::PlatformComplianceFailed {
+                platform: "android",
+                ..
+            })
+        ));
+
+        // Negative: Web without COOP/COEP cross-origin isolation must fail.
+        let mut bad_web =
+            StaticPlatformAdapter::compliant_default(TargetPlatform::Web, 8192).capabilities();
+        bad_web.web_cross_origin_isolated = Some(false);
+        assert!(matches!(
+            bad_web.validate_compliance(),
+            Err(BridgeError::PlatformComplianceFailed {
+                platform: "web",
+                ..
+            })
+        ));
+
+        // Negative: Budget RAM tier with >50 MiB Flutter ImageCache must fail.
+        let mut bad_budget =
+            StaticPlatformAdapter::compliant_default(TargetPlatform::Linux, 4096).capabilities();
+        bad_budget.flutter_image_cache_cap_mib = 128;
+        assert!(matches!(
+            bad_budget.validate_compliance(),
+            Err(BridgeError::PlatformComplianceFailed {
+                platform: "linux",
+                ..
+            })
+        ));
+    }
+}
