@@ -1,0 +1,145 @@
+# SPDX-License-Identifier: Apache-2.0
+name: CapStudio 6-Platform Release & Compliance Gates
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compliance-preflight:
+    name: Store & Privacy Compliance Preflight
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Arch Guard & Compliance Manifests
+        run: |
+          python3 tools/capstudio-arch-guard.py
+          python3 - << 'EOF'
+          import json, xml.etree.ElementTree as ET
+          android = json.load(open(".github/release/android/store-compliance.json"))
+          assert android["compileSdk"] >= 36 and android["targetSdk"] >= 36
+          assert android["elfPageSizeKb"] == 16
+          web = json.load(open(".github/release/web/coop-coep-headers.json"))
+          assert web["headers"]["Cross-Origin-Opener-Policy"] == "same-origin"
+          assert web["headers"]["Cross-Origin-Embedder-Policy"] == "require-corp"
+          plist = ET.parse(".github/release/apple/PrivacyInfo.xcprivacy").getroot()
+          text = ET.tostring(plist, encoding="unicode")
+          assert "NSPrivacyTracking" in text and "<false />" in text.replace("<false/>", "<false />")
+          print("All 6-platform compliance manifests verified.")
+          EOF
+
+  android-api36-16kb:
+    name: Android (API 36 + 16 KB ELF Page Alignment)
+    needs: compliance-preflight
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+      - name: Build Android App Bundle (release)
+        working-directory: apps/capstudio_app
+        run: |
+          flutter pub get
+          flutter build appbundle --release
+      - name: Verify 16 KB Page-Size & API 36 Policy Config
+        run: |
+          python3 -c 'import json; cfg = json.load(open(".github/release/android/store-compliance.json")); assert cfg["elfPageSizeKb"] == 16 and cfg["targetSdk"] == 36'
+
+  apple-ios-macos:
+    name: Apple iOS & macOS (PrivacyInfo.xcprivacy Gate)
+    needs: compliance-preflight
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint Apple PrivacyInfo.xcprivacy
+        run: plutil -lint .github/release/apple/PrivacyInfo.xcprivacy
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+      - name: Build macOS release & iOS codesign-free verification
+        working-directory: apps/capstudio_app
+        run: |
+          flutter pub get
+          flutter build macos --release
+          flutter build ios --release --no-codesign
+
+  windows-x64-arm64:
+    name: Windows (x86_64 + ARM64 Gate)
+    needs: compliance-preflight
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.95"
+          targets: x86_64-pc-windows-msvc,aarch64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+      - name: Check Rust Windows x86_64 & ARM64 targets
+        run: |
+          cargo check --workspace --target x86_64-pc-windows-msvc
+          cargo check --workspace --target aarch64-pc-windows-msvc
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+      - name: Build Flutter Windows release
+        working-directory: apps/capstudio_app
+        run: |
+          flutter pub get
+          flutter build windows --release
+
+  linux-desktop:
+    name: Linux Desktop Release Gate
+    needs: compliance-preflight
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux GTK build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+      - name: Build Flutter Linux release
+        working-directory: apps/capstudio_app
+        run: |
+          flutter pub get
+          flutter build linux --release
+
+  web-opfs-coop-coep:
+    name: Web (OPFS + COOP/COEP Header Gate)
+    needs: compliance-preflight
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+      - name: Build Flutter Web release
+        working-directory: apps/capstudio_app
+        run: |
+          flutter pub get
+          flutter build web --release
+      - name: Verify OPFS COOP/COEP deployment headers
+        run: |
+          python3 -c 'import json; h = json.load(open(".github/release/web/coop-coep-headers.json"))["headers"]; assert h["Cross-Origin-Opener-Policy"] == "same-origin" and h["Cross-Origin-Embedder-Policy"] == "require-corp"'

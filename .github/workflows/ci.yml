@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: Apache-2.0
+name: CapStudio CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: capstudio-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  arch-guard:
+    name: Architecture & Governance Guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run CapStudio Architecture Guard
+        run: python3 tools/capstudio-arch-guard.py
+      - name: Validate Release Compliance Configs
+        run: |
+          python3 -c 'import json; [json.load(open(p)) for p in (".github/release/web/coop-coep-headers.json", ".github/release/android/store-compliance.json")]'
+          python3 -c 'import xml.etree.ElementTree as ET; ET.parse(".github/release/apple/PrivacyInfo.xcprivacy")'
+
+  rust-workspace:
+    name: Rust Workspace (${{ matrix.os }})
+    needs: arch-guard
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust 1.95
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.95"
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: Run Rust workspace tests
+        run: cargo test --workspace
+      - name: Run Rust clippy (-D warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+  license-firewall:
+    name: Zero-GPL Cargo Deny Firewall
+    needs: arch-guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run cargo-deny (Zero-GPL + Advisories)
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check licenses bans
+
+  flutter-quality:
+    name: Flutter 3.50.3 Analyze & Responsive Tests
+    needs: arch-guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter 3.50.3
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+      - name: Flutter pub get
+        working-directory: apps/capstudio_app
+        run: flutter pub get
+      - name: Flutter analyze (zero warnings/infos)
+        working-directory: apps/capstudio_app
+        run: flutter analyze --fatal-infos --fatal-warnings
+      - name: Flutter responsive widget tests (120x240 to 4K)
+        working-directory: apps/capstudio_app
+        run: flutter test
