@@ -1,0 +1,16 @@
+[package]
+name = "capstudio-skills"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+authors = ["CapStudio Contributors"]
+description = "Sandboxed .vskill / SKILL.md / Motion.md runtime loader, Ed25519 signature verifier, and AI Code-to-Video skill registry for CapStudio."
+
+[workspace]
+
+[dependencies]
+ed25519-dalek = "3"
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.11"
+thiserror = "2"
