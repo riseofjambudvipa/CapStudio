@@ -12,34 +12,12 @@
 - `capstudio-ai-provider`: `OpenRouterProvider` (`:free` + BYOK), `LocalOpenAiCompatibleProvider` (loopback fail-safe), and hardened cross-platform `LocalSecretRedactor`.
 - `capstudio-storage`: Crash-safe single SQLite WAL project store (`rusqlite 0.44`), transactional schema migrations, and bounded recovery snapshots.
 - `capstudio-graph`: Incremental `petgraph` DAG evaluation graph with dirty-bit propagation and sandboxed `rhai 1.27` keyframe expression evaluator.
-- `capstudio-cli`: Headless CLI verifying end-to-end Command Bus transactions and provider routing.
-- `apps/capstudio_app`: Zero-warning Flutter 3.50.3 6-platform UI shell (`package:material_ui/material_ui.dart`) with `50 MiB` `ImageCache` cap and `120x240dp`–`4K` overflow tests.
+- `capstudio-cli`: Headless CLI verifying end-to-end Command Bus transactions and provider routing, plus live binary E2E smoke tests (`info`, `demo-tx`, `providers`).
+- `apps/capstudio_app`: Zero-warning Flutter 3.50.3 6-platform UI shell (`package:material_ui/material_ui.dart`) with `50 MiB` `ImageCache` cap, 6 Studio screens (`home`, `timeline`, `code_studio`, `autopilot`, `ai_studio`, `diagnostics`), and `120x240dp`–`4K` zero-overflow matrix QA (`54/54` Flutter tests passing).
 - Cross-platform developer tooling in `tools/`: `capstudio-verify.sh`, `capstudio-commit.sh`, `capstudio-backup.py`, and upgraded `capstudio-arch-guard.py` (enforcing `<500 LOC`, zero hardcoded OS paths, and brand version freeze).
 
 ### Changed
-- Upgraded Flutter dependencies in `apps/capstudio_app` (`cupertino_icons` `2.0.0`, `vector_math` `2.4.4`).
-- Wired `crates/capstudio-container` (`shiguredo_mp4` ISO-BMFF `ftyp` + crash-resilient 87%→100% atomic `checkpoint.json` chunked fMP4 export resume).
-- Wired `crates/capstudio-audio` (`ebur128` EBU R128 loudness, J/L-cut equal-power cosine crossfades, beat/zero-crossing cut snap, and Captiono-style sound-synced caption SFX scheduler).
-- Wired `crates/capstudio-render` (1:1 Preview = Export render graph contract, `wgpu-types` `MemoryHints::MemoryUsage` VRAM budgeter, and deterministic CPU reference oracle).
-- Wired `crates/capstudio-shaders` (`naga`-validated WGSL compute shader registry: single-pass chroma key + despill + light-wrap, Oklab MKL color match, and 2.5D virtual relighting).
-- Wired `crates/capstudio-text` (`fontique` Devanagari/RTL/COLR v1 font catalog, `kurbo` arclength SVG `trim_path`, and 153-language offline CLDR + Ultra-HD Emoji Pack index).
-- Wired `crates/capstudio-ingest` (`hayro-syntax 0.10` pure-Rust Evidence Wall PDF inspector, zero-Chromium Paste-a-Link OpenGraph extractor with SSRF guard, and Oklab Brand-Kit + WCAG 2.x contrast guard).
-- Wired `crates/capstudio-ai-offline` (RAM-bounded ONNX session manager with SHA-256 verification and Zero-GPL guard, `strsim` voice-synced teleprompter tracker, and `ADR-005` semantic emoji matcher).
-- Wired `crates/capstudio-mcp` (hardened MCP `2026-07-28` localhost `POST`-only middleware, RFC 6902 `json-patch` dry-run diff preview planner, and Ed25519 `.vskill` verifier).
-- Wired `crates/capstudio-diagnostics` (`ADR-004` zero-silent-telemetry opt-in `BugReportBuilder`, `DiagnosticRedactor`, local JSON/Markdown export, and pre-filled GitHub Issue URL exporter).
-- Wired `crates/capstudio-vfx` (Blender-free `VfxSceneGraph` with cycle guard, `CutawayPlane`, `RoundfolkRig`, and pure-Rust L1 IRLS video stabilizer).
-- Wired `crates/capstudio-publish` (YT/IG/TikTok safe-zone overlay masks, cross-post metadata validator with UTF-8/UTF-16/max-5-hashtag rules, and local Retention CSV heatmap importer).
-- Wired `crates/capstudio-bridge` (typed Flutter↔Rust FFI router, Android `SurfaceProducerRegistry` lifecycle state machine, and 6-platform `OsPlatformAdapter` compliance guards).
-- Wired `crates/capstudio-skills` (`SKILL.md`/`Motion.md` frontmatter parser with Zero-GPL allowlist, Ed25519 `.vskill` verifier, and sandboxed Code-to-Video skill registry).
-- Wired `crates/capstudio-code2video` (pure-Rust deterministic Code-to-Video scene compiler with damped springs, kinetic captions + SFX triggers, animated charts, stickman poses, and WGSL post-effects).
-- Wired `crates/capstudio-trends` (pure-Rust RSS 2.0/Atom 1.0 parser with SSRF guard, zero-duplicate Jaccard/URL topic queue, and deterministic hook/angle scorer).
-- Wired `crates/capstudio-autopilot` (9-stage resumable autonomous creator pipeline orchestrator with checkpoint resume, token budget guard, and human approval gate).
-- Wired `crates/capstudio-notify` (Telegram Bot API Approve/Reject inline keyboard preview adapter, Discord webhook embed builder, and cross-platform local alerts with secret redaction).
-- Wired `crates/capstudio-upload-youtube` (official YouTube Data API v3 resumable uploader with `containsSyntheticMedia`, 256 KiB chunk resume, thumbnail, and caption planners).
-- Wired `crates/capstudio-upload-social` (official IG/FB Reels, TikTok `is_aigc` + 2,200 UTF-16 unit guard, X, and LinkedIn publishing adapters with mandatory human approval gate).
-- Wired `crates/capstudio-c2pa` (C2PA 2.4/2.5 `c2pa.hash.bmff.v3` ISO-BMFF hard-binding hasher, JUMBF `uuid` box embedder/extractor, and Ed25519 Content Credentials signer/verifier).
-- Wired `crates/capstudio-packaging` (deterministic `.capstudio` portable archive packager and `ADR-005` Ultra-HD Emoji Pack verifier with `typed-path` Zip-Slip guard).
-- Wired `crates/capstudio-templates` (5 Pro Creator Templates + Captiono-style live sound-synced kinetic caption presets).
-- Wired `crates/capstudio-render-3d` (Blender-free parabolic `flyTo` 3D camera rig, CSG cutaway/stencil SDF evaluator, and Roundfolk/Stickman 3D animation nodes).
+- Upgraded Flutter dependencies in `apps/capstudio_app` (`cupertino_icons` `2.0.0`, `vector_math` `2.4.4`) and Rust font crates (`fontique` `0.14.0`, `read-fonts` `0.47.0`).
+- Wired all `29/29` Rust crates into the root workspace (`capstudio-container`, `capstudio-audio`, `capstudio-render`, `capstudio-shaders`, `capstudio-text`, `capstudio-ingest`, `capstudio-ai-offline`, `capstudio-mcp`, `capstudio-diagnostics`, `capstudio-vfx`, `capstudio-publish`, `capstudio-bridge`, `capstudio-skills`, `capstudio-code2video`, `capstudio-trends`, `capstudio-autopilot`, `capstudio-notify`, `capstudio-upload-youtube`, `capstudio-upload-social`, `capstudio-c2pa`, `capstudio-packaging`, `capstudio-templates`, `capstudio-render-3d`).
 - Completed 6-platform `.github/workflows/` CI/CD & store compliance release gates (Android 16 KB / API 36, Apple `PrivacyInfo.xcprivacy`, Windows ARM64, Web OPFS COOP/COEP).
-- Completed Flutter Studio UI modules (`timeline`, `code_studio`, `autopilot`, `ai_studio`) and `120px`–`4K` zero-overflow + `50 MiB` `ImageCache` QA matrix (`45/45` Flutter tests passing).
+- Completed `ADR-004` opt-in `BugReportPreviewDialog` UI (`apps/capstudio_app/lib/features/diagnostics`), NTSC `29.97`/`23.976` zero-drift + 100-step Undo/Redo + `< ±15 ms` A/V sync property tests, and full A-to-Z living documentation sync (`ARCHITECTURE.md`, `docs/modules/README.md`, `docs/api/README.md`).

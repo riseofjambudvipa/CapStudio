@@ -4,25 +4,34 @@
 
 1. **Layer 1 — Pure Contracts (`crates/capstudio-api`)**
    - Zero OS, UI, GPU, SQLite, or network imports.
-   - Defines `RationalTime` (exact rational ticks), `TrackId`/`ClipId`, `TimelineCommand`, `CommandBus`, `LlmProvider`, `SecretRedactor`, and versioned error/schema types.
-2. **Layer 2 — Deterministic Core Engines**
-   - `capstudio-timeline`: Single source of truth for timeline state, overlap/duration invariants, and atomic grouped Undo/Redo transactions.
-   - `capstudio-storage` *(planned)*: Single SQLite WAL project store, schema migrations, and crash-safe persistence.
-   - `capstudio-graph` *(planned)*: Incremental evaluation graph and sandboxed `rhai` keyframe expressions.
-   - `capstudio-container` & `capstudio-audio` *(planned)*: Zero-GPL MP4/fMP4 chunked resumable export (`shiguredo_mp4`) and audio DSP (`ebur128`, J/L-cut crossfades).
-3. **Layer 3 — GPU Compositor, Text/Emoji & VFX (`wgpu` + WGSL + `vello`)**
-   - `capstudio-render` / `capstudio-shaders` / `capstudio-render-3d` / `capstudio-vfx` *(planned)*: True 1:1 GPU Preview = Export, procedural 3D camera rigs, chroma key, Oklab color match, and 2.5D relighting.
-   - `capstudio-text` & `capstudio-packaging` *(planned)*: System font shaping (`fontique`/`parley`), COLR v1 vector color emoji, downloadable Ultra-HD Emoji Packs (`pack.json`, SHA-256 + Zip-Slip guard), and 3-tier multilingual CLDR + AI emoji mapping (`ADR-005`).
-4. **Layer 4 — AI, Privacy, Diagnostics & Automation**
-   - `capstudio-ai-provider`: `LlmProvider` registry supporting **OpenRouter (`:free` & BYOK)** and local Ollama/`llama.cpp` endpoints, wrapped with mandatory `LocalSecretRedactor`.
-   - `capstudio-ai-offline` *(planned)*: Local quantized ONNX models (`ort`) for ASR, TTS, matting, semantic multilingual emoji embeddings, and aesthetic scoring.
-   - `capstudio-cli`, `capstudio-mcp`, `capstudio-diagnostics`, `capstudio-code2video`, `capstudio-autopilot` *(planned)*: Headless CLI parity, localhost-hardened MCP, opt-in redacted GitHub bug reporting (`ADR-004`), deterministic code-to-video, and autonomous creator workflows.
-5. **Layer 5 — Thin 6-Platform UI (`apps/capstudio_app` — Flutter 3.50+ / Dart 3.14+)**
-   - Uses `package:material_ui/material_ui.dart` with zero timeline business logic in Dart.
-   - `50 MiB` `ImageCache` ceiling set before `runApp()`, `PopScope` predictive back, `MediaQuery.withClampedTextScaling`, and `120x240dp`–`3840x2160dp` zero-overflow layout guarantees.
+   - Defines `RationalTime` (exact NTSC `30000/1001`, `24000/1001`, and integer rational ticks with zero multi-hour drift), `TrackId`/`ClipId`, `TimelineCommand`, `CommandBus`, `LlmProvider`, `SecretRedactor`, and versioned error/schema types.
+2. **Layer 2 — Deterministic Core Engines & Media Persistence**
+   - `capstudio-timeline`: Single source of truth for timeline state, overlap/duration invariants, atomic grouped Undo/Redo transactions (100-step verified), and `< ±15 ms` A/V sync alignment.
+   - `capstudio-storage`: Single SQLite WAL project store (`rusqlite`), transactional schema migrations, and bounded crash-recovery snapshots.
+   - `capstudio-graph`: Incremental `petgraph` DAG evaluation graph with dirty-bit propagation and sandboxed `rhai` keyframe expressions.
+   - `capstudio-container`: Zero-GPL MP4/fMP4 (`shiguredo_mp4`) and crash-resilient atomic `checkpoint.json` chunked export resume.
+   - `capstudio-audio`: Zero-GPL Audio DSP (`ebur128` loudness, J/L-cut equal-power cosine crossfades, beat/zero-crossing snap, and Captiono-style humanized sound-synced caption SFX triggers).
+   - `capstudio-ingest`: Pure-Rust Evidence Wall PDF inspector (`hayro-syntax`), zero-Chromium Paste-a-Link OpenGraph extractor with SSRF guard, and Oklab Brand-Kit + WCAG 2.x contrast guard.
+3. **Layer 3 — GPU Compositor, 3D, Text/Emoji, Templates & Packaging (`wgpu` + WGSL + `vello`)**
+   - `capstudio-render`: True 1:1 GPU Preview = Export compositor contract with `wgpu-types` `MemoryHints::MemoryUsage` VRAM budgeting and deterministic CPU reference oracle.
+   - `capstudio-shaders`: `naga`-validated WGSL compute shader registry (chroma key + despill + light-wrap, Oklab MKL color match, and 2.5D virtual relighting).
+   - `capstudio-vfx` & `capstudio-render-3d`: Blender-free 3D scene graph, parabolic `flyTo` camera rig, pure-Rust CSG cutaway/stencil SDF clipping, Roundfolk/Stickman 3D animation nodes, and L1 IRLS video stabilizer.
+   - `capstudio-text` & `capstudio-packaging`: System font shaping (`fontique 0.14`), Devanagari/RTL/COLR v1 fallbacks, `kurbo` arclength SVG stroke-draw, 153-language offline Unicode CLDR + downloadable Ultra-HD Emoji Pack installer (`pack.json`, SHA-256 + `typed-path` Zip-Slip guard, `ADR-005`), and bit-exact deterministic `.capstudio` archives.
+   - `capstudio-templates` & `capstudio-code2video`: 5 data-driven Pro Creator Templates (Evidence Wall, Guided Explainer, Talking Head Canvas, Giant Words Behind Subject, Paste-a-Link Promo) and pure-Rust deterministic Code-to-Video scene compiler.
+4. **Layer 4 — AI, Privacy, Diagnostics, Publishing & Autonomous Creator Autopilot**
+   - `capstudio-ai-provider`: `LlmProvider` registry supporting **OpenRouter (`:free` & BYOK)** and loopback-only local Ollama/`llama.cpp` endpoints, wrapped with mandatory `LocalSecretRedactor`.
+   - `capstudio-ai-offline`: RAM-bounded quantized ONNX session manager (SHA-256 + Zero-GPL guard), `strsim` voice-synced teleprompter tracker, and `ADR-005` semantic multilingual emoji matcher (`ADR-006` permissive offline media baseline).
+   - `capstudio-cli`, `capstudio-mcp`, `capstudio-skills`, `capstudio-diagnostics`: Headless CLI parity (`info`, `demo-tx`, `providers`), localhost `POST`-only MCP (`2026-07-28`) with RFC 6902 dry-run diff, Ed25519 `.vskill`/`SKILL.md`/`Motion.md` verifier, and `ADR-004` opt-in redacted GitHub Issue exporter.
+   - `capstudio-trends`, `capstudio-autopilot`, `capstudio-notify`, `capstudio-publish`, `capstudio-upload-youtube`, `capstudio-upload-social`, `capstudio-c2pa`: RSS/Atom trend queue, 9-stage resumable autonomous pipeline with human approval gate, Telegram/Discord/local alerts, safe-zone & retention CSV analytics, official YouTube Data API v3 (`containsSyntheticMedia`) + 5-platform social uploaders, and C2PA 2.4/2.5 `c2pa.hash.bmff.v3` Ed25519 Content Credentials.
+   - `capstudio-bridge`: Typed Flutter↔Rust FFI router, Android `SurfaceProducerRegistry` lifecycle guard, and 6-platform OS compliance checks.
+5. **Layer 5 — Thin 6-Platform UI (`apps/capstudio_app` — Flutter 3.50.3 / Dart 3.14+)**
+   - Uses `package:material_ui/material_ui.dart` with zero timeline business math in Dart.
+   - 6 verified screens: `CapStudioHomeShell`, `TimelineStudioScreen` (`120fps` `RepaintBoundary` playhead + live caption SFX gallery), `CodeStudioScreen`, `AiStudioScreen` (OpenRouter `:free`/BYOK + loopback Ollama + dry-run diff + 1-click Undo), `AutopilotDashboardScreen`, and `BugReportPreviewDialog` (`ADR-004`).
+   - Enforces `50 MiB` (`200` entries) `ImageCache` ceiling before `runApp()`, `PopScope` predictive back, `MediaQuery.withClampedTextScaling(0.85..1.35)`, and `120x240dp`–`3840x2160dp` zero-`RenderFlex`-overflow matrix QA.
 
 ## Cross-Platform & Governance Invariants
 - **Data Flow:** `UI / CLI / MCP / AI Agent` -> `Typed TimelineCommand` -> `CommandBus::execute()` -> `Atomic Transaction Group` -> `Immutable State Snapshot` -> `GPU Frame Evaluator (project, RationalTime) -> (Frame, Audio)`.
+- **6-Platform CI/CD & Store Compliance (`.github/workflows/` & `.github/release/`):** Automated Rust/Flutter/Zero-GPL CI plus Android 16 KB / API 36, Apple `PrivacyInfo.xcprivacy`, Windows ARM64, and Web OPFS COOP/COEP release gates.
 - **OS Portability:** Zero hardcoded OS user paths in production source code (Linux, Windows, macOS, Android, iOS, Web); enforced mechanically by `tools/capstudio-arch-guard.py`.
 - **Single License & Zero-GPL:** `Apache-2.0` (`LICENSE`, `NOTICE`, `deny.toml`, `ADR-001`).
-- **ADRs:** `docs/adr/ADR-001` through `ADR-005`.
+- **ADRs:** `docs/adr/ADR-001` through `ADR-006`.
