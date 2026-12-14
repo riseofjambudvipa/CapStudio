@@ -11,6 +11,8 @@ members = [
     "crates/capstudio-render",
     "crates/capstudio-shaders",
     "crates/capstudio-text",
+    "crates/capstudio-ingest",
+    "crates/capstudio-ai-offline",
     "crates/capstudio-mcp",
     "crates/capstudio-cli",
 ]

@@ -24,8 +24,8 @@
 - [x] `crates/capstudio-render` — 1:1 GPU Preview = Export compositor (`wgpu` + `vello` + `MemoryHints::MemoryUsage`).
 - [x] `crates/capstudio-shaders` — WGSL shader registry, chroma key + despill + light-wrap, Oklab color match, 2.5D relighting.
 - [x] `crates/capstudio-text` — System fonts (`fontique`/`parley`, Devanagari/RTL/COLR v1), `kurbo` SVG stroke-draw, 153-language offline Unicode CLDR + custom Ultra-HD Emoji Pack index (`ADR-005`).
-- [ ] `crates/capstudio-ingest` — Pure-Rust Evidence Wall PDF (`hayro`), zero-Chromium link metadata, Oklab Brand-Kit + WCAG contrast.
-- [ ] `crates/capstudio-ai-offline` — Quantized ONNX runtime adapters (ASR/TTS/matting + multilingual semantic emoji fallback per `ADR-005`) & `strsim` voice-synced teleprompter tracker.
+- [x] `crates/capstudio-ingest` — Pure-Rust Evidence Wall PDF (`hayro`), zero-Chromium link metadata, Oklab Brand-Kit + WCAG contrast.
+- [x] `crates/capstudio-ai-offline` — Quantized ONNX runtime adapters (ASR/TTS/matting + multilingual semantic emoji fallback per `ADR-005`) & `strsim` voice-synced teleprompter tracker.
 - [x] `crates/capstudio-mcp` — Hardened localhost MCP (`2026-07-28`), `json-patch` dry-run diff, `.vskill` Ed25519 verification.
 - [ ] `crates/capstudio-diagnostics` — Opt-in redacted anonymous bug report builder & pre-filled GitHub Issue URL exporter (`ADR-004`).
 

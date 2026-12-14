@@ -18,10 +18,11 @@
 
 ### Changed
 - Upgraded Flutter dependencies in `apps/capstudio_app` (`cupertino_icons` `2.0.0`, `vector_math` `2.4.4`).
-
 - Wired `crates/capstudio-container` (`shiguredo_mp4` ISO-BMFF `ftyp` + crash-resilient 87%→100% atomic `checkpoint.json` chunked fMP4 export resume).
 - Wired `crates/capstudio-audio` (`ebur128` EBU R128 loudness, J/L-cut equal-power cosine crossfades, beat/zero-crossing cut snap, and Captiono-style sound-synced caption SFX scheduler).
 - Wired `crates/capstudio-render` (1:1 Preview = Export render graph contract, `wgpu-types` `MemoryHints::MemoryUsage` VRAM budgeter, and deterministic CPU reference oracle).
 - Wired `crates/capstudio-shaders` (`naga`-validated WGSL compute shader registry: single-pass chroma key + despill + light-wrap, Oklab MKL color match, and 2.5D virtual relighting).
 - Wired `crates/capstudio-text` (`fontique` Devanagari/RTL/COLR v1 font catalog, `kurbo` arclength SVG `trim_path`, and 153-language offline CLDR + Ultra-HD Emoji Pack index).
+- Wired `crates/capstudio-ingest` (`hayro-syntax 0.10` pure-Rust Evidence Wall PDF inspector, zero-Chromium Paste-a-Link OpenGraph extractor with SSRF guard, and Oklab Brand-Kit + WCAG 2.x contrast guard).
+- Wired `crates/capstudio-ai-offline` (RAM-bounded ONNX session manager with SHA-256 verification and Zero-GPL guard, `strsim` voice-synced teleprompter tracker, and `ADR-005` semantic emoji matcher).
 - Wired `crates/capstudio-mcp` (hardened MCP `2026-07-28` localhost `POST`-only middleware, RFC 6902 `json-patch` dry-run diff preview planner, and Ed25519 `.vskill` verifier).
