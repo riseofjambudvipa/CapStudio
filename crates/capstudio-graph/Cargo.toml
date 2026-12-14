@@ -1,0 +1,17 @@
+[package]
+name = "capstudio-graph"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+authors = ["CapStudio Contributors"]
+description = "Incremental DAG evaluation graph and sandboxed Rhai keyframe expression evaluator for CapStudio."
+
+# Temporary standalone boundary until wired into root workspace members.
+[workspace]
+
+[dependencies]
+compact_str = "0.10"
+petgraph = "0.8"
+rhai = { version = "1.27", features = ["compact_str", "no_module", "no_object", "no_closure", "no_custom_syntax", "sync"] }
+thiserror = "2"
