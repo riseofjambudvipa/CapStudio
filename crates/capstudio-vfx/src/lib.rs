@@ -1,0 +1,202 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! Blender-free code-first 3D cutaway/roundfolk scene nodes and pure-Rust L1 video stabilization
+//! pipeline for CapStudio.
+
+pub mod error;
+pub mod scene_nodes;
+pub mod stabilizer;
+
+pub use error::{VfxError, VfxResult};
+pub use scene_nodes::{
+    CutawayPlane, RoundfolkPose, RoundfolkRig, Transform3D, Vec3, VfxNodeKind, VfxSceneGraph,
+    VfxSceneNode,
+};
+pub use stabilizer::{
+    FrameMotionSample, FrameStabilizationCorrection, L1StabilizerConfig, L1VideoStabilizer,
+    StabilizationResult,
+};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scene_graph_evaluates_hierarchy_cutaway_and_roundfolk_and_rejects_cycles() {
+        let mut graph = VfxSceneGraph::new();
+        let plane = CutawayPlane::new(Vec3::new(0.0, 2.0, 0.0), -1.0).expect("valid plane");
+        assert!((plane.normal().y - 1.0).abs() < 1e-6);
+        assert!(plane.is_clipped(Vec3::new(0.0, 0.5, 0.0)));
+        assert!(!plane.is_clipped(Vec3::new(0.0, 1.5, 0.0)));
+
+        graph
+            .add_node(VfxSceneNode {
+                id: "stage".to_owned(),
+                parent_id: None,
+                local_transform: Transform3D {
+                    translation: Vec3::new(10.0, 0.0, 0.0),
+                    rotation_euler_rad: Vec3::ZERO,
+                    scale: Vec3::new(2.0, 2.0, 2.0),
+                },
+                kind: VfxNodeKind::CutawaySolid {
+                    half_extents: Vec3::new(1.0, 1.0, 1.0),
+                    cutaway_plane: plane,
+                },
+            })
+            .expect("root node");
+
+        let rig = RoundfolkRig {
+            head_radius: 0.25,
+            torso_height: 0.9,
+            limb_swing_amplitude_rad: 0.6,
+        };
+        let pose = rig
+            .evaluate_walk_cycle(std::f32::consts::FRAC_PI_2)
+            .expect("valid walk cycle");
+        assert!((pose.left_arm_rad - 0.6).abs() < 1e-5);
+        assert!((pose.right_arm_rad + 0.6).abs() < 1e-5);
+
+        graph
+            .add_node(VfxSceneNode {
+                id: "actor".to_owned(),
+                parent_id: Some("stage".to_owned()),
+                local_transform: Transform3D {
+                    translation: Vec3::new(3.0, 1.0, 0.0),
+                    rotation_euler_rad: Vec3::ZERO,
+                    scale: Vec3::ONE,
+                },
+                kind: VfxNodeKind::Roundfolk(rig),
+            })
+            .expect("child actor node");
+
+        let world_pos = graph
+            .evaluate_world_position("actor")
+            .expect("world position");
+        assert!((world_pos.x - 16.0).abs() < 1e-5);
+        assert!((world_pos.y - 2.0).abs() < 1e-5);
+
+        // Negative: cycle creation, duplicate ID, and zero cutaway normal must fail.
+        assert!(matches!(
+            graph.reparent_node("stage", Some("actor")),
+            Err(VfxError::CycleDetected { .. })
+        ));
+        assert!(matches!(
+            CutawayPlane::new(Vec3::ZERO, 0.0),
+            Err(VfxError::InvalidCutawayPlane { .. })
+        ));
+        assert!(matches!(
+            graph.add_node(VfxSceneNode {
+                id: "actor".to_owned(),
+                parent_id: None,
+                local_transform: Transform3D::default(),
+                kind: VfxNodeKind::KeyLight { intensity: 1.0 },
+            }),
+            Err(VfxError::DuplicateNodeId { .. })
+        ));
+    }
+
+    #[test]
+    fn l1_video_stabilizer_suppresses_handheld_jitter_while_preserving_crop_bounds() {
+        let stabilizer = L1VideoStabilizer::new(L1StabilizerConfig {
+            frame_width: 1920,
+            frame_height: 1080,
+            lambda_velocity: 25.0,
+            irls_iterations: 15,
+            max_crop_ratio: 0.12,
+        })
+        .expect("valid config");
+
+        // Build a synthetic handheld shot: steady pan +2 px/frame + alternating +/-18 px shake.
+        let mut samples = Vec::new();
+        let mut prev_shake = 0.0_f64;
+        for frame in 0..40_u64 {
+            let shake = if frame % 2 == 0 { 18.0 } else { -18.0 };
+            let dx_px = 2.0 + (shake - prev_shake);
+            prev_shake = shake;
+            samples.push(FrameMotionSample {
+                frame_index: frame,
+                dx_px,
+                dy_px: if frame % 2 == 0 { 6.0 } else { -6.0 },
+                d_theta_rad: 0.0,
+            });
+        }
+
+        let result = stabilizer.stabilize(&samples).expect("stabilize succeeds");
+        assert_eq!(result.corrections.len(), 40);
+        assert!(result.peak_crop_ratio <= 0.12 + 1e-9);
+        assert!(result.recommended_zoom_scale >= 1.0);
+
+        // Compute second-difference jitter energy before vs after stabilization.
+        let mut raw_x = Vec::with_capacity(40);
+        let mut acc = 0.0;
+        for s in &samples {
+            acc += s.dx_px;
+            raw_x.push(acc);
+        }
+        let stab_x: Vec<f64> = raw_x
+            .iter()
+            .zip(&result.corrections)
+            .map(|(r, c)| r + c.shift_x_px)
+            .collect();
+
+        let jitter_energy = |v: &[f64]| -> f64 {
+            v.windows(3)
+                .map(|w| (w[2] - 2.0 * w[1] + w[0]).powi(2))
+                .sum()
+        };
+        let before = jitter_energy(&raw_x);
+        let after = jitter_energy(&stab_x);
+        assert!(
+            after < before * 0.25,
+            "expected >75% jitter reduction: before={before:.2}, after={after:.2}"
+        );
+    }
+
+    #[test]
+    fn stabilizer_rejects_invalid_configs_and_corrupt_motion_tracks() {
+        assert!(matches!(
+            L1VideoStabilizer::new(L1StabilizerConfig {
+                max_crop_ratio: 0.6,
+                ..L1StabilizerConfig::default()
+            }),
+            Err(VfxError::InvalidConfig { .. })
+        ));
+
+        let stabilizer =
+            L1VideoStabilizer::new(L1StabilizerConfig::default()).expect("default config");
+        assert!(matches!(
+            stabilizer.stabilize(&[FrameMotionSample {
+                frame_index: 0,
+                dx_px: 0.0,
+                dy_px: 0.0,
+                d_theta_rad: 0.0,
+            }]),
+            Err(VfxError::InvalidMotionTrack { .. })
+        ));
+
+        let nan_track = vec![
+            FrameMotionSample {
+                frame_index: 0,
+                dx_px: 0.0,
+                dy_px: 0.0,
+                d_theta_rad: 0.0,
+            },
+            FrameMotionSample {
+                frame_index: 1,
+                dx_px: f64::NAN,
+                dy_px: 0.0,
+                d_theta_rad: 0.0,
+            },
+            FrameMotionSample {
+                frame_index: 2,
+                dx_px: 1.0,
+                dy_px: 0.0,
+                d_theta_rad: 0.0,
+            },
+        ];
+        assert!(matches!(
+            stabilizer.stabilize(&nan_track),
+            Err(VfxError::InvalidMotionTrack { .. })
+        ));
+    }
+}

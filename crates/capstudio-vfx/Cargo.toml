@@ -1,0 +1,14 @@
+[package]
+name = "capstudio-vfx"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+authors = ["CapStudio Contributors"]
+description = "Blender-free code-first 3D cutaway/roundfolk scene nodes and pure-Rust L1 video stabilization pipeline for CapStudio."
+
+[workspace]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
