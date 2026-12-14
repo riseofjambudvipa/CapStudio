@@ -1,0 +1,20 @@
+[package]
+name = "capstudio-container"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+authors = ["CapStudio Contributors"]
+description = "Zero-GPL MP4/fMP4 container abstraction (shiguredo_mp4) and crash-resilient chunked export checkpoint resume for CapStudio."
+
+[workspace]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+shiguredo_mp4 = "2026.6.0-canary.3"
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"
