@@ -1,0 +1,233 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! Zero-Chromium Paste-a-Link HTML metadata extractor with SSRF-safe URL validation.
+
+use serde::{Deserialize, Serialize};
+
+use crate::error::{IngestError, IngestResult};
+
+/// Extracted OpenGraph / HTML metadata for Paste-a-Link promo & Evidence Wall cards.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LinkMetadata {
+    /// Validated source or canonical URL.
+    pub canonical_url: String,
+    /// Resolved page title (`og:title` preferred over `<title>`).
+    pub title: Option<String>,
+    /// Resolved summary description (`og:description` preferred over `meta[name=description]`).
+    pub description: Option<String>,
+    /// Site / publisher name (`og:site_name`).
+    pub site_name: Option<String>,
+    /// Preview hero image URL (`og:image`, resolved against base origin if relative).
+    pub image_url: Option<String>,
+    /// Optional brand theme color hex (`meta[name=theme-color]`).
+    pub theme_color: Option<String>,
+}
+
+/// Validates that `url` is a public `http://` or `https://` URL and blocks SSRF targets.
+pub fn validate_public_http_url(url: &str) -> IngestResult<String> {
+    let trimmed = url.trim();
+    let rest = trimmed
+        .strip_prefix("https://")
+        .or_else(|| trimmed.strip_prefix("http://"))
+        .ok_or_else(|| IngestError::UnsafeUrl {
+            url: trimmed.to_string(),
+            reason: "only http:// and https:// URLs are allowed".to_string(),
+        })?;
+
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    if authority.is_empty() || authority.contains('@') {
+        return Err(IngestError::UnsafeUrl {
+            url: trimmed.to_string(),
+            reason: "missing host or embedded credentials in URL".to_string(),
+        });
+    }
+
+    let host = extract_host(authority).to_ascii_lowercase();
+    if is_blocked_ssrf_host(&host) {
+        return Err(IngestError::UnsafeUrl {
+            url: trimmed.to_string(),
+            reason: format!("host `{host}` is a loopback or private network address"),
+        });
+    }
+
+    Ok(trimmed.to_string())
+}
+
+/// Extracts OpenGraph, `<title>`, canonical URL, and theme-color metadata from raw HTML without Chromium.
+pub fn extract_html_link_metadata(base_url: &str, html: &str) -> IngestResult<LinkMetadata> {
+    let validated_base = validate_public_http_url(base_url)?;
+    if html.trim().is_empty() {
+        return Err(IngestError::InvalidArgument(
+            "HTML document must not be empty".to_string(),
+        ));
+    }
+
+    let mut og_title = None;
+    let mut og_desc = None;
+    let mut meta_desc = None;
+    let mut site_name = None;
+    let mut og_image = None;
+    let mut theme_color = None;
+    let mut canonical = None;
+
+    for tag in iter_html_tags(html) {
+        let lower_tag = tag.to_ascii_lowercase();
+        if lower_tag.starts_with("<meta") {
+            let prop = extract_attr(tag, "property").map(|v| v.to_ascii_lowercase());
+            let name = extract_attr(tag, "name").map(|v| v.to_ascii_lowercase());
+            let content = extract_attr(tag, "content").map(|v| decode_html_entities(&v));
+
+            if let Some(content) = content.filter(|c| !c.trim().is_empty()) {
+                match prop.as_deref() {
+                    Some("og:title") => og_title = Some(content.clone()),
+                    Some("og:description") => og_desc = Some(content.clone()),
+                    Some("og:site_name") => site_name = Some(content.clone()),
+                    Some("og:image") => og_image = Some(content.clone()),
+                    _ => {}
+                }
+                match name.as_deref() {
+                    Some("description") => meta_desc = Some(content.clone()),
+                    Some("theme-color") => theme_color = Some(content),
+                    _ => {}
+                }
+            }
+        } else if lower_tag.starts_with("<link") {
+            let rel = extract_attr(tag, "rel").map(|v| v.to_ascii_lowercase());
+            if rel.as_deref() == Some("canonical")
+                && let Some(href) = extract_attr(tag, "href")
+                && validate_public_http_url(&href).is_ok()
+            {
+                canonical = Some(href);
+            }
+        }
+    }
+
+    let html_title = extract_title_element(html).map(|t| decode_html_entities(&t));
+    let image_url = og_image.and_then(|img| resolve_image_url(&validated_base, &img));
+
+    Ok(LinkMetadata {
+        canonical_url: canonical.unwrap_or(validated_base),
+        title: og_title.or(html_title),
+        description: og_desc.or(meta_desc),
+        site_name,
+        image_url,
+        theme_color,
+    })
+}
+
+fn iter_html_tags(html: &str) -> Vec<&str> {
+    let mut tags = Vec::new();
+    let bytes = html.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'<'
+            && let Some(rel_end) = html[i..].find('>')
+        {
+            tags.push(&html[i..=i + rel_end]);
+            i += rel_end + 1;
+            continue;
+        }
+        i += 1;
+    }
+    tags
+}
+
+fn extract_title_element(html: &str) -> Option<String> {
+    let lower = html.to_ascii_lowercase();
+    let start_open = lower.find("<title")?;
+    let after_open = html[start_open..].find('>')? + start_open + 1;
+    let end_close = lower[after_open..].find("</title>")? + after_open;
+    let inner = html[after_open..end_close].trim();
+    if inner.is_empty() {
+        None
+    } else {
+        Some(inner.to_string())
+    }
+}
+
+fn extract_attr(tag: &str, attr_name: &str) -> Option<String> {
+    let lower = tag.to_ascii_lowercase();
+    let needle = format!("{attr_name}=");
+    let mut search_from = 0;
+    while let Some(pos) = lower[search_from..].find(&needle) {
+        let abs = search_from + pos;
+        let boundary_ok = abs == 0
+            || tag.as_bytes()[abs - 1].is_ascii_whitespace();
+        if !boundary_ok {
+            search_from = abs + needle.len();
+            continue;
+        }
+        let val_start = abs + needle.len();
+        let rest = tag[val_start..].trim_start();
+        if let Some(quoted) = rest.strip_prefix('"') {
+            let end = quoted.find('"')?;
+            return Some(quoted[..end].to_string());
+        }
+        if let Some(quoted) = rest.strip_prefix('\'') {
+            let end = quoted.find('\'')?;
+            return Some(quoted[..end].to_string());
+        }
+        let end = rest
+            .find(|c: char| c.is_ascii_whitespace() || c == '>' || c == '/')
+            .unwrap_or(rest.len());
+        return Some(rest[..end].to_string());
+    }
+    None
+}
+
+fn resolve_image_url(base_url: &str, raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if trimmed.starts_with("https://") || trimmed.starts_with("http://") {
+        return validate_public_http_url(trimmed).ok();
+    }
+    if trimmed.starts_with('/') {
+        let scheme_end = base_url.find("://")? + 3;
+        let origin_end = base_url[scheme_end..]
+            .find('/')
+            .map_or(base_url.len(), |idx| scheme_end + idx);
+        let combined = format!("{}{trimmed}", &base_url[..origin_end]);
+        return validate_public_http_url(&combined).ok();
+    }
+    None
+}
+
+fn decode_html_entities(input: &str) -> String {
+    input
+        .replace("&amp;", "&")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&apos;", "'")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+}
+
+fn extract_host(authority: &str) -> &str {
+    if let Some(rest) = authority.strip_prefix('[') {
+        rest.split(']').next().unwrap_or_default()
+    } else {
+        authority.split(':').next().unwrap_or_default()
+    }
+}
+
+fn is_blocked_ssrf_host(host: &str) -> bool {
+    host.is_empty()
+        || host == "localhost"
+        || host.ends_with(".localhost")
+        || host == "::1"
+        || host == "0.0.0.0"
+        || host.starts_with("127.")
+        || host.starts_with("10.")
+        || host.starts_with("192.168.")
+        || host.starts_with("169.254.")
+        || is_rfc1918_172(host)
+}
+
+fn is_rfc1918_172(host: &str) -> bool {
+    let Some(rest) = host.strip_prefix("172.") else {
+        return false;
+    };
+    let Some(second) = rest.split('.').next().and_then(|s| s.parse::<u8>().ok()) else {
+        return false;
+    };
+    (16..=31).contains(&second)
+}

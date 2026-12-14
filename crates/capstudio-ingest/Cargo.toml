@@ -1,0 +1,15 @@
+[package]
+name = "capstudio-ingest"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+authors = ["CapStudio Contributors"]
+description = "Pure-Rust Evidence Wall PDF ingestion (hayro-syntax), zero-Chromium Paste-a-Link metadata extraction, and Oklab Brand-Kit + WCAG 2.x contrast guard for CapStudio."
+
+[workspace]
+
+[dependencies]
+hayro-syntax = { version = "0.10", default-features = false, features = ["std"] }
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
