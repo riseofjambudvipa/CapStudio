@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — Incremental Graph & Keyframe Expression Crate
 // Module:      crates/capstudio-graph/src/lib.rs

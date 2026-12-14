@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — Typed API Errors
 // Module:      crates/capstudio-api/src/error.rs

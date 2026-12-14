@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — Incremental DAG Evaluation Graph
 // Module:      crates/capstudio-graph/src/dag.rs

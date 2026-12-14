@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — Evaluation Graph & Expression Error Types
 // Module:      crates/capstudio-graph/src/error.rs

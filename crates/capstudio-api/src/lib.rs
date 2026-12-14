@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — Pure Typed Software API Contracts
 // Module:      crates/capstudio-api/src/lib.rs

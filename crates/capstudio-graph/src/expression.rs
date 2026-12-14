@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — Sandboxed Keyframe Expression Evaluator
 // Module:      crates/capstudio-graph/src/expression.rs

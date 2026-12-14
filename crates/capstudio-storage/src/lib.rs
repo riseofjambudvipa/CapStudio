@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — Single SQLite WAL Storage Crate
 // Module:      crates/capstudio-storage/src/lib.rs

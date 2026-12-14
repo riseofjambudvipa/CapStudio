@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — SQLite Schema Migrations
 // Module:      crates/capstudio-storage/src/migrations.rs

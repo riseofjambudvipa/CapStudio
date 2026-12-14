@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — Responsive Breakpoint & Overflow Widget Tests
 // Module:      apps/capstudio_app/test/widget_test.dart

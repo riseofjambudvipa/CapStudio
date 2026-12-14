@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — Exact Rational Timebase
 // Module:      crates/capstudio-api/src/time.rs

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — Storage Error Types
 // Module:      crates/capstudio-storage/src/error.rs

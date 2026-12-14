@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — 6-Platform Flutter Application Shell
 // Module:      apps/capstudio_app/lib/main.dart

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — Exact Rational Timeline & Atomic Undo/Redo Engine
 // Module:      crates/capstudio-timeline/src/lib.rs

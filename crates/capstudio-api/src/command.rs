@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — Command Bus & Timeline Domain Contracts
 // Module:      crates/capstudio-api/src/command.rs

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — Provider-Agnostic AI Registry & Local Secret Redactor
 // Module:      crates/capstudio-ai-provider/src/lib.rs

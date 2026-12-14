@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — Headless Automation CLI
 // Module:      crates/capstudio-cli/src/main.rs

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // =============================================================================
 // CapStudio — Provider-Agnostic AI & Privacy Contracts
 // Module:      crates/capstudio-api/src/ai.rs
