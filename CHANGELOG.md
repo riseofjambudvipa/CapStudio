@@ -3,10 +3,11 @@
 ## [0.1.0] - 2026-12-14
 ### Added
 - Clean-slate `Apache-2.0` CapStudio monorepo foundation (`LICENSE`, `NOTICE`, `deny.toml`, `tools/capstudio-arch-guard.py`).
-- Living architecture & governance docs (`README.md`, `ARCHITECTURE.md`, `MASTER_BUILD_PLAN.md`, `DEFECT_PREVENTION.md`, `SECURITY.md`, `CONTRIBUTING.md`, `ADR-001` through `ADR-006`).
+- Living architecture & governance docs (`README.md`, `ARCHITECTURE.md`, `MASTER_BUILD_PLAN.md`, `DEFECT_PREVENTION.md`, `SECURITY.md`, `CONTRIBUTING.md`, `ADR-001` through `ADR-007`).
 - `ADR-004`: Opt-in anonymous redacted GitHub bug reports and real E2E/visual QA standards (zero silent telemetry).
 - `ADR-005`: Downloadable Ultra-HD Emoji Pack system (`pack.json`, SHA-256 + Zip-Slip protection, dual-resolution preview/export) and 3-tier multilingual CLDR + local ONNX + optional cloud Magic-Emoji pipeline.
 - `ADR-006`: Permissive `Apache-2.0`/`MIT` offline TTS (Phonon 31M, Qwen3-TTS, Chatterbox), Wan 2.2 local video, and `wgpu` v30 / `ort` v2 baseline.
+- `ADR-007`: MIT-licensed Kandinsky 6.0 Video (`3B Lite` / `29B Pro` synchronized 44 kHz audio + video + lip-sync) and `1.4B` 2-step Video Super-Resolution adapter proposal.
 - `capstudio-api`: Exact `RationalTime`, `TimelineCommand`, `CommandBus`, `LlmProvider`, and `SecretRedactor` contracts.
 - `capstudio-timeline`: Exact rational timeline engine with overlap invariants and atomic grouped Undo/Redo transactions.
 - `capstudio-ai-provider`: `OpenRouterProvider` (`:free` + BYOK), `LocalOpenAiCompatibleProvider` (loopback fail-safe), and hardened cross-platform `LocalSecretRedactor`.
@@ -20,4 +21,4 @@
 - Upgraded Flutter dependencies in `apps/capstudio_app` (`cupertino_icons` `2.0.0`, `vector_math` `2.4.4`) and Rust font crates (`fontique` `0.14.0`, `read-fonts` `0.47.0`).
 - Wired all `29/29` Rust crates into the root workspace (`capstudio-container`, `capstudio-audio`, `capstudio-render`, `capstudio-shaders`, `capstudio-text`, `capstudio-ingest`, `capstudio-ai-offline`, `capstudio-mcp`, `capstudio-diagnostics`, `capstudio-vfx`, `capstudio-publish`, `capstudio-bridge`, `capstudio-skills`, `capstudio-code2video`, `capstudio-trends`, `capstudio-autopilot`, `capstudio-notify`, `capstudio-upload-youtube`, `capstudio-upload-social`, `capstudio-c2pa`, `capstudio-packaging`, `capstudio-templates`, `capstudio-render-3d`).
 - Completed 6-platform `.github/workflows/` CI/CD & store compliance release gates (Android 16 KB / API 36, Apple `PrivacyInfo.xcprivacy`, Windows ARM64, Web OPFS COOP/COEP).
-- Completed `ADR-004` opt-in `BugReportPreviewDialog` UI (`apps/capstudio_app/lib/features/diagnostics`), NTSC `29.97`/`23.976` zero-drift + 100-step Undo/Redo + `< ±15 ms` A/V sync property tests, and full A-to-Z living documentation sync (`ARCHITECTURE.md`, `docs/modules/README.md`, `docs/api/README.md`).
+- Completed all `36/36` roadmap items (`+36 Done / -0 Remaining`), including `ADR-004` opt-in `BugReportPreviewDialog` UI (`apps/capstudio_app/lib/features/diagnostics`), NTSC `29.97`/`23.976` zero-drift + 100-step Undo/Redo + `< ±15 ms` A/V sync property tests, and full A-to-Z living documentation sync (`ARCHITECTURE.md`, `docs/modules/README.md`, `docs/api/README.md`).

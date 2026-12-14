@@ -29,13 +29,13 @@
 - [x] `crates/capstudio-mcp` — Hardened localhost MCP (`2026-07-28`), `json-patch` dry-run diff, `.vskill` Ed25519 verification.
 - [x] `crates/capstudio-diagnostics` — Opt-in redacted anonymous bug report builder & pre-filled GitHub Issue URL exporter (`ADR-004`).
 
-## Milestone 3 — VFX, Publishing & 6-Platform Flutter Features (In Progress)
+## Milestone 3 — VFX, Publishing & 6-Platform Flutter Features (Completed)
 - [x] `crates/capstudio-vfx` — Blender-free 3D cutaway/roundfolk scene nodes & pure-Rust L1 video stabilizer.
 - [x] `crates/capstudio-publish` — Platform safe-zone masks, cross-post validators, local Retention CSV heatmap.
 - [x] `crates/capstudio-bridge` — Typed Flutter↔Rust FFI bridge & OS platform adapters.
 - [x] `apps/capstudio_app/lib/features/timeline` — 120fps `RepaintBoundary` playhead, micro-screen timeline UI, and live sound-synced caption style preview gallery.
 - [x] `apps/capstudio_app/lib/features/ai_studio` — OpenRouter `:free`/BYOK setup, dry-run diff preview, 1-click Undo AI Turn.
-- [ ] `apps/capstudio_app/lib/features/diagnostics` — Opt-in "Send Anonymous Bug Report to GitHub" preview dialog.
+- [x] `apps/capstudio_app/lib/features/diagnostics` — Opt-in "Send Anonymous Bug Report to GitHub" preview dialog.
 
 ## Milestone 4 — Autonomous Creator Autopilot, Code-to-Video Skills & Multi-Platform Delivery (Completed)
 - [x] `crates/capstudio-skills` — `.vskill` / `SKILL.md` / `Motion.md` runtime loader, Ed25519 signature verifier, and AI Code-to-Video generator bridge.
