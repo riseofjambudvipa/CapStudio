@@ -37,3 +37,4 @@
 - Wired `crates/capstudio-notify` (Telegram Bot API Approve/Reject inline keyboard preview adapter, Discord webhook embed builder, and cross-platform local alerts with secret redaction).
 - Wired `crates/capstudio-upload-youtube` (official YouTube Data API v3 resumable uploader with `containsSyntheticMedia`, 256 KiB chunk resume, thumbnail, and caption planners).
 - Wired `crates/capstudio-upload-social` (official IG/FB Reels, TikTok `is_aigc` + 2,200 UTF-16 unit guard, X, and LinkedIn publishing adapters with mandatory human approval gate).
+- Wired `crates/capstudio-c2pa` (C2PA 2.4/2.5 `c2pa.hash.bmff.v3` ISO-BMFF hard-binding hasher, JUMBF `uuid` box embedder/extractor, and Ed25519 Content Credentials signer/verifier).

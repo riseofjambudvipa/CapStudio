@@ -25,6 +25,7 @@ members = [
     "crates/capstudio-notify",
     "crates/capstudio-upload-youtube",
     "crates/capstudio-upload-social",
+    "crates/capstudio-c2pa",
     "crates/capstudio-cli",
 ]
 

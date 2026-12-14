@@ -45,7 +45,7 @@
 - [x] `crates/capstudio-notify` — User delivery & approval adapters (Telegram Bot API preview + approve/reject flow, Discord/Webhook, local desktop/mobile alerts).
 - [x] `crates/capstudio-upload-youtube` — Official YouTube Data API v3 resumable uploader with `containsSyntheticMedia` compliance and thumbnail/caption upload.
 - [x] `crates/capstudio-upload-social` — Official Instagram Reels, Facebook Reels, TikTok (`is_aigc`), X, and LinkedIn publishing adapters with platform validators.
-- [ ] `crates/capstudio-c2pa` — C2PA 2.4/2.5 `c2pa.hash.bmff.v3` content credentials signer & verifier.
+- [x] `crates/capstudio-c2pa` — C2PA 2.4/2.5 `c2pa.hash.bmff.v3` content credentials signer & verifier.
 - [ ] `crates/capstudio-packaging` — Portable `.capstudio` archive packager & downloadable Ultra-HD Emoji Pack installer (`pack.json`, SHA-256 + `typed-path` Zip-Slip guard).
 - [ ] `apps/capstudio_app/lib/features/autopilot` — Autonomous Creator Dashboard (Topics, Autopilot queue, Telegram/Social connectors, 1-click approve/publish).
 - [ ] `apps/capstudio_app/lib/features/code_studio` — Live Code-to-Video editor & visual preview with instant scrub and AI code-edit undo.
