@@ -1,0 +1,14 @@
+[package]
+name = "capstudio-code2video"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+authors = ["CapStudio Contributors"]
+description = "Pure-Rust deterministic AI Code-to-Video scene compiler supporting procedural motion, kinetic typography, animated charts, stickman/roundfolk actors, and WGSL post-effects."
+
+[workspace]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
