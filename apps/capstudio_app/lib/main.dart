@@ -12,7 +12,7 @@
 // Copyright:   2026 CapStudio Contributors
 // =============================================================================
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Maximum decoded image cache size (50 MiB) for 2-3 GB RAM budget Android.
 const int kMaxImageCacheBytes = 50 << 20;
