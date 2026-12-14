@@ -1,0 +1,16 @@
+[package]
+name = "capstudio-ai-offline"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+authors = ["CapStudio Contributors"]
+description = "Offline quantized ONNX session manager contracts (VAD/ASR/TTS/Matting/Aesthetic), ADR-005 semantic emoji matcher, and strsim voice-synced teleprompter tracker for CapStudio."
+
+[workspace]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.11"
+strsim = "0.11"
+thiserror = "2"
