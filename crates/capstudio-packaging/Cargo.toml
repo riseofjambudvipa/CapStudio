@@ -1,17 +1,15 @@
 [package]
 name = "capstudio-packaging"
-version = "0.1.0"
-edition = "2024"
-rust-version = "1.95"
-license = "Apache-2.0"
-authors = ["CapStudio Contributors"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
 description = "Portable .capstudio project archive packager and ADR-005 Ultra-HD Emoji Pack installer with typed-path Zip-Slip protection, deterministic sorting, and SHA-256 verification."
 
-[workspace]
-
 [dependencies]
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde.workspace = true
+serde_json.workspace = true
 sha2 = "0.11"
-thiserror = "2"
+thiserror.workspace = true
 typed-path = "0.13"

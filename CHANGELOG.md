@@ -13,7 +13,7 @@
 - `capstudio-storage`: Crash-safe single SQLite WAL project store (`rusqlite 0.44`), transactional schema migrations, and bounded recovery snapshots.
 - `capstudio-graph`: Incremental `petgraph` DAG evaluation graph with dirty-bit propagation and sandboxed `rhai 1.27` keyframe expression evaluator.
 - `capstudio-cli`: Headless CLI verifying end-to-end Command Bus transactions and provider routing.
-- `apps/capstudio_app`: Zero-warning Flutter 3.50.3 6-platform UI shell (`package:material_ui/material_ui.dart`) with `50 MiB` `ImageCache` cap and `120x240dp`–`1920x1080dp` overflow tests.
+- `apps/capstudio_app`: Zero-warning Flutter 3.50.3 6-platform UI shell (`package:material_ui/material_ui.dart`) with `50 MiB` `ImageCache` cap and `120x240dp`–`4K` overflow tests.
 - Cross-platform developer tooling in `tools/`: `capstudio-verify.sh`, `capstudio-commit.sh`, `capstudio-backup.py`, and upgraded `capstudio-arch-guard.py` (enforcing `<500 LOC`, zero hardcoded OS paths, and brand version freeze).
 
 ### Changed
@@ -38,3 +38,8 @@
 - Wired `crates/capstudio-upload-youtube` (official YouTube Data API v3 resumable uploader with `containsSyntheticMedia`, 256 KiB chunk resume, thumbnail, and caption planners).
 - Wired `crates/capstudio-upload-social` (official IG/FB Reels, TikTok `is_aigc` + 2,200 UTF-16 unit guard, X, and LinkedIn publishing adapters with mandatory human approval gate).
 - Wired `crates/capstudio-c2pa` (C2PA 2.4/2.5 `c2pa.hash.bmff.v3` ISO-BMFF hard-binding hasher, JUMBF `uuid` box embedder/extractor, and Ed25519 Content Credentials signer/verifier).
+- Wired `crates/capstudio-packaging` (deterministic `.capstudio` portable archive packager and `ADR-005` Ultra-HD Emoji Pack verifier with `typed-path` Zip-Slip guard).
+- Wired `crates/capstudio-templates` (5 Pro Creator Templates + Captiono-style live sound-synced kinetic caption presets).
+- Wired `crates/capstudio-render-3d` (Blender-free parabolic `flyTo` 3D camera rig, CSG cutaway/stencil SDF evaluator, and Roundfolk/Stickman 3D animation nodes).
+- Completed 6-platform `.github/workflows/` CI/CD & store compliance release gates (Android 16 KB / API 36, Apple `PrivacyInfo.xcprivacy`, Windows ARM64, Web OPFS COOP/COEP).
+- Completed Flutter Studio UI modules (`timeline`, `code_studio`, `autopilot`, `ai_studio`) and `120px`–`4K` zero-overflow + `50 MiB` `ImageCache` QA matrix (`45/45` Flutter tests passing).

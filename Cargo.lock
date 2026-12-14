@@ -242,6 +242,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "capstudio-packaging"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
+ "typed-path",
+]
+
+[[package]]
 name = "capstudio-publish"
 version = "0.1.0"
 dependencies = [
@@ -256,6 +267,14 @@ dependencies = [
  "serde",
  "thiserror",
  "wgpu-types",
+]
+
+[[package]]
+name = "capstudio-render-3d"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "thiserror",
 ]
 
 [[package]]
@@ -285,6 +304,14 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "capstudio-templates"
+version = "0.1.0"
+dependencies = [
+ "serde",
  "thiserror",
 ]
 
@@ -1364,6 +1391,12 @@ checksum = "2c9d3793400a45f954c52e73d068316d76b6f4e36977e3fcebb13a2721e80237"
 dependencies = [
  "crunchy",
 ]
+
+[[package]]
+name = "typed-path"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9ce898823d8cd0f028662d2f349694b1af0a5cc9be83f1d213a00d3147445e1e"
 
 [[package]]
 name = "typenum"

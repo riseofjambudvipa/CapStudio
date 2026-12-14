@@ -26,6 +26,9 @@ members = [
     "crates/capstudio-upload-youtube",
     "crates/capstudio-upload-social",
     "crates/capstudio-c2pa",
+    "crates/capstudio-packaging",
+    "crates/capstudio-templates",
+    "crates/capstudio-render-3d",
     "crates/capstudio-cli",
 ]
 

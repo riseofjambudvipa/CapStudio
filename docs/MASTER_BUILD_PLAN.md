@@ -33,11 +33,11 @@
 - [x] `crates/capstudio-vfx` — Blender-free 3D cutaway/roundfolk scene nodes & pure-Rust L1 video stabilizer.
 - [x] `crates/capstudio-publish` — Platform safe-zone masks, cross-post validators, local Retention CSV heatmap.
 - [x] `crates/capstudio-bridge` — Typed Flutter↔Rust FFI bridge & OS platform adapters.
-- [ ] `apps/capstudio_app/lib/features/timeline` — 120fps `RepaintBoundary` playhead, micro-screen timeline UI, and live sound-synced caption style preview gallery.
-- [ ] `apps/capstudio_app/lib/features/ai_studio` — OpenRouter `:free`/BYOK setup, dry-run diff preview, 1-click Undo AI Turn.
+- [x] `apps/capstudio_app/lib/features/timeline` — 120fps `RepaintBoundary` playhead, micro-screen timeline UI, and live sound-synced caption style preview gallery.
+- [x] `apps/capstudio_app/lib/features/ai_studio` — OpenRouter `:free`/BYOK setup, dry-run diff preview, 1-click Undo AI Turn.
 - [ ] `apps/capstudio_app/lib/features/diagnostics` — Opt-in "Send Anonymous Bug Report to GitHub" preview dialog.
 
-## Milestone 4 — Autonomous Creator Autopilot, Code-to-Video Skills & Multi-Platform Delivery (In Progress)
+## Milestone 4 — Autonomous Creator Autopilot, Code-to-Video Skills & Multi-Platform Delivery (Completed)
 - [x] `crates/capstudio-skills` — `.vskill` / `SKILL.md` / `Motion.md` runtime loader, Ed25519 signature verifier, and AI Code-to-Video generator bridge.
 - [x] `crates/capstudio-code2video` — Pure-Rust deterministic Code-to-Video scene compiler (procedural motion, kinetic typography, animated charts, stickman/roundfolk, WGSL effects).
 - [x] `crates/capstudio-trends` — Autonomous topic & trend discovery engine (RSS/Atom, web signals, hook/angle scorer, zero-duplicate topic queue).
@@ -46,9 +46,9 @@
 - [x] `crates/capstudio-upload-youtube` — Official YouTube Data API v3 resumable uploader with `containsSyntheticMedia` compliance and thumbnail/caption upload.
 - [x] `crates/capstudio-upload-social` — Official Instagram Reels, Facebook Reels, TikTok (`is_aigc`), X, and LinkedIn publishing adapters with platform validators.
 - [x] `crates/capstudio-c2pa` — C2PA 2.4/2.5 `c2pa.hash.bmff.v3` content credentials signer & verifier.
-- [ ] `crates/capstudio-packaging` — Portable `.capstudio` archive packager & downloadable Ultra-HD Emoji Pack installer (`pack.json`, SHA-256 + `typed-path` Zip-Slip guard).
-- [ ] `apps/capstudio_app/lib/features/autopilot` — Autonomous Creator Dashboard (Topics, Autopilot queue, Telegram/Social connectors, 1-click approve/publish).
-- [ ] `apps/capstudio_app/lib/features/code_studio` — Live Code-to-Video editor & visual preview with instant scrub and AI code-edit undo.
-- [ ] `crates/capstudio-templates` — Data-driven Pro Creator Template Engine (Evidence Wall, Guided Explainer, Talking Head Canvas, Giant Words Behind Subject, Paste-a-Link Promo, and **Captiono-style live sound-synced kinetic caption presets** with per-char/per-word SFX).
-- [ ] `crates/capstudio-render-3d` — Blender-free 3D camera rig (`flyTo` parabolic zoom), CSG cutaway/stencil clipping, and roundfolk/stickman animation nodes.
-- [ ] `.github/workflows/` — 6-Platform CI/CD, Android 16 KB / API 36 compliance, Apple `PrivacyInfo.xcprivacy`, Windows ARM64, and Web OPFS COOP/COEP release gates.
+- [x] `crates/capstudio-packaging` — Portable `.capstudio` archive packager & downloadable Ultra-HD Emoji Pack installer (`pack.json`, SHA-256 + `typed-path` Zip-Slip guard).
+- [x] `apps/capstudio_app/lib/features/autopilot` — Autonomous Creator Dashboard (Topics, Autopilot queue, Telegram/Social connectors, 1-click approve/publish).
+- [x] `apps/capstudio_app/lib/features/code_studio` — Live Code-to-Video editor & visual preview with instant scrub and AI code-edit undo.
+- [x] `crates/capstudio-templates` — Data-driven Pro Creator Template Engine (Evidence Wall, Guided Explainer, Talking Head Canvas, Giant Words Behind Subject, Paste-a-Link Promo, and **Captiono-style live sound-synced kinetic caption presets** with per-char/per-word SFX).
+- [x] `crates/capstudio-render-3d` — Blender-free 3D camera rig (`flyTo` parabolic zoom), CSG cutaway/stencil clipping, and roundfolk/stickman animation nodes.
+- [x] `.github/workflows/` — 6-Platform CI/CD, Android 16 KB / API 36 compliance, Apple `PrivacyInfo.xcprivacy`, Windows ARM64, and Web OPFS COOP/COEP release gates.
