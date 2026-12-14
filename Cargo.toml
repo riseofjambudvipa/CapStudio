@@ -4,6 +4,8 @@ members = [
     "crates/capstudio-api",
     "crates/capstudio-timeline",
     "crates/capstudio-ai-provider",
+    "crates/capstudio-storage",
+    "crates/capstudio-graph",
     "crates/capstudio-cli",
 ]
 
@@ -21,3 +23,5 @@ thiserror = "2"
 capstudio-api = { path = "crates/capstudio-api" }
 capstudio-timeline = { path = "crates/capstudio-timeline" }
 capstudio-ai-provider = { path = "crates/capstudio-ai-provider" }
+capstudio-storage = { path = "crates/capstudio-storage" }
+capstudio-graph = { path = "crates/capstudio-graph" }

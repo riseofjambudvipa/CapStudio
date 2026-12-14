@@ -17,8 +17,8 @@
 - [x] `apps/capstudio_app` — Flutter 3.50.3 6-platform UI shell (`package:material_ui`, `50 MiB` `ImageCache`, `120x240dp`–`4K` overflow verified).
 
 ## Milestone 2 — Storage, Media, GPU & Diagnostics (In Progress)
-- [ ] `crates/capstudio-storage` — Single SQLite WAL project database, schema migrations, atomic save/load.
-- [ ] `crates/capstudio-graph` — Incremental evaluation graph (`salsa` + `petgraph`) & sandboxed `rhai` (`compact_str`) expressions.
+- [x] `crates/capstudio-storage` — Single SQLite WAL project database, schema migrations, atomic save/load.
+- [x] `crates/capstudio-graph` — Incremental evaluation graph (`petgraph`) & sandboxed `rhai` (`compact_str`) expressions.
 - [ ] `crates/capstudio-container` — Zero-GPL MP4/fMP4 (`shiguredo_mp4`) & crash-resilient chunked export resume.
 - [ ] `crates/capstudio-audio` — Zero-GPL Audio DSP (`ebur128`, J/L-cut cosine crossfade, beat/plosive snap, and **Captiono-style sound-synced caption SFX**: per-character/per-word humanized typewriter/mechanical-keystroke/pop/whoosh triggers with round-robin pitch/gain micro-variation and voice auto-ducking).
 - [ ] `crates/capstudio-render` — 1:1 GPU Preview = Export compositor (`wgpu` + `vello` + `MemoryHints::MemoryUsage`).
