@@ -1,0 +1,14 @@
+[package]
+name = "capstudio-publish"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+authors = ["CapStudio Contributors"]
+description = "Platform safe-zone overlay masks (YouTube/Instagram/TikTok), cross-post metadata validators, and local Retention CSV heatmap importer for CapStudio."
+
+[workspace]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
