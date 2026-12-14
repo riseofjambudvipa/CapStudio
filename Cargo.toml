@@ -14,6 +14,17 @@ members = [
     "crates/capstudio-ingest",
     "crates/capstudio-ai-offline",
     "crates/capstudio-mcp",
+    "crates/capstudio-diagnostics",
+    "crates/capstudio-vfx",
+    "crates/capstudio-publish",
+    "crates/capstudio-bridge",
+    "crates/capstudio-skills",
+    "crates/capstudio-code2video",
+    "crates/capstudio-trends",
+    "crates/capstudio-autopilot",
+    "crates/capstudio-notify",
+    "crates/capstudio-upload-youtube",
+    "crates/capstudio-upload-social",
     "crates/capstudio-cli",
 ]
 

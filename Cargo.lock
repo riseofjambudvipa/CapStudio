@@ -135,6 +135,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "capstudio-autopilot"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "thiserror",
+]
+
+[[package]]
+name = "capstudio-bridge"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "capstudio-cli"
 version = "0.1.0"
 dependencies = [
@@ -142,6 +159,14 @@ dependencies = [
  "capstudio-api",
  "capstudio-timeline",
  "serde_json",
+]
+
+[[package]]
+name = "capstudio-code2video"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "thiserror",
 ]
 
 [[package]]
@@ -153,6 +178,15 @@ dependencies = [
  "sha2",
  "shiguredo_mp4",
  "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "capstudio-diagnostics"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
  "thiserror",
 ]
 
@@ -188,6 +222,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "capstudio-notify"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "capstudio-publish"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "thiserror",
+]
+
+[[package]]
 name = "capstudio-render"
 version = "0.1.0"
 dependencies = [
@@ -202,6 +253,16 @@ version = "0.1.0"
 dependencies = [
  "naga",
  "serde",
+ "thiserror",
+]
+
+[[package]]
+name = "capstudio-skills"
+version = "0.1.0"
+dependencies = [
+ "ed25519-dalek",
+ "serde",
+ "sha2",
  "thiserror",
 ]
 
@@ -233,6 +294,40 @@ dependencies = [
  "capstudio-api",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "capstudio-trends"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "thiserror",
+]
+
+[[package]]
+name = "capstudio-upload-social"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "capstudio-upload-youtube"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "capstudio-vfx"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "thiserror",
 ]
 
 [[package]]

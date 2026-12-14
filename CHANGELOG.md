@@ -26,3 +26,14 @@
 - Wired `crates/capstudio-ingest` (`hayro-syntax 0.10` pure-Rust Evidence Wall PDF inspector, zero-Chromium Paste-a-Link OpenGraph extractor with SSRF guard, and Oklab Brand-Kit + WCAG 2.x contrast guard).
 - Wired `crates/capstudio-ai-offline` (RAM-bounded ONNX session manager with SHA-256 verification and Zero-GPL guard, `strsim` voice-synced teleprompter tracker, and `ADR-005` semantic emoji matcher).
 - Wired `crates/capstudio-mcp` (hardened MCP `2026-07-28` localhost `POST`-only middleware, RFC 6902 `json-patch` dry-run diff preview planner, and Ed25519 `.vskill` verifier).
+- Wired `crates/capstudio-diagnostics` (`ADR-004` zero-silent-telemetry opt-in `BugReportBuilder`, `DiagnosticRedactor`, local JSON/Markdown export, and pre-filled GitHub Issue URL exporter).
+- Wired `crates/capstudio-vfx` (Blender-free `VfxSceneGraph` with cycle guard, `CutawayPlane`, `RoundfolkRig`, and pure-Rust L1 IRLS video stabilizer).
+- Wired `crates/capstudio-publish` (YT/IG/TikTok safe-zone overlay masks, cross-post metadata validator with UTF-8/UTF-16/max-5-hashtag rules, and local Retention CSV heatmap importer).
+- Wired `crates/capstudio-bridge` (typed Flutter↔Rust FFI router, Android `SurfaceProducerRegistry` lifecycle state machine, and 6-platform `OsPlatformAdapter` compliance guards).
+- Wired `crates/capstudio-skills` (`SKILL.md`/`Motion.md` frontmatter parser with Zero-GPL allowlist, Ed25519 `.vskill` verifier, and sandboxed Code-to-Video skill registry).
+- Wired `crates/capstudio-code2video` (pure-Rust deterministic Code-to-Video scene compiler with damped springs, kinetic captions + SFX triggers, animated charts, stickman poses, and WGSL post-effects).
+- Wired `crates/capstudio-trends` (pure-Rust RSS 2.0/Atom 1.0 parser with SSRF guard, zero-duplicate Jaccard/URL topic queue, and deterministic hook/angle scorer).
+- Wired `crates/capstudio-autopilot` (9-stage resumable autonomous creator pipeline orchestrator with checkpoint resume, token budget guard, and human approval gate).
+- Wired `crates/capstudio-notify` (Telegram Bot API Approve/Reject inline keyboard preview adapter, Discord webhook embed builder, and cross-platform local alerts with secret redaction).
+- Wired `crates/capstudio-upload-youtube` (official YouTube Data API v3 resumable uploader with `containsSyntheticMedia`, 256 KiB chunk resume, thumbnail, and caption planners).
+- Wired `crates/capstudio-upload-social` (official IG/FB Reels, TikTok `is_aigc` + 2,200 UTF-16 unit guard, X, and LinkedIn publishing adapters with mandatory human approval gate).

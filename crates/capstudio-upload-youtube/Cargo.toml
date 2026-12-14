@@ -1,15 +1,14 @@
 [package]
 name = "capstudio-upload-youtube"
-version = "0.1.0"
-edition = "2024"
-rust-version = "1.95"
-license = "Apache-2.0"
-authors = ["CapStudio Contributors"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
 description = "Official YouTube Data API v3 resumable uploader with containsSyntheticMedia disclosure, embeddable/publicStatsViewable protection, 256 KiB chunk resume, thumbnail, and caption upload planners for CapStudio."
 
-[workspace]
 
 [dependencies]
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-thiserror = "2"
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
