@@ -20,12 +20,17 @@ const int kMaxImageCacheBytes = 50 << 20;
 /// Maximum decoded image count for filmstrip thumbnail survival.
 const int kMaxImageCacheEntries = 200;
 
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  // Lock ImageCache caps before runApp() so budget Android never OOMs.
-  PaintingBinding.instance.imageCache
+/// Locks Flutter's [ImageCache] to budget-RAM limits (50 MiB / 200 entries).
+void configureBudgetImageCache([ImageCache? cache]) {
+  final ImageCache target = cache ?? PaintingBinding.instance.imageCache;
+  target
     ..maximumSizeBytes = kMaxImageCacheBytes
     ..maximumSize = kMaxImageCacheEntries;
+}
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  configureBudgetImageCache();
   runApp(const CapStudioApp());
 }
 
