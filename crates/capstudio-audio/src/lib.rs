@@ -1,0 +1,197 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! CapStudio Zero-GPL Audio DSP crate:
+//! - EBU R128 loudness metering & true-peak-safe normalization (`ebur128`)
+//! - J-cut / L-cut equal-power cosine crossfades
+//! - Beat/transient onset detection & plosive-safe zero-crossing cut snapping
+//! - Captiono-style live sound-synced kinetic caption SFX scheduling
+
+#![deny(clippy::all)]
+#![deny(missing_docs)]
+
+pub mod caption_sfx;
+pub mod crossfade;
+pub mod error;
+pub mod loudness;
+pub mod snap;
+
+pub use caption_sfx::{
+    CaptionSfxConfig, CaptionSfxPreset, CaptionTokenTiming, CaptionTriggerMode, ScheduledSfxEvent,
+    schedule_caption_sfx,
+};
+pub use crossfade::{
+    AudioCutWindow, CrossfadeCurve, CutTransitionKind, compute_jl_cut_window, render_crossfade_f32,
+};
+pub use error::{AudioError, AudioResult};
+pub use loudness::{
+    LoudnessMeasurement, LoudnessTarget, apply_gain_db_in_place, measure_loudness_f32,
+};
+pub use snap::{OnsetSnapConfig, SnapOutcome, detect_energy_onsets, snap_cut_point};
+
+#[cfg(test)]
+mod tests {
+    use std::f32::consts::TAU;
+
+    use super::*;
+
+    fn generate_sine_stereo(sample_rate: u32, seconds: f32, freq_hz: f32, amp: f32) -> Vec<f32> {
+        let frames = (sample_rate as f32 * seconds) as usize;
+        let mut out = Vec::with_capacity(frames * 2);
+        for n in 0..frames {
+            let s = (TAU * freq_hz * n as f32 / sample_rate as f32).sin() * amp;
+            out.push(s);
+            out.push(s);
+        }
+        out
+    }
+
+    #[test]
+    fn ebur128_loudness_meter_measures_and_normalizes_toward_youtube_target() {
+        // 2 seconds of stereo 1 kHz sine at -20 dBFS (~ -20 LUFS)
+        let mut pcm = generate_sine_stereo(48_000, 2.0, 1_000.0, 0.1);
+        let before = measure_loudness_f32(&pcm, 2, 48_000, LoudnessTarget::YouTubeStreaming)
+            .expect("measure loudness before");
+
+        assert!(before.integrated_lufs.is_finite());
+        assert!(before.integrated_lufs < -17.0 && before.integrated_lufs > -24.0);
+        assert!(before.recommended_gain_db > 3.0);
+
+        apply_gain_db_in_place(&mut pcm, before.recommended_gain_db).expect("apply gain");
+        let after = measure_loudness_f32(&pcm, 2, 48_000, LoudnessTarget::YouTubeStreaming)
+            .expect("measure loudness after");
+
+        assert!((after.integrated_lufs - (-14.0)).abs() < 0.8);
+        assert!(after.true_peak_dbtp <= -0.9);
+    }
+
+    #[test]
+    fn equal_power_cosine_crossfade_and_jl_cut_bounds_are_exact() {
+        let j_cut = compute_jl_cut_window(
+            48_000,
+            CutTransitionKind::JCut {
+                audio_lead_frames: 12_000,
+                overlap_frames: 2_000,
+            },
+        )
+        .expect("compute J-cut");
+        assert_eq!(j_cut.start_frame, 35_000);
+        assert_eq!(j_cut.end_frame, 37_000);
+
+        let l_cut = compute_jl_cut_window(
+            48_000,
+            CutTransitionKind::LCut {
+                audio_trail_frames: 6_000,
+                overlap_frames: 1_000,
+            },
+        )
+        .expect("compute L-cut");
+        assert_eq!(l_cut.start_frame, 53_500);
+        assert_eq!(l_cut.end_frame, 54_500);
+
+        // Equal-power cosine crossfade between constant 0.5 signals preserves midpoint >= 0.707 * 0.5
+        let outgoing = vec![0.5_f32; 202]; // 101 stereo frames
+        let incoming = vec![0.5_f32; 202];
+        let mixed = render_crossfade_f32(&outgoing, &incoming, 2, CrossfadeCurve::EqualPowerCosine)
+            .expect("render crossfade");
+
+        assert!((mixed[0] - 0.5).abs() < 1e-5);
+        assert!((mixed[200] - 0.5).abs() < 1e-5);
+        // Midpoint frame 50: cos(pi/4)*0.5 + sin(pi/4)*0.5 = sqrt(2)*0.5 ≈ 0.7071
+        let mid = mixed[50 * 2];
+        assert!((mid - (std::f32::consts::FRAC_1_SQRT_2)).abs() < 1e-4);
+    }
+
+    #[test]
+    fn beat_onset_detection_and_zero_crossing_snap_work_reliably() {
+        // 1 second mono at 48 kHz with a sharp percussive burst at frame 24_000.
+        let mut mono = vec![0.001_f32; 48_000];
+        for (i, sample) in mono[24_000..25_000].iter_mut().enumerate() {
+            *sample = (TAU * 220.0 * i as f32 / 48_000.0).sin() * 0.85;
+        }
+
+        let onsets = detect_energy_onsets(&mono, 1, OnsetSnapConfig::default())
+            .expect("detect onsets");
+        assert!(!onsets.is_empty());
+
+        let snapped_beat = snap_cut_point(&mono, 1, 24_100, &onsets, 512, 128)
+            .expect("snap to beat");
+        assert!(matches!(snapped_beat, SnapOutcome::BeatOnset(_)));
+
+        // Far from any onset, snap inside a sine wave should land on a zero-crossing.
+        let sine_mono: Vec<f32> = (0..4_800)
+            .map(|n| (TAU * 440.0 * n as f32 / 48_000.0).sin() * 0.6)
+            .collect();
+        let snapped_zc = snap_cut_point(&sine_mono, 1, 1_000, &[], 200, 128)
+            .expect("snap to zero crossing");
+        assert!(matches!(snapped_zc, SnapOutcome::ZeroCrossing(_)));
+        assert!(sine_mono[snapped_zc.frame()].abs() < 0.05);
+    }
+
+    #[test]
+    fn captiono_style_caption_sfx_humanizes_without_consecutive_variant_repeats() {
+        let tokens = vec![
+            CaptionTokenTiming {
+                text: "CapStudio".to_string(),
+                start_ms: 1_000,
+                end_ms: 1_900,
+            },
+            CaptionTokenTiming {
+                text: "   ".to_string(),
+                start_ms: 1_900,
+                end_ms: 2_000,
+            },
+            CaptionTokenTiming {
+                text: "Live!".to_string(),
+                start_ms: 2_000,
+                end_ms: 2_500,
+            },
+        ];
+
+        let cfg = CaptionSfxConfig::default();
+        let events = schedule_caption_sfx(&tokens, cfg).expect("schedule per-character sfx");
+        assert_eq!(events.len(), 9 + 5); // "CapStudio" (9) + "Live!" (5)
+
+        for pair in events.windows(2) {
+            assert_ne!(pair[0].variant_index, pair[1].variant_index);
+            assert!(pair[0].timestamp_ms <= pair[1].timestamp_ms);
+        }
+        for event in &events {
+            assert!(event.pitch_semitones.abs() <= cfg.pitch_jitter_semitones + 1e-5);
+            let expected_center = cfg.base_gain_db + cfg.voice_duck_db;
+            assert!((event.effective_gain_db - expected_center).abs() <= cfg.gain_jitter_db + 1e-5);
+        }
+    }
+
+    #[test]
+    fn invalid_dsp_inputs_are_rejected_cleanly() {
+        assert!(matches!(
+            measure_loudness_f32(&[0.0, 0.0], 2, 0, LoudnessTarget::YouTubeStreaming),
+            Err(AudioError::InvalidSampleRate(0))
+        ));
+        assert!(matches!(
+            measure_loudness_f32(&[0.0, 0.0, 0.0], 2, 48_000, LoudnessTarget::BroadcastEbu),
+            Err(AudioError::InvalidBufferLayout(_))
+        ));
+        assert!(matches!(
+            compute_jl_cut_window(
+                100,
+                CutTransitionKind::JCut {
+                    audio_lead_frames: 500,
+                    overlap_frames: 100,
+                }
+            ),
+            Err(AudioError::InvalidArgument(_))
+        ));
+        assert!(matches!(
+            schedule_caption_sfx(
+                &[CaptionTokenTiming {
+                    text: "bad".to_string(),
+                    start_ms: 500,
+                    end_ms: 400,
+                }],
+                CaptionSfxConfig::default()
+            ),
+            Err(AudioError::InvalidArgument(_))
+        ));
+    }
+}

@@ -1,0 +1,15 @@
+[package]
+name = "capstudio-audio"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+authors = ["CapStudio Contributors"]
+description = "Zero-GPL audio DSP pipeline: EBU R128 loudness metering, J/L-cut equal-power cosine crossfades, beat/plosive cut snapping, and Captiono-style sound-synced caption SFX scheduling."
+
+[workspace]
+
+[dependencies]
+ebur128 = "0.1.11"
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
