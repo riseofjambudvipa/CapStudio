@@ -1,0 +1,15 @@
+[package]
+name = "capstudio-notify"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+authors = ["CapStudio Contributors"]
+description = "User delivery and approval adapters: Telegram Bot API preview with Approve/Reject inline keyboards, Discord/Webhook embeds, and local desktop/mobile alerts with strict secret redaction for CapStudio."
+
+[workspace]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"

@@ -1,0 +1,209 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! Telegram Bot API preview card builder and strict Approve/Reject inline callback verifier.
+
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+
+use crate::error::{NotifyError, NotifyResult};
+
+/// Telegram Bot API hard limit on `callback_data` UTF-8 byte length.
+pub const TELEGRAM_MAX_CALLBACK_BYTES: usize = 64;
+
+/// Maximum `job_id` length leaving room for `"capstudio:approve:"` (18 bytes) <= 64 bytes.
+pub const MAX_APPROVAL_JOB_ID_LEN: usize = 44;
+
+/// Draft render summary sent to the creator for human-in-the-loop approval.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ApprovalPreviewMessage {
+    pub job_id: String,
+    pub title: String,
+    pub duration_sec: u32,
+    pub target_platforms: Vec<String>,
+    pub summary: String,
+}
+
+/// Prepared Telegram Bot API HTTP request with redacted endpoint preview (zero token leaks).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PreparedTelegramRequest {
+    pub redacted_endpoint_preview: String,
+    pub payload_json: Value,
+    pub approve_callback_data: String,
+    pub reject_callback_data: String,
+}
+
+/// Verified human decision parsed from a Telegram inline-keyboard callback query.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ApprovalDecision {
+    Approved { job_id: String },
+    Rejected { job_id: String },
+}
+
+/// Telegram Bot API delivery and approval adapter.
+#[derive(Debug, Clone)]
+pub struct TelegramApprovalAdapter {
+    authorized_chat_id: i64,
+}
+
+impl TelegramApprovalAdapter {
+    /// Creates a validated adapter bound to a single authorized creator `chat_id`.
+    /// Validates `bot_token` format without retaining or logging the raw token in error messages.
+    pub fn new(bot_token: &str, authorized_chat_id: i64) -> NotifyResult<Self> {
+        validate_telegram_bot_token(bot_token)?;
+        if authorized_chat_id == 0 {
+            return Err(NotifyError::InvalidChatId);
+        }
+        Ok(Self { authorized_chat_id })
+    }
+
+    /// Returns the authorized creator chat ID.
+    #[must_use]
+    pub const fn authorized_chat_id(&self) -> i64 {
+        self.authorized_chat_id
+    }
+
+    /// Builds a Telegram `sendMessage` preview card with Approve & Reject inline keyboard buttons.
+    pub fn build_approval_preview(
+        &self,
+        preview: &ApprovalPreviewMessage,
+    ) -> NotifyResult<PreparedTelegramRequest> {
+        validate_job_id(&preview.job_id)?;
+        if preview.title.trim().is_empty() || preview.summary.trim().is_empty() {
+            return Err(NotifyError::EmptyNotificationContent);
+        }
+
+        let approve_data = format!("capstudio:approve:{}", preview.job_id);
+        let reject_data = format!("capstudio:reject:{}", preview.job_id);
+        debug_assert!(approve_data.len() <= TELEGRAM_MAX_CALLBACK_BYTES);
+        debug_assert!(reject_data.len() <= TELEGRAM_MAX_CALLBACK_BYTES);
+
+        let platforms = if preview.target_platforms.is_empty() {
+            "Local Export".to_owned()
+        } else {
+            preview.target_platforms.join(", ")
+        };
+
+        let scrubbed_summary = scrub_secrets(&preview.summary);
+        let text = format!(
+            "CapStudio Draft Ready for Approval\nTitle: {}\nDuration: {}s\nTargets: {}\nSummary: {}",
+            scrub_secrets(&preview.title),
+            preview.duration_sec,
+            platforms,
+            scrubbed_summary
+        );
+
+        let payload_json = json!({
+            "chat_id": self.authorized_chat_id,
+            "text": text,
+            "disable_web_page_preview": true,
+            "reply_markup": {
+                "inline_keyboard": [
+                    [
+                        {
+                            "text": "Approve & Publish",
+                            "callback_data": approve_data,
+                        },
+                        {
+                            "text": "Reject Draft",
+                            "callback_data": reject_data,
+                        }
+                    ]
+                ]
+            }
+        });
+
+        Ok(PreparedTelegramRequest {
+            redacted_endpoint_preview:
+                "https://api.telegram.org/bot[REDACTED_BOT_TOKEN]/sendMessage".to_owned(),
+            payload_json,
+            approve_callback_data: approve_data,
+            reject_callback_data: reject_data,
+        })
+    }
+
+    /// Verifies an incoming Telegram `callback_query` against the authorized owner `chat_id`.
+    pub fn verify_callback(
+        &self,
+        sender_chat_id: i64,
+        callback_data: &str,
+    ) -> NotifyResult<ApprovalDecision> {
+        if sender_chat_id != self.authorized_chat_id {
+            return Err(NotifyError::UnauthorizedApprover);
+        }
+        if callback_data.len() > TELEGRAM_MAX_CALLBACK_BYTES {
+            return Err(NotifyError::InvalidCallbackPayload);
+        }
+        if let Some(job_id) = callback_data.strip_prefix("capstudio:approve:") {
+            validate_job_id(job_id)?;
+            Ok(ApprovalDecision::Approved {
+                job_id: job_id.to_owned(),
+            })
+        } else if let Some(job_id) = callback_data.strip_prefix("capstudio:reject:") {
+            validate_job_id(job_id)?;
+            Ok(ApprovalDecision::Rejected {
+                job_id: job_id.to_owned(),
+            })
+        } else {
+            Err(NotifyError::InvalidCallbackPayload)
+        }
+    }
+}
+
+fn validate_telegram_bot_token(token: &str) -> NotifyResult<()> {
+    let trimmed = token.trim();
+    let Some((bot_id, secret)) = trimmed.split_once(':') else {
+        return Err(NotifyError::InvalidBotToken);
+    };
+    if bot_id.is_empty()
+        || !bot_id.bytes().all(|b| b.is_ascii_digit())
+        || secret.len() < 16
+        || !secret
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+    {
+        return Err(NotifyError::InvalidBotToken);
+    }
+    Ok(())
+}
+
+pub(crate) fn validate_job_id(job_id: &str) -> NotifyResult<()> {
+    if job_id.is_empty() || job_id.len() > MAX_APPROVAL_JOB_ID_LEN {
+        return Err(NotifyError::InvalidJobId {
+            reason: "job_id length must be 1..=44 bytes",
+        });
+    }
+    if !job_id
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
+    {
+        return Err(NotifyError::InvalidJobId {
+            reason: "job_id must contain only ASCII alphanumeric, '-', or '_'",
+        });
+    }
+    Ok(())
+}
+
+/// Scrubs accidental API keys or tokens from outbound notification text.
+#[must_use]
+pub fn scrub_secrets(input: &str) -> String {
+    input
+        .split_whitespace()
+        .map(|tok| {
+            let trimmed = tok.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';'));
+            if trimmed.starts_with("sk-")
+                || trimmed.starts_with("ghp_")
+                || trimmed.starts_with("github_pat_")
+                || trimmed.starts_with("AIza")
+                || trimmed.starts_with("xoxb-")
+                || trimmed.starts_with("bot")
+                    && trimmed.contains(':')
+                    && trimmed.len() > 20
+            {
+                "[REDACTED]"
+            } else {
+                tok
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
