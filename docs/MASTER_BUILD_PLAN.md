@@ -50,3 +50,6 @@
 - [ ] `crates/capstudio-packaging` — Portable `.capstudio` archive packager (`typed-path` Zip-Slip guard) and 6-platform release bundler.
 - [ ] `apps/capstudio_app/lib/features/autopilot` — Autonomous Creator Dashboard (Topics, Autopilot queue, Telegram/Social connectors, 1-click approve/publish).
 - [ ] `apps/capstudio_app/lib/features/code_studio` — Live Code-to-Video editor & visual preview with instant scrub and AI code-edit undo.
+- [ ] `crates/capstudio-templates` — Data-driven Pro Creator Template Engine (Evidence Wall, Guided Explainer, Talking Head Canvas, Giant Words Behind Subject, Paste-a-Link Promo).
+- [ ] `crates/capstudio-render-3d` — Blender-free 3D camera rig (`flyTo` parabolic zoom), CSG cutaway/stencil clipping, and roundfolk/stickman animation nodes.
+- [ ] `.github/workflows/` — 6-Platform CI/CD, Android 16 KB / API 36 compliance, Apple `PrivacyInfo.xcprivacy`, Windows ARM64, and Web OPFS COOP/COEP release gates.
