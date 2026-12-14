@@ -4,9 +4,9 @@
 // Purpose:     Implements `OpenRouterProvider` (supporting `:free` models and
 //              BYOK keys), `LocalOpenAiCompatibleProvider` (Ollama/llama.cpp),
 //              and `LocalSecretRedactor` so outbound cloud prompts never leak
-//              local secrets or user paths.
+//              local secrets or user paths across Linux, macOS, and Windows.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web (WASM)
-// Invariants:  Zero hardcoded vendor lock-in; cloud providers always redact.
+// Invariants:  Zero hardcoded vendor lock-in; non-loopback calls always redact.
 // Inputs:      `LlmRequest` and provider registry queries.
 // Outputs:     Redacted OpenAI-compatible JSON payloads and provider metadata.
 // License:     SPDX-License-Identifier: Apache-2.0
@@ -26,7 +26,7 @@ use capstudio_api::{
 };
 use serde_json::json;
 
-/// Default local secret redactor scrubbing API keys and home paths before
+/// Default local secret redactor scrubbing API keys and OS home paths before
 /// any cloud request leaves the device.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct LocalSecretRedactor;
@@ -34,28 +34,73 @@ pub struct LocalSecretRedactor;
 impl SecretRedactor for LocalSecretRedactor {
     fn redact(&self, input: &str) -> String {
         let mut out = String::with_capacity(input.len());
-        for (idx, token) in input.split(' ').enumerate() {
-            if idx > 0 {
-                out.push(' ');
+        let mut token_start: Option<usize> = None;
+
+        for (idx, ch) in input.char_indices() {
+            if ch.is_whitespace() {
+                if let Some(start) = token_start.take() {
+                    push_redacted_token(&mut out, &input[start..idx]);
+                }
+                out.push(ch);
+            } else if token_start.is_none() {
+                token_start = Some(idx);
             }
-            if is_sensitive_token(token) {
-                out.push_str("[REDACTED]");
-            } else {
-                out.push_str(token);
-            }
+        }
+        if let Some(start) = token_start {
+            push_redacted_token(&mut out, &input[start..]);
         }
         out
     }
 }
 
+fn push_redacted_token(out: &mut String, token: &str) {
+    if let Some((prefix, value)) = token.split_once('=')
+        && is_sensitive_token(value)
+    {
+        out.push_str(prefix);
+        out.push_str("=[REDACTED]");
+        return;
+    }
+    if is_sensitive_token(token) {
+        out.push_str("[REDACTED]");
+    } else {
+        out.push_str(token);
+    }
+}
+
 fn is_sensitive_token(token: &str) -> bool {
     let trimmed = token.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | ')' | '('));
+    let lower = trimmed.to_ascii_lowercase();
     trimmed.starts_with("sk-or-")
         || trimmed.starts_with("sk-")
         || trimmed.starts_with("ghp_")
+        || trimmed.starts_with("github_pat_")
         || trimmed.starts_with("AIza")
+        || trimmed.starts_with("gsk_")
+        || trimmed.starts_with("xoxb-")
+        || trimmed.starts_with("xoxp-")
         || trimmed.starts_with("/home/")
         || trimmed.starts_with("/Users/")
+        || is_windows_user_path(&lower)
+}
+
+fn is_windows_user_path(lower: &str) -> bool {
+    let bytes = lower.as_bytes();
+    bytes.len() >= 9
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && (lower[2..].starts_with("\\users\\") || lower[2..].starts_with("/users/"))
+}
+
+fn is_loopback_url(url: &str) -> bool {
+    let lower = url.trim().to_ascii_lowercase();
+    let rest = lower
+        .strip_prefix("http://")
+        .or_else(|| lower.strip_prefix("https://"))
+        .unwrap_or("");
+    rest.starts_with("127.0.0.1")
+        || rest.starts_with("localhost")
+        || rest.starts_with("[::1]")
 }
 
 /// OpenRouter provider adapter supporting `:free` tier and BYOK models.
@@ -117,7 +162,8 @@ pub struct LocalOpenAiCompatibleProvider {
 }
 
 impl LocalOpenAiCompatibleProvider {
-    /// Creates a local provider bound to a localhost endpoint.
+    /// Creates a local provider bound to an endpoint. Non-loopback endpoints
+    /// automatically fail-safe into mandatory cloud redaction.
     #[must_use]
     pub fn new(base_url: impl Into<String>) -> Self {
         Self {
@@ -139,23 +185,29 @@ impl LlmProvider for LocalOpenAiCompatibleProvider {
             display_name: "Local Offline (Ollama / llama.cpp)".into(),
             base_url: self.base_url.clone(),
             supports_free_tier: true,
-            requires_cloud_redaction: false,
+            requires_cloud_redaction: !is_loopback_url(&self.base_url),
         }
     }
 
     fn build_wire_payload(
         &self,
         request: &LlmRequest,
-        _redactor: &dyn SecretRedactor,
+        redactor: &dyn SecretRedactor,
     ) -> ApiResult<serde_json::Value> {
         validate_request(request)?;
+        let should_redact = !is_loopback_url(&self.base_url);
         let messages: Vec<serde_json::Value> = request
             .messages
             .iter()
             .map(|m| {
+                let content = if should_redact {
+                    redactor.redact(&m.content)
+                } else {
+                    m.content.clone()
+                };
                 json!({
                     "role": role_str(m.role),
-                    "content": m.content,
+                    "content": content,
                 })
             })
             .collect();
@@ -226,7 +278,7 @@ mod tests {
     use capstudio_api::ChatMessage;
 
     #[test]
-    fn openrouter_redacts_api_keys_and_home_paths() {
+    fn openrouter_redacts_api_keys_and_cross_platform_home_paths() {
         let registry = ProviderRegistry::with_defaults();
         let provider = registry.get("openrouter").unwrap();
         let req = LlmRequest {
@@ -234,7 +286,7 @@ mod tests {
             max_tokens: 512,
             messages: vec![ChatMessage {
                 role: ChatRole::User,
-                content: "Edit /home/user/secret.mp4 with key sk-or-v1-abc123".into(),
+                content: "Edit /home/user/secret.mp4\nWin: C:\\Users\\dev\\clip.mp4\nAPI_KEY=sk-or-v1-abc123\nPAT=github_pat_xyz987".into(),
             }],
         };
         let payload = provider
@@ -242,7 +294,30 @@ mod tests {
             .unwrap();
         let content = payload["messages"][0]["content"].as_str().unwrap();
         assert!(!content.contains("sk-or-v1-abc123"));
+        assert!(!content.contains("github_pat_xyz987"));
         assert!(!content.contains("/home/user/secret.mp4"));
+        assert!(!content.contains("C:\\Users\\dev\\clip.mp4"));
+        assert!(content.contains("API_KEY=[REDACTED]"));
+        assert!(content.contains("PAT=[REDACTED]"));
+    }
+
+    #[test]
+    fn non_loopback_local_provider_fails_safe_with_redaction() {
+        let remote = LocalOpenAiCompatibleProvider::new("https://remote-llm.example/v1");
+        assert!(remote.capabilities().requires_cloud_redaction);
+        let req = LlmRequest {
+            model: "llama3".into(),
+            max_tokens: 128,
+            messages: vec![ChatMessage {
+                role: ChatRole::User,
+                content: "Token sk-or-v1-secret999".into(),
+            }],
+        };
+        let payload = remote
+            .build_wire_payload(&req, &LocalSecretRedactor)
+            .unwrap();
+        let content = payload["messages"][0]["content"].as_str().unwrap();
+        assert!(!content.contains("sk-or-v1-secret999"));
         assert!(content.contains("[REDACTED]"));
     }
 }
