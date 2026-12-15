@@ -3,11 +3,12 @@
 ## [0.1.0] - 2026-12-14
 ### Added
 - Clean-slate `Apache-2.0` CapStudio monorepo foundation (`LICENSE`, `NOTICE`, `deny.toml`, `tools/capstudio-arch-guard.py`).
-- Living architecture & governance docs (`README.md`, `ARCHITECTURE.md`, `MASTER_BUILD_PLAN.md`, `DEFECT_PREVENTION.md`, `SECURITY.md`, `CONTRIBUTING.md`, `ADR-001` through `ADR-007`).
+- Living architecture & governance docs (`README.md`, `ARCHITECTURE.md`, `MASTER_BUILD_PLAN.md`, `DEFECT_PREVENTION.md`, `SECURITY.md`, `CONTRIBUTING.md`, `ADR-001` through `ADR-008`).
 - `ADR-004`: Opt-in anonymous redacted GitHub bug reports and real E2E/visual QA standards (zero silent telemetry).
 - `ADR-005`: Downloadable Ultra-HD Emoji Pack system (`pack.json`, SHA-256 + Zip-Slip protection, dual-resolution preview/export) and 3-tier multilingual CLDR + local ONNX + optional cloud Magic-Emoji pipeline.
 - `ADR-006`: Permissive `Apache-2.0`/`MIT` offline TTS (Phonon 31M, Qwen3-TTS, Chatterbox), Wan 2.2 local video, and `wgpu` v30 / `ort` v2 baseline.
 - `ADR-007`: MIT-licensed Kandinsky 6.0 Video (`3B Lite` / `29B Pro` synchronized 44 kHz audio + video + lip-sync) and `1.4B` 2-step Video Super-Resolution adapter proposal.
+- `ADR-008`: Dual `Apache-2.0`/`MIT` Linebender Vello Sparse Strips (`vello_cpu`, `vello_gpu`, `glifo`) proposal for compute-free 6-platform GPU/WebGL2 + deterministic CPU vector parity.
 - `capstudio-api`: Exact `RationalTime`, `TimelineCommand`, `CommandBus`, `LlmProvider`, and `SecretRedactor` contracts.
 - `capstudio-timeline`: Exact rational timeline engine with overlap invariants and atomic grouped Undo/Redo transactions.
 - `capstudio-ai-provider`: `OpenRouterProvider` (`:free` + BYOK), `LocalOpenAiCompatibleProvider` (loopback fail-safe), and hardened cross-platform `LocalSecretRedactor`.
@@ -18,10 +19,11 @@
 - Cross-platform developer tooling in `tools/`: `capstudio-verify.sh`, `capstudio-commit.sh`, `capstudio-backup.py`, and upgraded `capstudio-arch-guard.py` (enforcing `<500 LOC`, zero hardcoded OS paths, and brand version freeze).
 
 ### Changed
-- Upgraded Flutter dependencies in `apps/capstudio_app` (`cupertino_icons` `2.0.0`, `vector_math` `2.4.4`) and Rust font crates (`fontique` `0.14.0`, `read-fonts` `0.47.0`).
+- Upgraded Flutter dependencies in `apps/capstudio_app` (`material_ui` `1.14.0`, `cupertino_icons` `2.0.0`, `vector_math` `2.4.4`) and Rust font crates (`fontique` `0.14.0`, `read-fonts` `0.47.0`).
 - Wired all `29/29` Rust crates into the root workspace (`capstudio-container`, `capstudio-audio`, `capstudio-render`, `capstudio-shaders`, `capstudio-text`, `capstudio-ingest`, `capstudio-ai-offline`, `capstudio-mcp`, `capstudio-diagnostics`, `capstudio-vfx`, `capstudio-publish`, `capstudio-bridge`, `capstudio-skills`, `capstudio-code2video`, `capstudio-trends`, `capstudio-autopilot`, `capstudio-notify`, `capstudio-upload-youtube`, `capstudio-upload-social`, `capstudio-c2pa`, `capstudio-packaging`, `capstudio-templates`, `capstudio-render-3d`).
 - Completed 6-platform `.github/workflows/` CI/CD & store compliance release gates (Android 16 KB / API 36, Apple `PrivacyInfo.xcprivacy`, Windows ARM64, Web OPFS COOP/COEP).
 - Completed all `36/36` roadmap items (`+36 Done / -0 Remaining`), including `ADR-004` opt-in `BugReportPreviewDialog` UI (`apps/capstudio_app/lib/features/diagnostics`), NTSC `59.94`/`29.97`/`23.976` zero-drift + 100-step Undo/Redo + history-branch redo invalidation + 1-tick overlap boundary + `< ±15 ms` A/V sync property tests (`97/97` Rust tests passing), and full A-to-Z living documentation sync (`ARCHITECTURE.md`, `docs/modules/README.md`, `docs/api/README.md`).
 
 ### Fixed
 - Added missing `SPDX-License-Identifier: Apache-2.0` headers across 18 Milestone 1–2 `.rs`/`.dart` source files, achieving `147/147` (100%) SPDX compliance across the workspace.
+- Scoped the `smartstring` ban entry in `deny.toml` with `wrappers = ["rhai"]` so CI `cargo deny check licenses bans` passes with `rhai 1.27`'s `compact_str` build while continuing to block all other direct or transitive `smartstring` dependencies.

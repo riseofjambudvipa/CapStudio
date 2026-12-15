@@ -11,7 +11,7 @@
 | `crates/capstudio-container` | 2 | Zero-GPL MP4/fMP4 (`shiguredo_mp4`) and crash-resilient atomic `checkpoint.json` chunked export resume |
 | `crates/capstudio-audio` | 2 | Zero-GPL Audio DSP (`ebur128`, J/L-cut cosine crossfades, beat snap, Captiono-style caption SFX) |
 | `crates/capstudio-ingest` | 2 | Pure-Rust Evidence Wall PDF (`hayro-syntax`), SSRF-safe Paste-a-Link OpenGraph, Oklab Brand-Kit + WCAG |
-| `crates/capstudio-render` | 3 | 1:1 GPU Preview = Export render graph, `wgpu-types` `MemoryHints::MemoryUsage`, CPU parity oracle |
+| `crates/capstudio-render` | 3 | 1:1 GPU Preview = Export render graph, `wgpu-types` `MemoryHints::MemoryUsage`, CPU parity oracle (`ADR-008`) |
 | `crates/capstudio-shaders` | 3 | `naga`-validated WGSL compute shaders (chroma key + despill + light-wrap, Oklab color match, 2.5D relight) |
 | `crates/capstudio-vfx` | 3 | Blender-free 3D cutaway/roundfolk scene graph and pure-Rust L1 IRLS video stabilizer |
 | `crates/capstudio-render-3d` | 3 | Parabolic `flyTo` 3D camera rig, CSG cutaway/stencil SDF clipping, Roundfolk/Stickman animation nodes |
@@ -49,7 +49,7 @@
 
 | Path | Responsibility |
 |---|---|
-| `tools/capstudio-arch-guard.py` | Enforces `<500 LOC`, `Apache-2.0` headers, crate layer isolation, zero hardcoded OS paths, zero stubs/fake tests, and living docs (`ADR-001`–`ADR-007`). |
+| `tools/capstudio-arch-guard.py` | Enforces `<500 LOC`, `Apache-2.0` headers, crate layer isolation, zero hardcoded OS paths, zero stubs/fake tests, and living docs (`ADR-001`–`ADR-008`). |
 | `tools/capstudio-verify.sh` | Unified verification runner (`--guard`, `--rust`, `--crate <path>`, `--flutter`, `--all`) with `BASH_ENV` isolation and temp build caching. |
 | `tools/capstudio-commit.sh` | Lock-protected (`flock`), path-scoped Git commit wrapper for safe concurrent builds. |
 | `tools/capstudio-backup.py` | Cross-platform repository backup utility creating professionally named Git bundles (`capstudio-backup-YYYYMMDD-HHMMSS.bundle`). |
