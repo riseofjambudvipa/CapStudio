@@ -474,6 +474,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "capstudio-plugin-sdk"
+version = "0.1.0"
+
+[[package]]
 name = "capstudio-plugin-wasm"
 version = "0.1.0"
 dependencies = [
