@@ -5,12 +5,14 @@
 
 pub mod channels;
 pub mod error;
+pub mod http_delivery;
 pub mod telegram;
 
 pub use channels::{
     AlertUrgency, DiscordWebhookAdapter, LocalAlertNotification, PreparedDiscordWebhook,
 };
 pub use error::{NotifyError, NotifyResult};
+pub use http_delivery::{DeliveryReceipt, NotifyHttpClient};
 pub use telegram::{
     ApprovalDecision, ApprovalPreviewMessage, MAX_APPROVAL_JOB_ID_LEN, PreparedTelegramRequest,
     TELEGRAM_MAX_CALLBACK_BYTES, TelegramApprovalAdapter, scrub_secrets,

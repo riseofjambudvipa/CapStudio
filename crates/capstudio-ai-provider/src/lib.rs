@@ -21,6 +21,10 @@
 //! Provider-agnostic LLM registry with first-class OpenRouter `:free` and
 //! offline local OpenAI-compatible adapters.
 
+pub mod http_client;
+
+pub use http_client::{ChatCompletionResponse, HttpLlmClient, MAX_LLM_RESPONSE_BYTES};
+
 use std::collections::BTreeMap;
 
 use capstudio_api::{
@@ -94,7 +98,7 @@ fn is_windows_user_path(lower: &str) -> bool {
         && (lower[2..].starts_with("\\users\\") || lower[2..].starts_with("/users/"))
 }
 
-fn is_loopback_url(url: &str) -> bool {
+pub(crate) fn is_loopback_url(url: &str) -> bool {
     let lower = url.trim().to_ascii_lowercase();
     let rest = lower
         .strip_prefix("http://")

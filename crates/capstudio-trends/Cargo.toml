@@ -11,3 +11,4 @@ description = "Autonomous topic and trend discovery engine with pure-Rust RSS/At
 [dependencies]
 serde.workspace = true
 thiserror.workspace = true
+ureq.workspace = true

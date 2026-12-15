@@ -6,12 +6,14 @@
 pub mod error;
 pub mod feed_parser;
 pub mod hook_scorer;
+pub mod http_fetch;
 pub mod topic_queue;
 
 pub use error::{TrendsError, TrendsResult};
 pub use feed_parser::{
     RawTrendSignal, SignalSourceKind, parse_feed_xml, validate_public_signal_url,
 };
+pub use http_fetch::{FeedHttpFetcher, MAX_FEED_BODY_BYTES};
 pub use hook_scorer::{
     HookScoringConfig, ScoredTopic, SuggestedAngle, classify_angle, score_topic_signal,
 };

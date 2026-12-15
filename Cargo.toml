@@ -43,6 +43,7 @@ authors = ["CapStudio Contributors"]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
+ureq = { version = "3", default-features = false, features = ["rustls", "json"] }
 capstudio-api = { path = "crates/capstudio-api" }
 capstudio-timeline = { path = "crates/capstudio-timeline" }
 capstudio-ai-provider = { path = "crates/capstudio-ai-provider" }
