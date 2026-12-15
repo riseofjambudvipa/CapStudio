@@ -35,7 +35,7 @@ deny = [
     { name = "zenquant", reason = "AGPL-3.0-or-later — use quantette (MIT OR Apache-2.0)" },
     { name = "imagequant", reason = "GPL-3.0-or-later — use quantette or libimgquant (BSD-2-Clause)" },
     { name = "ttf-parser", reason = "RUSTSEC-2026-0192 unmaintained — use skrifa" },
-    { name = "smartstring", reason = "RUSTSEC-2026-0249 — use compact_str (MIT)" },
+    { name = "smartstring", wrappers = ["rhai"], reason = "RUSTSEC-2026-0249 — use compact_str (MIT); rhai 1.27 still lists smartstring non-optionally even with compact_str enabled" },
 ]
 
 [sources]
