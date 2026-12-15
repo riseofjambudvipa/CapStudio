@@ -61,7 +61,7 @@
 - [ ] `apps/capstudio_app/assets/` — Zero-GPL (`Apache-2.0`/`MIT`/`OFL`/`CC0`) asset port & manifest healer: 153-language CLDR split emoji database, offline font catalog, 54 studio SFX files, studio styles, and custom stickers with SHA-256 verification.
 - [x] `apps/capstudio_app/lib/features/editor/` — Full Editor Studio UI: live preview canvas, `CaptionOverlay`, `EmojiMotionAnimator`, word CRUD + Auto-SFX bar, and adaptive `120x240`–`4K` zero-overflow layout.
 - [x] `apps/capstudio_app/lib/features/editor/caption_styles/` — 120 Kinetic Caption Styles registry across 10 creator categories, searchable gallery, and Style Customizer.
-- [ ] `apps/capstudio_app/lib/features/editor/word_panel/` — Word-level CRUD caption editor, transcription quality cards, Auto-Fill Sounds bar, AI Custom Emoji dialog, and Chapter Generator.
+- [x] `apps/capstudio_app/lib/features/editor/word_panel/` — Word-level CRUD caption editor, transcription quality cards, Auto-Fill Sounds bar, AI Custom Emoji dialog, and multilingual YouTube Chapter Generator.
 - [x] `apps/capstudio_app/lib/features/editor_panels/` — Multi-track B-Roll panel, Stock Media picker, Transitions (12) & Camera Zoom (8) galleries, Hook Title panel, and WGSL/Color Effects panel.
 - [x] `apps/capstudio_app/lib/features/exporter/` — Full-window Export Project Studio with Audio Mastering/Ducking card, Auto-Reframe (`16:9`/`9:16`/`1:1`/`4:5`), Subtitle export (`.srt`/`.vtt`/`.ass` + burn-in), `.capstudio` bundle import/export, and Batch Export queue sheet.
 - [x] `apps/capstudio_app/lib/features/dashboard/` + `tools/` — 16-tool Viral Creator Content Tools catalog & interactive deterministic runner (`content_tools_catalog.dart`, `content_tools_screen.dart`).

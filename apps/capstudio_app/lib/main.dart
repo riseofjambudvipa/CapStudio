@@ -21,6 +21,7 @@ import 'core/l10n/capstudio_l10n.dart';
 import 'core/theme/studio_palettes.dart';
 import 'features/content_tools/content_tools_screen.dart';
 import 'features/editor/editor_studio_screen.dart';
+import 'features/editor/word_panel/word_panel_screen.dart';
 import 'features/editor_panels/editor_panels_screen.dart';
 import 'features/exporter/export_studio_screen.dart';
 import 'features/studio_manager/studio_manager_screen.dart';
@@ -49,6 +50,7 @@ void main() {
 enum CapStudioWorkspaceTab {
   overview,
   editorStudio,
+  wordPanel,
   editorPanels,
   exportStudio,
   contentTools,
@@ -171,6 +173,10 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
         tab: CapStudioWorkspaceTab.editorStudio,
       ),
       _navChip(
+        label: isMicro ? 'Words' : 'Word Panel',
+        tab: CapStudioWorkspaceTab.wordPanel,
+      ),
+      _navChip(
         label: isMicro ? 'FX' : 'B-Roll & FX',
         tab: CapStudioWorkspaceTab.editorPanels,
       ),
@@ -231,6 +237,8 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
     switch (_activeTab) {
       case CapStudioWorkspaceTab.editorStudio:
         return const EditorStudioScreen();
+      case CapStudioWorkspaceTab.wordPanel:
+        return const WordPanelScreen();
       case CapStudioWorkspaceTab.editorPanels:
         return const EditorPanelsScreen();
       case CapStudioWorkspaceTab.exportStudio:
@@ -254,6 +262,7 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
               Chip(label: Text('Rust C-ABI FFI')),
               Chip(label: Text('Live MCP HTTP')),
               Chip(label: Text('120 Styles')),
+              Chip(label: Text('Word Panel & Chapters')),
               Chip(label: Text('B-Roll & WGSL FX')),
               Chip(label: Text('Export Studio')),
               Chip(label: Text('12 Languages')),
