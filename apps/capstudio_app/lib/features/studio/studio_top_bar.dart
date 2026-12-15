@@ -1,0 +1,296 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 CapStudio Contributors
+
+import 'dart:ui' show ImageFilter;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/studio_glass_theme.dart';
+import '../../core/theme/studio_palettes.dart';
+
+enum _TopBarAction { toggleMode, toggleTransparency, diagnostics, export }
+
+/// Native minimal-chrome macOS Liquid Glass grouped top toolbar.
+class StudioTopBar extends StatelessWidget {
+  const StudioTopBar({
+    super.key,
+    required this.inEditor,
+    required this.onModeChanged,
+    required this.projectTitle,
+    required this.hasUnsavedChanges,
+    required this.onProjectTitleChanged,
+    required this.activePaletteId,
+    required this.onPaletteChanged,
+    required this.reduceTransparency,
+    required this.onReduceTransparencyChanged,
+    required this.onOpenDiagnostics,
+    required this.onExport,
+  });
+
+  final bool inEditor;
+  final ValueChanged<bool> onModeChanged;
+  final String projectTitle;
+  final bool hasUnsavedChanges;
+  final ValueChanged<String> onProjectTitleChanged;
+  final StudioPaletteId activePaletteId;
+  final ValueChanged<StudioPaletteId> onPaletteChanged;
+  final bool reduceTransparency;
+  final ValueChanged<bool> onReduceTransparencyChanged;
+  final VoidCallback onOpenDiagnostics;
+  final VoidCallback onExport;
+
+  @override
+  Widget build(BuildContext context) {
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) {
+        final double w = c.maxWidth;
+        final bool micro = w < 260;
+        final double r = micro ? 10.0 : 16.0;
+        final Widget body = Container(
+          height: micro ? 40 : 52,
+          padding: EdgeInsets.symmetric(horizontal: micro ? 6 : 12),
+          decoration: g.surfaceDecoration(radius: r),
+          child: micro ? _microRow(g, r) : (w >= 680 ? _expandedRow(context, g, r) : _compactRow(g, r, w)),
+        );
+        final Widget bar = ClipRRect(
+          borderRadius: BorderRadius.circular(r),
+          child: !g.reduceTransparency && g.blurSigma > 0
+              ? BackdropFilter(filter: ImageFilter.blur(sigmaX: g.blurSigma, sigmaY: g.blurSigma), child: body)
+              : body,
+        );
+        return Padding(padding: EdgeInsets.fromLTRB(micro ? 4 : 12, micro ? 4 : 8, micro ? 4 : 12, 0), child: bar);
+      },
+    );
+  }
+
+  Widget _microRow(StudioGlassTheme g, double r) => Row(children: <Widget>[
+    _brandMark(18, concentricRadius(r, 4), g),
+    const SizedBox(width: 5),
+    Expanded(child: _brandText(g, 11.5)),
+    _overflowMenu(g, includeMode: true),
+  ]);
+
+  Widget _compactRow(StudioGlassTheme g, double r, double w) => Row(children: <Widget>[
+    _brandMark(22, concentricRadius(r, 8), g),
+    const SizedBox(width: 6),
+    Flexible(child: _brandText(g, 13)),
+    const SizedBox(width: 6),
+    _modeSwitcher(g, compact: true, iconOnly: w < 330),
+    const Spacer(),
+    _paletteMenu(g),
+    if (w >= 460) ...<Widget>[
+      const SizedBox(width: 4),
+      _actionIcon(const Key('top_bar_reduce_transparency_btn'), reduceTransparency ? 'Reduce Transparency: On' : 'Reduce Transparency: Off', reduceTransparency ? Icons.contrast_rounded : Icons.blur_on_rounded, reduceTransparency ? g.accent : g.textSecondary, g, () => onReduceTransparencyChanged(!reduceTransparency), active: reduceTransparency),
+      const SizedBox(width: 4),
+      _actionIcon(const Key('top_bar_diagnostics_btn'), 'Diagnostics & Bug Report', Icons.bug_report_outlined, g.textSecondary, g, onOpenDiagnostics),
+      const SizedBox(width: 6),
+      _exportBtn(g, compact: true),
+    ] else ...<Widget>[
+      const SizedBox(width: 2),
+      _overflowMenu(g, includeMode: false),
+    ],
+  ]);
+
+  Widget _expandedRow(BuildContext context, StudioGlassTheme g, double r) {
+    final double innerR = concentricRadius(r, 6);
+    return Row(children: <Widget>[
+      _brandMark(26, concentricRadius(r, 9), g),
+      const SizedBox(width: 8),
+      _brandText(g, 14),
+      const SizedBox(width: 10),
+      Container(width: 1, height: 18, color: g.divider),
+      const SizedBox(width: 10),
+      Flexible(child: _projectTitlePill(context, g, innerR)),
+      const Spacer(),
+      _modeSwitcher(g, compact: false, iconOnly: false),
+      const Spacer(),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+        decoration: BoxDecoration(color: g.elevatedSurface, borderRadius: BorderRadius.circular(innerR), border: Border.all(color: g.borderGlass, width: 0.8)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+          _paletteMenu(g),
+          const SizedBox(width: 2),
+          _actionIcon(const Key('top_bar_reduce_transparency_btn'), reduceTransparency ? 'Reduce Transparency: On' : 'Reduce Transparency: Off', reduceTransparency ? Icons.contrast_rounded : Icons.blur_on_rounded, reduceTransparency ? g.accent : g.textSecondary, g, () => onReduceTransparencyChanged(!reduceTransparency), active: reduceTransparency),
+          const SizedBox(width: 2),
+          _actionIcon(const Key('top_bar_diagnostics_btn'), 'Diagnostics & Bug Report', Icons.bug_report_outlined, g.textSecondary, g, onOpenDiagnostics),
+        ]),
+      ),
+      const SizedBox(width: 8),
+      _exportBtn(g, compact: false),
+    ]);
+  }
+
+  Widget _brandText(StudioGlassTheme g, double size) => Text('CapStudio', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: g.textPrimary, fontWeight: FontWeight.w700, fontSize: size, letterSpacing: -0.2));
+
+  Widget _brandMark(double size, double r, StudioGlassTheme g) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(r), border: Border.all(color: g.borderSpecular, width: 0.9)),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(concentricRadius(r, 0.5)),
+      child: Image.asset(
+        'assets/branding/capstudio_logo.png',
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (BuildContext _, Object _, StackTrace? _) => Image.asset(
+          'assets/logo/capstudio_logo.png',
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (BuildContext _, Object _, StackTrace? _) => Container(color: g.accent, child: Icon(Icons.graphic_eq_rounded, size: size * 0.62, color: g.onAccent)),
+        ),
+      ),
+    ),
+  );
+
+  Widget _projectTitlePill(BuildContext context, StudioGlassTheme g, double r) => Tooltip(
+    message: 'Click to rename project',
+    child: InkWell(
+      key: const Key('top_bar_project_title_btn'),
+      onTap: () => _showRenameDialog(context),
+      borderRadius: BorderRadius.circular(r),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
+        decoration: BoxDecoration(color: g.elevatedSurface, borderRadius: BorderRadius.circular(r), border: Border.all(color: g.borderGlass, width: 0.8)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+          if (hasUnsavedChanges) ...<Widget>[
+            Container(key: const Key('top_bar_unsaved_dot'), width: 6.5, height: 6.5, decoration: BoxDecoration(color: g.accent, shape: BoxShape.circle)),
+            const SizedBox(width: 6),
+          ],
+          Flexible(child: Text(projectTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: g.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w600))),
+          const SizedBox(width: 4),
+          Icon(Icons.edit_outlined, size: 11.5, color: g.textMuted),
+        ]),
+      ),
+    ),
+  );
+
+  Widget _modeSwitcher(StudioGlassTheme g, {required bool compact, required bool iconOnly}) {
+    Widget seg(Key key, String label, IconData icon, bool active, VoidCallback onTap) => InkWell(
+      key: key,
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: iconOnly ? 7 : (compact ? 8 : 12), vertical: compact ? 4 : 5),
+        decoration: BoxDecoration(
+          color: active ? g.accent.withValues(alpha: 0.18) : Colors.transparent,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: active ? g.accent.withValues(alpha: 0.55) : Colors.transparent, width: 0.8),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+          Icon(icon, size: compact ? 12 : 13, color: active ? g.accent : g.textMuted),
+          if (!iconOnly) ...<Widget>[
+            const SizedBox(width: 4),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: active ? g.textPrimary : g.textMuted, fontSize: compact ? 10.5 : 11.5, fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
+          ],
+        ]),
+      ),
+    );
+    return Container(
+      padding: const EdgeInsets.all(2.5),
+      decoration: BoxDecoration(color: g.elevatedSurface, borderRadius: BorderRadius.circular(999), border: Border.all(color: g.borderGlass, width: 0.85)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+        seg(const Key('top_bar_mode_home'), 'Home', Icons.grid_view_rounded, !inEditor, () => onModeChanged(false)),
+        seg(const Key('top_bar_mode_editor'), 'Editor', Icons.movie_creation_outlined, inEditor, () => onModeChanged(true)),
+      ]),
+    );
+  }
+
+  Widget _paletteMenu(StudioGlassTheme g) => PopupMenuButton<StudioPaletteId>(
+    key: const Key('top_bar_palette_menu'),
+    tooltip: 'Studio Palette (${StudioPalettes.byId(activePaletteId).name})',
+    initialValue: activePaletteId,
+    onSelected: onPaletteChanged,
+    color: g.asOpaque().elevatedSurface,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: g.borderGlass)),
+    itemBuilder: (BuildContext _) => StudioPalettes.all.map((StudioPalette p) {
+      final bool selected = p.id == activePaletteId;
+      return PopupMenuItem<StudioPaletteId>(
+        key: Key('palette_option_${p.id.name}'),
+        value: p.id,
+        child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+          Container(width: 12, height: 12, decoration: BoxDecoration(color: p.accent, shape: BoxShape.circle, border: Border.all(color: p.onSurface))),
+          const SizedBox(width: 8),
+          Flexible(child: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: g.textPrimary, fontSize: 12.5, fontWeight: selected ? FontWeight.w700 : FontWeight.w500))),
+          if (selected) ...<Widget>[const SizedBox(width: 6), Icon(Icons.check_rounded, size: 15, color: g.accent)],
+        ]),
+      );
+    }).toList(growable: false),
+    child: _iconPill(Icons.palette_outlined, g.accent, g, active: false),
+  );
+
+  Widget _actionIcon(Key key, String tip, IconData icon, Color color, StudioGlassTheme g, VoidCallback onTap, {bool active = false}) => Tooltip(
+    message: tip,
+    child: InkWell(key: key, onTap: onTap, borderRadius: BorderRadius.circular(999), child: _iconPill(icon, color, g, active: active)),
+  );
+
+  Widget _iconPill(IconData icon, Color color, StudioGlassTheme g, {required bool active}) => Container(
+    width: 28,
+    height: 28,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: active ? g.accent.withValues(alpha: 0.16) : Colors.transparent,
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: active ? g.accent.withValues(alpha: 0.55) : Colors.transparent, width: 0.8),
+    ),
+    child: Icon(icon, size: 15, color: color),
+  );
+
+  Widget _exportBtn(StudioGlassTheme g, {required bool compact}) => Material(
+    color: Colors.transparent,
+    child: InkWell(
+      key: const Key('top_bar_export_btn'),
+      onTap: onExport,
+      borderRadius: BorderRadius.circular(999),
+      child: Ink(
+        padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 13, vertical: compact ? 5 : 6.5),
+        decoration: BoxDecoration(color: g.accent, borderRadius: BorderRadius.circular(999), border: Border.all(color: g.onAccent.withValues(alpha: 0.22), width: 0.8)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+          Icon(Icons.ios_share_rounded, size: 13.5, color: g.onAccent),
+          const SizedBox(width: 5),
+          Text('Export', style: TextStyle(color: g.onAccent, fontSize: compact ? 11 : 12, fontWeight: FontWeight.w700)),
+        ]),
+      ),
+    ),
+  );
+
+  Widget _overflowMenu(StudioGlassTheme g, {required bool includeMode}) => PopupMenuButton<_TopBarAction>(
+    key: const Key('top_bar_overflow_menu'),
+    tooltip: 'Studio Menu',
+    padding: EdgeInsets.zero,
+    iconSize: 16,
+    constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+    icon: Icon(Icons.more_horiz_rounded, size: 16, color: g.textPrimary),
+    onSelected: (_TopBarAction a) => switch (a) {
+      _TopBarAction.toggleMode => onModeChanged(!inEditor),
+      _TopBarAction.toggleTransparency => onReduceTransparencyChanged(!reduceTransparency),
+      _TopBarAction.diagnostics => onOpenDiagnostics(),
+      _TopBarAction.export => onExport(),
+    },
+    itemBuilder: (BuildContext _) => <PopupMenuEntry<_TopBarAction>>[
+      if (includeMode) PopupMenuItem<_TopBarAction>(value: _TopBarAction.toggleMode, child: Text(inEditor ? 'Switch to Home' : 'Switch to Editor')),
+      PopupMenuItem<_TopBarAction>(value: _TopBarAction.toggleTransparency, child: Text(reduceTransparency ? 'Disable Reduce Transparency' : 'Enable Reduce Transparency')),
+      const PopupMenuItem<_TopBarAction>(value: _TopBarAction.diagnostics, child: Text('Diagnostics & Bug Report')),
+      const PopupMenuItem<_TopBarAction>(value: _TopBarAction.export, child: Text('Export Project')),
+    ],
+  );
+
+  Future<void> _showRenameDialog(BuildContext context) async {
+    final TextEditingController ctrl = TextEditingController(text: projectTitle);
+    final String? updated = await showDialog<String>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: const Text('Rename Project'),
+        content: TextField(key: const Key('project_title_input'), controller: ctrl, autofocus: true, decoration: const InputDecoration(labelText: 'Project Title', border: OutlineInputBorder(), isDense: true), onSubmitted: (String v) => Navigator.of(ctx).pop(v)),
+        actions: <Widget>[
+          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()), child: const Text('Save')),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (updated != null && updated.isNotEmpty && updated != projectTitle) onProjectTitleChanged(updated);
+  }
+}

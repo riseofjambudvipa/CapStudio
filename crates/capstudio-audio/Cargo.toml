@@ -5,10 +5,11 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
-description = "Zero-GPL audio DSP pipeline: EBU R128 loudness metering, J/L-cut equal-power cosine crossfades, beat/plosive cut snapping, and Captiono-style sound-synced caption SFX scheduling."
+description = "Zero-GPL audio DSP pipeline: Symphonia media decoding, resampling, waveform peak extraction, EBU R128 loudness metering, J/L-cut equal-power cosine crossfades, beat/plosive cut snapping, and Captiono-style sound-synced caption SFX scheduling."
 
 
 [dependencies]
 ebur128 = "0.1.11"
 serde.workspace = true
+symphonia = { version = "0.5", default-features = false, features = ["wav", "mp3", "flac", "aac", "isomp4", "pcm"] }
 thiserror.workspace = true

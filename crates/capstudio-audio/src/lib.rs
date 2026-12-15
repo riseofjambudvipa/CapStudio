@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! CapStudio Zero-GPL Audio DSP crate:
+//! - Zero-GPL media container & codec decoding (`symphonia`), resampling, and waveform peak extraction
 //! - EBU R128 loudness metering & true-peak-safe normalization (`ebur128`)
 //! - J-cut / L-cut equal-power cosine crossfades
 //! - Beat/transient onset detection & plosive-safe zero-crossing cut snapping
@@ -13,6 +14,7 @@ pub mod caption_sfx;
 pub mod crossfade;
 pub mod error;
 pub mod loudness;
+pub mod media_decode;
 pub mod snap;
 
 pub use caption_sfx::{
@@ -25,6 +27,10 @@ pub use crossfade::{
 pub use error::{AudioError, AudioResult};
 pub use loudness::{
     LoudnessMeasurement, LoudnessTarget, apply_gain_db_in_place, measure_loudness_f32,
+};
+pub use media_decode::{
+    DecodedPcm, WaveformPeak, decode_audio_bytes, decode_audio_file, extract_waveform_peaks,
+    resample_pcm,
 };
 pub use snap::{OnsetSnapConfig, SnapOutcome, detect_energy_onsets, snap_cut_point};
 

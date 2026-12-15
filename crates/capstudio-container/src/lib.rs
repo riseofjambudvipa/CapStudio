@@ -11,6 +11,7 @@ pub mod error;
 pub mod mp4_init;
 pub mod mp4_pipeline;
 pub mod probe;
+pub mod streaming_mp4;
 
 pub use checkpoint::{
     CHECKPOINT_SCHEMA_VERSION, CheckpointState, ChunkRecord, ChunkedExportSession, ExportJobConfig,
@@ -27,6 +28,11 @@ pub use mp4_pipeline::{
 pub use probe::{
     Mp4BoxSummary, Mp4ProbeSummary, Mp4TrackProbe, probe_mp4_bytes, probe_mp4_file,
     scan_top_level_boxes,
+};
+pub use streaming_mp4::{
+    AudioCodecSpec, StreamingAudioSample, StreamingDemuxedSample, StreamingMp4Config,
+    StreamingMp4Reader, StreamingMp4Writer, StreamingTrackSummary, StreamingVideoSample,
+    VideoCodecSpec,
 };
 
 #[cfg(test)]

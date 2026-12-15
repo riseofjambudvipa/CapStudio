@@ -7,7 +7,8 @@ use thiserror::Error;
 /// Unified result alias for audio DSP operations.
 pub type AudioResult<T> = Result<T, AudioError>;
 
-/// Errors returned by loudness metering, crossfading, onset snapping, and caption SFX scheduling.
+/// Errors returned by media decoding, resampling, waveform extraction, loudness metering,
+/// crossfading, onset snapping, and caption SFX scheduling.
 #[derive(Debug, Error)]
 pub enum AudioError {
     /// Sample rate is zero or outside supported DSP bounds.
@@ -29,4 +30,12 @@ pub enum AudioError {
     /// Underlying EBU R128 loudness meter error.
     #[error("EBU R128 loudness meter failure: {0}")]
     LoudnessMeter(String),
+
+    /// Underlying filesystem I/O error while reading audio media.
+    #[error("audio I/O error: {0}")]
+    Io(#[from] std::io::Error),
+
+    /// Container probing or codec decoding failure.
+    #[error("audio decode error: {0}")]
+    Decode(String),
 }

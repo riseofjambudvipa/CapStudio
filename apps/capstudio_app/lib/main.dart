@@ -5,8 +5,8 @@
 // CapStudio — 6-Platform Thin Flutter Shell (Apple / macOS Liquid Glass)
 // Module:      apps/capstudio_app/lib/main.dart
 // Purpose:     Bootstraps CapStudio with 50 MiB ImageCache cap, clamped OS
-//              text scaling, official CapStudio brand mark, macOS curved glass
-//              top bar, Creator Home, and 3-Pane Pro NLE Studio.
+//              text scaling, dynamic 6-palette StudioGlassTheme extension,
+//              native minimal-chrome StudioTopBar, Creator Home, and Pro NLE.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  package:material_ui/material_ui.dart only; zero hardcoded OS paths.
 // License:     SPDX-License-Identifier: Apache-2.0
@@ -14,9 +14,12 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import 'core/theme/studio_glass.dart';
+import 'core/theme/studio_glass_theme.dart';
+import 'core/theme/studio_palettes.dart';
+import 'features/diagnostics/bug_report_dialog.dart';
 import 'features/studio/pro_studio_shell.dart';
 import 'features/studio/studio_home_dashboard.dart';
+import 'features/studio/studio_top_bar.dart';
 
 /// Maximum decoded image cache size (50 MiB) for 2-3 GB RAM budget Android.
 const int kMaxImageCacheBytes = 50 << 20;
@@ -38,39 +41,60 @@ void main() {
   runApp(const CapStudioApp());
 }
 
-/// Root 6-platform CapStudio Flutter application.
-class CapStudioApp extends StatelessWidget {
+/// Root 6-platform CapStudio Flutter application with live palette & glass
+/// accessibility state.
+class CapStudioApp extends StatefulWidget {
   /// Creates the root CapStudio application widget.
-  const CapStudioApp({super.key});
+  const CapStudioApp({
+    super.key,
+    this.initialPaletteId = StudioPaletteId.obsidianPro,
+    this.initialReduceTransparency = false,
+  });
+
+  final StudioPaletteId initialPaletteId;
+  final bool initialReduceTransparency;
+
+  @override
+  State<CapStudioApp> createState() => _CapStudioAppState();
+}
+
+class _CapStudioAppState extends State<CapStudioApp> {
+  late StudioPaletteId _activePaletteId;
+  late bool _reduceTransparency;
+
+  @override
+  void initState() {
+    super.initState();
+    _activePaletteId = widget.initialPaletteId;
+    _reduceTransparency = widget.initialReduceTransparency;
+  }
+
+  void _handlePaletteChanged(StudioPaletteId paletteId) {
+    if (paletteId == _activePaletteId) {
+      return;
+    }
+    setState(() => _activePaletteId = paletteId);
+  }
+
+  void _handleReduceTransparencyChanged(bool value) {
+    if (value == _reduceTransparency) {
+      return;
+    }
+    setState(() => _reduceTransparency = value);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData baseDark = ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: StudioTokens.bgCanvas,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: StudioTokens.accentIndigo,
-        brightness: Brightness.dark,
-        surface: StudioTokens.bgWindow,
-        primary: StudioTokens.accentIndigo,
-        secondary: StudioTokens.accentCyan,
-      ),
-      cardTheme: CardThemeData(
-        color: StudioTokens.cardBg,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: StudioTokens.borderGlass, width: 0.9),
-        ),
-      ),
-      dividerColor: StudioTokens.divider,
+    final StudioPalette palette = StudioPalettes.byId(_activePaletteId);
+    final ThemeData theme = buildStudioThemeData(
+      palette,
+      reduceTransparency: _reduceTransparency,
     );
 
     return MaterialApp(
       title: 'CapStudio',
       debugShowCheckedModeBanner: false,
-      theme: baseDark,
+      theme: theme,
       builder: (BuildContext context, Widget? child) {
         return MediaQuery.withClampedTextScaling(
           minScaleFactor: 0.85,
@@ -78,7 +102,12 @@ class CapStudioApp extends StatelessWidget {
           child: child ?? const SizedBox.shrink(),
         );
       },
-      home: const CapStudioHomeShell(),
+      home: CapStudioHomeShell(
+        activePaletteId: _activePaletteId,
+        onPaletteChanged: _handlePaletteChanged,
+        reduceTransparency: _reduceTransparency,
+        onReduceTransparencyChanged: _handleReduceTransparencyChanged,
+      ),
     );
   }
 }
@@ -86,7 +115,18 @@ class CapStudioApp extends StatelessWidget {
 /// Top-level macOS Liquid Glass Studio Shell switching between Home & Editor.
 class CapStudioHomeShell extends StatefulWidget {
   /// Creates the top-level Studio Shell.
-  const CapStudioHomeShell({super.key});
+  const CapStudioHomeShell({
+    super.key,
+    this.activePaletteId = StudioPaletteId.obsidianPro,
+    this.onPaletteChanged,
+    this.reduceTransparency = false,
+    this.onReduceTransparencyChanged,
+  });
+
+  final StudioPaletteId activePaletteId;
+  final ValueChanged<StudioPaletteId>? onPaletteChanged;
+  final bool reduceTransparency;
+  final ValueChanged<bool>? onReduceTransparencyChanged;
 
   @override
   State<CapStudioHomeShell> createState() => _CapStudioHomeShellState();
@@ -95,6 +135,8 @@ class CapStudioHomeShell extends StatefulWidget {
 class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
   bool _inEditor = false;
   ProInspectorTab _inspectorTab = ProInspectorTab.styles;
+  String _projectTitle = 'Launch_Reel_9x16.capstudio';
+  bool _hasUnsavedChanges = true;
 
   void _handleHomeAction(StudioHomeAction action) {
     setState(() {
@@ -116,8 +158,17 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
     });
   }
 
+  void _openDiagnostics() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext _) => const BugReportPreviewDialog(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
     return PopScope(
       canPop: !_inEditor,
       onPopInvokedWithResult: (bool didPop, Object? _) {
@@ -126,11 +177,38 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
         }
       },
       child: Scaffold(
-        backgroundColor: StudioTokens.bgCanvas,
+        backgroundColor: glass.canvasBackground,
         body: SafeArea(
           child: Column(
             children: <Widget>[
-              _buildMacGlassTopBar(),
+              StudioTopBar(
+                inEditor: _inEditor,
+                onModeChanged: (bool editor) =>
+                    setState(() => _inEditor = editor),
+                projectTitle: _projectTitle,
+                hasUnsavedChanges: _hasUnsavedChanges,
+                onProjectTitleChanged: (String title) {
+                  setState(() {
+                    _projectTitle = title;
+                    _hasUnsavedChanges = true;
+                  });
+                },
+                activePaletteId: widget.activePaletteId,
+                onPaletteChanged: (StudioPaletteId id) {
+                  widget.onPaletteChanged?.call(id);
+                },
+                reduceTransparency: widget.reduceTransparency,
+                onReduceTransparencyChanged: (bool value) {
+                  widget.onReduceTransparencyChanged?.call(value);
+                },
+                onOpenDiagnostics: _openDiagnostics,
+                onExport: () {
+                  setState(() {
+                    _inEditor = true;
+                    _inspectorTab = ProInspectorTab.export;
+                  });
+                },
+              ),
               Expanded(
                 child: _inEditor
                     ? ProStudioWorkspace(
@@ -143,160 +221,6 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMacGlassTopBar() {
-    return LayoutBuilder(
-      builder: (BuildContext _, BoxConstraints constraints) {
-        final bool isMicro = constraints.maxWidth < 260;
-        final bool showMeta = constraints.maxWidth >= 680;
-        return Container(
-          height: isMicro ? 40 : 52,
-          margin: EdgeInsets.fromLTRB(
-            isMicro ? 4 : 12,
-            isMicro ? 4 : 8,
-            isMicro ? 4 : 12,
-            0,
-          ),
-          padding: EdgeInsets.symmetric(horizontal: isMicro ? 8 : 14),
-          decoration: StudioTokens.glassBox(
-            radius: isMicro ? 10 : 16,
-            color: StudioTokens.bgWindow,
-            borderColor: StudioTokens.borderSpecular,
-          ),
-          child: Row(
-            children: <Widget>[
-              if (showMeta) ...<Widget>[
-                _macDot(const Color(0xFFFF5F57)),
-                const SizedBox(width: 6),
-                _macDot(const Color(0xFFFEBC2E)),
-                const SizedBox(width: 6),
-                _macDot(const Color(0xFF28C840)),
-                const SizedBox(width: 14),
-              ],
-              CapStudioBrandMark(size: isMicro ? 20 : 26, radius: 7),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  'CapStudio',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: StudioTokens.textPrimary,
-                    fontWeight: FontWeight.w700,
-                    fontSize: isMicro ? 12 : 14,
-                    letterSpacing: -0.2,
-                  ),
-                ),
-              ),
-              if (!isMicro) ...<Widget>[
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: StudioTokens.borderGlass,
-                      width: 0.8,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      _segmentButton(
-                        label: 'Home',
-                        icon: Icons.grid_view_rounded,
-                        active: !_inEditor,
-                        onTap: () => setState(() => _inEditor = false),
-                      ),
-                      _segmentButton(
-                        label: 'Editor',
-                        icon: Icons.movie_creation_outlined,
-                        active: _inEditor,
-                        onTap: () => setState(() => _inEditor = true),
-                      ),
-                    ],
-                  ),
-                ),
-                const Spacer(),
-              ],
-              if (showMeta) ...<Widget>[
-                const StudioBadgePill(
-                  label: 'Launch_Reel_9x16.capstudio',
-                  accent: StudioTokens.textSecondary,
-                ),
-                const SizedBox(width: 10),
-                StudioGradientButton(
-                  label: 'Export',
-                  icon: Icons.ios_share_rounded,
-                  compact: true,
-                  onPressed: () {
-                    setState(() {
-                      _inEditor = true;
-                      _inspectorTab = ProInspectorTab.export;
-                    });
-                  },
-                ),
-              ],
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _macDot(Color color) {
-    return Container(
-      width: 10,
-      height: 10,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.85),
-        shape: BoxShape.circle,
-      ),
-    );
-  }
-
-  Widget _segmentButton({
-    required String label,
-    required IconData icon,
-    required bool active,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-        decoration: BoxDecoration(
-          color: active
-              ? Colors.white.withValues(alpha: 0.12)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(
-              icon,
-              size: 13,
-              color: active ? StudioTokens.textPrimary : StudioTokens.textMuted,
-            ),
-            const SizedBox(width: 5),
-            Text(
-              label,
-              style: TextStyle(
-                color: active
-                    ? StudioTokens.textPrimary
-                    : StudioTokens.textMuted,
-                fontSize: 11.5,
-                fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-              ),
-            ),
-          ],
         ),
       ),
     );
