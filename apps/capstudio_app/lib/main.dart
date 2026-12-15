@@ -5,8 +5,8 @@
 // Module:      apps/capstudio_app/lib/main.dart
 // Purpose:     Thin UI entry point enforcing budget Android ImageCache caps
 //              (50 MiB / 200 entries), clamped text scaling, PopScope back
-//              navigation, 12-language L10n, 6 WCAG-AA palettes, and zero-overflow
-//              responsive workspace switching across all studio workspaces.
+//              navigation, 12-language L10n, 6 WCAG-AA palettes, Obsidian Glass
+//              Creator Home Dashboard, and 3-Pane Submagic/ZapCap NLE Studio.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  Zero timeline business math in Dart; zero RenderFlex overflow.
 // Inputs:      Viewport constraints and user interaction intents.
@@ -18,13 +18,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/l10n/capstudio_l10n.dart';
+import 'core/theme/studio_glass.dart';
 import 'core/theme/studio_palettes.dart';
-import 'features/content_tools/content_tools_screen.dart';
-import 'features/editor/editor_studio_screen.dart';
-import 'features/editor/word_panel/word_panel_screen.dart';
-import 'features/editor_panels/editor_panels_screen.dart';
-import 'features/exporter/export_studio_screen.dart';
-import 'features/studio_manager/studio_manager_screen.dart';
+import 'features/studio/pro_studio_shell.dart';
+import 'features/studio/studio_home_dashboard.dart';
 
 /// Maximum decoded image cache size (50 MiB) for 2-3 GB RAM budget Android.
 const int kMaxImageCacheBytes = 50 << 20;
@@ -46,16 +43,8 @@ void main() {
   runApp(const CapStudioApp());
 }
 
-/// Workspace destination tabs inside the root CapStudio shell.
-enum CapStudioWorkspaceTab {
-  overview,
-  editorStudio,
-  wordPanel,
-  editorPanels,
-  exportStudio,
-  contentTools,
-  studioManager,
-}
+/// Top-level studio mode inside the root CapStudio shell.
+enum CapStudioShellMode { homeDashboard, proEditor }
 
 /// Root CapStudio Material 3 application shell.
 class CapStudioApp extends StatefulWidget {
@@ -80,7 +69,9 @@ class _CapStudioAppState extends State<CapStudioApp> {
     return MaterialApp(
       title: 'CapStudio',
       debugShowCheckedModeBanner: false,
-      theme: palette.toThemeData(),
+      theme: palette.toThemeData().copyWith(
+            scaffoldBackgroundColor: StudioTokens.bgCanvas,
+          ),
       builder: (BuildContext context, Widget? child) {
         // Clamp nonlinear OS text scaling so 120x240dp screens never overflow.
         return Directionality(
@@ -103,7 +94,7 @@ class _CapStudioAppState extends State<CapStudioApp> {
   }
 }
 
-/// Adaptive zero-overflow workspace shell from 120x240dp to 3840x2160dp.
+/// Adaptive zero-overflow Obsidian Glass studio shell (120x240dp to 4K).
 class CapStudioHomeShell extends StatefulWidget {
   /// Creates the adaptive CapStudio workspace shell.
   const CapStudioHomeShell({
@@ -124,18 +115,44 @@ class CapStudioHomeShell extends StatefulWidget {
 }
 
 class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
-  CapStudioWorkspaceTab _activeTab = CapStudioWorkspaceTab.overview;
+  CapStudioShellMode _mode = CapStudioShellMode.homeDashboard;
+  ProStudioRailTool _activeTool = ProStudioRailTool.styles;
+
+  void _openTool(ProStudioRailTool tool) {
+    setState(() {
+      _mode = CapStudioShellMode.proEditor;
+      _activeTool = tool;
+    });
+  }
+
+  void _handleHomeAction(StudioHomeAction action) {
+    switch (action) {
+      case StudioHomeAction.openEditor:
+        _openTool(ProStudioRailTool.styles);
+      case StudioHomeAction.openWords:
+        _openTool(ProStudioRailTool.captions);
+      case StudioHomeAction.openBRollFx:
+        _openTool(ProStudioRailTool.brollFx);
+      case StudioHomeAction.openAiTools:
+        _openTool(ProStudioRailTool.aiTools);
+      case StudioHomeAction.openExport:
+        _openTool(ProStudioRailTool.exportStudio);
+      case StudioHomeAction.openPacks:
+        _openTool(ProStudioRailTool.packsHub);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: _activeTab == CapStudioWorkspaceTab.overview,
+      canPop: _mode == CapStudioShellMode.homeDashboard,
       onPopInvokedWithResult: (bool didPop, Object? _) {
-        if (!didPop && _activeTab != CapStudioWorkspaceTab.overview) {
-          setState(() => _activeTab = CapStudioWorkspaceTab.overview);
+        if (!didPop && _mode != CapStudioShellMode.homeDashboard) {
+          setState(() => _mode = CapStudioShellMode.homeDashboard);
         }
       },
       child: Scaffold(
+        backgroundColor: StudioTokens.bgCanvas,
         body: SafeArea(
           child: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) {
@@ -143,8 +160,19 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  _buildHeaderBar(context, isMicro: isMicro),
-                  Expanded(child: _buildActiveWorkspace(isMicro: isMicro)),
+                  _buildTopGlassHeader(isMicro: isMicro),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.all(isMicro ? 2 : 8),
+                      child: _mode == CapStudioShellMode.homeDashboard
+                          ? StudioHomeDashboard(onAction: _handleHomeAction)
+                          : ProStudioWorkspace(
+                              activeTool: _activeTool,
+                              onToolSelected: (ProStudioRailTool t) =>
+                                  setState(() => _activeTool = t),
+                            ),
+                    ),
+                  ),
                 ],
               );
             },
@@ -154,123 +182,130 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
     );
   }
 
-  Widget _buildHeaderBar(BuildContext context, {required bool isMicro}) {
-    final List<Widget> navItems = <Widget>[
-      Text(
-        'CapStudio',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: isMicro
-            ? Theme.of(context).textTheme.titleSmall
-            : Theme.of(context).textTheme.headlineSmall,
+  Widget _buildTopGlassHeader({required bool isMicro}) {
+    return Container(
+      height: isMicro ? 36 : 54,
+      padding: EdgeInsets.symmetric(horizontal: isMicro ? 6 : 16),
+      decoration: const BoxDecoration(
+        color: StudioTokens.cardBg,
+        border: Border(
+          bottom: BorderSide(color: StudioTokens.borderGlass, width: 1),
+        ),
       ),
-      _navChip(
-        label: isMicro ? 'Home' : 'Studio',
-        tab: CapStudioWorkspaceTab.overview,
-      ),
-      _navChip(
-        label: isMicro ? 'Edit' : 'Editor Studio',
-        tab: CapStudioWorkspaceTab.editorStudio,
-      ),
-      _navChip(
-        label: isMicro ? 'Words' : 'Word Panel',
-        tab: CapStudioWorkspaceTab.wordPanel,
-      ),
-      _navChip(
-        label: isMicro ? 'FX' : 'B-Roll & FX',
-        tab: CapStudioWorkspaceTab.editorPanels,
-      ),
-      _navChip(
-        label: isMicro ? 'Out' : 'Export',
-        tab: CapStudioWorkspaceTab.exportStudio,
-      ),
-      _navChip(
-        label: isMicro ? 'Tools' : '16 Tools',
-        tab: CapStudioWorkspaceTab.contentTools,
-      ),
-      _navChip(
-        label: isMicro ? 'Hub' : 'Packs & Plugins',
-        tab: CapStudioWorkspaceTab.studioManager,
-      ),
-    ];
-
-    if (isMicro) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: <Widget>[
-              for (int i = 0; i < navItems.length; i++) ...<Widget>[
-                if (i > 0) const SizedBox(width: 4),
-                navItems[i],
-              ],
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: isMicro ? 20 : 28,
+              height: isMicro ? 20 : 28,
+              decoration: BoxDecoration(
+                gradient: StudioTokens.primaryGradient,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                Icons.auto_awesome_rounded,
+                color: Colors.white,
+                size: isMicro ? 12 : 16,
+              ),
+            ),
+            SizedBox(width: isMicro ? 4 : 8),
+            Text(
+              'CapStudio',
+              style: TextStyle(
+                color: StudioTokens.textPrimary,
+                fontWeight: FontWeight.w800,
+                fontSize: isMicro ? 12 : 16,
+                letterSpacing: -0.2,
+              ),
+            ),
+            SizedBox(width: isMicro ? 8 : 16),
+            _headerTab(
+              label: isMicro ? 'Home' : 'Studio Home',
+              icon: Icons.grid_view_rounded,
+              selected: _mode == CapStudioShellMode.homeDashboard,
+              isMicro: isMicro,
+              onTap: () =>
+                  setState(() => _mode = CapStudioShellMode.homeDashboard),
+            ),
+            const SizedBox(width: 6),
+            _headerTab(
+              label: isMicro ? 'Editor' : 'Pro Editor',
+              icon: Icons.movie_edit,
+              selected: _mode == CapStudioShellMode.proEditor,
+              isMicro: isMicro,
+              onTap: () => _openTool(_activeTool),
+            ),
+            if (!isMicro) ...<Widget>[
+              const SizedBox(width: 14),
+              const StudioBadgePill(
+                label: 'AI Creator Launch Reel · 9:16',
+                accent: StudioTokens.textSecondary,
+              ),
+              const SizedBox(width: 12),
+              StudioGradientButton(
+                label: 'Export Video',
+                icon: Icons.rocket_launch_rounded,
+                compact: true,
+                onPressed: () => _openTool(ProStudioRailTool.exportStudio),
+              ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _headerTab({
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required bool isMicro,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: isMicro ? 6 : 10,
+          vertical: isMicro ? 4 : 6,
+        ),
+        decoration: BoxDecoration(
+          color: selected
+              ? StudioTokens.accentOrange.withValues(alpha: 0.16)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: selected
+                ? StudioTokens.accentOrange.withValues(alpha: 0.65)
+                : StudioTokens.borderGlass,
           ),
         ),
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: navItems,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(
+              icon,
+              size: isMicro ? 12 : 14,
+              color: selected
+                  ? StudioTokens.accentOrange
+                  : StudioTokens.textMuted,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: TextStyle(
+                color: selected
+                    ? StudioTokens.textPrimary
+                    : StudioTokens.textSecondary,
+                fontSize: isMicro ? 10 : 12,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
       ),
     );
-  }
-
-  Widget _navChip({
-    required String label,
-    required CapStudioWorkspaceTab tab,
-  }) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: _activeTab == tab,
-      onSelected: (_) => setState(() => _activeTab = tab),
-    );
-  }
-
-  Widget _buildActiveWorkspace({required bool isMicro}) {
-    switch (_activeTab) {
-      case CapStudioWorkspaceTab.editorStudio:
-        return const EditorStudioScreen();
-      case CapStudioWorkspaceTab.wordPanel:
-        return const WordPanelScreen();
-      case CapStudioWorkspaceTab.editorPanels:
-        return const EditorPanelsScreen();
-      case CapStudioWorkspaceTab.exportStudio:
-        return const ExportStudioScreen();
-      case CapStudioWorkspaceTab.contentTools:
-        return ContentToolsScreen(
-          initialLocale: widget.localeCode,
-          initialPalette: widget.paletteId,
-        );
-      case CapStudioWorkspaceTab.studioManager:
-        return const StudioManagerScreen();
-      case CapStudioWorkspaceTab.overview:
-        return SingleChildScrollView(
-          padding: EdgeInsets.all(isMicro ? 6 : 16),
-          child: Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: const <Widget>[
-              Chip(label: Text('Apache-2.0')),
-              Chip(label: Text('Rational64')),
-              Chip(label: Text('Rust C-ABI FFI')),
-              Chip(label: Text('Live MCP HTTP')),
-              Chip(label: Text('120 Styles')),
-              Chip(label: Text('Word Panel & Chapters')),
-              Chip(label: Text('B-Roll & WGSL FX')),
-              Chip(label: Text('Export Studio')),
-              Chip(label: Text('12 Languages')),
-              Chip(label: Text('16 Creator Tools')),
-              Chip(label: Text('Packs & .vskill')),
-            ],
-          ),
-        );
-    }
   }
 }
