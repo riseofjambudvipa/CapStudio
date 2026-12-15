@@ -221,6 +221,31 @@ impl OnnxSessionManager {
         self.active_sessions.remove(model_id).is_some()
     }
 
+    /// Returns `true` if `model_id` is currently registered in this session manager.
+    #[must_use]
+    pub fn is_registered(&self, model_id: &str) -> bool {
+        self.registry.contains_key(model_id)
+    }
+
+    /// Registers a standard `WhisperModelTier` descriptor using its verified RAM and MIT metadata.
+    pub fn register_whisper_tier(
+        &mut self,
+        tier: crate::vad_diarization::WhisperModelTier,
+        sha256_hex: String,
+        preferred_providers: Vec<ExecutionProvider>,
+    ) -> OfflineAiResult<()> {
+        let spec = tier.spec();
+        self.register_model(OnnxModelDescriptor {
+            model_id: spec.model_id.to_string(),
+            task: OfflineTaskKind::Asr,
+            quantization: spec.quantization,
+            license_spdx: spec.license_spdx.to_string(),
+            estimated_ram_mb: spec.estimated_ram_mb,
+            sha256_hex,
+            preferred_providers,
+        })
+    }
+
     /// Returns total RAM in MiB reserved by currently active sessions.
     #[must_use]
     pub fn active_ram_mb(&self) -> u32 {

@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! Error types for offline ONNX session management, teleprompter tracking, and semantic matching.
+//! Error types for offline ONNX session management, neural VAD, Whisper STT,
+//! teleprompter tracking, and semantic matching.
 
 use thiserror::Error;
 
 /// Unified result alias for `capstudio-ai-offline` operations.
 pub type OfflineAiResult<T> = Result<T, OfflineAiError>;
 
-/// Errors returned by offline AI model management and voice-synced tracking.
+/// Errors returned by offline AI model management, neural VAD, Whisper STT, and tracking.
 #[derive(Debug, Error)]
 pub enum OfflineAiError {
     /// Caller supplied an invalid parameter, empty script, or mismatched vector dimension.
@@ -17,6 +18,23 @@ pub enum OfflineAiError {
     /// Requested model ID has not been registered in the session manager.
     #[error("offline ONNX model `{0}` is not registered")]
     ModelNotRegistered(String),
+
+    /// Expected local `.onnx` model file was not found on disk.
+    #[error("offline ONNX model `{model_id}` not found at `{path}`")]
+    ModelNotFound {
+        /// Model identifier.
+        model_id: String,
+        /// Missing filesystem path.
+        path: String,
+    },
+
+    /// Dynamic ONNX Runtime library is not loaded or the `onnx-runtime` feature is disabled.
+    #[error("ONNX runtime not loaded: {0}")]
+    RuntimeNotLoaded(String),
+
+    /// ONNX Runtime session creation or inference execution failed.
+    #[error("ONNX inference failed: {0}")]
+    InferenceFailed(String),
 
     /// Model license violates CapStudio's Zero-GPL policy.
     #[error("model `{model_id}` has disallowed license `{license}` (Zero-GPL policy)")]

@@ -17,6 +17,7 @@ thiserror.workspace = true
 capstudio-api.workspace = true
 capstudio-timeline.workspace = true
 capstudio-ai-provider.workspace = true
+capstudio-audio = { path = "../capstudio-audio" }
 capstudio-storage = { path = "../capstudio-storage" }
 capstudio-diagnostics = { path = "../capstudio-diagnostics" }
 capstudio-container = { path = "../capstudio-container" }

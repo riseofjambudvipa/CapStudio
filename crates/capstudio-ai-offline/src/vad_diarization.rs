@@ -193,6 +193,28 @@ pub fn compute_silence_cut_list(samples: &[f32], sample_rate_hz: u32, config: &V
     Ok(cuts)
 }
 
+
+/// Computes removable silence intervals using `earshot` neural VAD speech segments.
+pub fn compute_neural_silence_cut_list(
+    samples: &[f32],
+    sample_rate_hz: u32,
+    config: &crate::neural_vad::NeuralVadConfig,
+) -> OfflineAiResult<Vec<TimeSegment>> {
+    let speech = crate::neural_vad::detect_neural_speech_segments(samples, sample_rate_hz, config)?;
+    let total_ms = (samples.len() as u64 * 1_000) / u64::from(sample_rate_hz);
+    let (mut cuts, mut cursor) = (Vec::new(), 0u64);
+    for seg in &speech {
+        if seg.start_ms.saturating_sub(cursor) >= config.min_silence_ms {
+            cuts.push(make_segment(samples, sample_rate_hz, cursor, seg.start_ms));
+        }
+        cursor = cursor.max(seg.end_ms);
+    }
+    if total_ms.saturating_sub(cursor) >= config.min_silence_ms {
+        cuts.push(make_segment(samples, sample_rate_hz, cursor, total_ms));
+    }
+    Ok(cuts)
+}
+
 /// Configuration for spectral-centroid and energy-profile speaker diarization.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DiarizationConfig {

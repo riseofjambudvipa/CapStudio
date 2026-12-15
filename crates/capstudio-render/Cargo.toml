@@ -5,10 +5,16 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
-description = "1:1 GPU Preview = Export render graph contract, wgpu MemoryHints::MemoryUsage VRAM budget planner, and deterministic CPU reference oracle for CapStudio."
+description = "1:1 GPU Preview = Export render graph contract, wgpu MemoryHints::MemoryUsage VRAM budget planner, textured compositor, and BT.709 YUV420p compute pipeline for CapStudio."
 
+[features]
+default = []
+gpu-wgpu = ["dep:wgpu", "dep:pollster"]
 
 [dependencies]
+capstudio-shaders = { path = "../capstudio-shaders" }
+pollster = { version = "1", optional = true }
 serde.workspace = true
 thiserror.workspace = true
+wgpu = { version = "31", optional = true }
 wgpu-types = "31"

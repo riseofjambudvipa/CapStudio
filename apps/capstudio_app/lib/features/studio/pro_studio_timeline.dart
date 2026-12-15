@@ -28,25 +28,39 @@ class ProStudioTimelineDock extends StatefulWidget {
     required this.controller,
     required this.onScrub,
     this.nativeSession,
+    this.trackAreaHeight = 112.0,
+    this.zoom,
+    this.onZoomChanged,
   });
 
   final EditorStudioController controller;
   final ValueChanged<int> onScrub;
   final CapStudioEngineSession? nativeSession;
+  final double trackAreaHeight;
+  final double? zoom;
+  final ValueChanged<double>? onZoomChanged;
 
   @override
   State<ProStudioTimelineDock> createState() => _ProStudioTimelineDockState();
 }
 
 class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
-  double _zoom = 1.0;
+  double _localZoom = 1.0;
   String? _selectedWordId;
   String? _selectedTrackClip;
 
   static const double _labelWidth = 74;
 
-  void _adjustZoom(double delta) =>
-      setState(() => _zoom = (_zoom + delta).clamp(1.0, 4.0));
+  double get _zoom => (widget.zoom ?? _localZoom).clamp(1.0, 4.0);
+
+  void _adjustZoom(double delta) {
+    final double next = (_zoom + delta).clamp(1.0, 4.0);
+    if (widget.onZoomChanged != null) {
+      widget.onZoomChanged!(next);
+    } else {
+      setState(() => _localZoom = next);
+    }
+  }
 
   CaptionWord? _resolveTargetWord() {
     if (_selectedWordId != null) {
@@ -99,6 +113,7 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
     final int maxMs = widget.controller.totalDurationMs.clamp(1, 600000);
     final double ratio = (widget.controller.playheadMs / maxMs).clamp(0.0, 1.0);
     final CaptionWord? targetWord = _resolveTargetWord();
+    final double safeTrackHeight = widget.trackAreaHeight.clamp(104.0, 320.0);
 
     return StudioGlassPanel(
       radius: 20,
@@ -111,7 +126,7 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
           _buildTimelineToolbar(targetWord: targetWord),
           const SizedBox(height: 8),
           SizedBox(
-            height: 112,
+            height: safeTrackHeight,
             child: LayoutBuilder(
               builder: (BuildContext _, BoxConstraints constraints) {
                 final double baseW = (constraints.maxWidth - _labelWidth).clamp(80, 4000);

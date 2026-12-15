@@ -26,6 +26,10 @@ pub enum BridgeError {
     #[error("FFI payload size {actual_bytes} exceeds maximum {max_bytes} bytes")]
     PayloadTooLarge { actual_bytes: usize, max_bytes: usize },
 
+    /// Pixel buffer byte length does not match the surface geometry and pixel format.
+    #[error("invalid RGBA buffer length: expected {expected} bytes, got {actual}")]
+    InvalidBufferLength { expected: usize, actual: usize },
+
     /// Surface lookup failed because the handle is not registered.
     #[error("surface {surface_id} is not registered")]
     UnknownSurface { surface_id: u64 },

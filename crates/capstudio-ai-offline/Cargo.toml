@@ -5,9 +5,15 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
-description = "Offline quantized ONNX session manager contracts (VAD/ASR/TTS/Matting/Aesthetic), ADR-005 semantic emoji matcher, and strsim voice-synced teleprompter tracker for CapStudio."
+description = "Offline quantized ONNX session manager contracts (VAD/ASR/TTS/Matting/Aesthetic), earshot neural VAD, feature-gated ort Whisper STT backing, ADR-005 semantic emoji matcher, and strsim voice-synced teleprompter tracker for CapStudio."
+
+[features]
+default = []
+onnx-runtime = ["dep:ort"]
 
 [dependencies]
+earshot = "2"
+ort = { version = "2.0.0-rc.15", optional = true, default-features = false, features = ["load-dynamic"] }
 serde.workspace = true
 sha2 = "0.11"
 strsim = "0.11"

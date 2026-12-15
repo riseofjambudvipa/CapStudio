@@ -5,8 +5,10 @@
 
 pub mod error;
 pub mod ffi_abi;
-pub mod ffi_media;
 pub mod ffi_contract;
+pub mod ffi_export_jobs;
+pub mod ffi_media;
+pub mod ffi_preview;
 pub mod platform_adapter;
 pub mod surface_lifecycle;
 

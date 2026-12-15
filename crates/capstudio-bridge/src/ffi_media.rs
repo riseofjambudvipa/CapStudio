@@ -228,7 +228,7 @@ pub fn validate_safe_mp4_path(raw_path: &str, require_existing: bool) -> Result<
     Ok(path.to_path_buf())
 }
 
-fn build_animated_plans(params: &SampleMp4ExportParams) -> Vec<RenderGraphPlan> {
+pub(crate) fn build_animated_plans(params: &SampleMp4ExportParams) -> Vec<RenderGraphPlan> {
     let w = u32::from(params.width);
     let h = u32::from(params.height);
     let box_w = (w / 4).max(2);

@@ -11,13 +11,21 @@
 #![deny(missing_docs)]
 
 pub mod error;
+pub mod neural_vad;
 pub mod onnx_manager;
 pub mod semantic_emoji;
 pub mod subtitles;
 pub mod teleprompter;
 pub mod vad_diarization;
+mod whisper_mel;
+pub mod whisper_onnx;
 
 pub use error::{OfflineAiError, OfflineAiResult};
+pub use neural_vad::{
+    NEURAL_VAD_FRAME_MS, NEURAL_VAD_FRAME_SAMPLES, NEURAL_VAD_SAMPLE_RATE_HZ,
+    NeuralVadAggressiveness, NeuralVadConfig, NeuralVadEngine, NeuralVadFrame,
+    detect_neural_speech_segments, detect_neural_speech_segments_i16, merge_neural_vad_frames,
+};
 pub use onnx_manager::{
     ActiveOnnxSession, ExecutionProvider, OfflineTaskKind, OnnxModelDescriptor, OnnxSessionManager,
     QuantizationKind, sha256_hex,
@@ -31,8 +39,16 @@ pub use teleprompter::{TeleprompterConfig, TeleprompterUpdate, VoiceTeleprompter
 pub use vad_diarization::{
     DiarizationConfig, DiarizedSegment, TimeSegment, VadConfig, WHISPER_SAMPLE_RATE_HZ,
     WavPcm16kMono, WhisperModelSpec, WhisperModelTier, WhisperThreadPlan,
-    compute_silence_cut_list, detect_speech_segments, diarize_segments, encode_wav_16khz_mono,
+    compute_neural_silence_cut_list, compute_silence_cut_list, detect_speech_segments,
+    diarize_segments, encode_wav_16khz_mono,
     parse_wav_16khz_mono,
+};
+pub use whisper_onnx::{
+    WHISPER_CHUNK_SAMPLES, WHISPER_CHUNK_SECONDS, WHISPER_FRAMES_PER_CHUNK, WHISPER_HOP_LENGTH,
+    WHISPER_MAX_TIMESTAMP_MS, WHISPER_N_FFT, WHISPER_N_MELS, WhisperMelChunk, WhisperOnnxSession,
+    WhisperSessionConfig, WhisperTokenPiece, WordTimestamp, compute_log_mel_spectrogram,
+    decode_whisper_timestamp_tokens, frame_whisper_chunks, is_onnx_runtime_compiled,
+    parse_whisper_timestamp_token, words_to_subtitle_cues,
 };
 
 #[cfg(test)]

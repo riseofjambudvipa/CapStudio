@@ -7,7 +7,7 @@ use thiserror::Error;
 /// Unified result alias for `capstudio-render` operations.
 pub type RenderResult<T> = Result<T, RenderError>;
 
-/// Errors produced by render graph validation, GPU VRAM budgeting, or Preview/Export parity checks.
+/// Errors produced by render graph validation, GPU VRAM budgeting, shader validation, or parity checks.
 #[derive(Debug, Error)]
 pub enum RenderError {
     /// Canvas or layer dimensions are zero or exceed hardware limits.
@@ -30,7 +30,7 @@ pub enum RenderError {
         limit_bytes: u64,
     },
 
-    /// Render layer parameters (opacity, bounds, or color) failed validation.
+    /// Render layer parameters (opacity, bounds, source texture, or color) failed validation.
     #[error("invalid render layer `{layer_id}`: {reason}")]
     InvalidLayer {
         /// Identifier of the offending layer.
@@ -46,6 +46,15 @@ pub enum RenderError {
         actual_delta: u8,
         /// Maximum permitted difference.
         max_delta: u8,
+    },
+
+    /// WGSL compute shader parsing or `capstudio-shaders` validation failed.
+    #[error("shader validation failed for `{shader}`: {reason}")]
+    ShaderValidation {
+        /// Name of the failing shader pass.
+        shader: String,
+        /// Detailed validation message.
+        reason: String,
     },
 
     /// Caller supplied an invalid argument.

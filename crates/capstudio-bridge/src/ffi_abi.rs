@@ -83,7 +83,7 @@ impl CapStudioEngineHandle {
     }
 }
 
-fn into_c_string(text: &str) -> *mut c_char {
+pub(crate) fn into_c_string(text: &str) -> *mut c_char {
     match CString::new(text) {
         Ok(cstr) => cstr.into_raw(),
         Err(_) => {
@@ -95,7 +95,7 @@ fn into_c_string(text: &str) -> *mut c_char {
     }
 }
 
-fn error_json(message: &str) -> *mut c_char {
+pub(crate) fn error_json(message: &str) -> *mut c_char {
     let payload = json!({
         "ok": false,
         "error": message,

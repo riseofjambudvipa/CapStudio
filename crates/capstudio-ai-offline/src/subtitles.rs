@@ -61,6 +61,16 @@ impl SubtitleCue {
         }
         Ok(())
     }
+
+    /// Builds validated subtitle cues from Whisper `WordTimestamp` entries.
+    pub fn from_word_timestamps(
+        words: &[crate::whisper_onnx::WordTimestamp],
+        max_words_per_cue: usize,
+        max_gap_ms: u64,
+        speaker: Option<&str>,
+    ) -> OfflineAiResult<Vec<Self>> {
+        crate::whisper_onnx::words_to_subtitle_cues(words, max_words_per_cue, max_gap_ms, speaker)
+    }
 }
 
 /// Styling configuration for the `[V4+ Styles]` section of an `.ass` export.
