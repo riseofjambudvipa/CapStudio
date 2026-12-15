@@ -5,7 +5,7 @@
 | Crate | Layer | Responsibility |
 |---|---|---|
 | `crates/capstudio-api` | 1 | Pure typed contracts, `RationalTime`, `TimelineCommand`, `CommandBus`, `LlmProvider`, `SecretRedactor` |
-| `crates/capstudio-timeline` | 2 | Exact rational timeline state, overlap guards, `< ±15 ms` A/V sync, and atomic grouped Undo/Redo engine |
+| `crates/capstudio-timeline` | 2 | Exact rational timeline state, adjacency/overlap guards, `< ±15 ms` A/V sync, and atomic grouped Undo/Redo engine |
 | `crates/capstudio-storage` | 2 | Single SQLite WAL project store (`rusqlite`), schema migrations, and bounded recovery snapshots |
 | `crates/capstudio-graph` | 2 | Incremental `petgraph` DAG evaluator and sandboxed `rhai` keyframe expression runtime |
 | `crates/capstudio-container` | 2 | Zero-GPL MP4/fMP4 (`shiguredo_mp4`) and crash-resilient atomic `checkpoint.json` chunked export resume |
@@ -20,7 +20,7 @@
 | `crates/capstudio-templates` | 3 | 5 Pro Creator Templates and Captiono-style live sound-synced kinetic caption presets |
 | `crates/capstudio-code2video` | 3 | Pure-Rust deterministic Code-to-Video scene compiler (springs, kinetic typography, charts, stickman, WGSL) |
 | `crates/capstudio-ai-provider` | 4 | OpenRouter (`:free`/BYOK) + loopback-only Local OpenAI-compatible provider + `LocalSecretRedactor` |
-| `crates/capstudio-ai-offline` | 4 | RAM-bounded quantized ONNX session manager, `strsim` voice teleprompter, `ADR-005` semantic emoji matcher |
+| `crates/capstudio-ai-offline` | 4 | RAM-bounded quantized ONNX session manager, `strsim` voice teleprompter, `ADR-005` emoji matcher, `ADR-006`/`ADR-007` offline media specs |
 | `crates/capstudio-cli` | 4 | Headless CLI (`info`, `demo-tx`, `providers`) with live binary E2E smoke tests |
 | `crates/capstudio-mcp` | 4 | Hardened localhost MCP (`2026-07-28`), RFC 6902 `json-patch` dry-run diff, Ed25519 `.vskill` verifier |
 | `crates/capstudio-skills` | 4 | `.vskill` / `SKILL.md` / `Motion.md` loader, Zero-GPL allowlist, Ed25519 signature verifier, sandboxed registry |
@@ -49,7 +49,7 @@
 
 | Path | Responsibility |
 |---|---|
-| `tools/capstudio-arch-guard.py` | Enforces `<500 LOC`, `Apache-2.0` headers, crate layer isolation, zero hardcoded OS paths, zero stubs/fake tests, and living docs (`ADR-001`–`ADR-006`). |
+| `tools/capstudio-arch-guard.py` | Enforces `<500 LOC`, `Apache-2.0` headers, crate layer isolation, zero hardcoded OS paths, zero stubs/fake tests, and living docs (`ADR-001`–`ADR-007`). |
 | `tools/capstudio-verify.sh` | Unified verification runner (`--guard`, `--rust`, `--crate <path>`, `--flutter`, `--all`) with `BASH_ENV` isolation and temp build caching. |
 | `tools/capstudio-commit.sh` | Lock-protected (`flock`), path-scoped Git commit wrapper for safe concurrent builds. |
 | `tools/capstudio-backup.py` | Cross-platform repository backup utility creating professionally named Git bundles (`capstudio-backup-YYYYMMDD-HHMMSS.bundle`). |

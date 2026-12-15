@@ -3,8 +3,8 @@
 Every subsystem in CapStudio communicates through typed, serializable contracts rooted in `capstudio-api`.
 
 ## Layer 1 — Core Contracts (`capstudio-api`)
-- **`RationalTime`**: Canonical reduced rational (`num: i64, den: i64`, `den > 0`). Exact NTSC (`30000/1001`, `24000/1001`) and integer frame math with zero floating-point drift across multi-hour timelines and `< ±15 ms` A/V sync alignment.
-- **`TimelineCommand`**: Serializable enum (`AddTrack`, `AddClip`, `MoveClip`, `TrimClip`, `SplitClip`, `RemoveClip`, `BeginGroup`, `CommitGroup`, `Undo`, `Redo`). Rejects nested groups, overlapping clips on the same track, and out-of-bounds splits.
+- **`RationalTime`**: Canonical reduced rational (`num: i64, den: i64`, `den > 0`). Exact NTSC (`60000/1001`, `30000/1001`, `24000/1001`) and integer frame math with checked arithmetic round-trip invariants, zero floating-point drift across multi-hour timelines, and `< ±15 ms` A/V sync alignment (`44.1`/`48 kHz`).
+- **`TimelineCommand`**: Serializable enum (`AddTrack`, `AddClip`, `MoveClip`, `TrimClip`, `SplitClip`, `RemoveClip`, `BeginGroup`, `CommitGroup`, `Undo`, `Redo`). Permits exact abutting clip adjacency while rejecting 1-tick overlaps on the same track, nested groups, and out-of-bounds splits; executing a new mutation after `Undo` invalidates the redo branch (`HistoryEmpty`).
 - **`CommandBus` Trait**: Single entry point shared by Flutter UI, headless `capstudio-cli`, MCP server, and AI agents.
 - **`LlmProvider` Trait**: Uniform chat/tool-calling contract implemented by `OpenRouterProvider` (`:free` + BYOK) and loopback-only `LocalOpenAiCompatibleProvider`.
 - **`SecretRedactor` Trait**: Mandatory pre-flight scrubber stripping API keys, Bearer tokens, emails, and cross-platform home paths before any outbound cloud request.

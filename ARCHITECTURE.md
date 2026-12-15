@@ -4,9 +4,9 @@
 
 1. **Layer 1 — Pure Contracts (`crates/capstudio-api`)**
    - Zero OS, UI, GPU, SQLite, or network imports.
-   - Defines `RationalTime` (exact NTSC `30000/1001`, `24000/1001`, and integer rational ticks with zero multi-hour drift), `TrackId`/`ClipId`, `TimelineCommand`, `CommandBus`, `LlmProvider`, `SecretRedactor`, and versioned error/schema types.
+   - Defines `RationalTime` (exact NTSC `60000/1001`, `30000/1001`, `24000/1001`, and integer rational ticks with zero multi-hour drift), `TrackId`/`ClipId`, `TimelineCommand`, `CommandBus`, `LlmProvider`, `SecretRedactor`, and versioned error/schema types.
 2. **Layer 2 — Deterministic Core Engines & Media Persistence**
-   - `capstudio-timeline`: Single source of truth for timeline state, overlap/duration invariants, atomic grouped Undo/Redo transactions (100-step verified), and `< ±15 ms` A/V sync alignment.
+   - `capstudio-timeline`: Single source of truth for timeline state, exact adjacency vs. 1-tick overlap invariants, atomic grouped Undo/Redo transactions with history-branch redo invalidation (100-step verified), and `< ±15 ms` A/V sync alignment (`59.94`/`29.97`/`23.976 fps` vs. `44.1`/`48 kHz`).
    - `capstudio-storage`: Single SQLite WAL project store (`rusqlite`), transactional schema migrations, and bounded crash-recovery snapshots.
    - `capstudio-graph`: Incremental `petgraph` DAG evaluation graph with dirty-bit propagation and sandboxed `rhai` keyframe expressions.
    - `capstudio-container`: Zero-GPL MP4/fMP4 (`shiguredo_mp4`) and crash-resilient atomic `checkpoint.json` chunked export resume.
@@ -20,7 +20,7 @@
    - `capstudio-templates` & `capstudio-code2video`: 5 data-driven Pro Creator Templates (Evidence Wall, Guided Explainer, Talking Head Canvas, Giant Words Behind Subject, Paste-a-Link Promo) and pure-Rust deterministic Code-to-Video scene compiler.
 4. **Layer 4 — AI, Privacy, Diagnostics, Publishing & Autonomous Creator Autopilot**
    - `capstudio-ai-provider`: `LlmProvider` registry supporting **OpenRouter (`:free` & BYOK)** and loopback-only local Ollama/`llama.cpp` endpoints, wrapped with mandatory `LocalSecretRedactor`.
-   - `capstudio-ai-offline`: RAM-bounded quantized ONNX session manager (SHA-256 + Zero-GPL guard), `strsim` voice-synced teleprompter tracker, and `ADR-005` semantic multilingual emoji matcher (`ADR-006` permissive offline media baseline).
+   - `capstudio-ai-offline`: RAM-bounded quantized ONNX session manager (SHA-256 + Zero-GPL guard), `strsim` voice-synced teleprompter tracker, `ADR-005` semantic multilingual emoji matcher, `ADR-006` permissive offline media baseline, and `ADR-007` MIT Kandinsky 6.0 synchronized audio-video / 2-step super-resolution proposal.
    - `capstudio-cli`, `capstudio-mcp`, `capstudio-skills`, `capstudio-diagnostics`: Headless CLI parity (`info`, `demo-tx`, `providers`), localhost `POST`-only MCP (`2026-07-28`) with RFC 6902 dry-run diff, Ed25519 `.vskill`/`SKILL.md`/`Motion.md` verifier, and `ADR-004` opt-in redacted GitHub Issue exporter.
    - `capstudio-trends`, `capstudio-autopilot`, `capstudio-notify`, `capstudio-publish`, `capstudio-upload-youtube`, `capstudio-upload-social`, `capstudio-c2pa`: RSS/Atom trend queue, 9-stage resumable autonomous pipeline with human approval gate, Telegram/Discord/local alerts, safe-zone & retention CSV analytics, official YouTube Data API v3 (`containsSyntheticMedia`) + 5-platform social uploaders, and C2PA 2.4/2.5 `c2pa.hash.bmff.v3` Ed25519 Content Credentials.
    - `capstudio-bridge`: Typed Flutter↔Rust FFI router, Android `SurfaceProducerRegistry` lifecycle guard, and 6-platform OS compliance checks.
@@ -33,5 +33,5 @@
 - **Data Flow:** `UI / CLI / MCP / AI Agent` -> `Typed TimelineCommand` -> `CommandBus::execute()` -> `Atomic Transaction Group` -> `Immutable State Snapshot` -> `GPU Frame Evaluator (project, RationalTime) -> (Frame, Audio)`.
 - **6-Platform CI/CD & Store Compliance (`.github/workflows/` & `.github/release/`):** Automated Rust/Flutter/Zero-GPL CI plus Android 16 KB / API 36, Apple `PrivacyInfo.xcprivacy`, Windows ARM64, and Web OPFS COOP/COEP release gates.
 - **OS Portability:** Zero hardcoded OS user paths in production source code (Linux, Windows, macOS, Android, iOS, Web); enforced mechanically by `tools/capstudio-arch-guard.py`.
-- **Single License & Zero-GPL:** `Apache-2.0` (`LICENSE`, `NOTICE`, `deny.toml`, `ADR-001`).
-- **ADRs:** `docs/adr/ADR-001` through `ADR-006`.
+- **Single License & Zero-GPL:** `Apache-2.0` (`LICENSE`, `NOTICE`, `deny.toml`, `ADR-001`, 100% `SPDX-License-Identifier: Apache-2.0` across all source files).
+- **ADRs:** `docs/adr/ADR-001` through `ADR-007`.
