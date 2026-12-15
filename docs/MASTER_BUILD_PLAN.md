@@ -52,3 +52,19 @@
 - [x] `crates/capstudio-templates` — Data-driven Pro Creator Template Engine (Evidence Wall, Guided Explainer, Talking Head Canvas, Giant Words Behind Subject, Paste-a-Link Promo, and **Captiono-style live sound-synced kinetic caption presets** with per-char/per-word SFX).
 - [x] `crates/capstudio-render-3d` — Blender-free 3D camera rig (`flyTo` parabolic zoom), CSG cutaway/stencil clipping, and roundfolk/stickman animation nodes.
 - [x] `.github/workflows/` — 6-Platform CI/CD, Android 16 KB / API 36 compliance, Apple `PrivacyInfo.xcprivacy`, Windows ARM64, and Web OPFS COOP/COEP release gates.
+
+## Milestone 5 — Real Production Engine, Live FFI, Old CapStudio Feature Parity & Assets (In Progress)
+- [ ] `crates/capstudio-bridge` + `apps/capstudio_app` — Live compiled Rust↔Flutter C-ABI/`dart:ffi` bridge wiring Flutter screens directly to Rust `TimelineEngine`, `Storage`, `Diagnostics`, and `ProviderRegistry` (zero mock Dart-only state).
+- [ ] `crates/capstudio-render` + `crates/capstudio-container` — Real `wgpu` GPU compositor pass (with headless software fallback for CI) and real MP4/fMP4 video+audio mux/demux pipeline (`shiguredo_mp4` + Zero-GPL codec hooks) to open, scrub, and export real `.mp4` files.
+- [ ] `crates/capstudio-ai-provider` + `crates/capstudio-mcp` + `crates/capstudio-trends` + `crates/capstudio-notify` — Real HTTP transport (`Apache-2.0`/`MIT` rustls) for live OpenRouter/Ollama inference, live localhost HTTP MCP JSON-RPC 2.0 server (`16` tools), live RSS/Atom fetch, and live Telegram/YouTube/Social delivery with SSRF & redaction guards.
+- [ ] `crates/capstudio-ai-offline` — Real on-device Whisper STT adapter, VAD silence removal, speaker diarization, and `.srt`/`.vtt`/`.ass` subtitle importer/exporter (parity with legacy `whisper` & `srt_importer`).
+- [ ] `apps/capstudio_app/assets/` — Zero-GPL (`Apache-2.0`/`MIT`/`OFL`/`CC0`) asset port & manifest healer: 153-language CLDR split emoji database, offline font catalog, 54 studio SFX files, studio styles, and custom stickers with SHA-256 verification.
+- [ ] `apps/capstudio_app/lib/features/editor/` — Full Editor Studio UI: live video preview canvas, `CaptionOverlay`, `EmojiMotionAnimator`, keyboard shortcuts, and adaptive desktop/mobile dock.
+- [ ] `apps/capstudio_app/lib/features/editor/caption_styles/` — 120 Kinetic Caption Styles registry, native painters, Style Customizer (color/border/font), Brand Kit dialog, and Community Presets studio.
+- [ ] `apps/capstudio_app/lib/features/editor/word_panel/` — Word-level CRUD caption editor, transcription quality cards, Auto-Fill Sounds bar, AI Custom Emoji dialog, and Chapter Generator.
+- [ ] `apps/capstudio_app/lib/features/editor/panels/` — Multi-track B-Roll panel, Stock Media picker, Transitions & Camera Zoom galleries, Hook Title panel, and WGSL/Color Effects panel.
+- [ ] `apps/capstudio_app/lib/features/exporter/` — Full-window Export Project Studio with Audio Mastering/Ducking card, Auto-Reframe (`16:9`↔`9:16`), Subtitle export, `.capstudio` bundle import/export, and Batch Export sheet.
+- [ ] `apps/capstudio_app/lib/features/dashboard/` + `tools/` — Dashboard Quick AI Studios (Faceless Video Creator, AI Thumbnail Studio, Viral Shorts Clipper) and 16-tool Content Tools catalog.
+- [ ] `apps/capstudio_app/lib/l10n/` — 12-language UI localization (`en`, `ar`, `de`, `es`, `fr`, `hi`, `ja`, `ko`, `pt`, `ru`, `tr`, `zh`) with 100% key parity and 6 WCAG-safe curated theme palettes.
+- [ ] `apps/capstudio_app/lib/features/onboarding/` + `settings/` — Onboarding & asset recovery flow, downloadable Emoji/Whisper/Tool Pack Manager, `.vskill`/plugin manager UI, and timestamped project collaboration comments.
+- [ ] `windows/` + `macos/` + `linux/` + `android/` + `ios/` + `web/` — 6-platform native runners & store readiness (Android MediaStore Scoped Storage, Apple PhotoKit + `PrivacyInfo.xcprivacy`, Web COOP/COEP WASM, Windows MSIX/InnoSetup, Linux `.deb`/AppImage, macOS DMG).
