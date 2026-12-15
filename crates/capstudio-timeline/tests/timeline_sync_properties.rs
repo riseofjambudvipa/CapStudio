@@ -187,3 +187,76 @@ fn multitrack_av_sync_remains_under_15ms_across_23_976_ntsc_cuts_and_rejects_bad
         Err(ApiError::InvariantViolation(_))
     ));
 }
+
+#[test]
+fn history_branching_clears_redo_stack_and_enforces_exact_adjacency_vs_single_tick_overlap() {
+    let mut engine = TimelineEngine::new();
+    engine
+        .execute(TimelineCommand::AddTrack(Track {
+            id: "v1".into(),
+            name: "Main Video".into(),
+            kind: TrackKind::Video,
+        }))
+        .unwrap();
+
+    let clip_dur = RationalTime::from_frames(30, 30_000, 1_001).unwrap();
+    engine
+        .execute(TimelineCommand::AddClip(Clip {
+            id: "c1".into(),
+            track_id: "v1".into(),
+            asset_ref: "media://a.mp4".into(),
+            start: RationalTime::ZERO,
+            duration: clip_dur,
+            source_in: RationalTime::ZERO,
+        }))
+        .unwrap();
+
+    // Negative: 1-tick overlap before c1.end MUST be rejected.
+    let one_tick = RationalTime::new(1, 30_000).unwrap();
+    let overlapping_start = clip_dur.checked_sub(one_tick).unwrap();
+    assert!(matches!(
+        engine.execute(TimelineCommand::AddClip(Clip {
+            id: "c_overlap".into(),
+            track_id: "v1".into(),
+            asset_ref: "media://overlap.mp4".into(),
+            start: overlapping_start,
+            duration: clip_dur,
+            source_in: RationalTime::ZERO,
+        })),
+        Err(ApiError::InvariantViolation(_))
+    ));
+
+    // Positive: Exact abutting clip (start == c1.end) MUST succeed.
+    engine
+        .execute(TimelineCommand::AddClip(Clip {
+            id: "c2".into(),
+            track_id: "v1".into(),
+            asset_ref: "media://b.mp4".into(),
+            start: clip_dur,
+            duration: clip_dur,
+            source_in: RationalTime::ZERO,
+        }))
+        .unwrap();
+
+    // Undo c2, then branch history with c3 -> Redo stack MUST be cleared.
+    engine.execute(TimelineCommand::Undo).unwrap();
+    assert!(!engine.snapshot().clips.contains_key("c2"));
+
+    engine
+        .execute(TimelineCommand::AddClip(Clip {
+            id: "c3".into(),
+            track_id: "v1".into(),
+            asset_ref: "media://c.mp4".into(),
+            start: clip_dur,
+            duration: clip_dur,
+            source_in: RationalTime::ZERO,
+        }))
+        .unwrap();
+
+    assert!(matches!(
+        engine.execute(TimelineCommand::Redo),
+        Err(ApiError::HistoryEmpty(_))
+    ));
+    assert!(engine.snapshot().clips.contains_key("c3"));
+    assert!(!engine.snapshot().clips.contains_key("c2"));
+}

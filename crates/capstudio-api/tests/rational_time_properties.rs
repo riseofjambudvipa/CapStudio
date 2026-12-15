@@ -66,6 +66,37 @@ fn av_sync_ntsc_video_vs_48khz_audio_stays_strictly_within_15ms_and_rejects_exce
 }
 
 #[test]
+fn av_sync_59_94_vs_44_1khz_and_canonical_round_trip_invariants() {
+    let limit = av_sync_limit();
+    let sample_rate = 44_100_i64;
+
+    for frame in (0..=12_000_i64).step_by(199) {
+        let video_pts = RationalTime::from_frames(frame, 60_000, 1_001).unwrap();
+        let num = i128::from(video_pts.num()) * i128::from(sample_rate);
+        let den = i128::from(video_pts.den());
+        let nearest_sample = ((num + den / 2) / den) as i64;
+        let audio_pts = RationalTime::new(nearest_sample, sample_rate).unwrap();
+
+        let delta = abs_delta(video_pts, audio_pts);
+        assert!(
+            delta < limit,
+            "59.94fps/44.1kHz A/V delta {delta:?} exceeded ±15ms at frame {frame}"
+        );
+
+        // Exact add/sub inverse across coprime denominators.
+        let sum = video_pts.checked_add(audio_pts).unwrap();
+        assert_eq!(sum.checked_sub(audio_pts).unwrap(), video_pts);
+    }
+
+    // Canonical reduction equivalence: (1001/30000) == (3003/90000)
+    let a = RationalTime::new(1_001, 30_000).unwrap();
+    let b = RationalTime::new(3_003, 90_000).unwrap();
+    assert_eq!(a, b);
+    assert_eq!(a.num(), b.num());
+    assert_eq!(a.den(), b.den());
+}
+
+#[test]
 fn rejects_invalid_denominators_frame_rates_and_arithmetic_overflows() {
     assert!(matches!(
         RationalTime::new(5, 0),
