@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+version: 1
+AppDir:
+  path: ./AppDir
+  app_info:
+    id: org.capstudio.CapStudio
+    name: CapStudio
+    icon: org.capstudio.CapStudio
+    version: 0.1.0
+    exec: usr/bin/capstudio_app
+    exec_args: $@
+  runtime:
+    env:
+      LD_LIBRARY_PATH: '$APPDIR/usr/lib:$LD_LIBRARY_PATH'
+  files:
+    include:
+      - usr/bin/capstudio_app
+      - usr/lib/libcapstudio_bridge.so
+      - usr/share/applications/org.capstudio.CapStudio.desktop
+      - usr/share/metainfo/org.capstudio.CapStudio.metainfo.xml
+AppImage:
+  arch: x86_64
+  comp: xz
+  file_name: CapStudio-0.1.0-x86_64.AppImage

@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "org.capstudio" "\0"
-            VALUE "FileDescription", "capstudio_app" "\0"
+            VALUE "CompanyName", "CapStudio Contributors" "\0"
+            VALUE "FileDescription", "CapStudio Video and Kinetic Caption Studio" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "capstudio_app" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 org.capstudio. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 CapStudio Contributors (Apache-2.0)." "\0"
             VALUE "OriginalFilename", "capstudio_app.exe" "\0"
-            VALUE "ProductName", "capstudio_app" "\0"
+            VALUE "ProductName", "CapStudio" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<component type="desktop-application">
+  <id>org.capstudio.CapStudio</id>
+  <name>CapStudio</name>
+  <summary>Local-first AI video and kinetic caption studio</summary>
+  <metadata_license>Apache-2.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <description>
+    <p>
+      CapStudio is a cross-platform, Zero-GPL video editing and kinetic caption
+      studio powered by a deterministic Rust timeline engine, 120 animated
+      caption styles, 153-language offline CLDR emoji matching, and local
+      on-device Whisper transcription.
+    </p>
+  </description>
+  <launchable type="desktop-id">org.capstudio.CapStudio.desktop</launchable>
+  <provides>
+    <binary>capstudio_app</binary>
+  </provides>
+  <releases>
+    <release version="0.1.0" date="2026-12-15"/>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

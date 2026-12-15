@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+Package: capstudio
+Version: 0.1.0
+Section: video
+Priority: optional
+Architecture: amd64
+Maintainer: CapStudio Contributors <maintainers@capstudio.org>
+Depends: libgtk-3-0, libblkid1, liblzma5, libstdc++6
+Homepage: https://capstudio.org
+Description: Local-first AI video and kinetic caption studio (Apache-2.0)
+ CapStudio combines a deterministic Rust media/timeline engine with a
+ Flutter desktop shell, 120 kinetic caption styles, 153-language offline
+ CLDR emoji matching, and Zero-GPL MP4/AV1+Opus export.

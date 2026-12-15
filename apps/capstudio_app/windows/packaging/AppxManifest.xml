@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+  <Identity
+    Name="org.capstudio.CapStudio"
+    Publisher="CN=CapStudio"
+    Version="0.1.0.0"
+    ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>CapStudio</DisplayName>
+    <PublisherDisplayName>CapStudio Contributors</PublisherDisplayName>
+    <Logo>data\flutter_assets\assets\branding\capstudio_logo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+  <Applications>
+    <Application Id="CapStudio" Executable="capstudio_app.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="CapStudio"
+        Description="Local-first AI video and kinetic caption studio (Apache-2.0)."
+        BackgroundColor="#0B0D14"
+        Square150x150Logo="data\flutter_assets\assets\branding\capstudio_logo.png"
+        Square44x44Logo="data\flutter_assets\assets\branding\capstudio_logo.png" />
+      <Extensions>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="capstudioproject">
+            <uap:DisplayName>CapStudio Project</uap:DisplayName>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.capstudio</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

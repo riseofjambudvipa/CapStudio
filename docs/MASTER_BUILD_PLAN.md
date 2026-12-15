@@ -53,7 +53,7 @@
 - [x] `crates/capstudio-render-3d` — Blender-free 3D camera rig (`flyTo` parabolic zoom), CSG cutaway/stencil clipping, and roundfolk/stickman animation nodes.
 - [x] `.github/workflows/` — 6-Platform CI/CD, Android 16 KB / API 36 compliance, Apple `PrivacyInfo.xcprivacy`, Windows ARM64, and Web OPFS COOP/COEP release gates.
 
-## Milestone 5 — Real Production Engine, Live FFI, Old CapStudio Feature Parity & Assets (In Progress)
+## Milestone 5 — Real Production Engine, Live FFI, Old CapStudio Feature Parity & Assets (Complete)
 - [x] `crates/capstudio-bridge` + `apps/capstudio_app` — Live compiled Rust↔Flutter C-ABI/`dart:ffi` bridge wiring Flutter screens directly to Rust `TimelineEngine`, `Storage`, `Diagnostics`, and `ProviderRegistry` (zero mock Dart-only state).
 - [x] `crates/capstudio-render` + `crates/capstudio-container` — Real `wgpu` GPU compositor pass (with headless software fallback for CI) and real MP4/fMP4 video+audio mux/demux pipeline (`shiguredo_mp4` + Zero-GPL codec hooks) to open, scrub, and export real `.mp4` files.
 - [x] `crates/capstudio-ai-provider` + `crates/capstudio-mcp` + `crates/capstudio-trends` + `crates/capstudio-notify` — Real HTTP transport (`Apache-2.0`/`MIT` rustls) for live OpenRouter/Ollama inference, live RSS/Atom fetch, and live Telegram/YouTube/Social delivery with SSRF & redaction guards (`capstudio-mcp` live loopback HTTP/1.1 JSON-RPC 2.0 16-tool server completed and TCP E2E verified).
@@ -67,4 +67,4 @@
 - [x] `apps/capstudio_app/lib/features/dashboard/` + `tools/` — 16-tool Viral Creator Content Tools catalog & interactive deterministic runner (`content_tools_catalog.dart`, `content_tools_screen.dart`).
 - [x] `apps/capstudio_app/lib/l10n/` — 12-language UI localization (`en`, `ar`, `de`, `es`, `fr`, `hi`, `ja`, `ko`, `pt`, `ru`, `tr`, `zh`) with 100% key parity, Arabic RTL detection, and 6 WCAG-AA curated theme palettes.
 - [x] `apps/capstudio_app/lib/features/studio_manager/` — Onboarding & asset recovery checklist, downloadable Emoji (5 UHD `emoji-pack-v1.0`) / Whisper / SFX Pack Manager with SHA-256 verification, `.vskill` plugin manager UI with Ed25519 + capability gates, and timestamped project collaboration comments.
-- [ ] `windows/` + `macos/` + `linux/` + `android/` + `ios/` + `web/` — 6-platform native runners & store readiness (Android MediaStore Scoped Storage, Apple PhotoKit + `PrivacyInfo.xcprivacy`, Web COOP/COEP WASM, Windows MSIX/InnoSetup, Linux `.deb`/AppImage, macOS DMG).
+- [x] `windows/` + `macos/` + `linux/` + `android/` + `ios/` + `web/` — 6-platform native runners & store readiness (Android MediaStore Scoped Storage, Apple PhotoKit + `PrivacyInfo.xcprivacy`, Web COOP/COEP WASM, Windows MSIX/InnoSetup, Linux `.deb`/AppImage, macOS DMG).
