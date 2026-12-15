@@ -4,6 +4,7 @@
 //! and 6-platform OS adapter traits for CapStudio.
 
 pub mod error;
+pub mod ffi_abi;
 pub mod ffi_contract;
 pub mod platform_adapter;
 pub mod surface_lifecycle;

@@ -7,8 +7,15 @@ license.workspace = true
 authors.workspace = true
 description = "Typed Flutter-Rust FFI bridge contracts, Android SurfaceProducer texture lifecycle state machine, and 6-platform OS adapter traits for CapStudio."
 
+[lib]
+crate-type = ["rlib", "cdylib", "staticlib"]
 
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
+capstudio-api.workspace = true
+capstudio-timeline.workspace = true
+capstudio-ai-provider.workspace = true
+capstudio-storage = { path = "../capstudio-storage" }
+capstudio-diagnostics = { path = "../capstudio-diagnostics" }

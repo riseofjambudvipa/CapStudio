@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-milestone5] - 2026-12-15
+### Added
+- **Live Rust↔Flutter C-ABI FFI Bridge (`capstudio-bridge` + `apps/capstudio_app/lib/core/ffi/`)**: Compiled `cdylib`/`staticlib` exporting panic-safe `capstudio_*` C-ABI symbols (`capstudio_engine_new`, `capstudio_engine_execute_json`, `capstudio_engine_snapshot_json`, `capstudio_providers_json`, `capstudio_redact_text`, `capstudio_bytes_alloc`/`free`, `capstudio_string_free`) bound from pure `dart:ffi` with live `AddTrack`/`AddClip`/`Undo`/`Redo`, provider discovery, and secret redaction tests running against compiled `libcapstudio_bridge.so`.
+- **Offline Speech & Subtitle Engine (`capstudio-ai-offline`)**: Complete `.srt`, `.vtt`, and `.ass` parser/serializer (preserving multi-line & Hindi Devanagari + active-word highlight tags), 16 kHz mono RIFF WAV parser/encoder, RMS/ZCR VAD silence cut-list detector, 256-point FFT spectral-centroid speaker diarizer, and Whisper model tier RAM/thread planner.
+- **Full Editor Studio UI & 120 Kinetic Caption Styles (`apps/capstudio_app/lib/features/editor/`)**: 120 unique kinetic caption styles across 10 creator categories, `CaptionOverlay` + `EmojiMotionAnimator`, word-level CRUD controller with Auto-SFX, Undo/Redo, and `.srt` export dialog (`120x240`–`4K` zero-overflow verified).
+- **12-Language L10n, 6 WCAG-AA Palettes & 16 Content Tools (`apps/capstudio_app/lib/core/` & `features/content_tools/`)**: 100% key-parity localization across 12 locales with Arabic RTL detection, 6 WCAG-AA (`>= 4.5`) studio palettes, and all 16 Viral Creator Content Tools wired into the root `CapStudioApp` shell (`107/107` Rust tests, `77/77` Flutter tests passing).
+
 ## [0.1.0] - 2026-12-14
 ### Added
 - Clean-slate `Apache-2.0` CapStudio monorepo foundation (`LICENSE`, `NOTICE`, `deny.toml`, `tools/capstudio-arch-guard.py`).

@@ -146,6 +146,11 @@ dependencies = [
 name = "capstudio-bridge"
 version = "0.1.0"
 dependencies = [
+ "capstudio-ai-provider",
+ "capstudio-api",
+ "capstudio-diagnostics",
+ "capstudio-storage",
+ "capstudio-timeline",
  "serde",
  "serde_json",
  "thiserror",
