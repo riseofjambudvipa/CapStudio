@@ -1,0 +1,1601 @@
+{
+  "schema_version": 1,
+  "app_version": "0.1.0",
+  "spdx_policy": "Zero-GPL (Apache-2.0 / MIT / OFL-1.1 / CC0-1.0 / Unicode-3.0)",
+  "total_files": 227,
+  "total_bytes": 16759074,
+  "cldr_languages": 153,
+  "sfx_audio_files": 53,
+  "font_catalog_count": 260,
+  "entries": [
+    {
+      "path": "assets/custom_stickers/fire_trending.png",
+      "category": "custom_stickers",
+      "spdx_license": "Apache-2.0",
+      "bytes": 3009,
+      "sha256": "a9e85ff57c4f788a3c9651b955ae0eb29334ed6645c52916234cdb2782f52e60"
+    },
+    {
+      "path": "assets/custom_stickers/hundred_points.png",
+      "category": "custom_stickers",
+      "spdx_license": "Apache-2.0",
+      "bytes": 2070,
+      "sha256": "25b9a2747d25e8a373b175bc7ca398b0e0348d6d5dc0dc70bede00b6cf85abce"
+    },
+    {
+      "path": "assets/custom_stickers/red_arrow_down.png",
+      "category": "custom_stickers",
+      "spdx_license": "Apache-2.0",
+      "bytes": 1758,
+      "sha256": "ed990fe31ea8081966a34c892bfc3e3eeef234e82e233135646fe2f9855a88d3"
+    },
+    {
+      "path": "assets/custom_stickers/sound_wave.png",
+      "category": "custom_stickers",
+      "spdx_license": "Apache-2.0",
+      "bytes": 1607,
+      "sha256": "b9b273f17a1b033dbd0944c781fb367b961bdc4d70e1405a4a30f310058cea8c"
+    },
+    {
+      "path": "assets/custom_stickers/star_sparkle.png",
+      "category": "custom_stickers",
+      "spdx_license": "Apache-2.0",
+      "bytes": 1894,
+      "sha256": "9fd955d4c086379d3137edc6d2aa6f08000c7e82bb85e8398cb89bf2b3b4fc98"
+    },
+    {
+      "path": "assets/custom_stickers/subscribe_button.png",
+      "category": "custom_stickers",
+      "spdx_license": "Apache-2.0",
+      "bytes": 1813,
+      "sha256": "de108e62036b2125682c094daf5bd80f75c73b8a7088b8431f71b14b2fba6a91"
+    },
+    {
+      "path": "assets/custom_stickers/verified_badge.png",
+      "category": "custom_stickers",
+      "spdx_license": "Apache-2.0",
+      "bytes": 2669,
+      "sha256": "bcd7214d2a6158f8326d63972f644748bae67d39354792f1699f27512d60111e"
+    },
+    {
+      "path": "assets/custom_stickers/warning_alert.png",
+      "category": "custom_stickers",
+      "spdx_license": "Apache-2.0",
+      "bytes": 2475,
+      "sha256": "d11911bdab4a0714a670d345f04ca9acfde334eece293088305c72b1c1931bde"
+    },
+    {
+      "path": "assets/emojis/emoji_base.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 93992,
+      "sha256": "389cf824995384ad6ccd87cd9b790d4afe43aef0bfa0a8344c108814695977d3"
+    },
+    {
+      "path": "assets/emojis/langs/af.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 92977,
+      "sha256": "f11a91d0310b8967abd335900800a2ec40715f0833579d755dfddcc7741ec460"
+    },
+    {
+      "path": "assets/emojis/langs/ak.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 87332,
+      "sha256": "3d573db06b8b58aec2dd468ae40d189e8d586064c26db1d3fe304f5af889788b"
+    },
+    {
+      "path": "assets/emojis/langs/am.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 100958,
+      "sha256": "93eda3214706ea8b0ecb5785a5f8e12d918150bee4ea6ae860aa5ad0093773fe"
+    },
+    {
+      "path": "assets/emojis/langs/ar.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 103089,
+      "sha256": "3c51b810fb591feea54343c959466e6cb5f7a0c5cec411a57f38cc382ca3632d"
+    },
+    {
+      "path": "assets/emojis/langs/as.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 92410,
+      "sha256": "7b77b4dd437e018ac94b328fe46eb8bcfcb106ef12bcc26b14599cd2d27b953f"
+    },
+    {
+      "path": "assets/emojis/langs/ast.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 73735,
+      "sha256": "abaec59c48874bbfadfc7f466e557196a86031ff61a49767efe2fc952d945fa1"
+    },
+    {
+      "path": "assets/emojis/langs/az.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 85581,
+      "sha256": "2e3d8476007941d4fe970b9a409928f4c33d3ce18b05b6e0fdc24197b9cfe528"
+    },
+    {
+      "path": "assets/emojis/langs/ba.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 89914,
+      "sha256": "44b7cff96145c864c8860d142eb614bfebf20ca5fca688015ded7f65b98f3e08"
+    },
+    {
+      "path": "assets/emojis/langs/be.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 88201,
+      "sha256": "adbedfa12dcb0c40f9fd84db9d28dcf84c34d94d172edae60c98a3c6d6b0e75d"
+    },
+    {
+      "path": "assets/emojis/langs/bew.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 73817,
+      "sha256": "4c0bbaba862f1d350ff3460eaeb731758a1bfa6412e870fe18b67d95d755deaf"
+    },
+    {
+      "path": "assets/emojis/langs/bg.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 96157,
+      "sha256": "eec6fd2666ab36f4e4a80c4f28999d87ecb36ef9127b6304a259a1cae561e57d"
+    },
+    {
+      "path": "assets/emojis/langs/blo.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 76063,
+      "sha256": "a75a207ff440ffbc3a78f20efc7e66c9c507916a8d1f8d9ac8f88b28c0ed98f8"
+    },
+    {
+      "path": "assets/emojis/langs/bn.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 110949,
+      "sha256": "1a4e441d507c201aa02816ca6529fc9c2bf45c208894530085c28201f3d2e9c1"
+    },
+    {
+      "path": "assets/emojis/langs/br.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 63382,
+      "sha256": "70c99294e547dbca666c8ba383c72e2b0248d613acbf974be53f764b4ea64e63"
+    },
+    {
+      "path": "assets/emojis/langs/bs.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 73061,
+      "sha256": "a8436b32a64183495e2388a26721bb4c14ee5cacd29b52fa7ca977d90043b45b"
+    },
+    {
+      "path": "assets/emojis/langs/ca.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 91969,
+      "sha256": "2ef4c9aa6f73d214f6958988294f6e070318895f20c06d30927a5b525881d5d9"
+    },
+    {
+      "path": "assets/emojis/langs/ccp.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 74996,
+      "sha256": "233286c284eb847e6edb9d2fb8df2f3d3b7f60224af733105d1e2128d97404e1"
+    },
+    {
+      "path": "assets/emojis/langs/chr.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 86453,
+      "sha256": "fd3c98747775ad1696b49bcbca5fdde5261a182ee84c1170f93f2e43a08894ec"
+    },
+    {
+      "path": "assets/emojis/langs/cs.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 116218,
+      "sha256": "9b8e0e03c954484526c68cf4106c5f4291ab656142488ecaaa5e1520e2a905aa"
+    },
+    {
+      "path": "assets/emojis/langs/cv.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 107331,
+      "sha256": "e1c542c43ba3e7f981401156e3f1c9b6189819035ac4a01fcc0c6b6a41c2358e"
+    },
+    {
+      "path": "assets/emojis/langs/cy.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 71605,
+      "sha256": "04baf759eb57766118e0c6f1fe447917014de0416be81e038ac3f09e8b28f4b2"
+    },
+    {
+      "path": "assets/emojis/langs/da.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 80747,
+      "sha256": "a09c901a4e2f982fb14c4463d3c28bdac0f565f450e2fea60e86d018a2a6176d"
+    },
+    {
+      "path": "assets/emojis/langs/de-CH.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 77165,
+      "sha256": "7e206bcbed8284b7d5a075f1499647ae85b21ccc1cd3a5d2567109570044d854"
+    },
+    {
+      "path": "assets/emojis/langs/de.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 90143,
+      "sha256": "e5130467300672e65161a4a75cfca664aeabcc75f234c84b6d7e17ebd8ee6702"
+    },
+    {
+      "path": "assets/emojis/langs/dsb.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 107522,
+      "sha256": "46033ab1be2f42ca42638818db6e92ef06c0f61028f42bb3c8a428710a5d4d18"
+    },
+    {
+      "path": "assets/emojis/langs/el.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 110126,
+      "sha256": "de5eaacf07f4cd0f00d5e2669b248db4e68be8af7eb3f7c1851bcc46512b3c94"
+    },
+    {
+      "path": "assets/emojis/langs/en-001.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 77056,
+      "sha256": "80e947a23dc322c9aa7631baffbfae84de7e1deb9021df79413735deb3e7321a"
+    },
+    {
+      "path": "assets/emojis/langs/en-AU.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 76880,
+      "sha256": "68a88ab34b09ee9fd369646a5746e58591fb34027dd7f39b06e8baacaeab9e84"
+    },
+    {
+      "path": "assets/emojis/langs/en-CA.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 75636,
+      "sha256": "174cdce743ceddb3a40a00b017c1158a508d092050887355171a4d8541976710"
+    },
+    {
+      "path": "assets/emojis/langs/en-GB.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 75005,
+      "sha256": "e34f8621c4ddf11d837b90a72e9e061b6aa1be0fcf3fd6e5dd47ca73775db5b1"
+    },
+    {
+      "path": "assets/emojis/langs/en-IN.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 76341,
+      "sha256": "333779eb8547d89ea6eafb718988a5d824156bae977093eb876232417824dfed"
+    },
+    {
+      "path": "assets/emojis/langs/en.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 92508,
+      "sha256": "7836cf5491a42844087a63061bc197abd16814f05d9524be1b182486e5168adc"
+    },
+    {
+      "path": "assets/emojis/langs/es-419.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 84806,
+      "sha256": "26d7fbabcd156175ac1e426ce22f593a64494892f8a3703ab427fe6ca388eacf"
+    },
+    {
+      "path": "assets/emojis/langs/es-MX.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 78396,
+      "sha256": "0277bb2bbd0eb8c3e9e8da1bae62c704a7e65afedabed91478bd781c95ff2fde"
+    },
+    {
+      "path": "assets/emojis/langs/es-US.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 79749,
+      "sha256": "b456435aad0480068f9398d461529c131ddb77d72cdcab0957633e557950a700"
+    },
+    {
+      "path": "assets/emojis/langs/es.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 74923,
+      "sha256": "04adbed229ca9d7e43b5c6ddea018648f4e6e4363c0812d6e2ef56adb5ee06f1"
+    },
+    {
+      "path": "assets/emojis/langs/et.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 79961,
+      "sha256": "a9916d21d75df403787caaf109d9a20c98b00de55746b0edad716b8a4a6b1ab2"
+    },
+    {
+      "path": "assets/emojis/langs/eu.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 74752,
+      "sha256": "fcb55e52497c9cdac65799a5a87891865f2e1641c9acf90c0ed0cbba9c7443f3"
+    },
+    {
+      "path": "assets/emojis/langs/fa.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 95015,
+      "sha256": "c0a2ec4ed7b9902471a824e73aa9c76ee0f0b13a84483c556da25da850c702eb"
+    },
+    {
+      "path": "assets/emojis/langs/ff-Adlm.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 66464,
+      "sha256": "8577672139ee28e16db64721b55c7f10c1cb602fc8248eef2fd593e54d3a0d8d"
+    },
+    {
+      "path": "assets/emojis/langs/fi.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 78380,
+      "sha256": "18703a8c987c5e63f7a0bc21ebb23e4590d7d14923aff81d84a39e0fa7a28f9b"
+    },
+    {
+      "path": "assets/emojis/langs/fil.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 85531,
+      "sha256": "7a541b8d35779ff226f885a058a645bb0b7829f29c0c2e47e74444ec686692af"
+    },
+    {
+      "path": "assets/emojis/langs/fo.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 74677,
+      "sha256": "231c08c7306aa0d97a2ea7fff607c05a8623fa18c03a39fefef0eb7fb5c25d72"
+    },
+    {
+      "path": "assets/emojis/langs/fr-CA.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 88761,
+      "sha256": "41123e463f00682d7b5f912299624281602fdd5a49560d3de10a26fa2bda16a3"
+    },
+    {
+      "path": "assets/emojis/langs/fr.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 90737,
+      "sha256": "56442f3f7fe6ee2d86c8d5c60a117cfeaa8a854bb0a45e56b563fafec1fc1243"
+    },
+    {
+      "path": "assets/emojis/langs/frr.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 78692,
+      "sha256": "4deae3a46c6ce60438e2a0837b5a41db25e2457dafeacd973cb14ec1834237e3"
+    },
+    {
+      "path": "assets/emojis/langs/ga.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 89546,
+      "sha256": "1cfec8263137d100689b12819d22ef0df0553dd756d63b8909fe10b5208e677c"
+    },
+    {
+      "path": "assets/emojis/langs/gd.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 79113,
+      "sha256": "0ac768881496a6e15f6f6634e07f4b566ce22a7fa53489bfa963ea8a6a3f37a0"
+    },
+    {
+      "path": "assets/emojis/langs/gl.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 74259,
+      "sha256": "688efee9c68d4828590ed02db0add7c8cadd3ba3334897cf666841d29cfa812a"
+    },
+    {
+      "path": "assets/emojis/langs/gu.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 124976,
+      "sha256": "fa34cfe05fc53432c2be9bbe2bbe4d5d0f8e0390a23db1798a9936f0d8e6cae1"
+    },
+    {
+      "path": "assets/emojis/langs/ha-NE.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 86377,
+      "sha256": "bd9952d733a3b09622e07bbdb0cb51c0c8bc8350fce0af34c117f72e8d7118b4"
+    },
+    {
+      "path": "assets/emojis/langs/ha.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 99605,
+      "sha256": "d105c73fc04153ef5ec34943f2aba571a4907c3f003679340097d7d9573c51cc"
+    },
+    {
+      "path": "assets/emojis/langs/he.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 86143,
+      "sha256": "3034f3b1cff32045698149c58e3cf81f7c0b22dc5d41375928a551349bd6fc22"
+    },
+    {
+      "path": "assets/emojis/langs/hi-Latn.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 83608,
+      "sha256": "193da012322737f33a151075e1c9156661e36e4cd750ff1f97272ef08ef0bf56"
+    },
+    {
+      "path": "assets/emojis/langs/hi.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 107458,
+      "sha256": "6251888d5b4bc755d60c907d068a259cfc73b1b42e2d8deb5b21ea44cf76f376"
+    },
+    {
+      "path": "assets/emojis/langs/hr.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 84402,
+      "sha256": "f0474eb9c2c5d7ef433205c9c0ffa6957bd8b7b600f22934ae3bad9fd9b566aa"
+    },
+    {
+      "path": "assets/emojis/langs/hsb.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 112900,
+      "sha256": "b4bb30b2beb8062e7d9f50d0a3c4b858e0b9588ecc0af3e3591f46efb3c52c6d"
+    },
+    {
+      "path": "assets/emojis/langs/hu.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 89428,
+      "sha256": "a69c584353fba936d9ebb09de1ad408e5796dc7e81727dee55d91ef984a99d9b"
+    },
+    {
+      "path": "assets/emojis/langs/hy.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 81325,
+      "sha256": "326470c2506cd17c1cf707403a766f94641abccad6c9601b3e3f418a32d61f87"
+    },
+    {
+      "path": "assets/emojis/langs/ia.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 74181,
+      "sha256": "58d8de68d7097f20be2794dd2ab8517fd8edb2ddde7e089454a33acbc859c263"
+    },
+    {
+      "path": "assets/emojis/langs/id.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 82793,
+      "sha256": "737735247a51eb2b828f5c2dfaa09c345511c29b28880ccc34e9200b92116df8"
+    },
+    {
+      "path": "assets/emojis/langs/ig.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 84811,
+      "sha256": "30c545fb307d305fb7b71c4464f1e9c56d9fb9266af75776459c44391f9be58d"
+    },
+    {
+      "path": "assets/emojis/langs/is.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 74573,
+      "sha256": "5a53737152853fd5adefc8998dd63e3f475be3b7b6bd2af965a97ebe692aa85d"
+    },
+    {
+      "path": "assets/emojis/langs/it.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 96932,
+      "sha256": "083c599881ec976d189ce2fd706666ba8155fc75ea21a592338f0c729fb398ed"
+    },
+    {
+      "path": "assets/emojis/langs/ja.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 87879,
+      "sha256": "f930946a62b2583db4eed770a2551bed698d8ba23ee6c05b0eada435acb40975"
+    },
+    {
+      "path": "assets/emojis/langs/jv.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 75165,
+      "sha256": "8023076d6a631785fd0fd19735709ae1c3c728193eb6818b40ab8a305bbd0407"
+    },
+    {
+      "path": "assets/emojis/langs/ka.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 94194,
+      "sha256": "82e053c9a2c2a94e52e4cc94da960fd18a8906dfd316c50c4c52ba91d26746bd"
+    },
+    {
+      "path": "assets/emojis/langs/kab.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 83203,
+      "sha256": "c8bb510c8ddf5f79fdc0582ab5c39db473deee4be5699113fe49691af7105aa8"
+    },
+    {
+      "path": "assets/emojis/langs/kk-Arab.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 87810,
+      "sha256": "81d8ad6bd83aab7ec37802af12f79653259daa25b24013fa48f37c6071e502e5"
+    },
+    {
+      "path": "assets/emojis/langs/kk.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 89001,
+      "sha256": "cdc719321c5ca404f32eb70f76633d9f64f03bfb7ebee859e1caa606076a865a"
+    },
+    {
+      "path": "assets/emojis/langs/kl.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 62003,
+      "sha256": "32e0d7b513161ca93244c63f6a4c84b9669d10214ad25e64c8cb89880c3267d8"
+    },
+    {
+      "path": "assets/emojis/langs/km.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 89216,
+      "sha256": "b15706e283989542e848039f78240969e61cd76b89155ac6ef97bf5c2db4560c"
+    },
+    {
+      "path": "assets/emojis/langs/kn.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 134266,
+      "sha256": "4851d448a23c7b093f06b02f797d7f7f492b1c5ce3ed6dac69fd2e00c320e9c0"
+    },
+    {
+      "path": "assets/emojis/langs/ko.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 95803,
+      "sha256": "abda0f49771a1cbd9b213427c91138d50925760429770895435019e65a5606a1"
+    },
+    {
+      "path": "assets/emojis/langs/kok.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 92180,
+      "sha256": "eb071260bab2c0123d7123c1e0d5da79bf1b8ce8208104fae0be4b65968ddd34"
+    },
+    {
+      "path": "assets/emojis/langs/ku.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 73246,
+      "sha256": "82fe72b220683882033ccf8c52b80d59a73c77ac77d4009ced325fe2d7b1bcfa"
+    },
+    {
+      "path": "assets/emojis/langs/ky.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 80354,
+      "sha256": "8a73240cbd4cf2a3c860a2c0c22fb19dcca64f12d6e187ad977e6db0d01fc2a5"
+    },
+    {
+      "path": "assets/emojis/langs/lb.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 74963,
+      "sha256": "bf8256216e1c399797c5354ca4f5d09412b4665d2748af8834ad54563f9fdfff"
+    },
+    {
+      "path": "assets/emojis/langs/lij.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 84295,
+      "sha256": "ccfea9f785dbe334c5918197d0d237328d39738707e46025f0c39828d36f4a99"
+    },
+    {
+      "path": "assets/emojis/langs/lo.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 90568,
+      "sha256": "a7badb965672a4ab0194fc671ba0e1e3bea7585be30d7c5c97a0943db4778bf8"
+    },
+    {
+      "path": "assets/emojis/langs/lt.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 82989,
+      "sha256": "1376e831270e3ee07f1260f8269df7972200e07f2fa0fd5ad613efeee5a65d84"
+    },
+    {
+      "path": "assets/emojis/langs/lv.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 81122,
+      "sha256": "cdd602f56f1251ce96de707973ead9522851eb2bd2ceaa5605b78d0b3fa0d8a7"
+    },
+    {
+      "path": "assets/emojis/langs/mi.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 70488,
+      "sha256": "73b42df3aeb975e96dd757c10bbf3a8f33efa8109c7d79aae3390c4f2135ddcd"
+    },
+    {
+      "path": "assets/emojis/langs/mk.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 97100,
+      "sha256": "9e212a3e083086ce2389701eaa3e93103acf8dd53ee634a5b6904facc3cf3f33"
+    },
+    {
+      "path": "assets/emojis/langs/ml.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 103345,
+      "sha256": "09ddcbe0390c6515c676803a878fab2e9459ce781ab984c35dc970c87c7eb156"
+    },
+    {
+      "path": "assets/emojis/langs/mn.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 81661,
+      "sha256": "800f20c21d17c6d60f63a09e70c9baa2fa09dbaabd99cb3c97473c366869d3e8"
+    },
+    {
+      "path": "assets/emojis/langs/mr.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 116433,
+      "sha256": "8e9b4ffdc56a609552d21709c09953d7d5b4b81ad92b2c5d4cd662c462638d1f"
+    },
+    {
+      "path": "assets/emojis/langs/ms.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 79349,
+      "sha256": "8e247f394263c84ce64a6afd468df168c57ec90744b2b318d33fbb5236a42cf2"
+    },
+    {
+      "path": "assets/emojis/langs/mt.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 75088,
+      "sha256": "d14fad8548fc5c1d495cc85df460e0530c0984e3fcc815d0bb916e4ba5fd1d2f"
+    },
+    {
+      "path": "assets/emojis/langs/my.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 95935,
+      "sha256": "f5ae01b52599c1d1a87e29d660adddcccb3155015515f5c8f7064177dd8a02a2"
+    },
+    {
+      "path": "assets/emojis/langs/ne.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 96329,
+      "sha256": "f18ea94489a347d8931b09184950ae6b6ce86500908b08a1a8b47b911c9d9657"
+    },
+    {
+      "path": "assets/emojis/langs/nl.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 87470,
+      "sha256": "2d33ec8b10956c6954c125f3d9078a34b8b0aba9e18b3d8f942aa9b70a72836d"
+    },
+    {
+      "path": "assets/emojis/langs/nn.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 73165,
+      "sha256": "d0f0684c51d4492e6010ad32e27b02d65fa4c8787e15d783eb7d388c0a1efd6b"
+    },
+    {
+      "path": "assets/emojis/langs/no.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 77556,
+      "sha256": "9f9efb52ae9efd4e57515e22a5c7ce069b8adbdb427d2c382c58a11932d6439b"
+    },
+    {
+      "path": "assets/emojis/langs/nso.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 76562,
+      "sha256": "67c260c5d7392b83374c306d971125ae92ffba21eaf00eff2e5f89b517749a3d"
+    },
+    {
+      "path": "assets/emojis/langs/oc.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 73757,
+      "sha256": "c6a27a3ba03c603637ca1ab855a923904d781b8b5f12bd9060d011b8ccc82260"
+    },
+    {
+      "path": "assets/emojis/langs/om.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 91408,
+      "sha256": "dac472a272024f59fdaac18e876014c9b52439a6c8929460b078bf58fee7367e"
+    },
+    {
+      "path": "assets/emojis/langs/or.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 93260,
+      "sha256": "a45d52e90ed6e4ae35911ef42769e4a9ba8a2917449d23041942e647b883c6d2"
+    },
+    {
+      "path": "assets/emojis/langs/pa-Arab.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 85041,
+      "sha256": "fb721f519023897c3b141673d4f2311b49d46ee9c322682bde90fd4edf2d9eed"
+    },
+    {
+      "path": "assets/emojis/langs/pa.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 109681,
+      "sha256": "1f6e8bd77c5f12ba54b0a22cab4e7e1b73accd1f606201677db96622a5e63e3e"
+    },
+    {
+      "path": "assets/emojis/langs/pap.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 74305,
+      "sha256": "35cc73f040444901dc70cd4b9a1dc3335d86b41df06e600fa65f9e124693e763"
+    },
+    {
+      "path": "assets/emojis/langs/pcm.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 85143,
+      "sha256": "c98ad2b2bfef4cc6394abe80399fa27f2f7c29a2a9c4765aeecf507a9ea3e7e6"
+    },
+    {
+      "path": "assets/emojis/langs/pl.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 91127,
+      "sha256": "0864b0e20e33950e824f31d38ea19346f1955b763556d50926276fe46800fb60"
+    },
+    {
+      "path": "assets/emojis/langs/ps.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 84196,
+      "sha256": "ddbf6f9fae1c52f3ba3525bfbcfcaca61b817448acde4338acf7331fff5fe4cf"
+    },
+    {
+      "path": "assets/emojis/langs/pt-PT.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 84984,
+      "sha256": "75caa8f45157f96aa98eca189bdfb9a97647b9586e931630ea90a0f5a12839b0"
+    },
+    {
+      "path": "assets/emojis/langs/pt.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 86900,
+      "sha256": "7cf59df421b03c122f4169305a316b1eb840cb2195467d525ce2fe18e3a496e4"
+    },
+    {
+      "path": "assets/emojis/langs/qu.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 72581,
+      "sha256": "c91deb396061b9c269e8507f9f70133d609da6a65300cbe2756f7086d166f8b3"
+    },
+    {
+      "path": "assets/emojis/langs/quc.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 77654,
+      "sha256": "b8f5f888c39e481e519db51bfea041ce7b29820c78183da84510b39a69449231"
+    },
+    {
+      "path": "assets/emojis/langs/rhg.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 80134,
+      "sha256": "9c5198f09f78cd9f4ab048a0a4a9f9f774213d9e45ff84768735240647a7e2f9"
+    },
+    {
+      "path": "assets/emojis/langs/rm.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 94715,
+      "sha256": "afd37a24691613f7880522b25a4b0cb12f378698191f64e9fdbd3ed3357627da"
+    },
+    {
+      "path": "assets/emojis/langs/ro.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 96190,
+      "sha256": "b960d44b7ea5bd71b1c2a8fda5e520b13c334f709cf5b68a6e1609571ffa8797"
+    },
+    {
+      "path": "assets/emojis/langs/ru.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 105510,
+      "sha256": "f77366adbbcbaadacb7d9810b2cac848dbc9cf1352231ca230a8056081be1068"
+    },
+    {
+      "path": "assets/emojis/langs/rw.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 79092,
+      "sha256": "db7f062474ca36aa9ca478f875385ef1e29b32dc762a7054f28204a8c9351a4f"
+    },
+    {
+      "path": "assets/emojis/langs/sat.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 74754,
+      "sha256": "3665a1a3a9636e646e16231cf358024eae0df1644e215c0957bac451040d7977"
+    },
+    {
+      "path": "assets/emojis/langs/sc.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 79366,
+      "sha256": "a60f2a3e94c68e2cb884b43604c5cf6fb6f6bd9cf692a113efdf8018d4bd9d27"
+    },
+    {
+      "path": "assets/emojis/langs/sd.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 80341,
+      "sha256": "22e7386767a50fe356004fd39c42af2df205ba33da98936de59ed26a3fca65f0"
+    },
+    {
+      "path": "assets/emojis/langs/shn.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 106002,
+      "sha256": "a4dc53c79e1c4e9f95bbcba25c087a3ab259dba4a8ced80523bba057642e03d8"
+    },
+    {
+      "path": "assets/emojis/langs/si.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 93063,
+      "sha256": "c4be3a7b46c8bf416ec6edf2e3e9df0ae040c45382a98083efe710f011855170"
+    },
+    {
+      "path": "assets/emojis/langs/sk.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 98109,
+      "sha256": "805dfe9bf083ce034c2d5191ffef4e2132869ae728d777f600e2d00fad3f535b"
+    },
+    {
+      "path": "assets/emojis/langs/sl.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 84998,
+      "sha256": "8a42bdf546faa669d24e3c3a7d5ac5c93c0047b875e0755104d5ab6d650c09fb"
+    },
+    {
+      "path": "assets/emojis/langs/so.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 78814,
+      "sha256": "f292384ce0e639f795c615d29137f55d9cb2558dacb359eba693e8db074514ac"
+    },
+    {
+      "path": "assets/emojis/langs/sq.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 85595,
+      "sha256": "54d2b1e43180d19696865c680da218dd86efac72525d77974596b6630f899017"
+    },
+    {
+      "path": "assets/emojis/langs/sr-Cyrl-BA.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 93041,
+      "sha256": "01f0e8df0ba560a77401eb206099e2392778b823c57be5cf6dd383aa32bc2f1e"
+    },
+    {
+      "path": "assets/emojis/langs/sr-Latn-BA.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 80921,
+      "sha256": "c2cb11fb50e3f5ae068197de48bd9ff5c9bac430428d5ef5f85464d18f9d68cb"
+    },
+    {
+      "path": "assets/emojis/langs/sr-Latn.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 80527,
+      "sha256": "7399b5043208b1f15d613ac9b1aa839f3e66ad0ee7496803a3f44f9a774e9e65"
+    },
+    {
+      "path": "assets/emojis/langs/sr.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 92746,
+      "sha256": "9f267ff9ad45e15f8edf8a1a3cfd86f6e9ca943ffcbb88b504d840e7c79ee9cb"
+    },
+    {
+      "path": "assets/emojis/langs/sv.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 75330,
+      "sha256": "38a82f5f1dd0908d6e00394de0f3904e0fdf2b6821abc2ba1b1dc37a3a437590"
+    },
+    {
+      "path": "assets/emojis/langs/sw-KE.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 66450,
+      "sha256": "130e7ddfd4241b342ee1ccbebdec8ac513ece10d17ec772306b09cd7e3020121"
+    },
+    {
+      "path": "assets/emojis/langs/sw.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 79372,
+      "sha256": "087b206de040da21f7bdc59987abedb8fc01273c8532eb8f8c8a09abc371e6c9"
+    },
+    {
+      "path": "assets/emojis/langs/ta.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 106437,
+      "sha256": "dde9c963858329a9f516cbd4a53f946a7d7419f9061f2a5662846de05e0420d9"
+    },
+    {
+      "path": "assets/emojis/langs/te.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 140213,
+      "sha256": "38da18f21670a67deb89d12cf91015b0495f6383a53a376da46fc383342250d6"
+    },
+    {
+      "path": "assets/emojis/langs/tg.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 84006,
+      "sha256": "43c000b50e62df02d2dc179c56105c076396d523bbf9c04e5ca366a3a9295fae"
+    },
+    {
+      "path": "assets/emojis/langs/th.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 94712,
+      "sha256": "3f7304a9c8fc853059c1f1af8e4ecef8a777c4bfdc30d615888fa665fbd88807"
+    },
+    {
+      "path": "assets/emojis/langs/ti.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 96803,
+      "sha256": "e8bc986a85702e85419c1c496bdf2a56cfb323f13e999658a538d0b2736b1607"
+    },
+    {
+      "path": "assets/emojis/langs/tk.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 75445,
+      "sha256": "447c5b861e5142a60c2a4d52015ed7683293b4f2a2787264d2bc0ad7336f6228"
+    },
+    {
+      "path": "assets/emojis/langs/tn.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 77640,
+      "sha256": "6b68720c1538c3087dac90bd18544659baf53ac7a331e316dacb627b9925212b"
+    },
+    {
+      "path": "assets/emojis/langs/to.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 62978,
+      "sha256": "de2384e64e105f5c4d2127125389743c4409c7865dd2c34e837b2b804357b292"
+    },
+    {
+      "path": "assets/emojis/langs/tr.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 87528,
+      "sha256": "20b2e27b853eaac285c5dc2264bc84ecba1f74fe5310eade34de49196e65a657"
+    },
+    {
+      "path": "assets/emojis/langs/ug.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 79640,
+      "sha256": "744bc1aad487c597843642966e1338e4751a9a96a9f86e020b5ebeb800c9e59f"
+    },
+    {
+      "path": "assets/emojis/langs/uk.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 109145,
+      "sha256": "057755975f1b3422d9d433a6cb6440b3befe088021a3375d280fd5d95a50c107"
+    },
+    {
+      "path": "assets/emojis/langs/ur.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 107896,
+      "sha256": "a4a593d69dfec74c602fb93c57a60a30be76b8793c048806ff5f92b69f6aff3b"
+    },
+    {
+      "path": "assets/emojis/langs/uz.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 81975,
+      "sha256": "ff0fdc4773a1335f7aee2ce11a1b23f4419f60b9dafb3d8d8ca6469a831b7826"
+    },
+    {
+      "path": "assets/emojis/langs/vi.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 83178,
+      "sha256": "1949bc591e4f71c5e34243d9df631a3ab7bb54a9e22c2211d8cd862b158aaea0"
+    },
+    {
+      "path": "assets/emojis/langs/wo.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 74180,
+      "sha256": "32b4bb851af0173ef45e05f0001a5e96d3714946bd01f8da014287ee22cfcfe5"
+    },
+    {
+      "path": "assets/emojis/langs/xh.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 77938,
+      "sha256": "83c483a5c01ddc0429f5b0562a0444801d3741772dff275ebae1a47acda916f2"
+    },
+    {
+      "path": "assets/emojis/langs/yo-BJ.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 82947,
+      "sha256": "db4b84ee6a635153cba1c5879ecdf27352a2e071506ef26939f448a5ec7e988b"
+    },
+    {
+      "path": "assets/emojis/langs/yo.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 81807,
+      "sha256": "bcece44560f76ddbf9111577b17a561eba0ef2e46f43dbd79ca2232e30787569"
+    },
+    {
+      "path": "assets/emojis/langs/yue-Hans.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 70183,
+      "sha256": "7e543a72112497d7a9a9932e41b247245ea1fb833dfb7c29386e023a4f8ac420"
+    },
+    {
+      "path": "assets/emojis/langs/yue.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 70257,
+      "sha256": "abe545882725b286444e08c65190344f548df375e92bd3e7604624e7733c118c"
+    },
+    {
+      "path": "assets/emojis/langs/zh-Hant-HK.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 92903,
+      "sha256": "0c28aeaa1c3f9b59720a3b2676acb0623dec3ba6895723b222181b08fe907918"
+    },
+    {
+      "path": "assets/emojis/langs/zh-Hant.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 77298,
+      "sha256": "87295dfd9ca93093e43d44ba3116691dd7142fce97fff50a1787cb10cf2a32b9"
+    },
+    {
+      "path": "assets/emojis/langs/zh.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 86300,
+      "sha256": "1e3f18febb7ddf7664227d1a5c446882a4a52cefa634c8e27f9212f989425f3f"
+    },
+    {
+      "path": "assets/emojis/langs/zu.json.gz",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 74321,
+      "sha256": "bd48eff78cccebd15623f9e8005dcba8678e3c970f7dd230efe3c00cb60cbe4a"
+    },
+    {
+      "path": "assets/emojis/locales_manifest.json",
+      "category": "emojis",
+      "spdx_license": "Unicode-3.0",
+      "bytes": 8457,
+      "sha256": "771295b30b2ee0e7ece4bc333a1bf64989e0300150dc520980624deb0a8ccb37"
+    },
+    {
+      "path": "assets/fonts/Anton-Regular.ttf",
+      "category": "fonts",
+      "spdx_license": "OFL-1.1",
+      "bytes": 170812,
+      "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab"
+    },
+    {
+      "path": "assets/fonts/Bangers-Regular.ttf",
+      "category": "fonts",
+      "spdx_license": "OFL-1.1",
+      "bytes": 93148,
+      "sha256": "4160a7311de9342674cce9160cde9fcbb30f48190397d86ff1b70b455af65824"
+    },
+    {
+      "path": "assets/fonts/BebasNeue-Regular.ttf",
+      "category": "fonts",
+      "spdx_license": "OFL-1.1",
+      "bytes": 61400,
+      "sha256": "08e4623805102d819f58601e46e345648846075e363b2ceb23313c2d1c83ec73"
+    },
+    {
+      "path": "assets/fonts/LICENSE.txt",
+      "category": "fonts",
+      "spdx_license": "OFL-1.1",
+      "bytes": 6347,
+      "sha256": "e4bd86a0a1f9bc5945e36565652b1a25ec4d4653c56c991b638bc98022b662cf"
+    },
+    {
+      "path": "assets/fonts/Montserrat-Variable.ttf",
+      "category": "fonts",
+      "spdx_license": "OFL-1.1",
+      "bytes": 744936,
+      "sha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7"
+    },
+    {
+      "path": "assets/fonts/Poppins-Bold.ttf",
+      "category": "fonts",
+      "spdx_license": "OFL-1.1",
+      "bytes": 155996,
+      "sha256": "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c"
+    },
+    {
+      "path": "assets/fonts/font_catalog.json",
+      "category": "fonts",
+      "spdx_license": "OFL-1.1",
+      "bytes": 73055,
+      "sha256": "1da0b851b16935fcb5e8a737c1d51c0f3e5d72e36f658327a863549c05978a30"
+    },
+    {
+      "path": "assets/logo/capstudio_logo.png",
+      "category": "logo",
+      "spdx_license": "Apache-2.0",
+      "bytes": 691180,
+      "sha256": "e9502b3f9c91f0f0de3501df8d949c946356d123b9fcc61c09a0960ec4f65d9d"
+    },
+    {
+      "path": "assets/sfx/bell.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 44144,
+      "sha256": "bd775ec5f37692fafa6abd16935b56ea360af0d21ad4046ad562169b80364a2c"
+    },
+    {
+      "path": "assets/sfx/blip.mp3",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 17054,
+      "sha256": "88b778fa15427128d3c29d8e237122f70eef86153709191cd773afe22d519dfd"
+    },
+    {
+      "path": "assets/sfx/blip.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 4454,
+      "sha256": "5d52226187b152e87e4f2658e22a47d7618c5ca72f8c14b421726fd9d395e9cf"
+    },
+    {
+      "path": "assets/sfx/boing.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 22094,
+      "sha256": "aff1c8ce1ac201e1b905a455c6e3895143747585cfe802ec039ed6f0f378f44a"
+    },
+    {
+      "path": "assets/sfx/boom.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 35324,
+      "sha256": "1b444c083e8a850e96f5ec69fcbe12685da29166c322b6b3ed0bcd902984af4f"
+    },
+    {
+      "path": "assets/sfx/bounce.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 17684,
+      "sha256": "5d312153f4a4ca649a7b5b86b894853b4f80ad8fdbac0771971bf1fe96ff64df"
+    },
+    {
+      "path": "assets/sfx/bubble.mp3",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 16009,
+      "sha256": "c00a9b48d726e295b918621a649e3cf3368210f7e5eaad2cf4a0d57b712f084d"
+    },
+    {
+      "path": "assets/sfx/chime.mp3",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 48781,
+      "sha256": "591bd8d396cbadb69f84dfc1bd44d67620da542bb20fcd29a412416b25574c16"
+    },
+    {
+      "path": "assets/sfx/chime.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 52964,
+      "sha256": "7af9715670e0e3db809dea58b364a961414438a5c1a2161c151da5e311a87e0b"
+    },
+    {
+      "path": "assets/sfx/click.mp3",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 23600,
+      "sha256": "1834ee0cbb7297487b686aff7679752926fe441cad5a5a55a21246535c964306"
+    },
+    {
+      "path": "assets/sfx/coin.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 17684,
+      "sha256": "6be4044f1fa8ab619c6acadc939ee045b346bba0e4c3e8de444ce271ca83c6ef"
+    },
+    {
+      "path": "assets/sfx/correct.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 22094,
+      "sha256": "4ce2df91b1f09daca04d18bcd28e27170c69d34144e54fb89751b821dd8098c5"
+    },
+    {
+      "path": "assets/sfx/cymbal_swell.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 44144,
+      "sha256": "61fa598d96c687377165b1c3a15e807dbe35de9bbf2a26101717aa8dbfb28939"
+    },
+    {
+      "path": "assets/sfx/ding.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 35324,
+      "sha256": "0bf0caa91c3ed4ee9776d60da7b94d3153916637b2d3f5bdfec746a740021dad"
+    },
+    {
+      "path": "assets/sfx/drop.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 13274,
+      "sha256": "718f96181d0183b35e2e8984df2e7bf17cb9018a3719d44993d2fd9323b05193"
+    },
+    {
+      "path": "assets/sfx/drop_bass.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 26504,
+      "sha256": "957fdf5ea957ad651df27b3a5c919eadebf8f4205629e08e041d3916bde72dd1"
+    },
+    {
+      "path": "assets/sfx/echo.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 26504,
+      "sha256": "30c9aca5c52639f43578387b9dde44c7dc3622a93091c58330f9e7eae61643ef"
+    },
+    {
+      "path": "assets/sfx/fail.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 52964,
+      "sha256": "1359375328dc6e4f51f41a87021153d37be68388707225e4306c9de062749608"
+    },
+    {
+      "path": "assets/sfx/game_over.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 66194,
+      "sha256": "cad39563a4d9b0a78375c76ced2ca2afd14598dc333ff1c37c9d60db15cf6d85"
+    },
+    {
+      "path": "assets/sfx/glitch.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 13274,
+      "sha256": "0c26570a585695cc6d2d3c4b4b8eb34080ac2eb9d9d8356c7c2f58539bcb8ca6"
+    },
+    {
+      "path": "assets/sfx/heavy_impact.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 22094,
+      "sha256": "8636b21fab625bd4e4a36c256321428aa6f4ad3b0adab002d816b05a412b583d"
+    },
+    {
+      "path": "assets/sfx/laser_shot.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 8864,
+      "sha256": "e4331ac96a0f8a73abb48dabb5b03699c27dcf4323ce7b20c51bff9947918c2a"
+    },
+    {
+      "path": "assets/sfx/level_up.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 35324,
+      "sha256": "26563feafe998ca5de1099915509765157f756fd5790d1bb7e885d36f769159c"
+    },
+    {
+      "path": "assets/sfx/ping.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 22094,
+      "sha256": "86135cfa54c306d1fe189fe42a9e3415d0a83048677511a90669fd9adfe0f953"
+    },
+    {
+      "path": "assets/sfx/pop.mp3",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 14964,
+      "sha256": "6086f46898bab054b1676215a4528bb6773dec302ba65cb3bb64abb9f8dab6af"
+    },
+    {
+      "path": "assets/sfx/pop.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 6658,
+      "sha256": "bb3b78d04f71d7a4bad6ee797e4cf578d103739f10db627bf1f7a475758ff9ca"
+    },
+    {
+      "path": "assets/sfx/pop_deep.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 13274,
+      "sha256": "c50af6ad379d86155c2a3c5e3558b0d9ea21309ac1c2712e1fdb4f3508d15a28"
+    },
+    {
+      "path": "assets/sfx/power_up.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 30914,
+      "sha256": "474992c808792a5942726f971b9d1c17e5e39412552156b4ca206f3c9c1a80da"
+    },
+    {
+      "path": "assets/sfx/punch.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 8864,
+      "sha256": "e053d50b2a7f6924c0ce09279ed9720c9f45ab48b5d265eddfcaade209a0a1d3"
+    },
+    {
+      "path": "assets/sfx/reverse.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 15478,
+      "sha256": "a47f0e610c6e9f80c72be4a3cc01f4fcc803b49b14648a30f7692cab8cb5f4bc"
+    },
+    {
+      "path": "assets/sfx/rise.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 66194,
+      "sha256": "a0942f51323bce7f38714fd02b574a3cab0644c00428e62e9884d2e268c18cab"
+    },
+    {
+      "path": "assets/sfx/sfx_manifest.json",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 4511,
+      "sha256": "7f50520494b6271217e4bb937db3f9835a567c838beba5e8921bb34ff9b91bd0"
+    },
+    {
+      "path": "assets/sfx/shutter.mp3",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 20084,
+      "sha256": "8814a67194f59acbcf159b35d22c591afecd0870155f6c652806931aa14b78c9"
+    },
+    {
+      "path": "assets/sfx/sparkle.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 22094,
+      "sha256": "f0d63c77457046ea79cdd27608557cce692855a572548e3fefc45d41b16e7a21"
+    },
+    {
+      "path": "assets/sfx/sparkle_magical.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 26504,
+      "sha256": "e91d8eeac3bf58c20f795e75434ea46e7e0fd9b38b99ee10d7aac98f5b242e33"
+    },
+    {
+      "path": "assets/sfx/squeak.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 11070,
+      "sha256": "fe4b08773d8be1e8af69282ce91d7524a997d65444e78534786b13497de4bd05"
+    },
+    {
+      "path": "assets/sfx/stamp.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 11070,
+      "sha256": "81083202c745dcb682f7a94333aa21c0eb7fde94e93531285ba34151550e9fe4"
+    },
+    {
+      "path": "assets/sfx/sweep.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 39734,
+      "sha256": "8198ed7e742a0f96c77d134a4c7f899e96323f8dbec214ed075d271d74b9ae2e"
+    },
+    {
+      "path": "assets/sfx/sweep_down.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 22094,
+      "sha256": "598fee5f7efaefe101ab8528270f200911a450572dd8618f4a20ce70043dacc1"
+    },
+    {
+      "path": "assets/sfx/sweep_up.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 22094,
+      "sha256": "382539d36eda3de9921890d12b2df1208e676a6a8bad613fa125f6cd278347f0"
+    },
+    {
+      "path": "assets/sfx/swipe_left.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 11070,
+      "sha256": "f4509780c9c1b36a019959ed8efe3a9157a43b53220f85d917f04b3efa1aa9b9"
+    },
+    {
+      "path": "assets/sfx/swipe_right.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 11070,
+      "sha256": "87bafb3d31aa85551690d1dc9d02004db8ca2f3fa18093e1bbba48cfc9eb15b2"
+    },
+    {
+      "path": "assets/sfx/swish_futuristic.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 17684,
+      "sha256": "f8ef97e3c15bb1a89123630892abb5f893eecef6d73e7a3f9480642658f4eee2"
+    },
+    {
+      "path": "assets/sfx/swoosh.mp3",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 35152,
+      "sha256": "3f598d5441cb33d810ff7f4db2e3dad82713a0a75f22625f021c0befb0fcc3f2"
+    },
+    {
+      "path": "assets/sfx/synth_chime.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 30914,
+      "sha256": "188dc82218f90148f4b44fe427b48d454c32ebacc34c9a91653edfc3a8d83879"
+    },
+    {
+      "path": "assets/sfx/tap.mp3",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 18719,
+      "sha256": "0263680de88ef47f1cd4b566bdd591b716d63fa8ad2567a0505d5421d02f24e8"
+    },
+    {
+      "path": "assets/sfx/tape_stop.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 35324,
+      "sha256": "4fb6e35a8d2880eaae3c9d580478a5900f0484c806d8d6320d96082e2bc34d6d"
+    },
+    {
+      "path": "assets/sfx/tension.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 44144,
+      "sha256": "73c545b48b91772411bf4dffacd77db5725327e5a9ffcc3b7ff0a166efa70377"
+    },
+    {
+      "path": "assets/sfx/thud.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 17684,
+      "sha256": "61bc405ef181093f28e2ea2a96f0d6f9be9ca5dcb57be5825b8ddb565feb0292"
+    },
+    {
+      "path": "assets/sfx/type.mp3",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 21033,
+      "sha256": "7a15d5a7f8e2636d84552bf9452516938c1680cdccb2709940b1812a60a19c1a"
+    },
+    {
+      "path": "assets/sfx/whoosh.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 22094,
+      "sha256": "35971cb60e64a589fb6940889b467316207e27b4e10c9b3b4efa1638ad2fa2cd"
+    },
+    {
+      "path": "assets/sfx/whoosh_fast.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 15478,
+      "sha256": "0501fc0d2e96ad1a46cd985fb19755893c2ad2de820cc76243062863603ed27e"
+    },
+    {
+      "path": "assets/sfx/whoosh_slow.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 30914,
+      "sha256": "8ae4fbe45df932afa821d4141312e6e3187dc7912d18477a61b092b12722146b"
+    },
+    {
+      "path": "assets/sfx/wrong.wav",
+      "category": "sfx",
+      "spdx_license": "CC0-1.0",
+      "bytes": 17684,
+      "sha256": "f3024e33b4f657d1c9c910750558fa1c6e0df9679d4187376ee07105f5d68a47"
+    },
+    {
+      "path": "assets/studio_styles/video_shadows/all_10_shadow_gradients_and_10_colors.json",
+      "category": "studio_styles",
+      "spdx_license": "Apache-2.0",
+      "bytes": 48818,
+      "sha256": "3b07ac781727fc0eed05522b7bd808f3b5d5cc3e1f1da551c8f8cf5cf412a44f"
+    },
+    {
+      "path": "assets/studio_styles/video_shadows/all_72_shadow_templates_catalog.json",
+      "category": "studio_styles",
+      "spdx_license": "Apache-2.0",
+      "bytes": 22453,
+      "sha256": "4e40a2405f0485e9e1dc5f1f8ffd61eeed22c54bab391afc42a0baedcf68946a"
+    }
+  ]
+}

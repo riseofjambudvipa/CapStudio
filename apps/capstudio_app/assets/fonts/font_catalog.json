@@ -1,0 +1,2348 @@
+{
+  "schema_version": 1,
+  "spdx_license": "OFL-1.1",
+  "total_fonts": 260,
+  "bundled_core_fonts": 5,
+  "fonts": [
+    {
+      "category": "design",
+      "filename": "Anton-Regular.ttf",
+      "family": "Anton",
+      "bytes": 170812,
+      "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": true
+    },
+    {
+      "category": "design",
+      "filename": "Bangers-Regular.ttf",
+      "family": "Bangers",
+      "bytes": 93148,
+      "sha256": "4160a7311de9342674cce9160cde9fcbb30f48190397d86ff1b70b455af65824",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": true
+    },
+    {
+      "category": "design",
+      "filename": "BebasNeue-Regular.ttf",
+      "family": "BebasNeue",
+      "bytes": 61400,
+      "sha256": "08e4623805102d819f58601e46e345648846075e363b2ceb23313c2d1c83ec73",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": true
+    },
+    {
+      "category": "design",
+      "filename": "BlackHanSans-Regular.ttf",
+      "family": "BlackHanSans",
+      "bytes": 998424,
+      "sha256": "31960809284026681774a8e52dc19ebcad26cf69b0ad9d560f288296fbb52739",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "Caveat-Variable.ttf",
+      "family": "Caveat",
+      "bytes": 403648,
+      "sha256": "0bdb6b660482d31531b3945849fba5916b3ef8695da7024a9e6b9ee3c4157988",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "ComicNeue-Bold.ttf",
+      "family": "ComicNeue",
+      "bytes": 55716,
+      "sha256": "3e7e5fccfd7e0788f317b43312151c1bd5cf058c9697a8d83eac3939050bd61e",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "DMSerifDisplay-Regular.ttf",
+      "family": "DMSerifDisplay",
+      "bytes": 78376,
+      "sha256": "94b5fa7bac0f406cb3149512037f37ea21b55cecd732c3fd3a076260441399cd",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "DancingScript-Variable.ttf",
+      "family": "DancingScript",
+      "bytes": 133636,
+      "sha256": "21808625578fe8d8cd10cb684be546dca077b27cd03a53a2f1ec11dc743c924c",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "Exo2-Variable.ttf",
+      "family": "Exo2",
+      "bytes": 303940,
+      "sha256": "205a448676a2586f9c57c25f3d5c58ca8db7e6cf5edf7506783a010c6fe2bfb5",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "Fraunces-Variable.ttf",
+      "family": "Fraunces",
+      "bytes": 360440,
+      "sha256": "177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "Gabarito-Variable.ttf",
+      "family": "Gabarito",
+      "bytes": 158144,
+      "sha256": "8650e2bd7747f7d74619fd7aecbcb0309e6f37b7964024f3fb15ae4833b67ca5",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "Lobster-Regular.ttf",
+      "family": "Lobster",
+      "bytes": 406076,
+      "sha256": "d6568e697fd50cedc0be04d8aae4127fe95add607e7bff954ca88604be80c205",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "Montserrat-Static-w900.ttf",
+      "family": "Montserrat",
+      "bytes": 744936,
+      "sha256": "85329db66f7aa7c852fb42cdb136515df115c23cbbf3f4b3bca355e7d6877f7d",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "Montserrat-Variable.ttf",
+      "family": "Montserrat",
+      "bytes": 744936,
+      "sha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": true
+    },
+    {
+      "category": "design",
+      "filename": "Nunito-Variable.ttf",
+      "family": "Nunito",
+      "bytes": 276932,
+      "sha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "Orbitron-Variable.ttf",
+      "family": "Orbitron",
+      "bytes": 38576,
+      "sha256": "f42db2dd16e642258e35782916eceb1dcdbea06fb958d77ad71dc5963587e8fd",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "Oswald-Variable.ttf",
+      "family": "Oswald",
+      "bytes": 172088,
+      "sha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "Outfit-Variable.ttf",
+      "family": "Outfit",
+      "bytes": 110884,
+      "sha256": "fc7287273e66929776e2ba54f144fe699080bec29f61bf649d70d871468aeade",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "Pacifico-Regular.ttf",
+      "family": "Pacifico",
+      "bytes": 329380,
+      "sha256": "5b6c0d5334a7bf77dea52b975c5a0c408878c0f7115ed5b6fb151f634b7bf701",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "PlayfairDisplay-Variable.ttf",
+      "family": "PlayfairDisplay",
+      "bytes": 300724,
+      "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "Poppins-Bold.ttf",
+      "family": "Poppins",
+      "bytes": 155996,
+      "sha256": "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": true
+    },
+    {
+      "category": "design",
+      "filename": "Poppins-ExtraBold.ttf",
+      "family": "Poppins",
+      "bytes": 154836,
+      "sha256": "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "PressStart2P-Regular.ttf",
+      "family": "PressStart2P",
+      "bytes": 118204,
+      "sha256": "034c77f1f05ec89421e4a63f0e3a4ca1ecf852cc6d2bf611f126f275728e017d",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "Raleway-Variable.ttf",
+      "family": "Raleway",
+      "bytes": 312352,
+      "sha256": "8bbcc3eb8275c388f4bcd998832f8a4b943eadbaf6a595205312774b5951aefb",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "Righteous-Regular.ttf",
+      "family": "Righteous",
+      "bytes": 43104,
+      "sha256": "2ffb3fe5c27d7e6571210b800448c4e234e651b46c6b4426c1bb567e5341348a",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "RubikGlitch-Regular.ttf",
+      "family": "RubikGlitch",
+      "bytes": 407304,
+      "sha256": "260245012483d56956269100ebece747aa95b4b67e5a9411a81a36e91f55e653",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "SpaceGrotesk-Variable.ttf",
+      "family": "SpaceGrotesk",
+      "bytes": 136676,
+      "sha256": "acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "design",
+      "filename": "Urbanist-Variable.ttf",
+      "family": "Urbanist",
+      "bytes": 84840,
+      "sha256": "748362d51eb276840e9f0023cd2d98299bf709a95fb3a5ae4ffcb624c638ebb9",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "AbdolRazi.ttf",
+      "family": "AbdolRazi",
+      "bytes": 48980,
+      "sha256": "cc13137e02ccb4d9a448972fd19904873541fa8d93a48245483c9a2f1baca29c",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Adoody.ttf",
+      "family": "Adoody",
+      "bytes": 110676,
+      "sha256": "7a1ab3f7dd9325daef3f3060f512f16592a861bfdfd4cdaef3a64a839af1ba2b",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Amiri-Bold.ttf",
+      "family": "Amiri",
+      "bytes": 602420,
+      "sha256": "2b0ca7f175677ed595f459c227a855132c2e3892edfab7c84e3673d1061708b2",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Argo.ttf",
+      "family": "Argo",
+      "bytes": 113496,
+      "sha256": "0c200990d775c12cb974c487dcde1b2664a0302b2069e3c053494821a727c901",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Asomy.ttf",
+      "family": "Asomy",
+      "bytes": 67920,
+      "sha256": "482e58e6282f105f37c2f374bb43a72c4a219a4e6518c917941bc8c8c6bbfe5a",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "BalooBhaijaan-Regular.ttf",
+      "family": "BalooBhaijaan",
+      "bytes": 266384,
+      "sha256": "537de8df77787ae44d511aa07719cd03ad2e6b4ffb2a1fe8b4b76724d7163a49",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Basim-Marah-Beh.ttf",
+      "family": "Basim",
+      "bytes": 220216,
+      "sha256": "d76f1ab17474a19958d49e9b07f107098fca30f7a385d796fe2265500001b429",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Basim-Marah-Swash.ttf",
+      "family": "Basim",
+      "bytes": 522368,
+      "sha256": "03e34e99af14254163614390577c0d54fa42dc123a30d88dc419477da6aa4d65",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Deghat.ttf",
+      "family": "Deghat",
+      "bytes": 44008,
+      "sha256": "5226bd3047365d32f102edafc1994f03f51d5e98c19aa8b38f6de43728724d4b",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "DroidKufi-Bold.ttf",
+      "family": "DroidKufi",
+      "bytes": 81220,
+      "sha256": "b9699e2c12780e649d7541ea8713377b3a04663d778823cd252cd7feee4a2024",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "DroidNaskh-Bold.ttf",
+      "family": "DroidNaskh",
+      "bytes": 94620,
+      "sha256": "d4649fd5dbe3b8c1d334373ebdd6c587ed2c4b613bc1af998463a23205cdefaf",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Enjaz.ttf",
+      "family": "Enjaz",
+      "bytes": 33388,
+      "sha256": "f6028e3e826e7589c14042dbbbe4d13d368a6fe13118150d3af060c511d22006",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Foxo.ttf",
+      "family": "Foxo",
+      "bytes": 37696,
+      "sha256": "7f408da36745fb3c40ea6a61cd1aea3cf0e0bce35239dcb404820adb28adb5e1",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Galaxy.ttf",
+      "family": "Galaxy",
+      "bytes": 74476,
+      "sha256": "93500235bf8748c4df6e49a227234e296f545417df233701aea5f52cc9897653",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Gharib.ttf",
+      "family": "Gharib",
+      "bytes": 126784,
+      "sha256": "d2c7b3565a7655172e94d6361a336b30ef24feb5a2769da1d5cd2eab4d033fdc",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Hazal.ttf",
+      "family": "Hazal",
+      "bytes": 115944,
+      "sha256": "6cad356fa1269d425bf009112cbfe8f2c2ea27505d6f1ec81f9276cb663ad707",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Heaven.ttf",
+      "family": "Heaven",
+      "bytes": 80168,
+      "sha256": "1d54d894f3d7f8ca3699229439e2ca6be746af7d6e866a9b5e7dc5a2c81cebda",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Iwan.ttf",
+      "family": "Iwan",
+      "bytes": 31104,
+      "sha256": "579928da431413d5d35255f3e22b083b79c7756be0a8aef3f954b62eceb7f1cf",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Jenin.ttf",
+      "family": "Jenin",
+      "bytes": 82420,
+      "sha256": "ee2a91ea16cf32e06dbc20720b678ca1a33291368227afa39b2328e4de823a62",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Jomhuria-Regular.ttf",
+      "family": "Jomhuria",
+      "bytes": 171164,
+      "sha256": "2556f9c027a883ba0dc23f4d561f2d7adcb821d4ef19eb1c28639e13cdfa408c",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Khorshid.ttf",
+      "family": "Khorshid",
+      "bytes": 118472,
+      "sha256": "ae450a0f1c7184b186e8d3f94d47357ced50d86548f1f177dcc101ce01a28f64",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Kufam.ttf",
+      "family": "Kufam",
+      "bytes": 54308,
+      "sha256": "74e32e9929b9068f0b0fe26da5c181d81c11d6a3e966db9a9ffe5aab7344e0fb",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Kufi.ttf",
+      "family": "Kufi",
+      "bytes": 35048,
+      "sha256": "5217a55f59c35bec7bf796317bc930f8b8e3eaa6f578207700eaacf82605534f",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "LateefRegOT.ttf",
+      "family": "LateefRegOT",
+      "bytes": 246224,
+      "sha256": "864ebe4b24bee6c88cb02a6169830b51b786a59a7b395fe5beccaf9f2c3f19c4",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Luxury.ttf",
+      "family": "Luxury",
+      "bytes": 41820,
+      "sha256": "c36e6da850a6b66f119bf2ed5b297848636a6ae61ff95e70c31f62c433fd5006",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Maghrebi.ttf",
+      "family": "Maghrebi",
+      "bytes": 51516,
+      "sha256": "69416327308d80eda9f319a2c9c2e7146b1f391a86f7891def12a6de6208cc9a",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Maharat.ttf",
+      "family": "Maharat",
+      "bytes": 70680,
+      "sha256": "8041bc4dfaa806ff35933283a3a41aed9a1d3715098660ca42824e7f38c86255",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Makaron.ttf",
+      "family": "Makaron",
+      "bytes": 47596,
+      "sha256": "318c348268cf5c0dc249965ece73ad4252dc1f17cce3c151f830cf8d0a16b3db",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Max.ttf",
+      "family": "Max",
+      "bytes": 79204,
+      "sha256": "036ec4fd5c8d44114004574f68c1e832359b0bb576d436ab233f489bfe834ac9",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Maze.ttf",
+      "family": "Maze",
+      "bytes": 64000,
+      "sha256": "07be64e76793cea4deab77ba94780184c1715c332e2a26809cc9b06bb4e9f1bf",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Momken.ttf",
+      "family": "Momken",
+      "bytes": 57140,
+      "sha256": "07dac7edc64dd5904da14a6351751ff6844509fb0ef15694277cea742204f30e",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Morabba.ttf",
+      "family": "Morabba",
+      "bytes": 56748,
+      "sha256": "26874e63bf328b96839be7f4c69765337d2e3cf5cd7cc670c40d9dbd1a30fc1e",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Mothanna-Bold.ttf",
+      "family": "Mothanna",
+      "bytes": 62784,
+      "sha256": "42ca285bcfa4e338f5488a826ad584b354cffdb9703788f436b9c5f58b15f73c",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Noon.ttf",
+      "family": "Noon",
+      "bytes": 42168,
+      "sha256": "99c5304ff1f968f2866b9ad987fb46847c9320f2c066cc5affa3aa6d1eede3d2",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Pen-Kufi.ttf",
+      "family": "Pen",
+      "bytes": 38720,
+      "sha256": "9ca28ac84089ceb776d8c8c8b88a4c048046867957e421a70ec73d1f510f2b28",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Rownaq.ttf",
+      "family": "Rownaq",
+      "bytes": 56804,
+      "sha256": "4525b59370c04d871d81e9e8766e705b15ccbae61a5fe56afbce18b7753ed880",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "ScheherazadeRegOT.ttf",
+      "family": "ScheherazadeRegOT",
+      "bytes": 261792,
+      "sha256": "e7a6ac89d6049175ada1d2de1c11fc20259deb26461387e6e69b38e878491579",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Soleyman.ttf",
+      "family": "Soleyman",
+      "bytes": 35628,
+      "sha256": "cee96ceaf3d09c432de0723ad3b9cb8f43c2aa9da37fe63703ed096602d80f29",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Tarhaal.ttf",
+      "family": "Tarhaal",
+      "bytes": 74152,
+      "sha256": "3c40355db2a8bfd4253d7e8fc8d8109158d8cf57bda0560e433a630817ea8311",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Tasnim.ttf",
+      "family": "Tasnim",
+      "bytes": 26820,
+      "sha256": "5a077c046ce69a68215ad65bcd44b9c67370728cca64a62469e0b8d8e96b9b2e",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Tebian.ttf",
+      "family": "Tebian",
+      "bytes": 47764,
+      "sha256": "7b76c7a215de8b305f2102a1c730e525ea442ae7e7a58bdd7e510b3af4d58e25",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Thabit-Bold.ttf",
+      "family": "Thabit",
+      "bytes": 120168,
+      "sha256": "8dded564a1f6dc6a223112b66f20d12a221ad76a7f688dd570cef794940dd124",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Trike.ttf",
+      "family": "Trike",
+      "bytes": 96784,
+      "sha256": "3d82126d10e45704a32385dad55d4f6344752152c152c2bbfd62b16320714e6d",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Vlax.ttf",
+      "family": "Vlax",
+      "bytes": 44624,
+      "sha256": "3eec878175d7b741d506e1b70371bcd555466c63bc56ff6a6c235ba7402fad1f",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Yadavi.ttf",
+      "family": "Yadavi",
+      "bytes": 51652,
+      "sha256": "5c7e04d09d8b0ded189a04f00dd9720fecd6b1ae876bb8026227d1abf55d2bd9",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Zekra.ttf",
+      "family": "Zekra",
+      "bytes": 48144,
+      "sha256": "429696757db702f9943f1523f5636658157a99fe3afcdeb7126d5cb5afa37457",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "elmessiri-bold.otf",
+      "family": "elmessiri",
+      "bytes": 77600,
+      "sha256": "ca7588577ffb029e3f03cfe3d509102337d144ee82dbabcdc153beaa244be55c",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "11S0BLTI.ttf",
+      "family": "11S0BLTI",
+      "bytes": 53260,
+      "sha256": "49f1bfc719891022e73c505012dc597cf9c34243a6afc473273b2185bcb6c3d3",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "ABEAKRG.ttf",
+      "family": "ABEAKRG",
+      "bytes": 40032,
+      "sha256": "0364db5729f7a301f0542db796dcb858edcbb9ed4833b22124d4e5262cf09b12",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "ATOMIC.ttf",
+      "family": "ATOMIC",
+      "bytes": 61932,
+      "sha256": "e0ae7c2b0e39d16d788ed4fef1bfb62bdc2c041849bab52353866ca791e9d61b",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "AbrilFatface-Regular.ttf",
+      "family": "AbrilFatface",
+      "bytes": 67364,
+      "sha256": "5971d4a3758a922a9fedc7f6fb825a96341a2e718c45a4b2c9a6b417c8c4dbe9",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Add-Jazz.ttf",
+      "family": "Add",
+      "bytes": 34964,
+      "sha256": "59fec8e6f7ccd2349b728cd16be35930a26fd451b4f268e59465ad13f89b2efd",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Aerovias-Brasil.ttf",
+      "family": "Aerovias",
+      "bytes": 52700,
+      "sha256": "20322bc9b6dacf26c53fc53dd236f897ecd86fd1a0dc340601e4333b36d9ff20",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "AguafinaScript-Regular.ttf",
+      "family": "AguafinaScript",
+      "bytes": 47228,
+      "sha256": "aeb15c85cdf53fe9ad218279bdbc19ab481faa9de0523568b3aad77914086bd9",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Alice-and-the-Wicked-Monster.ttf",
+      "family": "Alice",
+      "bytes": 59200,
+      "sha256": "452b02a9b4d9af1014ac118e781853473caa31edc9dd081fbe29b6dd93a9eff3",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Aliquam-REG.ttf",
+      "family": "Aliquam",
+      "bytes": 81584,
+      "sha256": "607181c25bf88e36a5bd779ed1c816d5a141543af56818fe3fdd05bd5f2c9a31",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "AnandaBlackPersonalUseRegular-rg9Rx.ttf",
+      "family": "AnandaBlackPersonalUseRegular",
+      "bytes": 239856,
+      "sha256": "bf96e0d1626a8d6ef618ec23b9b3737e1f049433cbc2562b83e307d8c1145c2d",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Anke-Hand.ttf",
+      "family": "Anke",
+      "bytes": 123540,
+      "sha256": "d91debb9bd20f6d20f228a563504080ae7c3610a731b5f5c042fe9b82b553031",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Anton-Regular.ttf",
+      "family": "Anton",
+      "bytes": 170812,
+      "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": true
+    },
+    {
+      "category": "studio",
+      "filename": "ArchivoBlack-Regular.ttf",
+      "family": "ArchivoBlack",
+      "bytes": 90988,
+      "sha256": "dd9a89a019b4849f66ab75455fe7bdf931311042cbb0f0f97acc061539703180",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "AtomicAge-Regular.ttf",
+      "family": "AtomicAge",
+      "bytes": 62592,
+      "sha256": "5ea6111180af882b0799a1e1c04b7acc557807ff76e0cc24258b259a06f67ed2",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Backpack-Personal-Use.ttf",
+      "family": "Backpack",
+      "bytes": 161136,
+      "sha256": "34530a2086344ff7e09945caa1decc9fef6216917faf432fd8d114766aa2977e",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "BalooPaaji-Regular.ttf",
+      "family": "BalooPaaji",
+      "bytes": 272764,
+      "sha256": "d09516f24d2f5389854fc6deb156d7c1abbb9c9f35ca99486ef3e6d2fabf56b1",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Bangers.ttf",
+      "family": "Bangers",
+      "bytes": 39676,
+      "sha256": "26b97eb58096d7a7e1cf09fbb1572f80a1de2fd70e414260617974b3292489e9",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Baumans-Regular.ttf",
+      "family": "Baumans",
+      "bytes": 52076,
+      "sha256": "fc224bf301c1c9204ab89fff5a8962472aea25af01a20223d8fe2aa69d06d6b9",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "BebasNeue-Regular.ttf",
+      "family": "BebasNeue",
+      "bytes": 61400,
+      "sha256": "08e4623805102d819f58601e46e345648846075e363b2ceb23313c2d1c83ec73",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": true
+    },
+    {
+      "category": "studio",
+      "filename": "BerkshireSwash-Regular.ttf",
+      "family": "BerkshireSwash",
+      "bytes": 58400,
+      "sha256": "f0c80837dc6f32b89b10894a7e39295db4a00ab697cada682a3f5942c342fe00",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Black.ttf",
+      "family": "Black",
+      "bytes": 86116,
+      "sha256": "3ff9aa61c36a1ba3b7b46e7e73eda89695ab5f3f6263afe2594dcb91d50b9a64",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "BlackOpsOne-Regular.ttf",
+      "family": "BlackOpsOne",
+      "bytes": 75224,
+      "sha256": "838f00508ccefff4a6bbdb3c1c6899a77c7e225b72d9609584ba807026a3c538",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "BodoniModa-Regular.ttf",
+      "family": "BodoniModa",
+      "bytes": 58756,
+      "sha256": "37b03053e6dba64f25b7b9845c3c3df02cb58fe026ef66857bf76a36192bc915",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "BrannbollFS.ttf",
+      "family": "BrannbollFS",
+      "bytes": 216164,
+      "sha256": "7f26f341e32e7369c6e043804c92bdbf2137265ad8ebf46ccada0d5f17c36073",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "BricolageGrotesque-Regular.ttf",
+      "family": "BricolageGrotesque",
+      "bytes": 90744,
+      "sha256": "7b3255365c0eebc0af06ae792535af1e4498d14e08de73ba0a226c27e2f3225c",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Carme-Regular.ttf",
+      "family": "Carme",
+      "bytes": 78028,
+      "sha256": "2be32ebe8f62944b1df0f1bf0c76957bda369567b99454d749e51192a393db90",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Cartoonist-Hand.ttf",
+      "family": "Cartoonist",
+      "bytes": 57144,
+      "sha256": "12b73e48d4193872577262feb47edc2aac9274b1f9049cd47c3fa1bd5653f5ea",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "CherryCreamSoda-Regular.ttf",
+      "family": "CherryCreamSoda",
+      "bytes": 50256,
+      "sha256": "158577b383ce9798384580bd41c35cd0fb4ed550a32fe4a2e41f4f2594337385",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Chewy-Regular.ttf",
+      "family": "Chewy",
+      "bytes": 41248,
+      "sha256": "7cf75ea288f82fd20badea8ab4da7a656a96a7277c170811e813b3d3d6294147",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Cinzel-Bold.otf",
+      "family": "Cinzel",
+      "bytes": 85884,
+      "sha256": "803ba54b756b557cdb6c80ea9e3b96a867b2a3239a7db648d48b1d9e73b6067d",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "CormorantGaramond-Regular.ttf",
+      "family": "CormorantGaramond",
+      "bytes": 774016,
+      "sha256": "238324a7248bb937247ab434399494133fd20c5a358e5cd1a22770187e15e0b8",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Courgette-Regular.ttf",
+      "family": "Courgette",
+      "bytes": 122072,
+      "sha256": "099739d22e66ee2b80656bba63847f9ed419ad7e3969ba2c1d3c437c0d08f3e3",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "DMSans-Regular.ttf",
+      "family": "DMSans",
+      "bytes": 56748,
+      "sha256": "038f7cc03e43e2424b80e78ee1eb39cf29fe04002b8e15a403972d4db6a5eb52",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Damion-Regular.ttf",
+      "family": "Damion",
+      "bytes": 51996,
+      "sha256": "9de51427297db717072b0d3adb07b7f90b8fa4d31a0463ad1ea674fa60e67666",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "DenkOne-Regular.ttf",
+      "family": "DenkOne",
+      "bytes": 45892,
+      "sha256": "0d2efbe8916c14f7ce30afed5cd09a503fd6b3b1498bfaad436ee47d3bde8ec0",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Fraunces-Regular.ttf",
+      "family": "Fraunces",
+      "bytes": 72992,
+      "sha256": "0a08d7660e331acb768b94fb9ef4614861f50d611b9480afe977d0cca634c755",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "FrederickatheGreat-Regular.ttf",
+      "family": "FrederickatheGreat",
+      "bytes": 486216,
+      "sha256": "990272dea68d64b9a819554b57e80ceb5276e3df1eaa32ac78190c6232a07132",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "FugazOne-Regular.ttf",
+      "family": "FugazOne",
+      "bytes": 27868,
+      "sha256": "14fd5becce8b0ae987e44b3f9fa9e3e6c87463e9585ac15db6c8271462068a62",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "GermaniaOne-Regular.ttf",
+      "family": "GermaniaOne",
+      "bytes": 33240,
+      "sha256": "3ee3d56584bab8c9e3f59cc3360aa8a36e219dcf0a9f3c8928e3da5a19277e3f",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Gothess-aY7rE.ttf",
+      "family": "Gothess",
+      "bytes": 130908,
+      "sha256": "cfdd585bbd91d78d7878c0585e6667ad6a2d626aa6e51f2653dd9e67702d36d4",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "HindGuntur-Bold.ttf",
+      "family": "HindGuntur",
+      "bytes": 340580,
+      "sha256": "e5ce5eaa45ebd758f85e8058a9c60b2a0f90f84778a5dac2e3a741502279d251",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "IndieFlower-Regular.ttf",
+      "family": "IndieFlower",
+      "bytes": 108196,
+      "sha256": "ccc94b22b156e9c5dfe50fd051f01b097600b252c24473e624bb43a143140a94",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Inter-Regular.ttf",
+      "family": "Inter",
+      "bytes": 341396,
+      "sha256": "77574540287755a64d8acb25fee6e11cac85a07b5179bbd57fc7d1212af88df9",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Iron-Gothic-Bold-Oblique.ttf",
+      "family": "Iron",
+      "bytes": 28512,
+      "sha256": "6dbd65754e119a06e4a91b186c6e12cabb46fdd80e026aceaed1ebdff5819021",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "JacquesFrancois-Regular.ttf",
+      "family": "JacquesFrancois",
+      "bytes": 60448,
+      "sha256": "33aa3d742ee62f235016dd63f7e1ed6a3450e0d527a0e951bb1d410a47ac68cd",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "JakartaDisplay-woJAP.ttf",
+      "family": "JakartaDisplay",
+      "bytes": 29300,
+      "sha256": "38e397d9d36656cf8b28129d08391a52db028a75a7dce81f6f76193356185db5",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "JustMeAgainDownHere.ttf",
+      "family": "JustMeAgainDownHere",
+      "bytes": 72060,
+      "sha256": "0412aa1e460666d339738991b48e9f4bd51e10b6f04e2e1341fce4d2b3244c31",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Knewave-Regular.ttf",
+      "family": "Knewave",
+      "bytes": 32460,
+      "sha256": "ed3bac761d755b89ab3082c844d4a623d63c7d6eef85d22ba1fb6c680e6a4436",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "KumarOne-Regular.ttf",
+      "family": "KumarOne",
+      "bytes": 95852,
+      "sha256": "04d6479721639f0d00aa34cfaa18d940eacf84060b427433edb70100b6d01100",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Lato-Regular.ttf",
+      "family": "Lato",
+      "bytes": 656568,
+      "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "LeagueScript.ttf",
+      "family": "LeagueScript",
+      "bytes": 69216,
+      "sha256": "59c5ec3f328710bf5e87e13187747ee0eae046075f347de4e7ea9bdae0ba1a2b",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "LuckiestGuy.ttf",
+      "family": "LuckiestGuy",
+      "bytes": 73728,
+      "sha256": "7753c26a6497377c3c41de662581d2093ea0411c09fa3960fc410278758d3318",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Minecraftia.ttf",
+      "family": "Minecraftia",
+      "bytes": 70324,
+      "sha256": "77ae73eff9da35236d99948eaa5db52cd2358829ca639f3adc69cffa7ca0d3cf",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Montserrat-Black-900.otf",
+      "family": "Montserrat",
+      "bytes": 230124,
+      "sha256": "265c987d31386e86de49089c55d9298a004e7d659d6f890e2e8e849ea12e8e3c",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Montserrat-Bold.ttf",
+      "family": "Montserrat",
+      "bytes": 29560,
+      "sha256": "9cb7dc18ee6175ab86bea008eb7aff1992ea7b06933964d5e2e864090206c20a",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Montserrat-ExtraBold.ttf",
+      "family": "Montserrat",
+      "bytes": 455468,
+      "sha256": "d3ac6a843d3ba6d5cafd44cf39e437055c8aed7e261010f595f57d3c7b3e2c1b",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "OpenSans-Bold.ttf",
+      "family": "OpenSans",
+      "bytes": 224592,
+      "sha256": "5894a3649b213cf5b2d673b6e7a871815fd1d120fa68a463592f27db14eae323",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Oswald-Bold.ttf",
+      "family": "Oswald",
+      "bytes": 53056,
+      "sha256": "fddd19f5a6d8e9f5ccf42fa3cb4542db815b05ba14c0b1cd00f484e6c1c431a1",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Pacifico.ttf",
+      "family": "Pacifico",
+      "bytes": 43632,
+      "sha256": "4c366cfcd76af6833009883586d8bb6d6ac45a92d149afeeb4c44637f7ad6665",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Playball-Regular.ttf",
+      "family": "Playball",
+      "bytes": 42820,
+      "sha256": "3985700143687aa5d575b736abec8ef82170127494760393d826d7490f25e46b",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "PlayfairDisplay-Regular.ttf",
+      "family": "PlayfairDisplay",
+      "bytes": 194556,
+      "sha256": "ccf9983cba48acb4550f284e9f7753d076e70c78bc7f555a8f6ed9db9f8b7d40",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "PoiretOne-Regular.ttf",
+      "family": "PoiretOne",
+      "bytes": 130176,
+      "sha256": "457f2d03263f58e5a6dbcc1b607b10dff6581e7cf9c4ebdf330ec3e6772a3558",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Poppins-Regular.ttf",
+      "family": "Poppins",
+      "bytes": 160316,
+      "sha256": "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "PressStart2P-Regular.ttf",
+      "family": "PressStart2P",
+      "bytes": 118204,
+      "sha256": "034c77f1f05ec89421e4a63f0e3a4ca1ecf852cc6d2bf611f126f275728e017d",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Quattrocento-Bold.ttf",
+      "family": "Quattrocento",
+      "bytes": 164948,
+      "sha256": "5945de7b6d6c7c9fefbb67bc34ec60f64a7dd1bd645fb2771ec7728c0ab67c9d",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Quicksand-Regular.ttf",
+      "family": "Quicksand",
+      "bytes": 78956,
+      "sha256": "b56aaf9ec0da7a85c5ce0cf3776a74ab1dfe5c927ab242192de583bcf7969fff",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Righteous.ttf",
+      "family": "Righteous",
+      "bytes": 43104,
+      "sha256": "2ffb3fe5c27d7e6571210b800448c4e234e651b46c6b4426c1bb567e5341348a",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Roboto-Bold.ttf",
+      "family": "Roboto",
+      "bytes": 163448,
+      "sha256": "24571503140760240924dcd1238f77e7cd0454c0d8b0793990cefa2fad71471f",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "RobotoCondensed-Regular.ttf",
+      "family": "RobotoCondensed",
+      "bytes": 144196,
+      "sha256": "4e48a4715875239adbc86dec2123c72e3581dba41306ec03e2ad3d6482085caf",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "RoughBattle.ttf",
+      "family": "RoughBattle",
+      "bytes": 587484,
+      "sha256": "3ba3b4a3437a10efcb0eb6b705d24b8cfd860b72de0681eefb1351c38369e068",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "SF-UI-Display-Semibold.otf",
+      "family": "SF",
+      "bytes": 311134,
+      "sha256": "92a6c79a110b3ec592bf03be220a1cf600298429637e4b1a95934e74da8b5654",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Sacramento-Regular.ttf",
+      "family": "Sacramento",
+      "bytes": 79696,
+      "sha256": "9341fda10adbfeb7efc94302b34507a3e227d7e7f5c432df3f5ac8753ff73d24",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "SedgwickAveDisplay-Regular.ttf",
+      "family": "SedgwickAveDisplay",
+      "bytes": 140148,
+      "sha256": "3b9c295a146bafb93c8a12c1dde38a2fe47512777daf1458825e291752469a38",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Snowstorm-Kraft.ttf",
+      "family": "Snowstorm",
+      "bytes": 470432,
+      "sha256": "2ee8ac67e2fd95bce2338a8fcf753875dacdef58b514521d27a6cb138b10dcba",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Sora-Regular.ttf",
+      "family": "Sora",
+      "bytes": 58464,
+      "sha256": "02be9fd61f70a41acaadc8e9a7c214cae1f5ecb9904fac4b1d4b022145950e85",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "SpaceGrotesk-Regular.ttf",
+      "family": "SpaceGrotesk",
+      "bytes": 88324,
+      "sha256": "404724b46dbd895a9b75501c44825730507d2a255fd575d407f91780a6007d33",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Spacefr.ttf",
+      "family": "Spacefr",
+      "bytes": 38384,
+      "sha256": "5bcfff7b65a72a495b0c8f6c598c19c2e881a3a3584dc77148b896e2bb0fa27c",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "SuperGreatly-3lgKM.ttf",
+      "family": "SuperGreatly",
+      "bytes": 171512,
+      "sha256": "237c5aeca72ae69eb8b9cc54f9e3ce5d292387e6dc3f08adc2a0b6b53a5cf048",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Syne-Regular.ttf",
+      "family": "Syne",
+      "bytes": 69604,
+      "sha256": "bd2474f524b7080fd9523b83d5592310f0b2037e116f39f93f55edadd2ca1545",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Teko-Regular.ttf",
+      "family": "Teko",
+      "bytes": 311780,
+      "sha256": "33c5b67e9e49294b22be78611a1e1048efcecf4a9ef97ea0c7bce0c853cdd0b3",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "TextMeOne-Regular.ttf",
+      "family": "TextMeOne",
+      "bytes": 37352,
+      "sha256": "9fe85023985715c05af121a2a76431ca651ab77e25e32d8fb3079c5f23818849",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Trochut-Bold.ttf",
+      "family": "Trochut",
+      "bytes": 25412,
+      "sha256": "5a9cf2c2525cd56ff866e172a2f18eb2669ea4e9b6238c954da9dadd1386c527",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "UNICORN.ttf",
+      "family": "UNICORN",
+      "bytes": 55804,
+      "sha256": "b3a4fd2360d2d1820ac05f9fbe20619b1abb1716635ae12a65772506318662a0",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Ubuntu-B.ttf",
+      "family": "Ubuntu",
+      "bytes": 333616,
+      "sha256": "85180753fa255615b5f5b436c00b203567fb87a271a5af9dd095d43a429c53eb",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Unbounded-Regular.ttf",
+      "family": "Unbounded",
+      "bytes": 417420,
+      "sha256": "144aaee3477b30bbe5235d424773d369933210262a52dfe365983257408db79f",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Unrealised.ttf",
+      "family": "Unrealised",
+      "bytes": 42500,
+      "sha256": "c74b41cd9581d74599d74d7e1286a672ba37abc742cc7963cf25abb578206ec3",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Upheavtt.ttf",
+      "family": "Upheavtt",
+      "bytes": 41816,
+      "sha256": "0f0dfd71c64c199a58ff1353772778983f0d3b16476eea4eddcd19e1e7c186d9",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "WELTRON2.ttf",
+      "family": "WELTRON2",
+      "bytes": 38828,
+      "sha256": "ac298511714813d3474ed86d5c768ccb07ad651ccbebc21efadf5d39816b8a9e",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Willamette.ttf",
+      "family": "Willamette",
+      "bytes": 41460,
+      "sha256": "e34f1838e1bfe29baacc454d00c6f9a29b76fb92d2dc8e2ef7ebebd9e5261c03",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Wolf-in-the-City-Light.ttf",
+      "family": "Wolf",
+      "bytes": 45124,
+      "sha256": "9579d4cf41d38b17f96d0e0a8ab3d2d605f3e56055233ad7b31dd8e06fb4f100",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "WorkSans-Regular.ttf",
+      "family": "WorkSans",
+      "bytes": 192808,
+      "sha256": "12c923c8082d16eb55ff777f2f9e039d4127fee3f79f17afbc48d4e1ca02f8bd",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Yanone-Kaffeesatz.ttf",
+      "family": "Yanone",
+      "bytes": 83980,
+      "sha256": "c8e6a221ebbbf23d30f25017ee2c2f853f75d4c934d60fd0887b3564267072b5",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Yonder.ttf",
+      "family": "Yonder",
+      "bytes": 36100,
+      "sha256": "edd7c4fd46b156d5a7c339b8dadeae2af3fd67a07becb4627f8cbeefd2d48545",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Yukari.ttf",
+      "family": "Yukari",
+      "bytes": 14840,
+      "sha256": "03767d3f9bede784a8ad56d38128597bdf39a73a7795d0940829ca224259e623",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Zephyreg.ttf",
+      "family": "Zephyreg",
+      "bytes": 16140,
+      "sha256": "a1c9ef7b88f42c4f3dfbb8a389aeaac9eb95cc70ee70677ec5c958461b14d9f9",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "LittleRickeyNF.ttf",
+      "family": "LittleRickeyNF",
+      "bytes": 39136,
+      "sha256": "bb4fecbcddf2c64363949b4f147aaf55dc317f3070bfea4db4cf19477e143a14",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Merienda-Bold.ttf",
+      "family": "Merienda",
+      "bytes": 35032,
+      "sha256": "38e1eef698b73d44fc467764bf86b9b6f2ed3e07036d584604754d07f465de2e",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Ptolemy-GreatPrimer18.otf",
+      "family": "Ptolemy",
+      "bytes": 45376,
+      "sha256": "6b0558bd5f5eceb472b35fee53bf1100553f25ef3d67b1bff6ef2561e648321e",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Sevillana-Regular.ttf",
+      "family": "Sevillana",
+      "bytes": 162872,
+      "sha256": "2489af08e91d2a9befde3a3a2b6138749ff65dd74e2af0cb9bc3ff52d38fd20f",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "TradingPostNF.otf",
+      "family": "TradingPostNF",
+      "bytes": 30312,
+      "sha256": "066b17d10d91fb3ddc0f62a1291065c0a11995a939497c2ff0abf998b8f85a0e",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Yulong-Regular.ttf",
+      "family": "Yulong",
+      "bytes": 178448,
+      "sha256": "ac075c1114b80abbf5d2a7e1452c6565544a7d1b52fa7fd5816bd476de616549",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Ahang-Bold.ttf",
+      "family": "Ahang",
+      "bytes": 117896,
+      "sha256": "1d7bba1ab63aae7bbfe7bf5d084ed01fe4cf7428028e7965968a0040dc72d65f",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Anjoman-Heavy.ttf",
+      "family": "Anjoman",
+      "bytes": 98068,
+      "sha256": "1ad6b3e45163855811f54a85d7045375a37e2f9f937e2fa1617b5003fc2e2399",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Aviny2.ttf",
+      "family": "Aviny2",
+      "bytes": 276144,
+      "sha256": "c73ea96f8b0d8a2600175a288286aac7777d83fd02946cdbdb50386d664923f6",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Bonyad.ttf",
+      "family": "Bonyad",
+      "bytes": 129716,
+      "sha256": "3291179b1f04e6a09d88506b0d59c95ba04278b3c03f248affc92703133c3800",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Colak.ttf",
+      "family": "Colak",
+      "bytes": 209824,
+      "sha256": "169745dabe6b3dec35f58fb008b3cdaac984076380a9216b7739a07cf21e2a60",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Dana-Bold.ttf",
+      "family": "Dana",
+      "bytes": 58140,
+      "sha256": "4a1fc87d6f1f1e49dad4157d5087f5b9c76eecf34b1455a6cd813cbcc856d030",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Darya.ttf",
+      "family": "Darya",
+      "bytes": 75320,
+      "sha256": "206654a206177de72fd33a140185851b436fbe747fa6f06b0c81226599960897",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Doran.ttf",
+      "family": "Doran",
+      "bytes": 116060,
+      "sha256": "e56e66864120f55e1066cef1e77b0006d0739a8eb18095480f13383aab105226",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Farhang-Sharp-Bold.ttf",
+      "family": "Farhang",
+      "bytes": 51888,
+      "sha256": "30f29489a08e5d962ff474da79b9d6290484e2dfc9c23a1f62dbb22254b4b40e",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Fedra.ttf",
+      "family": "Fedra",
+      "bytes": 106448,
+      "sha256": "e1408e051e6bbde932c205e319031bca483a666004f607d8df9eb23665ff4274",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Gofteh.ttf",
+      "family": "Gofteh",
+      "bytes": 63856,
+      "sha256": "d4a45a7322ae16008fd4751a7f6614ff546328916ab708628c978e3a893292d1",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Hasti.ttf",
+      "family": "Hasti",
+      "bytes": 137400,
+      "sha256": "4ecc377e4297795d679ba44463467ed461a5d04b98bcdb88122492b6c07eedf9",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "IranNastaliq3.ttf",
+      "family": "IranNastaliq3",
+      "bytes": 1245600,
+      "sha256": "b5a94e7a463926a74903ca858210ef3a61804c6d5e1fce22a0e58d6fc20217c5",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Javan.ttf",
+      "family": "Javan",
+      "bytes": 1971129,
+      "sha256": "0af81d1be6d5ad5b34f2a83690d454b0eb81c77cfe35251c7afe02214a659ff4",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Kahroba-Bold.ttf",
+      "family": "Kahroba",
+      "bytes": 59924,
+      "sha256": "3798277ac871b5e2679b87b6d2049d583068477d48710fc6c10fce5f76a0c85b",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Lalezar.ttf",
+      "family": "Lalezar",
+      "bytes": 295276,
+      "sha256": "269b87bfeb20900e30aacd5a31ce410934d2412343f51b3852366c942f5233ce",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Liana.ttf",
+      "family": "Liana",
+      "bytes": 56896,
+      "sha256": "f27f74dd9000d5dc3aa78216c49bb7b9986629a0753926b56fdb351fd37a7f54",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Modern.ttf",
+      "family": "Modern",
+      "bytes": 27092,
+      "sha256": "dbbcd65a294dc0aa81242764485e6cf7735364f8f17dd0970c1270fc9424eb92",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Moraba-Bold.ttf",
+      "family": "Moraba",
+      "bytes": 56116,
+      "sha256": "49998ce03928a1710a966a493129e88e9ee721f757ba3a80aad1826b9a6e467b",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Pelak-Bold.ttf",
+      "family": "Pelak",
+      "bytes": 92464,
+      "sha256": "996bff7aedf8a96094694c94bd0eb9fac1c04158a7a68aef619056bdae142a2d",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Peyda-Bold.ttf",
+      "family": "Peyda",
+      "bytes": 201588,
+      "sha256": "77879b841e53997de2d8f43e601260079df0524042f6aba3e8ed0be45a89703d",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Pinar-Bold.ttf",
+      "family": "Pinar",
+      "bytes": 101804,
+      "sha256": "23175c73fb7c50bdf5f5c583264709fadc2a40c16e240a317fa950c6d302e684",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Sarbaz.ttf",
+      "family": "Sarbaz",
+      "bytes": 96832,
+      "sha256": "229ba873247310d913467d442c3b86d6e565acd8e35470e37193fe4c34415a32",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "TitrPlus.ttf",
+      "family": "TitrPlus",
+      "bytes": 81768,
+      "sha256": "3171232808e4a1085d9317e96782cca0ddb61c86f6836e2bdabcf7d2579667b0",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Titraj.ttf",
+      "family": "Titraj",
+      "bytes": 82556,
+      "sha256": "867ca5d3fb4467c2fe503e179a054fa6d9f2d06361094c93f88ae4e0aec37864",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "YekanBlack.ttf",
+      "family": "YekanBlack",
+      "bytes": 56856,
+      "sha256": "19b862ffe2f913af6b3e70df4d0178f382edea2f78fc3f54f22603f4dad6a562",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "fa-sf-arabic.ttf",
+      "family": "fa",
+      "bytes": 185140,
+      "sha256": "0743d5f91423f118d82bc54130e15f23f89d2e605784f9ec3164296da4c9e224",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "fa_almas.ttf",
+      "family": "fa_almas",
+      "bytes": 127936,
+      "sha256": "e213b22245b789a7a66cd22d1b361c5f3b45068ce6444d5d6869cdc5a37969bd",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "fa_dark.ttf",
+      "family": "fa_dark",
+      "bytes": 101468,
+      "sha256": "12cdffeb133002bc0efce865ff0f7c95ef278248a17d0266c7e0ad017c6ab18f",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "fa_dastnevis.ttf",
+      "family": "fa_dastnevis",
+      "bytes": 78728,
+      "sha256": "f0264b312fdd0f4ab0804171de694bd0d34103c4e902ffe518863a5a9b41bfea",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "fa_farkhonde.ttf",
+      "family": "fa_farkhonde",
+      "bytes": 139780,
+      "sha256": "724f5c0090b822acf37408ae2ba8d6994ae4e53baf2ff9ae6aada83866d7f8bb",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "fa_gramoph.ttf",
+      "family": "fa_gramoph",
+      "bytes": 53806,
+      "sha256": "57ee37c97b2f472e437f0ec45bdcde6d6a01688d06662f0e769f6118a1358398",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "fa_hamrah.ttf",
+      "family": "fa_hamrah",
+      "bytes": 101548,
+      "sha256": "ecd547c247b81295e37100f4bea1314e2939e154aa0d845f6b4fe935f640136c",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "fa_kalameh_bold.ttf",
+      "family": "fa_kalameh_bold",
+      "bytes": 105520,
+      "sha256": "8a63524a1006167f8895697c3fbf710e5f9ab76aa58c7d015d729e65fbaab86c",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "fa_maha.ttf",
+      "family": "fa_maha",
+      "bytes": 448056,
+      "sha256": "0c4d1b7faf09e230cdb99dc8f8792cb3fb37512002fe18f708bda82becf15a8f",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "fa_maneli.ttf",
+      "family": "fa_maneli",
+      "bytes": 264972,
+      "sha256": "399e63eedd003553bd4a9a6da2060a07a532425f58c9ada5923a9a9997a19074",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "fa_miremad.ttf",
+      "family": "fa_miremad",
+      "bytes": 1105864,
+      "sha256": "13632316af0e45b1f62605c967d61c0a646f1d9d22e664afe5417ee64cd6b478",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "fa_neirizi.ttf",
+      "family": "fa_neirizi",
+      "bytes": 218476,
+      "sha256": "b0fb5dc07dab47f527819573732bb58b9c70302d91ea76de73f49654dfba78b6",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "fa_paykan_bold.ttf",
+      "family": "fa_paykan_bold",
+      "bytes": 138200,
+      "sha256": "270ab6285581dea856e1fa8f66eda6e68c434e59d08bab2ca75cd19a37c912d6",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "fa_pouran.ttf",
+      "family": "fa_pouran",
+      "bytes": 69888,
+      "sha256": "ec167f14bb6374e55c751286cbef01702fd80a1efad774af0fd21aa055579b46",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "fa_rokh.ttf",
+      "family": "fa_rokh",
+      "bytes": 193916,
+      "sha256": "f8e3b7f359efdc762cb9731066a64faadb0f296f799b08c976b692003769725f",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "fa_vazirmatn_bold.ttf",
+      "family": "fa_vazirmatn_bold",
+      "bytes": 167708,
+      "sha256": "d796bf5fc2eba8546b54455fee7a1c90a4554712e5937897c834b5fb6748d906",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "IRANSans-Bold.ttf",
+      "family": "IRANSans",
+      "bytes": 99424,
+      "sha256": "a1ef1bb0857665615fbfbcb1fbf8ed1691940671dd4f4b9bffe0bf43d20ce6ec",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "IRANSans-DemiBold.ttf",
+      "family": "IRANSans",
+      "bytes": 100084,
+      "sha256": "a7ca10ef6db7160b04186480ff9ad589e47c520dbae0cefd4902babd032b94f2",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "IRANSans-ExtraBlack.ttf",
+      "family": "IRANSans",
+      "bytes": 99600,
+      "sha256": "1204bd5549f560f5edf4b7f96e04eef85c6b15c0d8a3a5fe137e6b1e75caadd8",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "IRANSans-ExtraBold.ttf",
+      "family": "IRANSans",
+      "bytes": 99632,
+      "sha256": "963c99f96a8734bfa8ec8c28f4c74517c41e4129f92032a364ab63358d5de237",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "IRANSans-Light.ttf",
+      "family": "IRANSans",
+      "bytes": 100196,
+      "sha256": "acebd24652ab783a23bd5068226328080bdc3d8caeb9c359befb12a584f4d01c",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "IRANSans-Medium.ttf",
+      "family": "IRANSans",
+      "bytes": 100452,
+      "sha256": "b40e9ad2a894f806d3c815b66e88c602002a9600e11a78340e8cfdead7bac1c8",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "IRANSans-Regular.ttf",
+      "family": "IRANSans",
+      "bytes": 97844,
+      "sha256": "8694f50a7572cd98a120cf52a29a753c56724db80ac5969c9bc4e42069d773b9",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "IRANSans-Thin.ttf",
+      "family": "IRANSans",
+      "bytes": 98596,
+      "sha256": "c02b608995cd3c6a11b28d3258f845295b7c915723d28598cc1d42e3d337377f",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "IRANSans-UltraLight.ttf",
+      "family": "IRANSans",
+      "bytes": 100000,
+      "sha256": "63c44b9994ffa15f1db35d5afc5d8e13fcb235c9875bcc78caf8f1ecea38ae0b",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Montserrat-Black.otf",
+      "family": "Montserrat",
+      "bytes": 230124,
+      "sha256": "265c987d31386e86de49089c55d9298a004e7d659d6f890e2e8e849ea12e8e3c",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Montserrat-Bold.otf",
+      "family": "Montserrat",
+      "bytes": 235192,
+      "sha256": "4a320e0b179884161789a0f1fa9aa017176a1385fc3bbebd9c9b3e896940a15f",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Montserrat-Light.otf",
+      "family": "Montserrat",
+      "bytes": 228068,
+      "sha256": "41a3cda98d3621778fb805fca2266fad34f7b706d1783fb072c77b9b292578cc",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Montserrat-Medium.otf",
+      "family": "Montserrat",
+      "bytes": 230356,
+      "sha256": "956632cfc12cba5ab0c1f12b7a21cad4bf2c9aed759f4207ea252d0066cea5d6",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Montserrat-Regular.otf",
+      "family": "Montserrat",
+      "bytes": 228620,
+      "sha256": "f1a36facb3b50b55ede16660a0930c09181f372f42007510ee9c24bb9b301ce0",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Montserrat-SemiBold.otf",
+      "family": "Montserrat",
+      "bytes": 234056,
+      "sha256": "2ad662b83c167a1c796b9ec2acfbc45b39f35911c169439bfa5db2d8fb080209",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "studio",
+      "filename": "Montserrat-Thin.otf",
+      "family": "Montserrat",
+      "bytes": 217636,
+      "sha256": "8f213a8ce7430fad149691a2699e51675c2b5b02fdcf2d0e6ab49e291ab203f7",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoNastaliqUrdu-Variable.ttf",
+      "family": "NotoNastaliqUrdu",
+      "bytes": 690304,
+      "sha256": "98a4787f34eb6fde57fb9a1121a8f216301196ab0da98ea110cad581be8abbcd",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSans-Variable.ttf",
+      "family": "NotoSans",
+      "bytes": 2049096,
+      "sha256": "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansArabic-Variable.ttf",
+      "family": "NotoSansArabic",
+      "bytes": 844676,
+      "sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansArmenian-Variable.ttf",
+      "family": "NotoSansArmenian",
+      "bytes": 221936,
+      "sha256": "0870908d8318435a5daf1cd280ae15063f990cd9ad60f3e94c734ce9e1ffef71",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansBengali-Variable.ttf",
+      "family": "NotoSansBengali",
+      "bytes": 463668,
+      "sha256": "dcd42978094e584a849c84a51450eeac40c8826057d566ea6d4b9627a403a05a",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansDevanagari-Variable.ttf",
+      "family": "NotoSansDevanagari",
+      "bytes": 647144,
+      "sha256": "9ce7b04f60e363d8870e5997744cf85cf69d38a4d7d129d364d92a3b14b461d7",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansEthiopic-Variable.ttf",
+      "family": "NotoSansEthiopic",
+      "bytes": 1143168,
+      "sha256": "0dbccc00b22d180ebd6a4bd8a733918a29e709fa6798023adc3e6cd40da65077",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansGeorgian-Variable.ttf",
+      "family": "NotoSansGeorgian",
+      "bytes": 231988,
+      "sha256": "dc591156f36842d38996c4a7a17fee9bb58e45da3e2cac7a31b7d33de700adb9",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansGujarati-Variable.ttf",
+      "family": "NotoSansGujarati",
+      "bytes": 672904,
+      "sha256": "9901d8552f1dd5d2c50dbd4caa6f6e174e74e8264f06594ab259ae6e7b1ac428",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansGurmukhi-Variable.ttf",
+      "family": "NotoSansGurmukhi",
+      "bytes": 268608,
+      "sha256": "1e6f728fa620e566f842d81e220265813faa12771214765d289c98e035adc5f2",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansHebrew-Variable.ttf",
+      "family": "NotoSansHebrew",
+      "bytes": 112640,
+      "sha256": "7ef36a2c3593758cdb622e1bdef4f84523e92fbc3ccc667438dd80ff54c2de88",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansJP-Bold.ttf",
+      "family": "NotoSansJP",
+      "bytes": 17032620,
+      "sha256": "e53dcb0dcb2922e45d01aae1ebd2f382bb81d4229b18b6b883bd170678af1f76",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansKR-Bold.ttf",
+      "family": "NotoSansKR",
+      "bytes": 16997996,
+      "sha256": "26d0c6748500a0444844280b308f5b62c7ae92ac6c6ac88148e502dd211eb52a",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansKannada-Variable.ttf",
+      "family": "NotoSansKannada",
+      "bytes": 641372,
+      "sha256": "cca4f3b3a8cb12fb261f1b43baf5d2f7f59d90fe123d41f0065ed3a183997ec9",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansKhmer-Variable.ttf",
+      "family": "NotoSansKhmer",
+      "bytes": 359788,
+      "sha256": "f37a8431a0c5d5ed2f81a767417546aca576a81fb7eff9c924d46aecf828f2ca",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansLao-Variable.ttf",
+      "family": "NotoSansLao",
+      "bytes": 176620,
+      "sha256": "9608b94603a82d09a8038946f9775242f99e3b3459b7f1e4d5b335b578cd7ab3",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansMalayalam-Variable.ttf",
+      "family": "NotoSansMalayalam",
+      "bytes": 504204,
+      "sha256": "312e0e7c3cc15fa09eb42a8f749eeb246b593ed420e3c81aafe8d910c3a6fb56",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansMyanmar-Variable.ttf",
+      "family": "NotoSansMyanmar",
+      "bytes": 784832,
+      "sha256": "7abbbfbe2514105d7ce94937aee3feb2ba89b73a256c8b77b5866bd9b83e32ec",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansOriya-Variable.ttf",
+      "family": "NotoSansOriya",
+      "bytes": 613116,
+      "sha256": "910342275d619081b896b4ed25fd9ad6ff320c25591b810de1fcc4beb153ba82",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansSC-Bold.ttf",
+      "family": "NotoSansSC",
+      "bytes": 17002248,
+      "sha256": "b5f0d1a190a7f9b43c310a8850630af12553df32c4c050543f9059732d9b4c0a",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansSinhala-Variable.ttf",
+      "family": "NotoSansSinhala",
+      "bytes": 1181956,
+      "sha256": "9bd93e407a278075be403324063bc94a7e306c44de4df81214e932330c22eecf",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansTC-Bold.ttf",
+      "family": "NotoSansTC",
+      "bytes": 17000768,
+      "sha256": "3ee160e5015106e3ec1a394301df54fa9bbbf8a251519984aec5c0abc50840c0",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansTamil-Variable.ttf",
+      "family": "NotoSansTamil",
+      "bytes": 340668,
+      "sha256": "aa3a9b321f4b0bb2c40203ffbde9af89713227866e0e13f76e5b9eeea727cf88",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansTelugu-Variable.ttf",
+      "family": "NotoSansTelugu",
+      "bytes": 888808,
+      "sha256": "e618af7bf999df192ed4f388eba2e563f2b5015034e9cbb317b5bd793bd7334d",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "languages",
+      "filename": "NotoSansThai-Variable.ttf",
+      "family": "NotoSansThai",
+      "bytes": 218652,
+      "sha256": "5a1c559bb539583c8a1fd99d1c5b9491e5e14478c9cd2bd0970d5c3096cc9ef8",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    },
+    {
+      "category": "emoji",
+      "filename": "NotoColorEmoji.ttf",
+      "family": "NotoColorEmoji",
+      "bytes": 10673480,
+      "sha256": "72a635cb3d2f3524c51620cdde406b217204e8a6a06c6a096ff8ed4b5fd6e27b",
+      "spdx_license": "OFL-1.1",
+      "bundled_offline": false
+    }
+  ]
+}
