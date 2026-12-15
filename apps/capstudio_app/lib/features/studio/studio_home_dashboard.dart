@@ -2,7 +2,7 @@
 // Copyright (c) 2026 CapStudio Contributors
 
 // =============================================================================
-// CapStudio — Creator Home Dashboard (Submagic / ZapCap / CapCut Style)
+// CapStudio — Creator Home Dashboard (Obsidian Glass Pro Studio)
 // Module:      apps/capstudio_app/lib/features/studio/studio_home_dashboard.dart
 // Purpose:     Premium dark obsidian glass welcome hero, drag-and-drop video
 //              zone, 6 AI Studio Creation cards, and Recent Projects showcase.
@@ -25,7 +25,7 @@ enum StudioHomeAction {
   openPacks,
 }
 
-/// Submagic / ZapCap-inspired Creator Home Dashboard for CapStudio.
+/// Obsidian Glass Creator Home Dashboard for CapStudio.
 class StudioHomeDashboard extends StatelessWidget {
   /// Creates the Creator Home Dashboard.
   const StudioHomeDashboard({

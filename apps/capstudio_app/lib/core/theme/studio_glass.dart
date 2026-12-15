@@ -4,7 +4,7 @@
 // =============================================================================
 // CapStudio — Obsidian Glass Design System Tokens & Primitives
 // Module:      apps/capstudio_app/lib/core/theme/studio_glass.dart
-// Purpose:     Submagic / ZapCap / CapCut-grade Obsidian-Amber glassmorphism
+// Purpose:     Pro-grade Obsidian-Amber glassmorphism
 //              tokens, glass panels, glowing gradient CTAs, and Pro Studio
 //              top header bar with zero-overflow responsive adaptation.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web

@@ -6,7 +6,7 @@
 // Purpose:     Thin UI entry point enforcing budget Android ImageCache caps
 //              (50 MiB / 200 entries), clamped text scaling, PopScope back
 //              navigation, 12-language L10n, 6 WCAG-AA palettes, Obsidian Glass
-//              Creator Home Dashboard, and 3-Pane Submagic/ZapCap NLE Studio.
+//              Creator Home Dashboard, and 3-Pane Obsidian Glass Pro NLE Studio.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  Zero timeline business math in Dart; zero RenderFlex overflow.
 // Inputs:      Viewport constraints and user interaction intents.

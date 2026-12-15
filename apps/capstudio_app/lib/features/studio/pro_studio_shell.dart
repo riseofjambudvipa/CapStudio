@@ -2,7 +2,7 @@
 // Copyright (c) 2026 CapStudio Contributors
 
 // =============================================================================
-// CapStudio — Pro 3-Pane Submagic / ZapCap / CapCut Video Editor Workspace
+// CapStudio — Pro 3-Pane Obsidian Glass Video Editor Workspace
 // Module:      apps/capstudio_app/lib/features/studio/pro_studio_shell.dart
 // Purpose:     True 3-pane NLE studio layout: Left 68px vertical icon rail +
 //              docked glass inspector drawer, Center 9:16/16:9 cinematic preview
@@ -36,7 +36,7 @@ enum ProStudioRailTool {
   packsHub,
 }
 
-/// True Submagic / ZapCap / CapCut 3-pane desktop & adaptive mobile NLE studio.
+/// 3-pane desktop & adaptive mobile Obsidian Glass Pro NLE studio.
 class ProStudioWorkspace extends StatefulWidget {
   /// Creates the Pro 3-Pane NLE Studio workspace.
   const ProStudioWorkspace({
