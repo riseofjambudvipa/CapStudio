@@ -9,6 +9,7 @@
 pub mod checkpoint;
 pub mod error;
 pub mod mp4_init;
+pub mod mp4_pipeline;
 
 pub use checkpoint::{
     CHECKPOINT_SCHEMA_VERSION, CheckpointState, ChunkRecord, ChunkedExportSession, ExportJobConfig,
@@ -18,10 +19,15 @@ pub use mp4_init::{
     ContainerProfile, FtypSummary, decode_ftyp_box, encode_ftyp_box, inspect_leading_box_type,
     is_valid_fragment_leading_box,
 };
+pub use mp4_pipeline::{
+    DemuxedSample, DemuxedTrackSummary, EncodedAudioPacket, EncodedVideoPacket, Mp4ExportConfig,
+    Mp4MediaDemuxer, Mp4MediaMuxer,
+};
 
 #[cfg(test)]
 mod tests {
     use std::fs;
+    use std::time::Duration;
 
     use tempfile::TempDir;
 
@@ -191,6 +197,135 @@ mod tests {
                 total: 3,
                 init_present: false,
             })
+        ));
+    }
+
+    #[test]
+    fn real_mp4_mux_demux_and_time_seek_scrub_roundtrip_on_disk() {
+        let temp_dir = TempDir::new().expect("create temp dir");
+        let mp4_path = temp_dir.path().join("renders").join("capstudio_av1_opus.mp4");
+
+        let config = Mp4ExportConfig {
+            width: 1280,
+            height: 720,
+            video_timescale: 30_000,
+            audio_sample_rate: 48_000,
+            audio_channels: 2,
+            expected_video_samples: 6,
+            expected_audio_samples: 6,
+        };
+
+        let mut muxer = Mp4MediaMuxer::new(config).expect("create mp4 muxer");
+        for idx in 0..6_u32 {
+            let video_payload = format!("av1-obu-frame-{idx:02}-payload").into_bytes();
+            muxer
+                .push_video_packet(&EncodedVideoPacket {
+                    duration_ticks: 1_000, // 33.33ms per frame (30fps)
+                    keyframe: idx % 3 == 0,
+                    payload: video_payload,
+                })
+                .expect("push video packet");
+
+            let audio_payload = format!("opus-frame-{idx:02}").into_bytes();
+            muxer
+                .push_audio_packet(&EncodedAudioPacket {
+                    duration_ticks: 1_600, // ~33.33ms at 48kHz
+                    payload: audio_payload,
+                })
+                .expect("push audio packet");
+        }
+
+        let written = muxer.finalize_to_file(&mp4_path).expect("write real mp4");
+        assert!(written > 200);
+        assert!(mp4_path.exists());
+
+        // Reopen from disk, verify valid ftyp + tracks + samples.
+        let raw_mp4 = fs::read(&mp4_path).expect("read exported mp4");
+        let ftyp = decode_ftyp_box(&raw_mp4).expect("decode real mp4 ftyp");
+        assert!(ftyp.encoded_bytes >= 16);
+
+        let mut demuxer = Mp4MediaDemuxer::open_file(&mp4_path).expect("open real mp4 demuxer");
+        let tracks = demuxer.tracks().expect("read mp4 tracks");
+        assert_eq!(tracks.len(), 2);
+        assert!(tracks.iter().any(|t| t.kind == "video" && t.timescale == 30_000));
+        assert!(tracks.iter().any(|t| t.kind == "audio" && t.timescale == 48_000));
+
+        let mut video_count = 0_usize;
+        let mut audio_count = 0_usize;
+        while let Some(sample) = demuxer.next_sample().expect("next sample") {
+            match sample.kind.as_str() {
+                "video" => {
+                    assert!(sample.payload.starts_with(b"av1-obu-frame-"));
+                    video_count += 1;
+                }
+                "audio" => {
+                    assert!(sample.payload.starts_with(b"opus-frame-"));
+                    audio_count += 1;
+                }
+                other => panic!("unexpected track kind: {other}"),
+            }
+        }
+        assert_eq!(video_count, 6);
+        assert_eq!(audio_count, 6);
+
+        // Seek/scrub to 100ms (second keyframe at idx=3) and verify demuxer resumes cleanly.
+        demuxer
+            .seek(Duration::from_millis(100))
+            .expect("seek to 100ms");
+        let after_seek = demuxer
+            .next_sample()
+            .expect("sample after seek")
+            .expect("expected sample after seek");
+        assert!(!after_seek.payload.is_empty());
+    }
+
+    #[test]
+    fn mp4_pipeline_rejects_invalid_dimensions_empty_packets_and_corrupt_streams() {
+        // Odd video dimension must fail validation.
+        let bad_cfg = Mp4ExportConfig {
+            width: 1279,
+            height: 720,
+            video_timescale: 30_000,
+            audio_sample_rate: 48_000,
+            audio_channels: 2,
+            expected_video_samples: 1,
+            expected_audio_samples: 1,
+        };
+        assert!(matches!(
+            Mp4MediaMuxer::new(bad_cfg),
+            Err(ContainerError::InvalidArgument(_))
+        ));
+
+        // Empty packet payload must fail.
+        let valid_cfg = Mp4ExportConfig {
+            width: 640,
+            height: 360,
+            video_timescale: 30_000,
+            audio_sample_rate: 48_000,
+            audio_channels: 2,
+            expected_video_samples: 1,
+            expected_audio_samples: 1,
+        };
+        let mut muxer = Mp4MediaMuxer::new(valid_cfg).expect("create muxer");
+        assert!(matches!(
+            muxer.push_video_packet(&EncodedVideoPacket {
+                duration_ticks: 1_000,
+                keyframe: true,
+                payload: Vec::new(),
+            }),
+            Err(ContainerError::InvalidArgument(_))
+        ));
+
+        // Finalizing with zero samples must fail.
+        assert!(matches!(
+            muxer.finalize_bytes(),
+            Err(ContainerError::InvalidArgument(_))
+        ));
+
+        // Opening truncated/garbage bytes in demuxer must fail cleanly.
+        assert!(matches!(
+            Mp4MediaDemuxer::from_bytes(b"corrupt-not-an-mp4-stream".to_vec()),
+            Err(ContainerError::Mp4Codec(_) | ContainerError::InvalidArgument(_))
         ));
     }
 }

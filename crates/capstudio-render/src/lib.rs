@@ -1,17 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! CapStudio 1:1 GPU Preview = Export render graph contract, `wgpu` `MemoryHints::MemoryUsage`
-//! VRAM resource budgeter, and deterministic CPU reference compositor oracle.
+//! VRAM resource budgeter, headless software/GPU compositor pass, and BT.709 `YUV420p` converter.
 
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
 pub mod budget;
+pub mod compositor;
 pub mod error;
 pub mod graph;
 pub mod oracle;
 
 pub use budget::{GpuBudgetPolicy, RenderSurfaceTier, bytes_per_pixel};
+pub use compositor::{
+    CompositedPassOutput, CompositorBackend, CompositorEngine, Yuv420Frame, rgba8_to_yuv420p,
+    yuv420p_to_rgba8,
+};
 pub use error::{RenderError, RenderResult};
 pub use graph::{BlendMode, PixelRect, RenderGraphPlan, RenderLayerSpec, RenderMode};
 pub use oracle::{ParityReport, Rgba8Frame, render_cpu_reference_frame, verify_preview_export_parity};
@@ -144,6 +149,88 @@ mod tests {
         assert!(matches!(
             bad_layer.validate(),
             Err(RenderError::InvalidLayer { .. })
+        ));
+    }
+
+    #[test]
+    fn compositor_engine_renders_sequence_with_parity_and_bt709_yuv420p_roundtrip() {
+        let engine = CompositorEngine::new(RenderSurfaceTier::DesktopStandard, false);
+        assert_eq!(engine.backend(), CompositorBackend::HeadlessSoftware);
+        assert_eq!(engine.policy().memory_hints, MemoryHints::MemoryUsage);
+
+        let plans = vec![
+            RenderGraphPlan {
+                width: 16,
+                height: 16,
+                mode: RenderMode::Export,
+                background_rgba: [0.1, 0.2, 0.4, 1.0],
+                layers: sample_layers(),
+            },
+            RenderGraphPlan {
+                width: 16,
+                height: 16,
+                mode: RenderMode::Export,
+                background_rgba: [0.6, 0.3, 0.2, 1.0],
+                layers: Vec::new(),
+            },
+        ];
+
+        let outputs = engine
+            .render_sequence(&plans, true)
+            .expect("render verified sequence");
+        assert_eq!(outputs.len(), 2);
+        assert!(outputs[0].estimated_vram_bytes > 0);
+
+        // Convert frame 1 (uniform solid fill) to BT.709 YUV420p and back to RGBA8.
+        let yuv = rgba8_to_yuv420p(&outputs[1].rgba_frame).expect("convert to yuv420p");
+        assert_eq!(yuv.y_plane.len(), 16 * 16);
+        assert_eq!(yuv.u_plane.len(), 8 * 8);
+        assert_eq!(yuv.v_plane.len(), 8 * 8);
+        assert_eq!(yuv.to_contiguous_bytes().len(), 16 * 16 * 3 / 2);
+
+        let roundtrip = yuv420p_to_rgba8(&yuv).expect("convert back to rgba8");
+        let orig_px = outputs[1].rgba_frame.get_pixel(4, 4).expect("orig px");
+        let rt_px = roundtrip.get_pixel(4, 4).expect("rt px");
+        // BT.709 8-bit chroma quantization stays within +-4 LSB on solid fields.
+        for ch in 0..3 {
+            let diff = orig_px[ch].abs_diff(rt_px[ch]);
+            assert!(
+                diff <= 4,
+                "channel {ch} drifted too far: orig={} rt={}",
+                orig_px[ch],
+                rt_px[ch]
+            );
+        }
+        assert_eq!(rt_px[3], 255);
+    }
+
+    #[test]
+    fn compositor_rejects_oversized_mobile_pass_and_odd_yuv420p_dimensions() {
+        let mobile_engine = CompositorEngine::new(RenderSurfaceTier::MobileLowRam, true);
+        let oversized_4k = RenderGraphPlan {
+            width: 3_840,
+            height: 2_160,
+            mode: RenderMode::Export,
+            background_rgba: [0.0, 0.0, 0.0, 1.0],
+            layers: Vec::new(),
+        };
+        assert!(matches!(
+            mobile_engine.render_pass(&oversized_4k),
+            Err(RenderError::InvalidDimensions { .. })
+        ));
+
+        // Odd-sized frame cannot be subsampled to 4:2:0.
+        let odd_plan = RenderGraphPlan {
+            width: 15,
+            height: 16,
+            mode: RenderMode::Preview,
+            background_rgba: [0.0, 0.0, 0.0, 1.0],
+            layers: Vec::new(),
+        };
+        let odd_frame = render_cpu_reference_frame(&odd_plan).expect("render odd frame");
+        assert!(matches!(
+            rgba8_to_yuv420p(&odd_frame),
+            Err(RenderError::InvalidDimensions { .. })
         ));
     }
 }
