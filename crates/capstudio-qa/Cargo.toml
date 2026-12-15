@@ -1,0 +1,22 @@
+[package]
+name = "capstudio-qa"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[features]
+default = []
+dhat-heap = ["dep:dhat"]
+
+[dependencies]
+capstudio-shaders = { path = "../capstudio-shaders" }
+dhat = { version = "0.3.3", optional = true }
+image = { version = "0.25", default-features = false }
+image-compare = "0.5.0"
+serde = { workspace = true }
+ssimulacra2 = "0.5.1"
+thiserror = { workspace = true }
+
+[dev-dependencies]
+capstudio-api = { path = "../capstudio-api" }
+capstudio-timeline = { path = "../capstudio-timeline" }

@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0
+name: CapStudio Automated QA Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: capstudio-qa-gates-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUSTFLAGS: "-C debuginfo=0"
+
+jobs:
+  perceptual-avsync-and-heap-gates:
+    name: Perceptual Visual (SSIMULACRA2), ITU-R BT.1359 A/V Sync & dhat Heap Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache Cargo registry & build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run Architecture & Zero-GPL Guard
+        run: python3 tools/capstudio-arch-guard.py
+
+      - name: Run Perceptual Visual Regression & ITU-R BT.1359 A/V Sync Gates
+        run: cargo test -p capstudio-qa --test qa_gates_e2e -- --nocapture
+
+      - name: Run dhat Heap-Leak Gate (curr_blocks == 0)
+        run: cargo test -p capstudio-qa --features dhat-heap --test heap_leak_dhat -- --nocapture
+
+      - name: Enforce Clippy Zero Warnings on capstudio-qa
+        run: cargo clippy -p capstudio-qa --all-targets --all-features -- -D warnings

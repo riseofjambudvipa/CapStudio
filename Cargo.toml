@@ -33,6 +33,7 @@ members = [
   "crates/capstudio-collab",
   "crates/capstudio-interchange",
   "crates/capstudio-plugin-wasm",
+  "crates/capstudio-qa",
 ]
 
 [workspace.package]
