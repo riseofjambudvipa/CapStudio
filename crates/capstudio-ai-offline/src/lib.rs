@@ -14,9 +14,11 @@ pub mod error;
 pub mod neural_vad;
 pub mod onnx_manager;
 pub mod semantic_emoji;
+pub mod stt_diarization;
 pub mod subtitles;
 pub mod teleprompter;
 pub mod vad_diarization;
+pub mod vision_onnx;
 mod whisper_mel;
 pub mod whisper_onnx;
 
@@ -49,6 +51,16 @@ pub use whisper_onnx::{
     WhisperSessionConfig, WhisperTokenPiece, WordTimestamp, compute_log_mel_spectrogram,
     decode_whisper_timestamp_tokens, frame_whisper_chunks, is_onnx_runtime_compiled,
     parse_whisper_timestamp_token, words_to_subtitle_cues,
+};
+pub use stt_diarization::{
+    ALLOWED_SPDX_LICENSES, ActiveSequentialSession, AhcDiarizationConfig, AhcLabeledSegment,
+    DeviceTier, MOBILE_RAM_CEILING_MB, Milestone7SttModel, ModelManifestEntry,
+    SequentialSessionOrchestrator, SpeakerEmbeddingSegment, SpdxModelLicenseFirewall,
+    WESPEAKER_EMBEDDING_DIM, cluster_speaker_embeddings_ahc,
+};
+pub use vision_onnx::{
+    AutoReframeConfig, AutoReframeTracker, CropRect, Milestone7VisionModel, SubjectBoundingBox,
+    feather_portrait_alpha_matte, register_vision_models,
 };
 
 #[cfg(test)]

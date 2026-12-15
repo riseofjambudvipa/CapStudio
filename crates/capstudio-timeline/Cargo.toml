@@ -9,5 +9,6 @@ description = "Exact rational timeline engine with atomic grouped Undo/Redo tran
 
 [dependencies]
 capstudio-api.workspace = true
+kurbo = "0.13"
 serde.workspace = true
 serde_json.workspace = true

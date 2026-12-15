@@ -9,6 +9,7 @@ description = "Zero-GPL MP4/fMP4 container abstraction (shiguredo_mp4) and crash
 
 
 [dependencies]
+capstudio-api.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2 = "0.11"

@@ -1,17 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! CapStudio WGSL shader registry, single-pass chroma key + despill + light-wrap,
-//! Oklab MKL color match, and 2.5D virtual relighting uniforms & validators.
+//! Oklab MKL color match, 2.5D virtual relighting, linear-light GPU transitions,
+//! and zero-dependency Adobe `.cube` 1.0 3D LUT color grading passes.
 
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+pub mod cube_lut;
 pub mod error;
 pub mod registry;
+pub mod transitions;
 pub mod uniforms;
 
+pub use cube_lut::{
+    CUBE_LUT_3D_WGSL, CubeLut3D, CubeLutUniforms, MAX_LUT_3D_SIZE, MIN_LUT_3D_SIZE,
+    MOBILE_33_VRAM_BUDGET_BYTES, RGBA16F_BYTES_PER_TEXEL, validate_cube_lut_wgsl,
+    vram_bytes_rgba16f,
+};
 pub use error::{ShaderError, ShaderResult};
 pub use registry::{ShaderDescriptor, ShaderId, ShaderRegistry, validate_wgsl_source};
+pub use transitions::{
+    TransitionKind, TransitionUniforms, eval_transition_rgba8, validate_all_transition_wgsl,
+};
 pub use uniforms::{
     ChromaKeyUniforms, OklabColorMatchUniforms, VirtualRelightingUniforms,
     compute_oklab_mkl_uniforms, linear_srgb_to_oklab, oklab_to_linear_srgb,

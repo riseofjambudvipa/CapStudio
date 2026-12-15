@@ -263,6 +263,7 @@ dependencies = [
 name = "capstudio-container"
 version = "0.1.0"
 dependencies = [
+ "capstudio-api",
  "serde",
  "serde_json",
  "sha2",
@@ -413,6 +414,7 @@ name = "capstudio-timeline"
 version = "0.1.0"
 dependencies = [
  "capstudio-api",
+ "kurbo",
  "serde",
  "serde_json",
 ]

@@ -3,13 +3,16 @@
 // =============================================================================
 // CapStudio — Exact Rational Timeline & Atomic Undo/Redo Engine
 // Module:      crates/capstudio-timeline/src/lib.rs
-// Purpose:     Single source of truth for timeline tracks, clips, overlap
-//              invariants, and atomic grouped Undo/Redo transactions so both
-//              manual edits and multi-step AI turns revert cleanly in 1 click.
+// Purpose:     Single source of truth for timeline tracks, clips, keyframe
+//              animation curves, overlap invariants, and atomic grouped
+//              Undo/Redo transactions so both manual edits and multi-step AI
+//              turns revert cleanly in 1 click.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web (WASM)
 // Invariants:  No overlapping clips on the same track; every clip has
-//              `start >= 0`, `source_in >= 0`, and `duration > 0`.
-// Inputs:      `TimelineCommand` via `CommandBus::execute`.
+//              `start >= 0`, `source_in >= 0`, and `duration > 0`; keyframe
+//              tracks maintain sorted unique timestamps and finite parameters.
+// Inputs:      `TimelineCommand` via `CommandBus::execute` and
+//              `KeyframeCommand` via `TimelineEngine::execute_keyframe`.
 // Outputs:     `CommandReceipt` and immutable `TimelineSnapshot`.
 // License:     SPDX-License-Identifier: Apache-2.0
 // Copyright:   2026 CapStudio Contributors
@@ -18,22 +21,45 @@
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
-//! Deterministic rational-time timeline engine with atomic grouped history.
+//! Deterministic rational-time timeline engine with atomic grouped history
+//! and multi-track keyframe animation curves.
+
+/// Multi-track keyframe animation curves (Cubic Bézier + Analytical Spring Physics).
+pub mod keyframes;
 
 use std::collections::BTreeMap;
 
 use capstudio_api::{
-    ApiError, ApiResult, Clip, CommandBus, CommandReceipt, TimelineCommand, Track,
+    ApiError, ApiResult, Clip, CommandBus, CommandReceipt, RationalTime, TimelineCommand, Track,
 };
 use serde::{Deserialize, Serialize};
 
-/// Immutable snapshot of all tracks and clips at a given revision.
+pub use keyframes::{AnimatableProperty, EasingCurve, Keyframe, KeyframeCommand, KeyframeTrack};
+
+/// Immutable snapshot of all tracks, clips, and keyframe animation curves at a given revision.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TimelineSnapshot {
     /// Deterministic ordered map of tracks by track ID.
     pub tracks: BTreeMap<String, Track>,
     /// Deterministic ordered map of clips by clip ID.
     pub clips: BTreeMap<String, Clip>,
+    /// Deterministic ordered map of per-clip animatable property keyframe tracks.
+    #[serde(default)]
+    pub keyframe_tracks: BTreeMap<String, BTreeMap<AnimatableProperty, KeyframeTrack>>,
+}
+
+impl TimelineSnapshot {
+    /// Returns the keyframe track for `(clip_id, property)`, if any keyframes exist.
+    #[must_use]
+    pub fn keyframe_track(
+        &self,
+        clip_id: &str,
+        property: AnimatableProperty,
+    ) -> Option<&KeyframeTrack> {
+        self.keyframe_tracks
+            .get(clip_id)
+            .and_then(|props| props.get(&property))
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -76,6 +102,72 @@ impl TimelineEngine {
     #[must_use]
     pub const fn revision(&self) -> u64 {
         self.revision
+    }
+
+    /// Executes an atomic keyframe command (`SetKeyframe` / `RemoveKeyframe`)
+    /// participating in grouped Undo/Redo transactions and snapshot serialization.
+    pub fn execute_keyframe(&mut self, command: KeyframeCommand) -> ApiResult<CommandReceipt> {
+        match command {
+            KeyframeCommand::SetKeyframe {
+                clip_id,
+                property,
+                keyframe,
+            } => self.apply_mutation("set_keyframe", |s| {
+                if !s.clips.contains_key(&clip_id) {
+                    return Err(ApiError::NotFound(format!("clip '{clip_id}'")));
+                }
+                s.keyframe_tracks
+                    .entry(clip_id)
+                    .or_default()
+                    .entry(property)
+                    .or_default()
+                    .set_keyframe(keyframe)
+            }),
+            KeyframeCommand::RemoveKeyframe {
+                clip_id,
+                property,
+                time,
+            } => self.apply_mutation("remove_keyframe", |s| {
+                if !s.clips.contains_key(&clip_id) {
+                    return Err(ApiError::NotFound(format!("clip '{clip_id}'")));
+                }
+                let props = s.keyframe_tracks.get_mut(&clip_id).ok_or_else(|| {
+                    ApiError::NotFound(format!("no keyframes on clip '{clip_id}'"))
+                })?;
+                let track = props.get_mut(&property).ok_or_else(|| {
+                    ApiError::NotFound(format!(
+                        "no keyframes for property '{property:?}' on clip '{clip_id}'"
+                    ))
+                })?;
+                track.remove_keyframe(time)?;
+                if track.is_empty() {
+                    props.remove(&property);
+                }
+                if props.is_empty() {
+                    s.keyframe_tracks.remove(&clip_id);
+                }
+                Ok(())
+            }),
+        }
+    }
+
+    /// Evaluates an animatable property on `clip_id` at exact rational time `at`.
+    ///
+    /// Returns `Ok(None)` when the clip exists but has no keyframes for `property`,
+    /// or `Err(ApiError::NotFound)` when `clip_id` does not exist.
+    pub fn evaluate_property(
+        &self,
+        clip_id: &str,
+        property: AnimatableProperty,
+        at: RationalTime,
+    ) -> ApiResult<Option<f64>> {
+        if !self.state.clips.contains_key(clip_id) {
+            return Err(ApiError::NotFound(format!("clip '{clip_id}'")));
+        }
+        Ok(self
+            .state
+            .keyframe_track(clip_id, property)
+            .map(|track| track.evaluate(at)))
     }
 
     fn receipt(&self, label: impl Into<String>) -> CommandReceipt {
@@ -127,7 +219,11 @@ impl TimelineEngine {
         Ok(())
     }
 
-    fn apply_mutation(&mut self, label: &str, f: impl FnOnce(&mut TimelineSnapshot) -> ApiResult<()>) -> ApiResult<CommandReceipt> {
+    fn apply_mutation(
+        &mut self,
+        label: &str,
+        f: impl FnOnce(&mut TimelineSnapshot) -> ApiResult<()>,
+    ) -> ApiResult<CommandReceipt> {
         let mut next = self.state.clone();
         f(&mut next)?;
         let before = std::mem::replace(&mut self.state, next);
@@ -301,6 +397,7 @@ impl CommandBus for TimelineEngine {
                 s.clips
                     .remove(&clip_id)
                     .ok_or_else(|| ApiError::NotFound(format!("clip '{clip_id}'")))?;
+                s.keyframe_tracks.remove(&clip_id);
                 Ok(())
             }),
         }
@@ -310,7 +407,7 @@ impl CommandBus for TimelineEngine {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use capstudio_api::{RationalTime, TrackKind};
+    use capstudio_api::TrackKind;
 
     #[test]
     fn atomic_ai_turn_group_undoes_and_redoes_in_one_click() {

@@ -40,4 +40,18 @@ pub enum ShaderError {
         /// Validation failure description.
         reason: String,
     },
+
+    /// Adobe `.cube` 3D LUT file failed parsing or violated size/domain invariants.
+    #[error("invalid `.cube` 3D LUT: {reason}")]
+    InvalidCubeLut {
+        /// Validation or parse failure description.
+        reason: String,
+    },
+
+    /// Caller supplied a pixel buffer with invalid dimensions or byte length.
+    #[error("invalid pixel buffer: {reason}")]
+    InvalidBuffer {
+        /// Buffer validation failure description.
+        reason: String,
+    },
 }

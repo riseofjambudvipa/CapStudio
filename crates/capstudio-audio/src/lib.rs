@@ -2,7 +2,8 @@
 
 //! CapStudio Zero-GPL Audio DSP crate:
 //! - Zero-GPL media container & codec decoding (`symphonia`), resampling, and waveform peak extraction
-//! - EBU R128 loudness metering & true-peak-safe normalization (`ebur128`)
+//! - EBU R128 loudness metering & 2-pass loudness mastering with 5 ms lookahead true-peak brickwall limiting (`ebur128`)
+//! - Sidechain RMS BGM auto-ducking with proportional vocal-band biquad carving
 //! - J-cut / L-cut equal-power cosine crossfades
 //! - Beat/transient onset detection & plosive-safe zero-crossing cut snapping
 //! - Captiono-style live sound-synced kinetic caption SFX scheduling
@@ -14,6 +15,8 @@ pub mod caption_sfx;
 pub mod crossfade;
 pub mod error;
 pub mod loudness;
+pub mod mastering;
+mod mastering_ducking;
 pub mod media_decode;
 pub mod snap;
 
@@ -27,6 +30,10 @@ pub use crossfade::{
 pub use error::{AudioError, AudioResult};
 pub use loudness::{
     LoudnessMeasurement, LoudnessTarget, apply_gain_db_in_place, measure_loudness_f32,
+};
+pub use mastering::{
+    DuckingConfig, MasteringReport, apply_lookahead_true_peak_limiter, apply_sidechain_ducking,
+    master_loudness_two_pass,
 };
 pub use media_decode::{
     DecodedPcm, WaveformPeak, decode_audio_bytes, decode_audio_file, extract_waveform_peaks,

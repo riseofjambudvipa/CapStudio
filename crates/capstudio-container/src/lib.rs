@@ -8,6 +8,7 @@
 
 pub mod checkpoint;
 pub mod error;
+pub mod hw_codec;
 pub mod mp4_init;
 pub mod mp4_pipeline;
 pub mod probe;
