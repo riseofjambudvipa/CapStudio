@@ -2,11 +2,11 @@
 // Copyright (c) 2026 CapStudio Contributors
 
 // =============================================================================
-// CapStudio — Minimal Apple / macOS Liquid Glass Creator Home
+// CapStudio — Apple / macOS Liquid Glass Creator Home Dashboard
 // Module:      apps/capstudio_app/lib/features/studio/studio_home_dashboard.dart
-// Purpose:     Airy macOS curved liquid-glass studio landing with official
-//              CapStudio logo, frosted dropzone, monochrome-tinted tool dock,
-//              and recent project showcase.
+// Purpose:     Polished macOS Liquid Glass studio landing with instant launch
+//              into Editor, Word Panel, Export, and Content Tools, plus visual
+//              project quick-launch cards with aspect-ratio previews.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  package:material_ui/material_ui.dart only; zero RenderFlex overflow.
 // License:     SPDX-License-Identifier: Apache-2.0
@@ -28,11 +28,7 @@ enum StudioHomeAction {
 
 /// Minimalist macOS Liquid Glass Creator Home for CapStudio.
 class StudioHomeDashboard extends StatelessWidget {
-  /// Creates the Creator Home Dashboard.
-  const StudioHomeDashboard({
-    super.key,
-    required this.onAction,
-  });
+  const StudioHomeDashboard({super.key, required this.onAction});
 
   final ValueChanged<StudioHomeAction> onAction;
 
@@ -42,6 +38,7 @@ class StudioHomeDashboard extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints constraints) {
         final bool isMicro = constraints.maxWidth < 260;
         final bool isWide = constraints.maxWidth >= 820;
+        final double usableW = constraints.maxWidth.clamp(100, 1140);
         return SingleChildScrollView(
           padding: EdgeInsets.symmetric(
             horizontal: isMicro ? 6 : 28,
@@ -49,41 +46,27 @@ class StudioHomeDashboard extends StatelessWidget {
           ),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1120),
+              constraints: const BoxConstraints(maxWidth: 1140),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  _buildGlassHero(isMicro: isMicro, isWide: isWide),
+                  _buildLiquidHero(isMicro: isMicro, isWide: isWide),
                   SizedBox(height: isMicro ? 10 : 24),
-                  Text(
-                    isMicro ? 'Tools' : 'Studio Workspace',
-                    style: TextStyle(
-                      color: StudioTokens.textPrimary,
-                      fontSize: isMicro ? 12 : 14.5,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.1,
-                    ),
+                  _sectionHeader(
+                    title: isMicro ? 'Workspace' : 'Quick Launch',
+                    subtitle: isMicro ? null : 'Jump straight into any studio panel',
+                    isMicro: isMicro,
                   ),
                   SizedBox(height: isMicro ? 6 : 12),
-                  _buildMinimalToolDock(
-                    isMicro: isMicro,
-                    maxWidth: constraints.maxWidth.clamp(100, 1120),
-                  ),
+                  _buildWorkspaceDock(isMicro: isMicro, maxWidth: usableW),
                   SizedBox(height: isMicro ? 10 : 24),
-                  Text(
-                    isMicro ? 'Recent' : 'Recent Projects',
-                    style: TextStyle(
-                      color: StudioTokens.textPrimary,
-                      fontSize: isMicro ? 12 : 14.5,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.1,
-                    ),
+                  _sectionHeader(
+                    title: isMicro ? 'Projects' : 'Recent Projects',
+                    subtitle: isMicro ? null : 'Pick up right where you left off',
+                    isMicro: isMicro,
                   ),
                   SizedBox(height: isMicro ? 6 : 12),
-                  _buildRecentProjects(
-                    isMicro: isMicro,
-                    maxWidth: constraints.maxWidth.clamp(100, 1120),
-                  ),
+                  _buildProjectCards(isMicro: isMicro, maxWidth: usableW),
                 ],
               ),
             ),
@@ -93,13 +76,45 @@ class StudioHomeDashboard extends StatelessWidget {
     );
   }
 
-  Widget _buildGlassHero({required bool isMicro, required bool isWide}) {
+  Widget _sectionHeader({required String title, String? subtitle, required bool isMicro}) {
+    return Row(
+      children: <Widget>[
+        Flexible(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: StudioTokens.textPrimary,
+              fontSize: isMicro ? 12 : 15,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.2,
+            ),
+          ),
+        ),
+        if (subtitle != null) ...<Widget>[
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: StudioTokens.textMuted, fontSize: 12),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildLiquidHero({required bool isMicro, required bool isWide}) {
     return StudioGlassPanel(
       radius: isMicro ? 12 : 22,
       padding: EdgeInsets.all(isMicro ? 10 : 24),
       color: StudioTokens.bgWindow,
       borderColor: StudioTokens.borderSpecular,
       glow: true,
+      blurSigma: isMicro ? 0 : 20,
       child: Wrap(
         spacing: 24,
         runSpacing: 16,
@@ -107,7 +122,7 @@ class StudioHomeDashboard extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: <Widget>[
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: isWide ? 560 : 440),
+            constraints: BoxConstraints(maxWidth: isWide ? 560 : 460),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -118,108 +133,102 @@ class StudioHomeDashboard extends StatelessWidget {
                     const SizedBox(width: 10),
                     Flexible(
                       child: StudioBadgePill(
-                        label: isMicro ? 'Local AI' : 'Local Rust + WGSL Engine',
+                        label: isMicro ? 'Studio' : 'Pro NLE · Local Engine',
                         accent: StudioTokens.accentCyan,
-                        icon: Icons.verified_rounded,
+                        icon: Icons.bolt_rounded,
                       ),
                     ),
                   ],
                 ),
                 SizedBox(height: isMicro ? 8 : 14),
                 Text(
-                  isMicro
-                      ? 'AI Video'
-                      : 'Cinema-grade captions,\ncrafted effortlessly.',
+                  isMicro ? 'Pro Studio' : 'Cinema-grade captions,\ncrafted effortlessly.',
                   style: TextStyle(
                     color: StudioTokens.textPrimary,
                     fontSize: isMicro ? 14 : 26,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.6,
-                    height: 1.15,
+                    height: 1.14,
                   ),
                 ),
                 if (!isMicro) ...<Widget>[
                   const SizedBox(height: 8),
                   const Text(
-                    '120 authentic kinetic caption styles, word-accurate audio '
-                    'sync, multi-track B-Roll, and 4K60 mastering — 100% offline.',
-                    style: TextStyle(
-                      color: StudioTokens.textSecondary,
-                      fontSize: 13,
-                      height: 1.45,
-                    ),
+                    'Kinetic typography, word-locked timeline editing, multi-track '
+                    'B-Roll, and 4K60 mastering on your machine.',
+                    style: TextStyle(color: StudioTokens.textSecondary, fontSize: 13, height: 1.45),
                   ),
                 ],
                 SizedBox(height: isMicro ? 10 : 18),
                 Wrap(
-                  spacing: 10,
+                  spacing: 8,
                   runSpacing: 8,
                   children: <Widget>[
                     StudioGradientButton(
-                      label: isMicro ? 'Editor' : 'Open Pro Video Editor',
+                      key: const ValueKey<String>('home_open_editor_cta'),
+                      label: isMicro ? 'Editor' : 'Open Pro Editor',
                       icon: Icons.play_arrow_rounded,
                       compact: isMicro,
                       onPressed: () => onAction(StudioHomeAction.openEditor),
                     ),
-                    OutlinedButton.icon(
-                      onPressed: () => onAction(StudioHomeAction.openAiTools),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: StudioTokens.textPrimary,
-                        side: const BorderSide(
-                          color: StudioTokens.borderSpecular,
-                          width: 0.8,
-                        ),
-                        shape: const StadiumBorder(),
+                    if (!isMicro) ...<Widget>[
+                      StudioGlassActionChip(
+                        key: const ValueKey<String>('home_words_cta'),
+                        icon: Icons.notes_rounded,
+                        label: 'Word Panel',
+                        onTap: () => onAction(StudioHomeAction.openWords),
                       ),
-                      icon: const Icon(Icons.auto_awesome_outlined, size: 15),
-                      label: Text(isMicro ? 'AI' : '16 AI Tools'),
-                    ),
+                      StudioGlassActionChip(
+                        key: const ValueKey<String>('home_ai_cta'),
+                        icon: Icons.auto_awesome_outlined,
+                        label: 'Content Tools',
+                        onTap: () => onAction(StudioHomeAction.openAiTools),
+                      ),
+                      StudioGlassActionChip(
+                        key: const ValueKey<String>('home_export_cta'),
+                        icon: Icons.ios_share_rounded,
+                        label: 'Export',
+                        onTap: () => onAction(StudioHomeAction.openExport),
+                      ),
+                    ],
                   ],
                 ),
               ],
             ),
           ),
           if (isWide)
-            InkWell(
-              onTap: () => onAction(StudioHomeAction.openEditor),
-              borderRadius: BorderRadius.circular(18),
-              child: Container(
-                width: 260,
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.03),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: StudioTokens.borderSpecular,
-                    width: 0.9,
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => onAction(StudioHomeAction.openEditor),
+                borderRadius: BorderRadius.circular(18),
+                child: Container(
+                  width: 256,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.04),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: StudioTokens.borderSpecular, width: 0.9),
                   ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: const <Widget>[
-                    Icon(
-                      Icons.add_circle_outline_rounded,
-                      color: StudioTokens.accentCyan,
-                      size: 30,
-                    ),
-                    SizedBox(height: 10),
-                    Text(
-                      'Import Video or Audio',
-                      style: TextStyle(
-                        color: StudioTokens.textPrimary,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                  child: const Column(
+                    children: <Widget>[
+                      Icon(Icons.add_circle_outline_rounded, color: StudioTokens.accentCyan, size: 30),
+                      SizedBox(height: 10),
+                      Text(
+                        'Import Media',
+                        style: TextStyle(
+                          color: StudioTokens.textPrimary,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'MP4 · MOV · WAV · SRT · .capstudio',
-                      style: TextStyle(
-                        color: StudioTokens.textMuted,
-                        fontSize: 11,
+                      SizedBox(height: 4),
+                      Text(
+                        'MP4 · MOV · WAV · SRT · .capstudio',
+                        style: TextStyle(color: StudioTokens.textMuted, fontSize: 11),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -228,119 +237,81 @@ class StudioHomeDashboard extends StatelessWidget {
     );
   }
 
-  Widget _buildMinimalToolDock({
-    required bool isMicro,
-    required double maxWidth,
-  }) {
-    final List<_ToolSpec> items = const <_ToolSpec>[
-      _ToolSpec(
-        title: 'Caption Styles',
-        subtitle: '120 kinetic presets · Popular, Glow, Music & SFX',
-        icon: Icons.subtitles_outlined,
-        action: StudioHomeAction.openEditor,
-      ),
-      _ToolSpec(
-        title: 'Words & Chapters',
-        subtitle: 'Transcript quality, AI emoji & YouTube chapters',
-        icon: Icons.notes_rounded,
-        action: StudioHomeAction.openWords,
-      ),
-      _ToolSpec(
-        title: 'B-Roll & Color FX',
-        subtitle: 'Multi-track B-Roll, 12 transitions & WGSL LUTs',
-        icon: Icons.layers_outlined,
-        action: StudioHomeAction.openBRollFx,
-      ),
-      _ToolSpec(
-        title: '16 Creator AI Tools',
-        subtitle: 'Hooks, faceless scripts, clipper & 12 languages',
-        icon: Icons.auto_awesome_outlined,
-        action: StudioHomeAction.openAiTools,
-      ),
-      _ToolSpec(
-        title: 'Export Studio',
-        subtitle: '4K60, Auto-Reframe 9:16 & -14 LUFS mastering',
-        icon: Icons.ios_share_rounded,
-        action: StudioHomeAction.openExport,
-      ),
-      _ToolSpec(
-        title: 'Packs & Plugins',
-        subtitle: '5 UHD Emoji Packs, Whisper & .vskill plugins',
-        icon: Icons.widgets_outlined,
-        action: StudioHomeAction.openPacks,
-      ),
-    ];
+  double _gridCardWidth({required bool isMicro, required double maxWidth}) {
+    if (isMicro) return maxWidth - 12;
+    if (maxWidth >= 860) return (maxWidth - 80) / 3;
+    if (maxWidth >= 560) return (maxWidth - 68) / 2;
+    return maxWidth - 56;
+  }
 
-    final double cardWidth = isMicro
-        ? maxWidth - 12
-        : (maxWidth >= 860
-            ? (maxWidth - 80) / 3
-            : (maxWidth >= 560 ? (maxWidth - 68) / 2 : maxWidth - 56));
+  Widget _buildWorkspaceDock({required bool isMicro, required double maxWidth}) {
+    const List<_WorkspaceTileSpec> items = <_WorkspaceTileSpec>[
+      _WorkspaceTileSpec('Caption Styles', '120 kinetic presets & live SFX', Icons.subtitles_outlined, StudioTokens.accentCyan, StudioHomeAction.openEditor),
+      _WorkspaceTileSpec('Word Panel', 'Transcript sync, emoji & chapters', Icons.notes_rounded, StudioTokens.accentIndigo, StudioHomeAction.openWords),
+      _WorkspaceTileSpec('B-Roll & Color', 'Multi-track overlays & LUTs', Icons.layers_outlined, StudioTokens.accentViolet, StudioHomeAction.openBRollFx),
+      _WorkspaceTileSpec('Content Tools', 'Hooks, scripts & viral clipper', Icons.auto_awesome_outlined, StudioTokens.accentAmber, StudioHomeAction.openAiTools),
+      _WorkspaceTileSpec('Export Studio', '4K60, Auto-Reframe & -14 LUFS', Icons.ios_share_rounded, StudioTokens.accentMint, StudioHomeAction.openExport),
+      _WorkspaceTileSpec('Packs & Plugins', 'Emoji packs, Whisper & plugins', Icons.widgets_outlined, StudioTokens.accentRose, StudioHomeAction.openPacks),
+    ];
+    final double cardWidth = _gridCardWidth(isMicro: isMicro, maxWidth: maxWidth).clamp(100, 362);
 
     return Wrap(
       spacing: 12,
       runSpacing: 12,
-      children: items.map((_ToolSpec item) {
+      children: items.map((_WorkspaceTileSpec item) {
         return SizedBox(
-          width: cardWidth.clamp(100, 355),
-          child: InkWell(
-            onTap: () => onAction(item.action),
-            borderRadius: BorderRadius.circular(16),
-            child: StudioGlassPanel(
-              radius: 16,
-              padding: EdgeInsets.all(isMicro ? 8 : 14),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Container(
-                    width: isMicro ? 26 : 36,
-                    height: isMicro ? 26 : 36,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: StudioTokens.borderGlass,
-                        width: 0.8,
+          width: cardWidth,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              key: ValueKey<String>('home_action_${item.action.name}'),
+              onTap: () => onAction(item.action),
+              borderRadius: BorderRadius.circular(18),
+              child: StudioGlassPanel(
+                radius: 18,
+                padding: EdgeInsets.all(isMicro ? 8 : 14),
+                blurSigma: isMicro ? 0 : 14,
+                child: Row(
+                  children: <Widget>[
+                    Container(
+                      width: isMicro ? 26 : 36,
+                      height: isMicro ? 26 : 36,
+                      decoration: BoxDecoration(
+                        color: item.accent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: item.accent.withValues(alpha: 0.35), width: 0.85),
                       ),
+                      child: Icon(item.icon, color: item.accent, size: isMicro ? 14 : 18),
                     ),
-                    child: Icon(
-                      item.icon,
-                      color: StudioTokens.accentCyan,
-                      size: isMicro ? 14 : 18,
-                    ),
-                  ),
-                  SizedBox(width: isMicro ? 6 : 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          item.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: StudioTokens.textPrimary,
-                            fontWeight: FontWeight.w600,
-                            fontSize: isMicro ? 11 : 13,
-                          ),
-                        ),
-                        if (!isMicro) ...<Widget>[
-                          const SizedBox(height: 2),
+                    SizedBox(width: isMicro ? 6 : 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
                           Text(
-                            item.subtitle,
-                            maxLines: 2,
+                            item.title,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: StudioTokens.textMuted,
-                              fontSize: 11.5,
-                              height: 1.3,
+                            style: TextStyle(
+                              color: StudioTokens.textPrimary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: isMicro ? 11 : 13,
                             ),
                           ),
+                          if (!isMicro) ...<Widget>[
+                            const SizedBox(height: 2),
+                            Text(
+                              item.subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: StudioTokens.textMuted, fontSize: 11.5),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -349,105 +320,76 @@ class StudioHomeDashboard extends StatelessWidget {
     );
   }
 
-  Widget _buildRecentProjects({
-    required bool isMicro,
-    required double maxWidth,
-  }) {
-    final List<_ProjectSpec> projects = const <_ProjectSpec>[
-      _ProjectSpec(
-        title: 'AI Creator Launch Reel',
-        meta: '9:16 · 1080x1920 · 00:45',
-        styleTag: 'Popular 1',
-      ),
-      _ProjectSpec(
-        title: 'Hindi Tech Breakdown Ep.12',
-        meta: '16:9 · 4K30 · 08:20',
-        styleTag: 'Frost Halo',
-      ),
-      _ProjectSpec(
-        title: 'Podcast Viral Hook Clip #4',
-        meta: '9:16 · Auto-Reframe · 00:58',
-        styleTag: 'Colored Move',
-      ),
+  Widget _buildProjectCards({required bool isMicro, required double maxWidth}) {
+    const List<_ProjectCardSpec> projects = <_ProjectCardSpec>[
+      _ProjectCardSpec('Creator Launch Reel', '9:16', '00:45', 'Popular 1', StudioTokens.accentCyan, StudioHomeAction.openEditor),
+      _ProjectCardSpec('Tech Breakdown Ep.12', '16:9', '08:20', 'Frost Halo', StudioTokens.accentIndigo, StudioHomeAction.openWords),
+      _ProjectCardSpec('Podcast Hook Clip #4', '4:5', '00:58', 'Colored Move', StudioTokens.accentViolet, StudioHomeAction.openExport),
     ];
-
-    final double cardWidth = isMicro
-        ? maxWidth - 12
-        : (maxWidth >= 860
-            ? (maxWidth - 80) / 3
-            : (maxWidth >= 560 ? (maxWidth - 68) / 2 : maxWidth - 56));
+    final double cardWidth = _gridCardWidth(isMicro: isMicro, maxWidth: maxWidth).clamp(100, 362);
 
     return Wrap(
       spacing: 12,
       runSpacing: 12,
-      children: projects.map((_ProjectSpec p) {
+      children: projects.map((_ProjectCardSpec p) {
         return SizedBox(
-          width: cardWidth.clamp(100, 355),
-          child: InkWell(
-            onTap: () => onAction(StudioHomeAction.openEditor),
-            borderRadius: BorderRadius.circular(16),
-            child: StudioGlassPanel(
-              radius: 16,
-              padding: EdgeInsets.all(isMicro ? 8 : 12),
-              child: Row(
-                children: <Widget>[
-                  Container(
-                    width: isMicro ? 28 : 44,
-                    height: isMicro ? 38 : 58,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: <Color>[Color(0xFF232942), Color(0xFF131724)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: StudioTokens.borderSpecular,
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Icon(
-                      Icons.play_arrow_rounded,
-                      color: StudioTokens.textPrimary,
-                      size: isMicro ? 16 : 22,
-                    ),
-                  ),
-                  SizedBox(width: isMicro ? 6 : 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          p.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: StudioTokens.textPrimary,
-                            fontWeight: FontWeight.w600,
-                            fontSize: isMicro ? 11 : 12.5,
-                          ),
+          width: cardWidth,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => onAction(p.action),
+              borderRadius: BorderRadius.circular(18),
+              child: StudioGlassPanel(
+                radius: 18,
+                padding: EdgeInsets.all(isMicro ? 8 : 13),
+                blurSigma: isMicro ? 0 : 14,
+                child: Row(
+                  children: <Widget>[
+                    Container(
+                      width: isMicro ? 28 : 48,
+                      height: isMicro ? 38 : 60,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: <Color>[p.accent.withValues(alpha: 0.28), const Color(0xFF101524)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                         ),
-                        const SizedBox(height: 3),
-                        Text(
-                          p.meta,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: StudioTokens.textMuted,
-                            fontSize: 11,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: StudioTokens.borderSpecular, width: 0.85),
+                      ),
+                      child: Icon(Icons.play_arrow_rounded, color: StudioTokens.textPrimary, size: isMicro ? 16 : 22),
+                    ),
+                    SizedBox(width: isMicro ? 6 : 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            p.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: StudioTokens.textPrimary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: isMicro ? 11 : 12.5,
+                            ),
                           ),
-                        ),
-                        if (!isMicro) ...<Widget>[
-                          const SizedBox(height: 6),
-                          StudioBadgePill(
-                            label: p.styleTag,
-                            accent: StudioTokens.accentViolet,
+                          const SizedBox(height: 3),
+                          Text(
+                            '${p.ratio} · ${p.duration}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: StudioTokens.textMuted, fontSize: 11),
                           ),
+                          if (!isMicro) ...<Widget>[
+                            const SizedBox(height: 6),
+                            StudioBadgePill(label: p.styleTag, accent: p.accent),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -457,28 +399,21 @@ class StudioHomeDashboard extends StatelessWidget {
   }
 }
 
-class _ToolSpec {
-  const _ToolSpec({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.action,
-  });
-
+class _WorkspaceTileSpec {
+  const _WorkspaceTileSpec(this.title, this.subtitle, this.icon, this.accent, this.action);
   final String title;
   final String subtitle;
   final IconData icon;
+  final Color accent;
   final StudioHomeAction action;
 }
 
-class _ProjectSpec {
-  const _ProjectSpec({
-    required this.title,
-    required this.meta,
-    required this.styleTag,
-  });
-
+class _ProjectCardSpec {
+  const _ProjectCardSpec(this.title, this.ratio, this.duration, this.styleTag, this.accent, this.action);
   final String title;
-  final String meta;
+  final String ratio;
+  final String duration;
   final String styleTag;
+  final Color accent;
+  final StudioHomeAction action;
 }

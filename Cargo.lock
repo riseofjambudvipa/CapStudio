@@ -183,7 +183,9 @@ version = "0.1.0"
 dependencies = [
  "capstudio-ai-provider",
  "capstudio-api",
+ "capstudio-container",
  "capstudio-diagnostics",
+ "capstudio-render",
  "capstudio-storage",
  "capstudio-timeline",
  "serde",

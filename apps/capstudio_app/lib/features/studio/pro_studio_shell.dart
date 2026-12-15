@@ -4,9 +4,9 @@
 // =============================================================================
 // CapStudio — Apple / macOS Liquid Glass 3-Pane Pro Video Editor
 // Module:      apps/capstudio_app/lib/features/studio/pro_studio_shell.dart
-// Purpose:     Minimalist curved liquid-glass 3-pane NLE workspace:
-//              60px frosted icon rail, docked live caption style gallery
-//              inspector, cinematic preview stage, and curved 4-track timeline.
+// Purpose:     Cohesive Liquid Glass 3-pane NLE workspace with frosted studio
+//              toolbar, 58px icon rail, docked inspector, interactive live
+//              preview stage, and 4-track timeline dock.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  package:material_ui/material_ui.dart only; zero RenderFlex overflow.
 // License:     SPDX-License-Identifier: Apache-2.0
@@ -25,7 +25,7 @@ import 'caption_style_cards.dart';
 import 'pro_studio_stage.dart';
 import 'pro_studio_timeline.dart';
 
-/// Docked inspector panels accessible from the left vertical rail.
+/// Docked inspector panels accessible from the left vertical rail & toolbar.
 enum ProInspectorTab {
   styles,
   words,
@@ -37,7 +37,6 @@ enum ProInspectorTab {
 
 /// Minimalist macOS Liquid Glass 3-pane desktop & adaptive mobile NLE studio.
 class ProStudioWorkspace extends StatefulWidget {
-  /// Creates the 3-pane Pro Studio Workspace.
   const ProStudioWorkspace({
     super.key,
     required this.initialTab,
@@ -55,9 +54,11 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   late final EditorStudioController _controller;
   late ProInspectorTab _activeTab;
   ProCaptionStylePreset _selectedPreset = kProCaptionPresets.first;
-  bool _isPortrait9x16 = true;
+  StudioAspectRatio _aspectRatio = StudioAspectRatio.ratio9x16;
+  double _captionY = 0.78;
   bool _showSafeZone = true;
   bool _isPlaying = false;
+  bool _mobileShowStage = false;
 
   @override
   void initState() {
@@ -81,7 +82,10 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   }
 
   void _selectTab(ProInspectorTab tab) {
-    setState(() => _activeTab = tab);
+    setState(() {
+      _activeTab = tab;
+      _mobileShowStage = false;
+    });
     widget.onTabChanged(tab);
   }
 
@@ -95,20 +99,23 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
             final bool isDesktop =
                 constraints.maxWidth >= 860 && constraints.maxHeight >= 460;
             if (!isDesktop) {
-              return _buildCompactMobileStudio(constraints.maxWidth < 260);
+              return _buildCompactMobileStudio(isMicro: constraints.maxWidth < 260);
             }
-            return _buildDesktopThreePaneStudio();
+            return _buildDesktopThreePaneStudio(constraints.maxWidth);
           },
         );
       },
     );
   }
 
-  Widget _buildDesktopThreePaneStudio() {
+  Widget _buildDesktopThreePaneStudio(double width) {
+    final double inspectorW = width >= 1440 ? 372 : 344;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       child: Column(
         children: <Widget>[
+          _buildStudioToolbar(),
+          const SizedBox(height: 10),
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,9 +123,9 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
                 _buildLeftIconRail(),
                 const SizedBox(width: 10),
                 SizedBox(
-                  width: 344,
+                  width: inspectorW,
                   child: StudioGlassPanel(
-                    radius: 18,
+                    radius: 20,
                     padding: const EdgeInsets.all(14),
                     color: StudioTokens.bgWindow,
                     borderColor: StudioTokens.borderSpecular,
@@ -130,15 +137,14 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
                   child: ProStudioPreviewStage(
                     controller: _controller,
                     selectedPreset: _selectedPreset,
-                    isPortrait9x16: _isPortrait9x16,
+                    aspectRatio: _aspectRatio,
                     showSafeZone: _showSafeZone,
                     isPlaying: _isPlaying,
-                    onToggleAspect: () =>
-                        setState(() => _isPortrait9x16 = !_isPortrait9x16),
-                    onToggleSafeZone: () =>
-                        setState(() => _showSafeZone = !_showSafeZone),
-                    onTogglePlay: () =>
-                        setState(() => _isPlaying = !_isPlaying),
+                    captionVerticalPosition: _captionY,
+                    onCaptionPositionChanged: (double y) => setState(() => _captionY = y),
+                    onSelectAspectRatio: (StudioAspectRatio r) => setState(() => _aspectRatio = r),
+                    onToggleSafeZone: () => setState(() => _showSafeZone = !_showSafeZone),
+                    onTogglePlay: () => setState(() => _isPlaying = !_isPlaying),
                   ),
                 ),
               ],
@@ -154,60 +160,169 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
     );
   }
 
-  Widget _buildCompactMobileStudio(bool isMicro) {
-    return Column(
-      children: <Widget>[
-        Expanded(
-          child: Padding(
-            padding: EdgeInsets.all(isMicro ? 4 : 10),
-            child: StudioGlassPanel(
-              radius: isMicro ? 10 : 16,
-              padding: EdgeInsets.all(isMicro ? 6 : 12),
-              color: StudioTokens.bgWindow,
-              child: _buildInspectorBody(),
+  Widget _buildStudioToolbar() {
+    return StudioGlassPanel(
+      radius: 16,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      color: StudioTokens.bgWindow,
+      borderColor: StudioTokens.borderGlass,
+      blurSigma: 14,
+      child: Row(
+        children: <Widget>[
+          StudioBadgePill(
+            label: _tabTitle(_activeTab),
+            accent: StudioTokens.accentCyan,
+            icon: _tabIcon(_activeTab),
+          ),
+          const SizedBox(width: 10),
+          StudioSegmentedControl<ProInspectorTab>(
+            compact: true,
+            selected: _activeTab,
+            onChanged: _selectTab,
+            items: const <StudioSegmentItem<ProInspectorTab>>[
+              StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.styles, label: 'Styles'),
+              StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.words, label: 'Words'),
+              StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.broll, label: 'B-Roll'),
+              StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.aiTools, label: 'AI Tools'),
+              StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.export, label: 'Export'),
+            ],
+          ),
+          const Spacer(),
+          StudioBadgePill(
+            label: '${_aspectRatio.label} · ${_controller.words.length} words',
+            accent: StudioTokens.textSecondary,
+          ),
+          const SizedBox(width: 8),
+          StudioGlassActionChip(
+            icon: _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+            label: _isPlaying ? 'Pause' : 'Play',
+            active: _isPlaying,
+            onTap: () => setState(() => _isPlaying = !_isPlaying),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCompactMobileStudio({required bool isMicro}) {
+    if (isMicro) {
+      return Padding(
+        padding: const EdgeInsets.all(4),
+        child: StudioGlassPanel(
+          radius: 10,
+          padding: const EdgeInsets.all(8),
+          color: StudioTokens.bgWindow,
+          blurSigma: 0,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  _tabTitle(_activeTab),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 11, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${_selectedPreset.name} · ${_aspectRatio.label}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: StudioTokens.textMuted, fontSize: 9.5),
+                ),
+                const SizedBox(height: 8),
+                StudioGradientButton(
+                  label: _isPlaying ? 'Pause' : 'Play',
+                  compact: true,
+                  onPressed: () => setState(() => _isPlaying = !_isPlaying),
+                ),
+              ],
             ),
           ),
         ),
-        if (!isMicro)
-          Container(
-            height: 54,
-            margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-            decoration: StudioTokens.glassBox(
-              radius: 16,
-              color: StudioTokens.bgWindow,
-              borderColor: StudioTokens.borderSpecular,
-            ),
+      );
+    }
+
+    return Column(
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+          child: Row(
+            children: <Widget>[
+              StudioSegmentedControl<bool>(
+                compact: true,
+                selected: _mobileShowStage,
+                onChanged: (bool stage) => setState(() => _mobileShowStage = stage),
+                items: const <StudioSegmentItem<bool>>[
+                  StudioSegmentItem<bool>(value: false, label: 'Inspector', icon: Icons.tune_rounded),
+                  StudioSegmentItem<bool>(value: true, label: 'Stage', icon: Icons.play_circle_outline_rounded),
+                ],
+              ),
+              const Spacer(),
+              StudioBadgePill(label: _aspectRatio.label, accent: StudioTokens.accentCyan),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: _mobileShowStage
+                ? ProStudioPreviewStage(
+                    controller: _controller,
+                    selectedPreset: _selectedPreset,
+                    aspectRatio: _aspectRatio,
+                    showSafeZone: _showSafeZone,
+                    isPlaying: _isPlaying,
+                    captionVerticalPosition: _captionY,
+                    onCaptionPositionChanged: (double y) => setState(() => _captionY = y),
+                    onSelectAspectRatio: (StudioAspectRatio r) => setState(() => _aspectRatio = r),
+                    onToggleSafeZone: () => setState(() => _showSafeZone = !_showSafeZone),
+                    onTogglePlay: () => setState(() => _isPlaying = !_isPlaying),
+                  )
+                : StudioGlassPanel(
+                    radius: 18,
+                    padding: const EdgeInsets.all(12),
+                    color: StudioTokens.bgWindow,
+                    blurSigma: 14,
+                    child: _buildInspectorBody(),
+                  ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+          child: StudioGlassPanel(
+            radius: 18,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            color: StudioTokens.bgWindow,
+            borderColor: StudioTokens.borderSpecular,
+            blurSigma: 14,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: ProInspectorTab.values.map((ProInspectorTab tab) {
-                final bool active = tab == _activeTab;
+                final bool active = tab == _activeTab && !_mobileShowStage;
                 return InkWell(
                   onTap: () => _selectTab(tab),
                   borderRadius: BorderRadius.circular(10),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 6,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                     child: Icon(
                       _tabIcon(tab),
                       size: 19,
-                      color: active
-                          ? StudioTokens.accentCyan
-                          : StudioTokens.textMuted,
+                      color: active ? StudioTokens.accentCyan : StudioTokens.textMuted,
                     ),
                   ),
                 );
               }).toList(growable: false),
             ),
           ),
+        ),
       ],
     );
   }
 
   Widget _buildLeftIconRail() {
     return StudioGlassPanel(
-      radius: 18,
+      radius: 20,
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
       color: StudioTokens.bgWindow,
       borderColor: StudioTokens.borderGlass,
@@ -220,35 +335,26 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Tooltip(
-                  message: _tabLabel(tab),
+                  message: _tabTitle(tab),
                   child: InkWell(
                     onTap: () => _selectTab(tab),
                     borderRadius: BorderRadius.circular(12),
-                    child: Container(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
                       width: 46,
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
-                        color: active
-                            ? StudioTokens.accentIndigo.withValues(alpha: 0.22)
-                            : Colors.transparent,
+                        color: active ? StudioTokens.accentIndigo.withValues(alpha: 0.24) : Colors.transparent,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: active
-                              ? StudioTokens.accentCyan.withValues(alpha: 0.6)
-                              : Colors.transparent,
+                          color: active ? StudioTokens.accentCyan.withValues(alpha: 0.65) : Colors.transparent,
                           width: 0.9,
                         ),
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
-                          Icon(
-                            _tabIcon(tab),
-                            size: 18,
-                            color: active
-                                ? StudioTokens.accentCyan
-                                : StudioTokens.textMuted,
-                          ),
+                          Icon(_tabIcon(tab), size: 18, color: active ? StudioTokens.accentCyan : StudioTokens.textMuted),
                           const SizedBox(height: 3),
                           Text(
                             _tabLabel(tab),
@@ -256,11 +362,8 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 9.5,
-                              fontWeight:
-                                  active ? FontWeight.w600 : FontWeight.w500,
-                              color: active
-                                  ? StudioTokens.textPrimary
-                                  : StudioTokens.textMuted,
+                              fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                              color: active ? StudioTokens.textPrimary : StudioTokens.textMuted,
                             ),
                           ),
                         ],
@@ -281,9 +384,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       case ProInspectorTab.styles:
         return ProCaptionStyleBrowser(
           selectedPreset: _selectedPreset,
-          onSelectPreset: (ProCaptionStylePreset preset) {
-            setState(() => _selectedPreset = preset);
-          },
+          onSelectPreset: (ProCaptionStylePreset preset) => setState(() => _selectedPreset = preset),
         );
       case ProInspectorTab.words:
         return const WordPanelScreen();
@@ -329,6 +430,23 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
         return 'Export';
       case ProInspectorTab.packs:
         return 'Packs';
+    }
+  }
+
+  static String _tabTitle(ProInspectorTab tab) {
+    switch (tab) {
+      case ProInspectorTab.styles:
+        return 'Caption Styles';
+      case ProInspectorTab.words:
+        return 'Word Panel';
+      case ProInspectorTab.broll:
+        return 'B-Roll & Color FX';
+      case ProInspectorTab.aiTools:
+        return 'Content AI Tools';
+      case ProInspectorTab.export:
+        return 'Export Studio';
+      case ProInspectorTab.packs:
+        return 'Packs & Plugins';
     }
   }
 }

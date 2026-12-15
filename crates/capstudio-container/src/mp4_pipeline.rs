@@ -300,7 +300,9 @@ impl Mp4MediaMuxer {
     /// Finalizes the `.mp4` and writes it atomically to `output_path`.
     pub fn finalize_to_file(self, output_path: &Path) -> ContainerResult<u64> {
         let bytes = self.finalize_bytes()?;
-        if let Some(parent) = output_path.parent() {
+        if let Some(parent) = output_path.parent()
+            && !parent.as_os_str().is_empty()
+        {
             fs::create_dir_all(parent).map_err(|e| ContainerError::io(parent, e))?;
         }
         let tmp_path = output_path.with_extension("mp4.tmp");

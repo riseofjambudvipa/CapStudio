@@ -19,3 +19,5 @@ capstudio-timeline.workspace = true
 capstudio-ai-provider.workspace = true
 capstudio-storage = { path = "../capstudio-storage" }
 capstudio-diagnostics = { path = "../capstudio-diagnostics" }
+capstudio-container = { path = "../capstudio-container" }
+capstudio-render = { path = "../capstudio-render" }
