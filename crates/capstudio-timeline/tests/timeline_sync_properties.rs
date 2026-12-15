@@ -260,3 +260,132 @@ fn history_branching_clears_redo_stack_and_enforces_exact_adjacency_vs_single_ti
     assert!(engine.snapshot().clips.contains_key("c3"));
     assert!(!engine.snapshot().clips.contains_key("c2"));
 }
+
+#[test]
+fn split_move_trim_and_remove_preserve_ntsc_invariants_and_reject_violations() {
+    let mut engine = TimelineEngine::new();
+    engine
+        .execute(TimelineCommand::AddTrack(Track {
+            id: "v1".into(),
+            name: "Video 29.97".into(),
+            kind: TrackKind::Video,
+        }))
+        .unwrap();
+    engine
+        .execute(TimelineCommand::AddTrack(Track {
+            id: "v2".into(),
+            name: "B-Roll 29.97".into(),
+            kind: TrackKind::Video,
+        }))
+        .unwrap();
+
+    let clip_dur = RationalTime::from_frames(120, 30_000, 1_001).unwrap();
+    let initial_source_in = RationalTime::from_frames(10, 30_000, 1_001).unwrap();
+    engine
+        .execute(TimelineCommand::AddClip(Clip {
+            id: "main".into(),
+            track_id: "v1".into(),
+            asset_ref: "media://master.mp4".into(),
+            start: RationalTime::ZERO,
+            duration: clip_dur,
+            source_in: initial_source_in,
+        }))
+        .unwrap();
+
+    let pre_group_snapshot = engine.snapshot().clone();
+
+    // Atomic AI group: SplitClip -> MoveClip (to v2) -> TrimClip -> verify invariants.
+    let split_at = RationalTime::from_frames(45, 30_000, 1_001).unwrap();
+    engine
+        .execute(TimelineCommand::BeginGroup {
+            label: "split-move-trim-turn".into(),
+        })
+        .unwrap();
+
+    engine
+        .execute(TimelineCommand::SplitClip {
+            clip_id: "main".into(),
+            at: split_at,
+            new_clip_id: "main_right".into(),
+        })
+        .unwrap();
+
+    let left = &engine.snapshot().clips["main"];
+    let right = &engine.snapshot().clips["main_right"];
+    assert_eq!(left.duration, split_at);
+    assert_eq!(right.start, split_at);
+    assert_eq!(left.duration.checked_add(right.duration).unwrap(), clip_dur);
+    assert_eq!(
+        right.source_in,
+        initial_source_in.checked_add(split_at).unwrap()
+    );
+
+    // Move right-hand clip onto v2 at exact frame 60, then trim to 30 frames.
+    let moved_start = RationalTime::from_frames(60, 30_000, 1_001).unwrap();
+    engine
+        .execute(TimelineCommand::MoveClip {
+            clip_id: "main_right".into(),
+            target_track_id: "v2".into(),
+            new_start: moved_start,
+        })
+        .unwrap();
+
+    let trimmed_dur = RationalTime::from_frames(30, 30_000, 1_001).unwrap();
+    let trimmed_source_in = RationalTime::from_frames(60, 30_000, 1_001).unwrap();
+    engine
+        .execute(TimelineCommand::TrimClip {
+            clip_id: "main_right".into(),
+            new_source_in: trimmed_source_in,
+            new_duration: trimmed_dur,
+        })
+        .unwrap();
+
+    engine.execute(TimelineCommand::CommitGroup).unwrap();
+
+    let moved_trimmed = &engine.snapshot().clips["main_right"];
+    assert_eq!(moved_trimmed.track_id, "v2");
+    assert_eq!(moved_trimmed.start, moved_start);
+    assert_eq!(moved_trimmed.duration, trimmed_dur);
+    assert_eq!(moved_trimmed.source_in, trimmed_source_in);
+
+    // Negative: moving main_right back to v1 overlapping main MUST fail.
+    assert!(matches!(
+        engine.execute(TimelineCommand::MoveClip {
+            clip_id: "main_right".into(),
+            target_track_id: "v1".into(),
+            new_start: RationalTime::from_frames(15, 30_000, 1_001).unwrap(),
+        }),
+        Err(ApiError::InvariantViolation(_))
+    ));
+
+    // Negative: trimming to zero duration MUST fail.
+    assert!(matches!(
+        engine.execute(TimelineCommand::TrimClip {
+            clip_id: "main_right".into(),
+            new_source_in: trimmed_source_in,
+            new_duration: RationalTime::ZERO,
+        }),
+        Err(ApiError::InvariantViolation(_))
+    ));
+
+    // Negative: removing nonexistent clip MUST return NotFound.
+    assert!(matches!(
+        engine.execute(TimelineCommand::RemoveClip {
+            clip_id: "missing_clip".into(),
+        }),
+        Err(ApiError::NotFound(_))
+    ));
+
+    // Positive: 1-click Undo reverts the entire atomic Split+Move+Trim group cleanly.
+    engine.execute(TimelineCommand::Undo).unwrap();
+    assert_eq!(engine.snapshot(), &pre_group_snapshot);
+
+    // Positive: Redo restores it, then RemoveClip removes main_right cleanly.
+    engine.execute(TimelineCommand::Redo).unwrap();
+    engine
+        .execute(TimelineCommand::RemoveClip {
+            clip_id: "main_right".into(),
+        })
+        .unwrap();
+    assert!(!engine.snapshot().clips.contains_key("main_right"));
+}
