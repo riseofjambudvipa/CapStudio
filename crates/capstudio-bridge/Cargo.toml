@@ -22,3 +22,5 @@ capstudio-storage = { path = "../capstudio-storage" }
 capstudio-diagnostics = { path = "../capstudio-diagnostics" }
 capstudio-container = { path = "../capstudio-container" }
 capstudio-render = { path = "../capstudio-render" }
+capstudio-shaders = { path = "../capstudio-shaders" }
+capstudio-ai-offline = { path = "../capstudio-ai-offline" }

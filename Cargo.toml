@@ -30,6 +30,9 @@ members = [
     "crates/capstudio-templates",
     "crates/capstudio-render-3d",
     "crates/capstudio-cli",
+  "crates/capstudio-collab",
+  "crates/capstudio-interchange",
+  "crates/capstudio-plugin-wasm",
 ]
 
 [workspace.package]

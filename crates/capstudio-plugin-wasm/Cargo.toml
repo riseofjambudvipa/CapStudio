@@ -1,0 +1,18 @@
+[package]
+name = "capstudio-plugin-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+authors = ["CapStudio Contributors"]
+description = "Zero-GPL, 6-platform (including iOS no-JIT and wasm32) sandboxed .vskill WebAssembly plugin runtime for CapStudio."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+wasmi = { version = "2", default-features = false, features = ["stable", "std", "validate", "auto-dispatch"] }
+
+[dev-dependencies]
+wat = "1"

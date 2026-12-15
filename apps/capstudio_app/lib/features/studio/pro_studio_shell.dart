@@ -24,6 +24,7 @@ import '../editor_panels/editor_panels_screen.dart';
 import '../exporter/export_studio_screen.dart';
 import '../studio_manager/studio_manager_screen.dart';
 import 'caption_style_cards.dart';
+import 'pro_m7_inspector.dart';
 import 'pro_studio_stage.dart';
 import 'pro_studio_timeline.dart';
 import 'safe_zone_overlay.dart';
@@ -37,6 +38,7 @@ enum ProInspectorTab {
   broll('B-Roll', 'B-Roll & Color FX', Icons.layers_outlined),
   aiTools('AI', 'Content AI Tools', Icons.auto_awesome_outlined),
   export('Export', 'Export Studio', Icons.ios_share_rounded),
+  proNle('Pro FX', 'Pro NLE & AI', Icons.auto_fix_high_rounded),
   packs('Packs', 'Packs & Plugins', Icons.widgets_outlined);
 
   const ProInspectorTab(this.label, this.title, this.icon);
@@ -423,6 +425,8 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
         return const ContentToolsScreen();
       case ProInspectorTab.export:
         return const ExportStudioScreen();
+      case ProInspectorTab.proNle:
+        return const ProM7Inspector();
       case ProInspectorTab.packs:
         return const StudioManagerScreen();
     }
