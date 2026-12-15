@@ -8,11 +8,16 @@
 
 pub mod dry_run;
 pub mod error;
+pub mod http_server;
 pub mod security;
 pub mod vskill;
 
 pub use dry_run::{DryRunPreview, plan_dry_run_patch, plan_dry_run_patch_json};
 pub use error::{McpError, McpResult};
+pub use http_server::{
+    LocalMcpHttpServer, LocalMcpServerHandle, LocalhostMcpGuard, MAX_MCP_HTTP_BODY_BYTES,
+    McpToolDescriptor, ParsedHttpRequest, capstudio_mcp_tools,
+};
 pub use security::{
     MCP_PROTOCOL_VERSION, MIN_BEARER_TOKEN_BYTES, McpHttpRequestMeta, McpSecurityPolicy,
     validate_localhost_request,

@@ -6,7 +6,7 @@
 // Purpose:     Thin UI entry point enforcing budget Android ImageCache caps
 //              (50 MiB / 200 entries), clamped text scaling, PopScope back
 //              navigation, 12-language L10n, 6 WCAG-AA palettes, and zero-overflow
-//              responsive workspace switching (Studio Home, Editor, Content Tools).
+//              responsive workspace switching across all studio workspaces.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  Zero timeline business math in Dart; zero RenderFlex overflow.
 // Inputs:      Viewport constraints and user interaction intents.
@@ -21,6 +21,9 @@ import 'core/l10n/capstudio_l10n.dart';
 import 'core/theme/studio_palettes.dart';
 import 'features/content_tools/content_tools_screen.dart';
 import 'features/editor/editor_studio_screen.dart';
+import 'features/editor_panels/editor_panels_screen.dart';
+import 'features/exporter/export_studio_screen.dart';
+import 'features/studio_manager/studio_manager_screen.dart';
 
 /// Maximum decoded image cache size (50 MiB) for 2-3 GB RAM budget Android.
 const int kMaxImageCacheBytes = 50 << 20;
@@ -43,7 +46,14 @@ void main() {
 }
 
 /// Workspace destination tabs inside the root CapStudio shell.
-enum CapStudioWorkspaceTab { overview, editorStudio, contentTools }
+enum CapStudioWorkspaceTab {
+  overview,
+  editorStudio,
+  editorPanels,
+  exportStudio,
+  contentTools,
+  studioManager,
+}
 
 /// Root CapStudio Material 3 application shell.
 class CapStudioApp extends StatefulWidget {
@@ -143,44 +153,77 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
   }
 
   Widget _buildHeaderBar(BuildContext context, {required bool isMicro}) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: isMicro ? 6 : 16,
-        vertical: isMicro ? 4 : 10,
+    final List<Widget> navItems = <Widget>[
+      Text(
+        'CapStudio',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: isMicro
+            ? Theme.of(context).textTheme.titleSmall
+            : Theme.of(context).textTheme.headlineSmall,
       ),
+      _navChip(
+        label: isMicro ? 'Home' : 'Studio',
+        tab: CapStudioWorkspaceTab.overview,
+      ),
+      _navChip(
+        label: isMicro ? 'Edit' : 'Editor Studio',
+        tab: CapStudioWorkspaceTab.editorStudio,
+      ),
+      _navChip(
+        label: isMicro ? 'FX' : 'B-Roll & FX',
+        tab: CapStudioWorkspaceTab.editorPanels,
+      ),
+      _navChip(
+        label: isMicro ? 'Out' : 'Export',
+        tab: CapStudioWorkspaceTab.exportStudio,
+      ),
+      _navChip(
+        label: isMicro ? 'Tools' : '16 Tools',
+        tab: CapStudioWorkspaceTab.contentTools,
+      ),
+      _navChip(
+        label: isMicro ? 'Hub' : 'Packs & Plugins',
+        tab: CapStudioWorkspaceTab.studioManager,
+      ),
+    ];
+
+    if (isMicro) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: <Widget>[
+              for (int i = 0; i < navItems.length; i++) ...<Widget>[
+                if (i > 0) const SizedBox(width: 4),
+                navItems[i],
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Wrap(
-        spacing: isMicro ? 4 : 8,
+        spacing: 8,
         runSpacing: 4,
         crossAxisAlignment: WrapCrossAlignment.center,
-        children: <Widget>[
-          Text(
-            'CapStudio',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: isMicro
-                ? Theme.of(context).textTheme.titleSmall
-                : Theme.of(context).textTheme.headlineSmall,
-          ),
-          ChoiceChip(
-            label: Text(isMicro ? 'Home' : 'Studio'),
-            selected: _activeTab == CapStudioWorkspaceTab.overview,
-            onSelected: (_) =>
-                setState(() => _activeTab = CapStudioWorkspaceTab.overview),
-          ),
-          ChoiceChip(
-            label: Text(isMicro ? 'Edit' : 'Editor Studio'),
-            selected: _activeTab == CapStudioWorkspaceTab.editorStudio,
-            onSelected: (_) =>
-                setState(() => _activeTab = CapStudioWorkspaceTab.editorStudio),
-          ),
-          ChoiceChip(
-            label: Text(isMicro ? 'Tools' : '16 Tools'),
-            selected: _activeTab == CapStudioWorkspaceTab.contentTools,
-            onSelected: (_) =>
-                setState(() => _activeTab = CapStudioWorkspaceTab.contentTools),
-          ),
-        ],
+        children: navItems,
       ),
+    );
+  }
+
+  Widget _navChip({
+    required String label,
+    required CapStudioWorkspaceTab tab,
+  }) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: _activeTab == tab,
+      onSelected: (_) => setState(() => _activeTab = tab),
     );
   }
 
@@ -188,11 +231,17 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
     switch (_activeTab) {
       case CapStudioWorkspaceTab.editorStudio:
         return const EditorStudioScreen();
+      case CapStudioWorkspaceTab.editorPanels:
+        return const EditorPanelsScreen();
+      case CapStudioWorkspaceTab.exportStudio:
+        return const ExportStudioScreen();
       case CapStudioWorkspaceTab.contentTools:
         return ContentToolsScreen(
           initialLocale: widget.localeCode,
           initialPalette: widget.paletteId,
         );
+      case CapStudioWorkspaceTab.studioManager:
+        return const StudioManagerScreen();
       case CapStudioWorkspaceTab.overview:
         return SingleChildScrollView(
           padding: EdgeInsets.all(isMicro ? 6 : 16),
@@ -203,9 +252,13 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
               Chip(label: Text('Apache-2.0')),
               Chip(label: Text('Rational64')),
               Chip(label: Text('Rust C-ABI FFI')),
+              Chip(label: Text('Live MCP HTTP')),
               Chip(label: Text('120 Styles')),
+              Chip(label: Text('B-Roll & WGSL FX')),
+              Chip(label: Text('Export Studio')),
               Chip(label: Text('12 Languages')),
               Chip(label: Text('16 Creator Tools')),
+              Chip(label: Text('Packs & .vskill')),
             ],
           ),
         );
