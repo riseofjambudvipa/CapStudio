@@ -77,7 +77,20 @@ run_rust_crate() {
   cargo clippy --manifest-path "$REPO_ROOT/$CRATE_PATH/Cargo.toml" --all-targets -- -D warnings
 }
 
+ensure_bridge_cdylib() {
+  if [[ ! -f "$CARGO_TARGET_DIR/debug/libcapstudio_bridge.so" \
+     && ! -f "$CARGO_TARGET_DIR/release/libcapstudio_bridge.so" \
+     && ! -f "$CARGO_TARGET_DIR/debug/libcapstudio_bridge.dylib" \
+     && ! -f "$CARGO_TARGET_DIR/release/libcapstudio_bridge.dylib" \
+     && ! -f "$CARGO_TARGET_DIR/debug/capstudio_bridge.dll" \
+     && ! -f "$CARGO_TARGET_DIR/release/capstudio_bridge.dll" ]]; then
+    echo "==> Building capstudio-bridge cdylib for live dart:ffi tests"
+    cargo build -p capstudio-bridge
+  fi
+}
+
 run_flutter() {
+  ensure_bridge_cdylib
   echo "==> Running Flutter analyze and tests in apps/capstudio_app"
   (
     cd "$REPO_ROOT/apps/capstudio_app"
