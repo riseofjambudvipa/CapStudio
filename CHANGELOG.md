@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-milestone9] - 2026-12-16
+### Added
+- **Milestone 9 (`M9.1`–`M9.9`, +86 Done / -1 Remaining) — End-to-End Live Rust↔Flutter FFI Wiring, SQLite WAL Persistence, Real Disk I/O & Linux Desktop Polish (`crates/capstudio-bridge`, `apps/capstudio_app`, `docs/RESEARCH_PARITY_AND_ARCHITECTURE.md`):**
+  - Expanded `capstudio-bridge` to **31 C-ABI exports** (`ffi_storage.rs` 4 SQLite WAL CRUD exports + `ffi_subtitles.rs` `.srt`/`.vtt`/`.ass` export/import) and bound all native symbols into `CapStudioNativeBridge` & `CapStudioEngineService`.
+  - Wired live Rust RGBA preview frames (`ProStudioStage` `● Rust GPU` badge + leak-free `ui.Image.dispose()`), live Rust waveform peaks (`ProStudioTimeline`), real disk media import & probe (`MediaImportService` + `ProStudioWorkspace`), real async MP4 & subtitle disk export (`ExportStudioController` + `SubtitleFfiBridge`), and restart-surviving SQLite WAL project persistence (`StudioProjectStore` + `StudioHomeDashboard`).
+  - Completed Linux desktop visual polish (`1200×760` GTK default / `960×600` min, adaptive unclipped `Export` button, `Noto Color Emoji` fallback eliminating `☒` tofu boxes, and `highContrastInkFor()` WCAG-AA `>= 4.5:1` amber contrast) verified live under `Xvfb :99`, plus `docs/RESEARCH_PARITY_AND_ARCHITECTURE.md` (`196/196` Rust tests, `0` clippy warnings, `223/223` Flutter tests, `0` analyze issues, `309` Arch Guard files).
+
 ## [0.1.0-milestone5] - 2026-12-15
 ### Added
 - **Milestone 8 (100% Complete) — `no_std` `.vskill` Plugin SDK & Flutter WASM Plugin Manager UI (`crates/capstudio-plugin-sdk`, `apps/capstudio_app/lib/features/plugins/`, 34/34 workspace crates):** Added zero-dependency `#![no_std]` guest ABI crate (`VskillDescriptor`, `CapabilityFlag`, `PluginStatus`, `capstudio::log_metric`, reference caption emphasis kernel) and responsive `WasmPluginManagerScreen` showing SHA-256 verification status, deny-by-default capability badges, and fuel/memory telemetry bars (`178/178` Flutter tests, `192/192` Rust tests, `77/77` Master Build Plan complete).
