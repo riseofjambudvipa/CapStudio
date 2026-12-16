@@ -14,10 +14,15 @@ pub mod ffi_preview;
 pub mod ffi_pro_nle;
 pub mod ffi_storage;
 pub mod ffi_subtitles;
+pub mod frame_cache_bridge;
 pub mod platform_adapter;
 pub mod surface_lifecycle;
 
 pub use error::{BridgeError, BridgeResult};
+pub use frame_cache_bridge::{
+    FrameCacheBridgeSession, PlatformFrameImportSpec, ScrubLookupOutcome,
+    platform_frame_import_spec, validate_handle_for_platform,
+};
 pub use ffi_contract::{
     BridgeCommand, BridgePayload, BridgeRequest, BridgeResponse, BridgeRouter,
     FFI_PROTOCOL_VERSION, FfiWireCodec, MAX_FFI_PAYLOAD_BYTES,

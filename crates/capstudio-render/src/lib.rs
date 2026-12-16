@@ -12,6 +12,8 @@ pub mod caption_vector_pass;
 pub mod compositor;
 pub mod error;
 pub mod external_texture;
+pub mod frame_cache;
+pub mod frame_cache_types;
 pub mod gpu_wgpu;
 pub mod graph;
 pub mod oracle;
@@ -23,6 +25,13 @@ pub use compositor::{
     rgba8_to_yuv420p_bt709_tv, yuv420p_to_rgba8,
 };
 pub use error::{RenderError, RenderResult};
+pub use frame_cache::{
+    COMBINED_DUAL_TIER_TARGET_BYTES, CachedGpuFrame, EvictedGpuFrame, FRAME_CACHE_HARD_CAP_BYTES,
+    FrameAdmissionRequest, FrameCacheKey, FrameCachePixelFormat, FrameCacheStats, FrameCacheTier,
+    Nv12FrameCacheRing, PLAYBACK_4K_MAX_SLOTS, PROXY_540P_NV12_FRAME_BYTES, PlatformDecodeHandle,
+    SCRUB_540P_MAX_SLOTS, ScrubDecision, ScrubMode, UHD_4K_NV12_FRAME_BYTES,
+    evaluate_scrub_velocity, validate_nv12_dimensions,
+};
 pub use external_texture::{
     ExternalTextureTarget, HeadlessRgbaTextureTarget, MAX_EXTERNAL_TEXTURE_HEIGHT,
     MAX_EXTERNAL_TEXTURE_WIDTH, NativeTextureHandle, SWAP_RING_SLOTS, SurfacePixelFormat,
