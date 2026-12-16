@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
 
 # Prevent $BASH_ENV (~/.bashrc) from silently changing cwd inside bash-based CLI wrappers.
@@ -8,6 +9,10 @@ TMP_ROOT="${TMPDIR:-/tmp}"
 export PATH="$HOME/.cargo/bin:/usr/local/cargo/bin:$HOME/flutter/bin:$PATH"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$TMP_ROOT/cargo_target}"
 export PUB_CACHE="${PUB_CACHE:-$TMP_ROOT/pub_cache}"
+# Keep workspace debug/test builds well below small tmpfs/overlay caps (e.g. 4 GiB /tmp).
+export CARGO_INCREMENTAL="${CARGO_INCREMENTAL:-0}"
+export CARGO_PROFILE_DEV_DEBUG="${CARGO_PROFILE_DEV_DEBUG:-0}"
+export CARGO_PROFILE_TEST_DEBUG="${CARGO_PROFILE_TEST_DEBUG:-0}"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
@@ -67,6 +72,7 @@ run_guard() {
 run_rust_workspace() {
   echo "==> Running Rust workspace tests and clippy"
   cargo test --workspace
+  ensure_tmp_headroom
   cargo clippy --workspace --all-targets -- -D warnings
 }
 
