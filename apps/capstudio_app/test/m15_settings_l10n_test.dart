@@ -2,14 +2,40 @@
 // Copyright (c) 2026 CapStudio Contributors
 
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:capstudio_app/core/ffi/capstudio_engine_service.dart';
+import 'package:capstudio_app/core/ffi/capstudio_native_bridge.dart';
 import 'package:capstudio_app/core/l10n/capstudio_l10n.dart';
+import 'package:capstudio_app/core/theme/studio_glass_theme.dart';
 import 'package:capstudio_app/core/theme/studio_palettes.dart';
 import 'package:capstudio_app/features/settings/settings_controller.dart';
 import 'package:capstudio_app/features/settings/settings_screen.dart';
+import 'package:capstudio_app/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+String _resolveCompiledBridgePath() {
+  final String? envOverride = Platform.environment['CAPSTUDIO_BRIDGE_LIB'];
+  if (envOverride != null && File(envOverride).existsSync()) {
+    return envOverride;
+  }
+  final String cargoTarget =
+      Platform.environment['CARGO_TARGET_DIR'] ?? '/tmp/cargo_target';
+  final List<String> candidates = <String>[
+    '$cargoTarget/release/libcapstudio_bridge.so',
+    '$cargoTarget/debug/libcapstudio_bridge.so',
+  ];
+  for (final String candidate in candidates) {
+    if (File(candidate).existsSync()) {
+      return candidate;
+    }
+  }
+  throw StateError(
+    'Compiled libcapstudio_bridge.so not found in $candidates; run cargo build -p capstudio-bridge first.',
+  );
+}
 
 void main() {
   group('StudioSettingsController JSON Roundtrip & Fail-Closed Bounds', () {
@@ -122,6 +148,161 @@ void main() {
         ctrl.mcpClientSnippet(McpClientTarget.claudeDesktop),
         contains(ctrl.mcpToken),
       );
+    });
+  });
+
+  group('SQLite WAL Persistence & Live CapStudioApp Settings Integration', () {
+    test('persists StudioSettingsController across restart via Rust SQLite WAL without leaking raw secrets', () {
+      final String libPath = _resolveCompiledBridgePath();
+      final Directory tmpDir =
+          Directory.systemTemp.createTempSync('capstudio_settings_wal_');
+      addTearDown(() => tmpDir.deleteSync(recursive: true));
+      final String dbPath = '${tmpDir.path}/studio_settings.db';
+
+      final CapStudioEngineService engine1 = CapStudioEngineService();
+      addTearDown(engine1.dispose);
+      expect(engine1.initialize(libraryPath: libPath), isTrue, reason: engine1.lastError);
+
+      final StudioSettingsController ctrl1 = StudioSettingsController(
+        engineService: engine1,
+        dbPath: dbPath,
+      );
+      addTearDown(ctrl1.dispose);
+      expect(ctrl1.isSqliteBacked, isTrue);
+
+      ctrl1
+        ..setLocaleCode('hi')
+        ..setPaletteId(StudioPaletteId.emeraldStudio)
+        ..setReduceTransparency(true)
+        ..setWhisperModel('hinglish-tiny')
+        ..setWhisperThreads(8)
+        ..setUseVad(false)
+        ..setDefaultExportFolder('HindiReels')
+        ..setAiProvider('openrouter')
+        ..setByokSecret('sk-or-live-raw-secret-99887766')
+        ..setMcpEnabled(true)
+        ..setMcpPort(48123)
+        ..rotateMcpToken();
+
+      expect(ctrl1.lastPersistenceError, isNull);
+      expect(File(dbPath).existsSync(), isTrue);
+
+      // Reopen via a brand-new engine + controller to prove disk WAL restart survival.
+      final CapStudioEngineService engine2 = CapStudioEngineService();
+      addTearDown(engine2.dispose);
+      expect(engine2.initialize(libraryPath: libPath), isTrue, reason: engine2.lastError);
+
+      final StorageGetSettingResult rawRow = engine2.getSetting(
+        dbPath: dbPath,
+        key: StudioSettingsController.kSettingsStorageKey,
+      );
+      expect(rawRow.ok, isTrue, reason: rawRow.error);
+      expect(rawRow.found, isTrue);
+      expect(rawRow.valueJson, isNot(contains('raw-secret')));
+
+      final StudioSettingsController ctrl2 = StudioSettingsController(
+        engineService: engine2,
+        dbPath: dbPath,
+      );
+      addTearDown(ctrl2.dispose);
+      expect(ctrl2.lastPersistenceError, isNull);
+      expect(ctrl2.toJson(), equals(ctrl1.toJson()));
+      expect(ctrl2.localeCode, equals('hi'));
+      expect(ctrl2.paletteId, equals(StudioPaletteId.emeraldStudio));
+      expect(ctrl2.reduceTransparency, isTrue);
+      expect(ctrl2.whisperModel, equals('hinglish-tiny'));
+      expect(ctrl2.whisperThreads, equals(8));
+      expect(ctrl2.mcpPort, equals(48123));
+      expect(ctrl2.mcpTokenGeneration, equals(2));
+      expect(ctrl2.byokRedactedPreview, equals('sk-o...7766'));
+    });
+
+    test('fails closed on uninitialized engine, traversal paths, and SQLite URIs', () {
+      final CapStudioEngineService uninit = CapStudioEngineService();
+      addTearDown(uninit.dispose);
+
+      final StudioSettingsController uninitCtrl = StudioSettingsController(
+        engineService: uninit,
+        dbPath: '/tmp/uninit_settings.db',
+      );
+      addTearDown(uninitCtrl.dispose);
+      expect(uninitCtrl.isSqliteBacked, isFalse);
+      expect(uninitCtrl.persistToSqlite(), isFalse);
+      expect(uninitCtrl.hydrateFromSqlite(), isFalse);
+      expect(uninitCtrl.lastPersistenceError, isNotNull);
+
+      final String libPath = _resolveCompiledBridgePath();
+      final CapStudioEngineService readyEngine = CapStudioEngineService();
+      addTearDown(readyEngine.dispose);
+      expect(readyEngine.initialize(libraryPath: libPath), isTrue);
+
+      for (final String unsafePath in <String>[
+        '',
+        '   ',
+        '../escape.db',
+        'a/../../escape.db',
+        ':memory:',
+        'file:memdb1?mode=memory',
+      ]) {
+        final StudioSettingsController badCtrl = StudioSettingsController(
+          engineService: readyEngine,
+          dbPath: unsafePath,
+        );
+        addTearDown(badCtrl.dispose);
+        expect(badCtrl.isSqliteBacked, isFalse, reason: 'path=$unsafePath');
+        expect(badCtrl.persistToSqlite(), isFalse, reason: 'path=$unsafePath');
+        expect(badCtrl.hydrateFromSqlite(), isFalse, reason: 'path=$unsafePath');
+        expect(badCtrl.lastPersistenceError, isNotNull);
+      }
+    });
+
+    testWidgets('CapStudioApp opens StudioSettingsScreen from StudioTopBar and syncs live theme', (
+      WidgetTester tester,
+    ) async {
+      final List<FlutterErrorDetails> errors = <FlutterErrorDetails>[];
+      final FlutterExceptionHandler? originalOnError = FlutterError.onError;
+      FlutterError.onError = errors.add;
+      addTearDown(() => FlutterError.onError = originalOnError);
+
+      tester.view.physicalSize = const Size(1280, 720);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final StudioSettingsController ctrl = StudioSettingsController();
+      addTearDown(ctrl.dispose);
+
+      await tester.pumpWidget(CapStudioApp(settingsController: ctrl));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('top_bar_settings_btn')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('top_bar_settings_btn')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('settings_screen_title')), findsOneWidget);
+
+      // Mutate palette + reduceTransparency via settings controller and verify live app theme sync.
+      ctrl
+        ..setPaletteId(StudioPaletteId.emeraldStudio)
+        ..setReduceTransparency(true);
+      await tester.pumpAndSettle();
+
+      final BuildContext ctx = tester.element(find.byType(StudioSettingsScreen));
+      final StudioGlassTheme glass = StudioGlassTheme.of(ctx);
+      expect(glass.reduceTransparency, isTrue);
+      expect(glass.accent, equals(StudioPalettes.byId(StudioPaletteId.emeraldStudio).accent));
+
+      // Pop back and verify micro/compact viewports have zero RenderFlex overflow.
+      Navigator.of(ctx).pop();
+      await tester.pumpAndSettle();
+
+      for (final Size vp in const <Size>[Size(360, 640), Size(120, 240)]) {
+        tester.view.physicalSize = vp;
+        await tester.pumpAndSettle();
+      }
+
+      expect(errors, isEmpty);
+      expect(tester.takeException(), isNull);
     });
   });
 

@@ -6,8 +6,8 @@
 // Module:      apps/capstudio_app/lib/main.dart
 // Purpose:     Bootstraps CapStudio with 50 MiB ImageCache cap, clamped OS
 //              text scaling, dynamic 6-palette StudioGlassTheme extension,
-//              SQLite WAL StudioProjectStore persistence, Creator Home, and
-//              the unified 7-tab Pro NLE workspace.
+//              SQLite WAL StudioProjectStore & StudioSettingsController wiring,
+//              Creator Home, and the unified 7-tab Pro NLE workspace.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  package:material_ui/material_ui.dart only; zero hardcoded OS paths.
 // License:     SPDX-License-Identifier: Apache-2.0
@@ -15,9 +15,12 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'core/ffi/capstudio_engine_service.dart';
 import 'core/theme/studio_glass_theme.dart';
 import 'core/theme/studio_palettes.dart';
 import 'features/diagnostics/bug_report_dialog.dart';
+import 'features/settings/settings_controller.dart';
+import 'features/settings/settings_screen.dart';
 import 'features/studio/pro_studio_shell.dart';
 import 'features/studio/studio_home_dashboard.dart';
 import 'features/studio/studio_project_store.dart';
@@ -44,7 +47,7 @@ void main() {
 }
 
 /// Root 6-platform CapStudio Flutter application with live palette, glass
-/// accessibility state, and SQLite WAL project persistence.
+/// accessibility state, and SQLite WAL project + settings persistence.
 class CapStudioApp extends StatefulWidget {
   /// Creates the root CapStudio application widget.
   const CapStudioApp({
@@ -52,39 +55,74 @@ class CapStudioApp extends StatefulWidget {
     this.initialPaletteId = StudioPaletteId.obsidianPro,
     this.initialReduceTransparency = false,
     this.projectStore,
+    this.settingsController,
+    this.engineService,
   });
 
   final StudioPaletteId initialPaletteId;
   final bool initialReduceTransparency;
   final StudioProjectStore? projectStore;
+  final StudioSettingsController? settingsController;
+  final CapStudioEngineService? engineService;
 
   @override
   State<CapStudioApp> createState() => _CapStudioAppState();
 }
 
 class _CapStudioAppState extends State<CapStudioApp> {
+  late final StudioSettingsController _settingsController;
+  late final bool _ownsSettingsController;
   late StudioPaletteId _activePaletteId;
   late bool _reduceTransparency;
 
   @override
   void initState() {
     super.initState();
-    _activePaletteId = widget.initialPaletteId;
-    _reduceTransparency = widget.initialReduceTransparency;
+    _ownsSettingsController = widget.settingsController == null;
+    _settingsController =
+        widget.settingsController ??
+        StudioSettingsController(
+          paletteId: widget.initialPaletteId,
+          reduceTransparency: widget.initialReduceTransparency,
+        );
+    _activePaletteId = _settingsController.paletteId;
+    _reduceTransparency = _settingsController.reduceTransparency;
+    _settingsController.addListener(_handleSettingsChanged);
+  }
+
+  @override
+  void dispose() {
+    _settingsController.removeListener(_handleSettingsChanged);
+    if (_ownsSettingsController) {
+      _settingsController.dispose();
+    }
+    super.dispose();
+  }
+
+  void _handleSettingsChanged() {
+    final StudioPaletteId nextPalette = _settingsController.paletteId;
+    final bool nextReduce = _settingsController.reduceTransparency;
+    if (nextPalette == _activePaletteId && nextReduce == _reduceTransparency) {
+      return;
+    }
+    setState(() {
+      _activePaletteId = nextPalette;
+      _reduceTransparency = nextReduce;
+    });
   }
 
   void _handlePaletteChanged(StudioPaletteId paletteId) {
-    if (paletteId == _activePaletteId) {
-      return;
+    _settingsController.setPaletteId(paletteId);
+    if (paletteId != _activePaletteId) {
+      setState(() => _activePaletteId = paletteId);
     }
-    setState(() => _activePaletteId = paletteId);
   }
 
   void _handleReduceTransparencyChanged(bool value) {
-    if (value == _reduceTransparency) {
-      return;
+    _settingsController.setReduceTransparency(value);
+    if (value != _reduceTransparency) {
+      setState(() => _reduceTransparency = value);
     }
-    setState(() => _reduceTransparency = value);
   }
 
   @override
@@ -112,6 +150,8 @@ class _CapStudioAppState extends State<CapStudioApp> {
         reduceTransparency: _reduceTransparency,
         onReduceTransparencyChanged: _handleReduceTransparencyChanged,
         projectStore: widget.projectStore,
+        settingsController: _settingsController,
+        engineService: widget.engineService,
       ),
     );
   }
@@ -127,6 +167,8 @@ class CapStudioHomeShell extends StatefulWidget {
     this.reduceTransparency = false,
     this.onReduceTransparencyChanged,
     this.projectStore,
+    this.settingsController,
+    this.engineService,
   });
 
   final StudioPaletteId activePaletteId;
@@ -134,6 +176,8 @@ class CapStudioHomeShell extends StatefulWidget {
   final bool reduceTransparency;
   final ValueChanged<bool>? onReduceTransparencyChanged;
   final StudioProjectStore? projectStore;
+  final StudioSettingsController? settingsController;
+  final CapStudioEngineService? engineService;
 
   @override
   State<CapStudioHomeShell> createState() => _CapStudioHomeShellState();
@@ -142,6 +186,8 @@ class CapStudioHomeShell extends StatefulWidget {
 class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
   late final StudioProjectStore _projectStore;
   late final bool _ownsProjectStore;
+  late final StudioSettingsController _settingsController;
+  late final bool _ownsSettingsController;
   bool _inEditor = false;
   ProInspectorTab _inspectorTab = ProInspectorTab.styles;
   String _projectTitle = 'Launch_Reel_9x16.capstudio';
@@ -153,12 +199,22 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
     super.initState();
     _ownsProjectStore = widget.projectStore == null;
     _projectStore = widget.projectStore ?? StudioProjectStore();
+    _ownsSettingsController = widget.settingsController == null;
+    _settingsController =
+        widget.settingsController ??
+        StudioSettingsController(
+          paletteId: widget.activePaletteId,
+          reduceTransparency: widget.reduceTransparency,
+        );
   }
 
   @override
   void dispose() {
     if (_ownsProjectStore) {
       _projectStore.dispose();
+    }
+    if (_ownsSettingsController) {
+      _settingsController.dispose();
     }
     super.dispose();
   }
@@ -226,6 +282,15 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
     });
   }
 
+  void _openSettings() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext _) =>
+            StudioSettingsScreen(controller: _settingsController),
+      ),
+    );
+  }
+
   void _openDiagnostics() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -264,6 +329,7 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
                 onReduceTransparencyChanged: (bool value) {
                   widget.onReduceTransparencyChanged?.call(value);
                 },
+                onOpenSettings: _openSettings,
                 onOpenDiagnostics: _openDiagnostics,
                 onExport: () {
                   setState(() {
@@ -278,6 +344,7 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
                         initialTab: _inspectorTab,
                         projectTitle: _projectTitle,
                         activeProject: _activeProjectRecord,
+                        engineService: widget.engineService,
                         onTabChanged: (ProInspectorTab t) {
                           setState(() => _inspectorTab = t);
                         },

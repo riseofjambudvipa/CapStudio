@@ -8,7 +8,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/studio_glass_theme.dart';
 import '../../core/theme/studio_palettes.dart';
 
-enum _TopBarAction { toggleMode, toggleTransparency, diagnostics, export }
+enum _TopBarAction {
+  toggleMode,
+  toggleTransparency,
+  settings,
+  diagnostics,
+  export,
+}
 
 /// Native minimal-chrome macOS Liquid Glass grouped top toolbar.
 class StudioTopBar extends StatelessWidget {
@@ -23,6 +29,7 @@ class StudioTopBar extends StatelessWidget {
     required this.onPaletteChanged,
     required this.reduceTransparency,
     required this.onReduceTransparencyChanged,
+    this.onOpenSettings,
     required this.onOpenDiagnostics,
     required this.onExport,
   });
@@ -36,6 +43,7 @@ class StudioTopBar extends StatelessWidget {
   final ValueChanged<StudioPaletteId> onPaletteChanged;
   final bool reduceTransparency;
   final ValueChanged<bool> onReduceTransparencyChanged;
+  final VoidCallback? onOpenSettings;
   final VoidCallback onOpenDiagnostics;
   final VoidCallback onExport;
 
@@ -97,6 +105,10 @@ class StudioTopBar extends StatelessWidget {
     if (w >= 480) ...<Widget>[
       const SizedBox(width: 2),
       _actionIcon(const Key('top_bar_reduce_transparency_btn'), reduceTransparency ? 'Reduce Transparency: On' : 'Reduce Transparency: Off', reduceTransparency ? Icons.contrast_rounded : Icons.blur_on_rounded, reduceTransparency ? g.accent : g.textSecondary, g, () => onReduceTransparencyChanged(!reduceTransparency), active: reduceTransparency),
+      if (onOpenSettings != null) ...<Widget>[
+        const SizedBox(width: 2),
+        _actionIcon(const Key('top_bar_settings_btn'), 'Studio Settings', Icons.settings_outlined, g.textSecondary, g, onOpenSettings!),
+      ],
       const SizedBox(width: 2),
       _actionIcon(const Key('top_bar_diagnostics_btn'), 'Diagnostics & Bug Report', Icons.bug_report_outlined, g.textSecondary, g, onOpenDiagnostics),
     ],
@@ -143,6 +155,10 @@ class StudioTopBar extends StatelessWidget {
           _paletteMenu(g),
           const SizedBox(width: 2),
           _actionIcon(const Key('top_bar_reduce_transparency_btn'), reduceTransparency ? 'Reduce Transparency: On' : 'Reduce Transparency: Off', reduceTransparency ? Icons.contrast_rounded : Icons.blur_on_rounded, reduceTransparency ? g.accent : g.textSecondary, g, () => onReduceTransparencyChanged(!reduceTransparency), active: reduceTransparency),
+          if (onOpenSettings != null) ...<Widget>[
+            const SizedBox(width: 2),
+            _actionIcon(const Key('top_bar_settings_btn'), 'Studio Settings', Icons.settings_outlined, g.textSecondary, g, onOpenSettings!),
+          ],
           const SizedBox(width: 2),
           _actionIcon(const Key('top_bar_diagnostics_btn'), 'Diagnostics & Bug Report', Icons.bug_report_outlined, g.textSecondary, g, onOpenDiagnostics),
         ]),
@@ -314,12 +330,14 @@ class StudioTopBar extends StatelessWidget {
     onSelected: (_TopBarAction a) => switch (a) {
       _TopBarAction.toggleMode => onModeChanged(!inEditor),
       _TopBarAction.toggleTransparency => onReduceTransparencyChanged(!reduceTransparency),
+      _TopBarAction.settings => onOpenSettings?.call(),
       _TopBarAction.diagnostics => onOpenDiagnostics(),
       _TopBarAction.export => onExport(),
     },
     itemBuilder: (BuildContext _) => <PopupMenuEntry<_TopBarAction>>[
       if (includeMode) PopupMenuItem<_TopBarAction>(value: _TopBarAction.toggleMode, child: Text(inEditor ? 'Switch to Home' : 'Switch to Editor')),
       PopupMenuItem<_TopBarAction>(value: _TopBarAction.toggleTransparency, child: Text(reduceTransparency ? 'Disable Reduce Transparency' : 'Enable Reduce Transparency')),
+      if (onOpenSettings != null) const PopupMenuItem<_TopBarAction>(value: _TopBarAction.settings, child: Text('Studio Settings')),
       const PopupMenuItem<_TopBarAction>(value: _TopBarAction.diagnostics, child: Text('Diagnostics & Bug Report')),
       const PopupMenuItem<_TopBarAction>(value: _TopBarAction.export, child: Text('Export Project')),
     ],

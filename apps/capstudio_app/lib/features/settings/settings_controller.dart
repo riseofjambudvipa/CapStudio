@@ -5,6 +5,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/ffi/capstudio_engine_service.dart';
+import '../../core/ffi/capstudio_native_bridge.dart';
 import '../../core/l10n/capstudio_l10n.dart';
 import '../../core/theme/studio_palettes.dart';
 
@@ -19,7 +21,8 @@ enum McpClientTarget {
 }
 
 /// Manages unified CapStudio settings with deterministic JSON roundtrip,
-/// fail-closed bounds, loopback-only MCP/Ollama validation, and redacted BYOK previews.
+/// SQLite WAL persistence via Rust FFI, fail-closed bounds, loopback-only
+/// MCP/Ollama validation, and redacted BYOK previews.
 class StudioSettingsController extends ChangeNotifier {
   StudioSettingsController({
     String localeCode = 'en',
@@ -37,6 +40,9 @@ class StudioSettingsController extends ChangeNotifier {
     bool mcpEnabled = false,
     int mcpPort = kDefaultMcpPort,
     int mcpTokenGeneration = 1,
+    this.engineService,
+    this.dbPath,
+    bool autoHydrate = true,
   }) : _localeCode = CapStudioL10n.normalizeLocale(localeCode),
        _paletteId = StudioPalettes.byId(paletteId).id,
        _reduceTransparency = reduceTransparency == true,
@@ -51,13 +57,18 @@ class StudioSettingsController extends ChangeNotifier {
        _byokRedactedPreview = normalizeRedactedPreview(byokRedactedPreview),
        _mcpEnabled = mcpEnabled == true,
        _mcpPort = validateMcpPort(mcpPort),
-       _mcpTokenGeneration = mcpTokenGeneration < 1 ? 1 : mcpTokenGeneration;
+       _mcpTokenGeneration = mcpTokenGeneration < 1 ? 1 : mcpTokenGeneration {
+    if (autoHydrate && engineService != null && dbPath != null) {
+      hydrateFromSqlite(notify: false);
+    }
+  }
 
   factory StudioSettingsController.fromJson(Map<String, Object?> json) =>
       StudioSettingsController()..applyJson(json, notify: false);
 
   static const String kAppVersion = '0.1.0';
   static const String kAppLicense = 'Apache-2.0';
+  static const String kSettingsStorageKey = 'studio.settings.v1';
   static const String kMcpLoopbackHost = '127.0.0.1';
   static const int kDefaultMcpPort = 47821;
   static const String kDefaultOllamaUrl = 'http://127.0.0.1:11434';
@@ -69,6 +80,10 @@ class StudioSettingsController extends ChangeNotifier {
     'hinglish-tiny',
   ];
   static const List<String> aiProviders = <String>['ollama', 'openrouter'];
+
+  final CapStudioEngineService? engineService;
+  final String? dbPath;
+  String? _lastPersistenceError;
 
   String _localeCode;
   StudioPaletteId _paletteId;
@@ -85,6 +100,12 @@ class StudioSettingsController extends ChangeNotifier {
   bool _mcpEnabled;
   int _mcpPort;
   int _mcpTokenGeneration;
+
+  bool get isSqliteBacked =>
+      engineService != null &&
+      engineService!.isNativeLoaded &&
+      isSafeDbPath(dbPath);
+  String? get lastPersistenceError => _lastPersistenceError;
 
   String get localeCode => _localeCode;
   StudioPaletteId get paletteId => _paletteId;
@@ -114,6 +135,15 @@ class StudioSettingsController extends ChangeNotifier {
     final String a = hash.toRadixString(16).padLeft(8, '0');
     final int hashB = ((hash ^ 0x5bd1e995) * 0x27d4eb2d) & 0xFFFFFFFF;
     return 'cap_mcp_g${_mcpTokenGeneration}_$a${hashB.toRadixString(16).padLeft(8, '0')}';
+  }
+
+  static bool isSafeDbPath(String? rawPath) {
+    if (rawPath == null) return false;
+    final String p = rawPath.trim();
+    if (p.isEmpty || p == ':memory:') return false;
+    if (p.toLowerCase().startsWith('file:')) return false;
+    if (p.contains('..') || p.contains('\x00')) return false;
+    return true;
   }
 
   static int clampWhisperThreads(int threads) => threads.clamp(1, 16);
@@ -165,9 +195,83 @@ class StudioSettingsController extends ChangeNotifier {
     return (c.contains('...') && c.length <= 16) ? c : redactSecret(c);
   }
 
+  /// Hydrates settings from the Rust SQLite WAL `app_settings` table.
+  /// Returns `true` when a persisted record was found and applied.
+  bool hydrateFromSqlite({bool notify = true}) {
+    final CapStudioEngineService? service = engineService;
+    if (service == null || !service.isNativeLoaded) {
+      _lastPersistenceError = 'SQLite engine service is not initialized.';
+      return false;
+    }
+    if (!isSafeDbPath(dbPath)) {
+      _lastPersistenceError = 'Rejected unsafe SQLite database path.';
+      return false;
+    }
+    final StorageGetSettingResult res = service.getSetting(
+      dbPath: dbPath!.trim(),
+      key: kSettingsStorageKey,
+    );
+    if (!res.ok) {
+      _lastPersistenceError =
+          res.error ?? 'Failed to read settings from SQLite WAL.';
+      return false;
+    }
+    if (!res.found || res.valueJson == null || res.valueJson!.trim().isEmpty) {
+      _lastPersistenceError = null;
+      return false;
+    }
+    try {
+      final Object? decoded = jsonDecode(res.valueJson!);
+      if (decoded is! Map<Object?, Object?>) {
+        _lastPersistenceError = 'Corrupt settings JSON payload in SQLite WAL.';
+        return false;
+      }
+      final Map<String, Object?> normalized = <String, Object?>{};
+      for (final MapEntry<Object?, Object?> entry in decoded.entries) {
+        if (entry.key is String) {
+          normalized[entry.key! as String] = entry.value;
+        }
+      }
+      applyJson(normalized, notify: notify, persist: false);
+      _lastPersistenceError = null;
+      return true;
+    } catch (_) {
+      _lastPersistenceError = 'Malformed settings JSON payload in SQLite WAL.';
+      return false;
+    }
+  }
+
+  /// Persists the current sanitized settings snapshot into Rust SQLite WAL.
+  bool persistToSqlite() {
+    final CapStudioEngineService? service = engineService;
+    if (service == null || !service.isNativeLoaded) {
+      _lastPersistenceError = 'SQLite engine service is not initialized.';
+      return false;
+    }
+    if (!isSafeDbPath(dbPath)) {
+      _lastPersistenceError = 'Rejected unsafe SQLite database path.';
+      return false;
+    }
+    final StorageSetSettingResult res = service.setSetting(
+      dbPath: dbPath!.trim(),
+      key: kSettingsStorageKey,
+      valueJson: jsonEncode(toJson()),
+    );
+    if (!res.ok) {
+      _lastPersistenceError =
+          res.error ?? 'Failed to persist settings to SQLite WAL.';
+      return false;
+    }
+    _lastPersistenceError = null;
+    return true;
+  }
+
   void _update<T>(T current, T next, void Function(T) assign) {
     if (current == next) return;
     assign(next);
+    if (isSqliteBacked) {
+      persistToSqlite();
+    }
     notifyListeners();
   }
 
@@ -189,6 +293,9 @@ class StudioSettingsController extends ChangeNotifier {
 
   void rotateMcpToken() {
     _mcpTokenGeneration += 1;
+    if (isSqliteBacked) {
+      persistToSqlite();
+    }
     notifyListeners();
   }
 
@@ -221,7 +328,11 @@ class StudioSettingsController extends ChangeNotifier {
     'mcpTokenGeneration': _mcpTokenGeneration,
   };
 
-  void applyJson(Map<String, Object?> json, {bool notify = true}) {
+  void applyJson(
+    Map<String, Object?> json, {
+    bool notify = true,
+    bool persist = false,
+  }) {
     _localeCode = CapStudioL10n.normalizeLocale(json['localeCode'] is String ? json['localeCode']! as String : 'en');
     _paletteId = _parsePaletteId(json['paletteId']);
     _reduceTransparency = json['reduceTransparency'] is bool ? json['reduceTransparency']! as bool : false;
@@ -240,6 +351,9 @@ class StudioSettingsController extends ChangeNotifier {
     _mcpPort = json['mcpPort'] is int ? validateMcpPort(json['mcpPort']! as int) : kDefaultMcpPort;
     final Object? rawGen = json['mcpTokenGeneration'];
     _mcpTokenGeneration = rawGen is int && rawGen >= 1 ? rawGen : 1;
+    if (persist && isSqliteBacked) {
+      persistToSqlite();
+    }
     if (notify) notifyListeners();
   }
 
@@ -255,5 +369,6 @@ class StudioSettingsController extends ChangeNotifier {
   @override
   String toString() =>
       'StudioSettingsController(locale=$_localeCode, palette=${_paletteId.name}, '
-      'whisper=$_whisperModel@$_whisperThreads, mcp=$_mcpEnabled@$kMcpLoopbackHost:$_mcpPort)';
+      'whisper=$_whisperModel@$_whisperThreads, mcp=$_mcpEnabled@$kMcpLoopbackHost:$_mcpPort, '
+      'sqlite=$isSqliteBacked)';
 }
