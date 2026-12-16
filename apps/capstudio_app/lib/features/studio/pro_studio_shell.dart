@@ -6,7 +6,7 @@
 // Module:      apps/capstudio_app/lib/features/studio/pro_studio_shell.dart
 // Purpose:     Cohesive Liquid Glass 3-pane NLE workspace with resizable
 //              vertical & horizontal splitters, 5-platform safe-zone selector,
-//              desktop keyboard shortcut engine, and '?' shortcuts modal.
+//              real disk media import & probe badge, and '?' shortcuts modal.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  package:material_ui/material_ui.dart only; strictly <500 LOC.
 // License:     SPDX-License-Identifier: Apache-2.0
@@ -24,6 +24,7 @@ import '../editor_panels/editor_panels_screen.dart';
 import '../exporter/export_studio_screen.dart';
 import '../studio_manager/studio_manager_screen.dart';
 import 'caption_style_cards.dart';
+import 'media_import_service.dart';
 import 'pro_m7_inspector.dart';
 import 'pro_studio_stage.dart';
 import 'pro_studio_timeline.dart';
@@ -55,11 +56,13 @@ class ProStudioWorkspace extends StatefulWidget {
     required this.initialTab,
     required this.onTabChanged,
     this.controller,
+    this.mediaImportService,
   });
 
   final ProInspectorTab initialTab;
   final ValueChanged<ProInspectorTab> onTabChanged;
   final EditorStudioController? controller;
+  final MediaImportService? mediaImportService;
 
   @override
   State<ProStudioWorkspace> createState() => _ProStudioWorkspaceState();
@@ -68,6 +71,8 @@ class ProStudioWorkspace extends StatefulWidget {
 class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   late final EditorStudioController _controller;
   late final bool _ownsController;
+  late final MediaImportService _mediaImportService;
+  late final bool _ownsMediaImportService;
   late final FocusNode _shortcutFocusNode;
   late ProInspectorTab _activeTab;
   ProCaptionStylePreset _selectedPreset = kProCaptionPresets.first;
@@ -82,6 +87,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   double _timelineTrackHeight = 112.0;
   bool _showShortcutsOverlay = false;
   bool _mobileShowStage = false;
+  Mp4ProbeResult? _importedMedia;
 
   static const double _minTimelineTrackH = 104.0;
 
@@ -90,6 +96,8 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
     super.initState();
     _ownsController = widget.controller == null;
     _controller = widget.controller ?? EditorStudioController();
+    _ownsMediaImportService = widget.mediaImportService == null;
+    _mediaImportService = widget.mediaImportService ?? MediaImportService();
     _shortcutFocusNode = FocusNode(debugLabel: 'ProStudioShortcutFocus');
     _activeTab = widget.initialTab;
   }
@@ -103,6 +111,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   @override
   void dispose() {
     _shortcutFocusNode.dispose();
+    if (_ownsMediaImportService) _mediaImportService.dispose();
     if (_ownsController) _controller.dispose();
     super.dispose();
   }
@@ -138,6 +147,28 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   void _stepPlayhead(int deltaMs) {
     if (_isPlaying) setState(() => _isPlaying = false);
     _controller.setPlayheadMs((_controller.playheadMs + deltaMs).clamp(0, _controller.totalDurationMs));
+  }
+
+  Future<void> _handleImportMedia() async {
+    final String? pickedPath = await _mediaImportService.pickMediaFilePath();
+    final Mp4ProbeResult? result = pickedPath != null
+        ? await _mediaImportService.importAndProbe(pickedPath)
+        : (mounted ? await showStudioMediaImportDialog(context: context, service: _mediaImportService) : null);
+    if (!mounted || result == null || !result.ok) return;
+    setState(() => _importedMedia = result);
+  }
+
+  Widget _buildMediaOrStatusBadge({required String fallbackLabel, required Color fallbackAccent}) {
+    final Mp4ProbeResult? media = _importedMedia;
+    if (media != null) {
+      return StudioBadgePill(
+        key: const ValueKey<String>('studio_imported_media_badge'),
+        label: media.compactBadgeLabel,
+        accent: StudioTokens.accentMint,
+        icon: Icons.verified_outlined,
+      );
+    }
+    return StudioBadgePill(label: fallbackLabel, accent: fallbackAccent);
   }
 
   @override
@@ -193,7 +224,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       child: Column(
         children: <Widget>[
-          _buildStudioToolbar(),
+          _buildStudioToolbar(width),
           const SizedBox(height: 10),
           Expanded(
             child: Row(
@@ -273,7 +304,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
     );
   }
 
-  Widget _buildStudioToolbar() {
+  Widget _buildStudioToolbar(double width) {
     return StudioGlassPanel(
       radius: 16,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -283,7 +314,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       child: Row(
         children: <Widget>[
           StudioBadgePill(label: _activeTab.title, accent: StudioTokens.accentCyan, icon: _activeTab.icon),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           StudioSegmentedControl<ProInspectorTab>(
             compact: true,
             selected: _activeTab,
@@ -296,10 +327,25 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
               StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.export, label: 'Export'),
             ],
           ),
-          const Spacer(),
-          StudioBadgePill(
-            label: '${_aspectRatio.label} · ${_controller.words.length} words',
-            accent: StudioTokens.textSecondary,
+          const SizedBox(width: 8),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: _buildMediaOrStatusBadge(
+                fallbackLabel: '${_aspectRatio.label} · ${_controller.words.length} words',
+                fallbackAccent: StudioTokens.textSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          StudioGlassActionChip(
+            key: const ValueKey<String>('studio_import_media_btn'),
+            icon: Icons.video_file_outlined,
+            label: width >= 1020 ? 'Import Media' : null,
+            tooltip: 'Import Media (.mp4 / .wav)',
+            accent: StudioTokens.accentCyan,
+            active: _importedMedia != null,
+            onTap: _handleImportMedia,
           ),
           const SizedBox(width: 8),
           StudioGlassActionChip(
@@ -363,8 +409,25 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
                   StudioSegmentItem<bool>(value: true, label: 'Stage', icon: Icons.play_circle_outline_rounded),
                 ],
               ),
-              const Spacer(),
-              StudioBadgePill(label: _aspectRatio.label, accent: StudioTokens.accentCyan),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: _buildMediaOrStatusBadge(
+                    fallbackLabel: _aspectRatio.label,
+                    fallbackAccent: StudioTokens.accentCyan,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              StudioGlassActionChip(
+                key: const ValueKey<String>('studio_import_media_btn'),
+                icon: Icons.video_file_outlined,
+                tooltip: 'Import Media (.mp4 / .wav)',
+                accent: StudioTokens.accentCyan,
+                active: _importedMedia != null,
+                onTap: _handleImportMedia,
+              ),
             ],
           ),
         ),

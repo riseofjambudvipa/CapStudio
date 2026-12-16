@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'export_studio_cards.dart';
@@ -8,19 +10,19 @@ import 'export_studio_controller.dart';
 
 /// Full-window responsive Export Project Studio (`120x240` to `3840x2160`)
 /// composing preset/codec selection, Audio Mastering & Ducking, Auto-Reframe,
-/// Subtitle & `.capstudio` Bundle cards, Batch Export Queue, and dry-run summary.
+/// Subtitle & `.capstudio` Bundle cards, Batch Export Queue, dry-run summary,
+/// and real Rust FFI disk export controls.
 class ExportStudioScreen extends StatefulWidget {
   const ExportStudioScreen({
     super.key,
     this.controller,
     this.onBack,
+    this.exportDirectoryPath,
   });
 
-  /// Optional external controller for state inspection and testing.
   final ExportStudioController? controller;
-
-  /// Optional callback when tapping the Back to Editor button.
   final VoidCallback? onBack;
+  final String? exportDirectoryPath;
 
   @override
   State<ExportStudioScreen> createState() => _ExportStudioScreenState();
@@ -39,17 +41,44 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
 
   @override
   void dispose() {
-    if (_ownsController) {
-      _controller.dispose();
-    }
+    if (_ownsController) _controller.dispose();
     super.dispose();
+  }
+
+  String _resolveOutputPath(String fileName) {
+    final String dir = (widget.exportDirectoryPath?.trim().isNotEmpty ?? false)
+        ? widget.exportDirectoryPath!.trim()
+        : Directory.systemTemp.path;
+    final String sep = Platform.pathSeparator;
+    return dir.endsWith(sep) ? '$dir$fileName' : '$dir$sep$fileName';
+  }
+
+  String _safeFileStem() {
+    final String cleaned = _controller.projectName
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+    return cleaned.isEmpty ? 'capstudio_export' : cleaned;
+  }
+
+  Future<void> _handleRealMp4Export() async {
+    await _controller.runRealMp4Export(
+      outputPath: _resolveOutputPath('${_safeFileStem()}.mp4'),
+    );
+  }
+
+  void _handleSaveSubtitles() {
+    final String fmt = _controller.subtitleFormat.name;
+    _controller.exportSubtitlesToDisk(
+      outputPath: _resolveOutputPath('${_safeFileStem()}.$fmt'),
+      format: fmt,
+    );
   }
 
   Future<void> _showBundleDialog(BuildContext context) async {
     final String manifestJson = _controller.buildBundleManifestJson();
     final TextEditingController importCtrl = TextEditingController(text: manifestJson);
-    BundleValidationResult result =
-        ExportStudioController.validateBundleManifest(manifestJson);
+    BundleValidationResult result = ExportStudioController.validateBundleManifest(manifestJson);
 
     await showDialog<void>(
       context: context,
@@ -77,10 +106,7 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
                         controller: importCtrl,
                         maxLines: 8,
                         style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
-                        decoration: const InputDecoration(
-                          border: OutlineInputBorder(),
-                          isDense: true,
-                        ),
+                        decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
                       ),
                     ],
                   ),
@@ -88,30 +114,20 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
               ),
               actions: <Widget>[
                 TextButton(
-                  onPressed: () {
-                    setDialogState(() {
-                      result = ExportStudioController.validateBundleManifest(
-                        importCtrl.text,
-                      );
-                    });
-                  },
+                  onPressed: () => setDialogState(
+                    () => result = ExportStudioController.validateBundleManifest(importCtrl.text),
+                  ),
                   child: const Text('Validate'),
                 ),
                 FilledButton(
                   onPressed: () {
-                    final BundleValidationResult imported =
-                        _controller.importBundleManifest(importCtrl.text);
+                    final BundleValidationResult imported = _controller.importBundleManifest(importCtrl.text);
                     setDialogState(() => result = imported);
-                    if (imported.isValid && ctx.mounted) {
-                      Navigator.of(ctx).pop();
-                    }
+                    if (imported.isValid && ctx.mounted) Navigator.of(ctx).pop();
                   },
                   child: const Text('Import'),
                 ),
-                TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Close'),
-                ),
+                TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Close')),
               ],
             );
           },
@@ -156,15 +172,9 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.stretch,
                                     children: <Widget>[
-                                      AudioMasteringCard(
-                                        controller: _controller,
-                                        isMicro: false,
-                                      ),
+                                      AudioMasteringCard(controller: _controller, isMicro: false),
                                       SizedBox(height: gap),
-                                      AutoReframeCard(
-                                        controller: _controller,
-                                        isMicro: false,
-                                      ),
+                                      AutoReframeCard(controller: _controller, isMicro: false),
                                     ],
                                   ),
                                 ),
@@ -182,8 +192,7 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
                                       BatchExportQueueCard(
                                         controller: _controller,
                                         isMicro: false,
-                                        onOpenQueueSheet: () =>
-                                            showBatchExportQueueSheet(context, _controller),
+                                        onOpenQueueSheet: () => showBatchExportQueueSheet(context, _controller),
                                       ),
                                     ],
                                   ),
@@ -191,15 +200,9 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
                               ],
                             )
                           else ...<Widget>[
-                            AudioMasteringCard(
-                              controller: _controller,
-                              isMicro: isMicro,
-                            ),
+                            AudioMasteringCard(controller: _controller, isMicro: isMicro),
                             SizedBox(height: gap),
-                            AutoReframeCard(
-                              controller: _controller,
-                              isMicro: isMicro,
-                            ),
+                            AutoReframeCard(controller: _controller, isMicro: isMicro),
                             SizedBox(height: gap),
                             SubtitleAndBundleCard(
                               controller: _controller,
@@ -210,10 +213,11 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
                             BatchExportQueueCard(
                               controller: _controller,
                               isMicro: isMicro,
-                              onOpenQueueSheet: () =>
-                                  showBatchExportQueueSheet(context, _controller),
+                              onOpenQueueSheet: () => showBatchExportQueueSheet(context, _controller),
                             ),
                           ],
+                          SizedBox(height: gap),
+                          _buildRealDiskExportCard(context, isMicro: isMicro),
                           SizedBox(height: gap),
                           _buildDryRunSummaryCard(context, isMicro: isMicro),
                         ],
@@ -233,7 +237,6 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
     final TextTheme text = Theme.of(context).textTheme;
     final ColorScheme colors = Theme.of(context).colorScheme;
     final ExportEstimate est = _controller.currentEstimate;
-
     return Card(
       key: const Key('export_studio_header'),
       child: Padding(
@@ -252,8 +255,7 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
                     constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                     onPressed: widget.onBack,
                   ),
-                Icon(Icons.rocket_launch_rounded,
-                    size: isMicro ? 16 : 20, color: colors.primary),
+                Icon(Icons.rocket_launch_rounded, size: isMicro ? 16 : 20, color: colors.primary),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -283,12 +285,10 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
 
   Widget _buildPresetAndCodecCard(BuildContext context, {required bool isMicro}) {
     final TextTheme text = Theme.of(context).textTheme;
-    final double pad = isMicro ? 6 : 14;
-
     return Card(
       key: const Key('export_preset_codec_card'),
       child: Padding(
-        padding: EdgeInsets.all(pad),
+        padding: EdgeInsets.all(isMicro ? 6 : 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -302,27 +302,100 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
             Wrap(
               spacing: 6,
               runSpacing: 6,
-              children: ExportPreset.values.map((ExportPreset p) {
-                return ChoiceChip(
-                  key: Key('export_preset_${p.name}'),
-                  label: Text(p.label),
-                  selected: _controller.preset == p,
-                  onSelected: (_) => _controller.setPreset(p),
-                );
-              }).toList(),
+              children: ExportPreset.values
+                  .map((ExportPreset p) => ChoiceChip(
+                        key: Key('export_preset_${p.name}'),
+                        label: Text(p.label),
+                        selected: _controller.preset == p,
+                        onSelected: (_) => _controller.setPreset(p),
+                      ))
+                  .toList(),
             ),
             SizedBox(height: isMicro ? 6 : 8),
             Wrap(
               spacing: 6,
               runSpacing: 6,
-              children: CodecProfile.values.map((CodecProfile c) {
-                return ChoiceChip(
-                  key: Key('export_codec_${c.name}'),
-                  label: Text(c.label),
-                  selected: _controller.codec == c,
-                  onSelected: (_) => _controller.setCodec(c),
-                );
-              }).toList(),
+              children: CodecProfile.values
+                  .map((CodecProfile c) => ChoiceChip(
+                        key: Key('export_codec_${c.name}'),
+                        label: Text(c.label),
+                        selected: _controller.codec == c,
+                        onSelected: (_) => _controller.setCodec(c),
+                      ))
+                  .toList(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRealDiskExportCard(BuildContext context, {required bool isMicro}) {
+    final TextTheme text = Theme.of(context).textTheme;
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final bool running = _controller.isRealExportRunning;
+    final String? lastPath =
+        _controller.lastExportedMp4Path ?? _controller.lastExportedSubtitlePath;
+
+    return Card(
+      key: const Key('export_real_disk_card'),
+      child: Padding(
+        padding: EdgeInsets.all(isMicro ? 6 : 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              isMicro ? 'Disk Export' : 'Real Disk Export (Rust Native FFI)',
+              style: isMicro ? text.labelMedium : text.titleSmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            SizedBox(height: isMicro ? 6 : 8),
+            LinearProgressIndicator(
+              key: const Key('export_real_progress'),
+              value: _controller.realExportProgress,
+            ),
+            SizedBox(height: isMicro ? 4 : 8),
+            Text(
+              _controller.realExportStatus,
+              key: const Key('export_real_status'),
+              style: text.bodySmall?.copyWith(
+                color: _controller.lastExportError != null ? colors.error : colors.onSurface,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (lastPath != null) ...<Widget>[
+              const SizedBox(height: 4),
+              Text(
+                'Output: $lastPath',
+                key: const Key('export_real_path_status'),
+                style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+            SizedBox(height: isMicro ? 6 : 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: <Widget>[
+                FilledButton(
+                  key: const Key('export_real_mp4_button'),
+                  onPressed: running ? null : _handleRealMp4Export,
+                  child: Text(isMicro ? 'MP4' : 'Export Real MP4', maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+                OutlinedButton(
+                  key: const Key('export_cancel_mp4_button'),
+                  onPressed: running ? _controller.cancelActiveExport : null,
+                  child: const Text('Cancel', maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+                OutlinedButton(
+                  key: const Key('export_save_subtitles_button'),
+                  onPressed: _handleSaveSubtitles,
+                  child: Text(isMicro ? 'Subs' : 'Save Subtitles', maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+              ],
             ),
           ],
         ),
@@ -334,12 +407,10 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
     final TextTheme text = Theme.of(context).textTheme;
     final ColorScheme colors = Theme.of(context).colorScheme;
     final List<String> advisories = _controller.validateExportConfig();
-    final double pad = isMicro ? 6 : 14;
-
     return Card(
       key: const Key('export_dry_run_card'),
       child: Padding(
-        padding: EdgeInsets.all(pad),
+        padding: EdgeInsets.all(isMicro ? 6 : 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -364,14 +435,12 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
             ),
             if (advisories.isNotEmpty) ...<Widget>[
               const SizedBox(height: 4),
-              ...advisories.map(
-                (String note) => Text(
-                  '• $note',
-                  style: text.bodySmall?.copyWith(color: colors.error),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+              ...advisories.map((String note) => Text(
+                    '• $note',
+                    style: text.bodySmall?.copyWith(color: colors.error),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  )),
             ],
             SizedBox(height: isMicro ? 6 : 10),
             Wrap(
@@ -381,11 +450,7 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
                 FilledButton(
                   key: const Key('export_run_dry_run_button'),
                   onPressed: _controller.runDryRunExport,
-                  child: Text(
-                    isMicro ? 'Dry-Run' : 'Run Dry-Run Export',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  child: Text(isMicro ? 'Dry-Run' : 'Run Dry-Run Export', maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
                 OutlinedButton(
                   key: const Key('export_reset_dry_run_button'),
