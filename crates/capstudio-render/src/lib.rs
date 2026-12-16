@@ -8,6 +8,7 @@
 #![deny(missing_docs)]
 
 pub mod budget;
+pub mod caption_vector_pass;
 pub mod compositor;
 pub mod error;
 pub mod external_texture;
@@ -16,6 +17,7 @@ pub mod graph;
 pub mod oracle;
 
 pub use budget::{GpuBudgetPolicy, RenderSurfaceTier, bytes_per_pixel};
+pub use caption_vector_pass::{CaptionStripInput, CaptionVectorPass};
 pub use compositor::{
     CompositedPassOutput, CompositorBackend, CompositorEngine, Yuv420Frame, rgba8_to_yuv420p,
     rgba8_to_yuv420p_bt709_tv, yuv420p_to_rgba8,

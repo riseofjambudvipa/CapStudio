@@ -19,6 +19,7 @@ pub mod mastering;
 mod mastering_ducking;
 pub mod media_decode;
 pub mod snap;
+pub mod viseme_mfcc;
 
 pub use caption_sfx::{
     CaptionSfxConfig, CaptionSfxPreset, CaptionTokenTiming, CaptionTriggerMode, ScheduledSfxEvent,
@@ -40,6 +41,10 @@ pub use media_decode::{
     resample_pcm,
 };
 pub use snap::{OnsetSnapConfig, SnapOutcome, detect_energy_onsets, snap_cut_point};
+pub use viseme_mfcc::{
+    ACOUSTIC_VISEME_FPS, AcousticVisemeConfig, AcousticVisemeFrame, AcousticVisemeId,
+    MFCC_COEFFS, MFCC_FFT_SIZE, MFCC_MEL_BANDS, extract_acoustic_visemes_60fps,
+};
 
 #[cfg(test)]
 mod tests {

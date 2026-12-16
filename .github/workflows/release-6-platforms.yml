@@ -30,15 +30,31 @@ permissions:
 
 jobs:
   compliance-preflight:
-    name: Store & Privacy Compliance Preflight
+    name: Store, Zero-GPL & Privacy Compliance Preflight
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Verify Arch Guard & Compliance Manifests
+      - name: Install Rust CLI tools via prebuilt binaries (cargo-binstall + cargo-deny)
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-binstall,cargo-deny
+      - name: Fail-fast Zero-GPL, openh264/source & Arch Guard Preflight
         run: |
           python3 tools/capstudio-arch-guard.py
+          cargo deny check licenses
           python3 - << 'EOF'
-          import json, xml.etree.ElementTree as ET
+          import json, pathlib, re, xml.etree.ElementTree as ET
+
+          # Ban openh264/source feature activation and GPL TTS engines across manifests
+          for path in list(pathlib.Path(".").rglob("Cargo.toml")):
+              text = path.read_text(encoding="utf-8", errors="ignore")
+              if re.search(r"openh264[^\n]*source", text):
+                  raise SystemExit(f"FORBIDDEN openh264/source feature detected in {path}")
+              for banned in ("espeak-ng", "piper-tts"):
+                  if banned in text:
+                      raise SystemExit(f"FORBIDDEN GPL dependency {banned} detected in {path}")
+
           android = json.load(open(".github/release/android/store-compliance.json"))
           assert android["compileSdk"] >= 36 and android["targetSdk"] >= 36
           assert android["elfPageSizeKb"] == 16
@@ -48,7 +64,7 @@ jobs:
           plist = ET.parse(".github/release/apple/PrivacyInfo.xcprivacy").getroot()
           text = ET.tostring(plist, encoding="unicode")
           assert "NSPrivacyTracking" in text and "<false />" in text.replace("<false/>", "<false />")
-          print("All 6-platform compliance manifests verified.")
+          print("All 6-platform Zero-GPL, openh264/source, and compliance manifests verified.")
           EOF
 
   android-api36-16kb:
@@ -56,12 +72,29 @@ jobs:
     needs: compliance-preflight
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'android' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
+      - name: Cache Android Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/capstudio_app/android/**/*.gradle*', 'apps/capstudio_app/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+      - name: Cache Dart Pub Packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('apps/capstudio_app/pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-
       - name: Accept Android SDK Licenses
         run: |
           if [ -x "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" ]; then
@@ -72,15 +105,62 @@ jobs:
           flutter-version: "3.50.3"
           channel: stable
           cache: true
-      - name: Build Android APK & App Bundle (release)
+      - name: Build Android APK (release + debug) & App Bundle
         working-directory: apps/capstudio_app
         run: |
           flutter pub get
           flutter build apk --release
+          flutter build apk --debug
           flutter build appbundle --release
       - name: Verify 16 KB Page-Size & API 36 Policy Config
         run: |
           python3 -c 'import json; cfg = json.load(open(".github/release/android/store-compliance.json")); assert cfg["elfPageSizeKb"] == 16 and cfg["targetSdk"] == 36'
+      - name: Capture Real Android Rendered Screenshots (Flutter Test + AVD if KVM)
+        working-directory: apps/capstudio_app
+        run: |
+          mkdir -p ../../screenshots/android
+          cat << 'EOF' > test/_ci_android_capture_test.dart
+          // SPDX-License-Identifier: Apache-2.0
+          import 'dart:ui';
+          import 'package:capstudio_app/main.dart';
+          import 'package:flutter/foundation.dart';
+          import 'package:flutter_test/flutter_test.dart';
+
+          void main() {
+            testWidgets('Android real rasterized home capture', (WidgetTester tester) async {
+              debugDefaultTargetPlatformOverride = TargetPlatform.android;
+              tester.view.physicalSize = const Size(412, 915);
+              tester.view.devicePixelRatio = 1.0;
+              addTearDown(() {
+                debugDefaultTargetPlatformOverride = null;
+                tester.view.resetPhysicalSize();
+                tester.view.resetDevicePixelRatio();
+              });
+              await tester.pumpWidget(const CapStudioApp());
+              await tester.pumpAndSettle();
+              await expectLater(
+                find.byType(CapStudioApp),
+                matchesGoldenFile('../../../screenshots/android/android_home_412x915.png'),
+              );
+            });
+          }
+          EOF
+          flutter test --update-goldens test/_ci_android_capture_test.dart
+          rm -f test/_ci_android_capture_test.dart
+          if [ -w /dev/kvm ] && [ -x "${ANDROID_HOME}/emulator/emulator" ]; then
+            echo "KVM available: capturing live Android AVD screenshot..."
+            yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "system-images;android-35;google_apis;x86_64" || true
+            echo "no" | "${ANDROID_HOME}/cmdline-tools/latest/bin/avdmanager" create avd -n capstudio_ci -k "system-images;android-35;google_apis;x86_64" --force || true
+            "${ANDROID_HOME}/emulator/emulator" -avd capstudio_ci -no-window -no-audio -gpu swiftshader_indirect &
+            EMU_PID=$!
+            "${ANDROID_HOME}/platform-tools/adb" wait-for-device
+            timeout 120 bash -c 'until [ "$("${ANDROID_HOME}/platform-tools/adb" shell getprop sys.boot_completed | tr -d "\r")" = "1" ]; do sleep 2; done' || true
+            "${ANDROID_HOME}/platform-tools/adb" install -r build/app/outputs/flutter-apk/app-debug.apk || true
+            "${ANDROID_HOME}/platform-tools/adb" shell monkey -p org.capstudio.capstudio_app -c android.intent.category.LAUNCHER 1 || true
+            sleep 5
+            "${ANDROID_HOME}/platform-tools/adb" exec-out screencap -p > ../../screenshots/android/android_avd_home.png || rm -f ../../screenshots/android/android_avd_home.png
+            kill "$EMU_PID" || true
+          fi
       - name: Upload Android APK & AAB Artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -89,12 +169,22 @@ jobs:
           path: |
             apps/capstudio_app/build/app/outputs/flutter-apk/app-release.apk
             apps/capstudio_app/build/app/outputs/bundle/release/app-release.aab
+      - name: Upload Real Android Screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-android
+          if-no-files-found: error
+          path: screenshots/android
 
   macos-desktop:
     name: macOS Desktop (Apple Silicon/Universal + PrivacyInfo)
     needs: compliance-preflight
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'macos' }}
     runs-on: macos-latest
+    timeout-minutes: 25
+    env:
+      SCCACHE_GHA_ENABLED: "true"
+      RUSTC_WRAPPER: sccache
     steps:
       - uses: actions/checkout@v4
       - name: Lint Apple PrivacyInfo.xcprivacy
@@ -103,7 +193,29 @@ jobs:
           plutil -lint apps/capstudio_app/macos/Runner/PrivacyInfo.xcprivacy
       - name: Install Rust stable toolchain
         uses: dtolnay/rust-toolchain@stable
+      - name: Setup sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: macos-desktop-native
+          cache-on-failure: true
+      - name: Cache Dart Pub Packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-apple-${{ hashFiles('apps/capstudio_app/pubspec.lock') }}
+          restore-keys: |
+            pub-apple-
+      - name: Cache macOS CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: |
+            apps/capstudio_app/macos/Pods
+            ~/Library/Caches/CocoaPods
+          key: pods-macos-${{ hashFiles('apps/capstudio_app/macos/Podfile.lock', 'apps/capstudio_app/macos/Podfile') }}
+          restore-keys: |
+            pods-macos-
+            pods-apple-
       - name: Build capstudio-bridge dylib (release)
         run: cargo build -p capstudio-bridge --release
       - uses: subosito/flutter-action@v2
@@ -111,60 +223,171 @@ jobs:
           flutter-version: "3.50.3"
           channel: stable
           cache: true
-      - name: Build Flutter macOS release & bundle native bridge
+      - name: Build Flutter macOS release & debug with native bridge
         working-directory: apps/capstudio_app
         run: |
           flutter pub get
           flutter build macos --release
           mkdir -p build/macos/Build/Products/Release/CapStudio.app/Contents/Frameworks
           cp ../../target/release/libcapstudio_bridge.dylib build/macos/Build/Products/Release/CapStudio.app/Contents/Frameworks/
+          flutter build macos --debug
+          mkdir -p build/macos/Build/Products/Debug/CapStudio.app/Contents/Frameworks
+          cp ../../target/release/libcapstudio_bridge.dylib build/macos/Build/Products/Debug/CapStudio.app/Contents/Frameworks/
+      - name: Capture Real macOS Screenshots (screencapture + Flutter Golden)
+        working-directory: apps/capstudio_app
+        run: |
+          mkdir -p ../../screenshots/macos
+          APP_BUNDLE=$(find build/macos/Build/Products/Debug -maxdepth 1 -name "*.app" | head -n 1)
+          open -a "$APP_BUNDLE" || true
+          sleep 6
+          screencapture -x ../../screenshots/macos/macos_desktop_home.png || true
+          osascript -e 'tell application "CapStudio" to quit' || pkill -f "CapStudio" || true
+          cat << 'EOF' > test/_ci_macos_capture_test.dart
+          // SPDX-License-Identifier: Apache-2.0
+          import 'dart:ui';
+          import 'package:capstudio_app/main.dart';
+          import 'package:flutter/foundation.dart';
+          import 'package:flutter_test/flutter_test.dart';
+
+          void main() {
+            testWidgets('macOS real rasterized home capture', (WidgetTester tester) async {
+              debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+              tester.view.physicalSize = const Size(1440, 900);
+              tester.view.devicePixelRatio = 1.0;
+              addTearDown(() {
+                debugDefaultTargetPlatformOverride = null;
+                tester.view.resetPhysicalSize();
+                tester.view.resetDevicePixelRatio();
+              });
+              await tester.pumpWidget(const CapStudioApp());
+              await tester.pumpAndSettle();
+              await expectLater(
+                find.byType(CapStudioApp),
+                matchesGoldenFile('../../../screenshots/macos/macos_rendered_1440x900.png'),
+              );
+            });
+          }
+          EOF
+          flutter test --update-goldens test/_ci_macos_capture_test.dart
+          rm -f test/_ci_macos_capture_test.dart
       - name: Upload macOS App Artifact
         uses: actions/upload-artifact@v4
         with:
           name: capstudio-0.1.0-macos
           if-no-files-found: error
           path: apps/capstudio_app/build/macos/Build/Products/Release/CapStudio.app
+      - name: Upload Real macOS Screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-macos
+          if-no-files-found: error
+          path: screenshots/macos
 
   ios-mobile:
-    name: iOS (Codesign-Free Release + PrivacyInfo)
+    name: iOS (Codesign-Free Release + Simulator Screenshot + PrivacyInfo)
     needs: compliance-preflight
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'ios' }}
     runs-on: macos-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Lint Apple PrivacyInfo.xcprivacy
         run: |
           plutil -lint .github/release/apple/PrivacyInfo.xcprivacy
           plutil -lint apps/capstudio_app/ios/Runner/PrivacyInfo.xcprivacy
+      - name: Cache Dart Pub Packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-apple-${{ hashFiles('apps/capstudio_app/pubspec.lock') }}
+          restore-keys: |
+            pub-apple-
+      - name: Cache iOS CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: |
+            apps/capstudio_app/ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: pods-ios-${{ hashFiles('apps/capstudio_app/ios/Podfile.lock', 'apps/capstudio_app/ios/Podfile') }}
+          restore-keys: |
+            pods-ios-
+            pods-apple-
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.50.3"
           channel: stable
           cache: true
-      - name: Build Flutter iOS release (no-codesign)
+      - name: Build Flutter iOS release & simulator (no-codesign)
         working-directory: apps/capstudio_app
         run: |
           flutter pub get
           flutter build ios --release --no-codesign
+          flutter build ios --simulator --no-codesign
+      - name: Capture Real iOS Simulator Screenshot
+        working-directory: apps/capstudio_app
+        run: |
+          mkdir -p ../../screenshots/ios
+          SIM_UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)
+          for runtime, devs in data.get("devices", {}).items():
+              if "iOS" not in runtime:
+                  continue
+              for d in devs:
+                  if d.get("isAvailable") and "iPhone" in d.get("name", ""):
+                      print(d["udid"])
+                      sys.exit(0)
+          sys.exit(1)
+          ')
+          xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl install "$SIM_UDID" build/ios/iphonesimulator/Runner.app
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" build/ios/iphonesimulator/Runner.app/Info.plist)
+          xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID"
+          sleep 6
+          xcrun simctl io "$SIM_UDID" screenshot ../../screenshots/ios/ios_simulator_home.png
+          xcrun simctl shutdown "$SIM_UDID" || true
       - name: Upload iOS Unsigned App Artifact
         uses: actions/upload-artifact@v4
         with:
           name: capstudio-0.1.0-ios-unsigned
           if-no-files-found: error
           path: apps/capstudio_app/build/ios/iphoneos/Runner.app
+      - name: Upload Real iOS Screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-ios
+          if-no-files-found: error
+          path: screenshots/ios
 
   windows-x64-arm64:
     name: Windows (MSVC x64 + ARM64 Core Check)
     needs: compliance-preflight
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'windows' }}
     runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      SCCACHE_GHA_ENABLED: "true"
+      RUSTC_WRAPPER: sccache
     steps:
       - uses: actions/checkout@v4
       - name: Install Rust stable toolchain (Windows x64 + ARM64)
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-msvc,aarch64-pc-windows-msvc
+      - name: Setup sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: windows-msvc-x64-arm64
+          cache-on-failure: true
+      - name: Cache Dart Pub Packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.LOCALAPPDATA }}\Pub\Cache
+          key: pub-${{ runner.os }}-${{ hashFiles('apps/capstudio_app/pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-
       - name: Build capstudio-bridge DLL (x64) & check ARM64 core crates
         run: |
           cargo build -p capstudio-bridge --release --target x86_64-pc-windows-msvc
@@ -174,34 +397,104 @@ jobs:
           flutter-version: "3.50.3"
           channel: stable
           cache: true
-      - name: Build Flutter Windows release & bundle capstudio_bridge.dll
+      - name: Build Flutter Windows release & debug with capstudio_bridge.dll
         shell: pwsh
         working-directory: apps/capstudio_app
         run: |
           flutter pub get
           flutter build windows --release
           Copy-Item -Force ../../target/x86_64-pc-windows-msvc/release/capstudio_bridge.dll build/windows/x64/runner/Release/
+          flutter build windows --debug
+          Copy-Item -Force ../../target/x86_64-pc-windows-msvc/release/capstudio_bridge.dll build/windows/x64/runner/Debug/
+      - name: Capture Real Windows Screenshots (System.Drawing + Flutter Golden)
+        shell: pwsh
+        working-directory: apps/capstudio_app
+        run: |
+          New-Item -ItemType Directory -Force -Path ../../screenshots/windows | Out-Null
+          $proc = Start-Process -FilePath "build/windows/x64/runner/Debug/capstudio_app.exe" -PassThru
+          Start-Sleep -Seconds 6
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          $gfx = [System.Drawing.Graphics]::FromImage($bmp)
+          $gfx.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $outPng = (Resolve-Path "../../screenshots/windows").Path + "\windows_desktop_home.png"
+          $bmp.Save($outPng, [System.Drawing.Imaging.ImageFormat]::Png)
+          $gfx.Dispose()
+          $bmp.Dispose()
+          if ($proc -and -not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+          @'
+          // SPDX-License-Identifier: Apache-2.0
+          import 'dart:ui';
+          import 'package:capstudio_app/main.dart';
+          import 'package:flutter/foundation.dart';
+          import 'package:flutter_test/flutter_test.dart';
+
+          void main() {
+            testWidgets('Windows real rasterized home capture', (WidgetTester tester) async {
+              debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+              tester.view.physicalSize = const Size(1440, 900);
+              tester.view.devicePixelRatio = 1.0;
+              addTearDown(() {
+                debugDefaultTargetPlatformOverride = null;
+                tester.view.resetPhysicalSize();
+                tester.view.resetDevicePixelRatio();
+              });
+              await tester.pumpWidget(const CapStudioApp());
+              await tester.pumpAndSettle();
+              await expectLater(
+                find.byType(CapStudioApp),
+                matchesGoldenFile('../../../screenshots/windows/windows_rendered_1440x900.png'),
+              );
+            });
+          }
+          '@ | Set-Content -Path test/_ci_windows_capture_test.dart -Encoding UTF8
+          flutter test --update-goldens test/_ci_windows_capture_test.dart
+          Remove-Item -Force test/_ci_windows_capture_test.dart
       - name: Upload Windows Release Artifact
         uses: actions/upload-artifact@v4
         with:
           name: capstudio-0.1.0-windows-x64
           if-no-files-found: error
           path: apps/capstudio_app/build/windows/x64/runner/Release
+      - name: Upload Real Windows Screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-windows
+          if-no-files-found: error
+          path: screenshots/windows
 
   linux-desktop:
     name: Linux Desktop (GTK + Native Bridge)
     needs: compliance-preflight
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'linux' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SCCACHE_GHA_ENABLED: "true"
+      RUSTC_WRAPPER: sccache
     steps:
       - uses: actions/checkout@v4
-      - name: Install Linux GTK build dependencies
+      - name: Install Linux GTK build & Xvfb screenshot dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev xvfb imagemagick
       - name: Install Rust stable toolchain
         uses: dtolnay/rust-toolchain@stable
+      - name: Setup sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: linux-x64-gtk
+          cache-on-failure: true
+      - name: Cache Dart Pub Packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('apps/capstudio_app/pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-
       - name: Build capstudio-bridge shared library (release)
         run: cargo build -p capstudio-bridge --release
       - uses: subosito/flutter-action@v2
@@ -209,26 +502,56 @@ jobs:
           flutter-version: "3.50.3"
           channel: stable
           cache: true
-      - name: Build Flutter Linux release & bundle libcapstudio_bridge.so
+      - name: Build Flutter Linux release & debug with libcapstudio_bridge.so
         working-directory: apps/capstudio_app
         run: |
           flutter pub get
           flutter build linux --release
           cp ../../target/release/libcapstudio_bridge.so build/linux/x64/release/bundle/lib/
+          flutter build linux --debug
+          cp ../../target/release/libcapstudio_bridge.so build/linux/x64/debug/bundle/lib/
+      - name: Capture Real Linux Desktop Screenshots under Xvfb :99
+        working-directory: apps/capstudio_app
+        run: |
+          mkdir -p ../../screenshots/linux
+          Xvfb :99 -screen 0 1440x900x24 &
+          XVFB_PID=$!
+          sleep 2
+          DISPLAY=:99 LD_LIBRARY_PATH="build/linux/x64/debug/bundle/lib:${LD_LIBRARY_PATH:-}" \
+            ./build/linux/x64/debug/bundle/capstudio_app &
+          APP_PID=$!
+          sleep 6
+          DISPLAY=:99 import -window root ../../screenshots/linux/linux_home.png
+          kill "$APP_PID" || true
+          kill "$XVFB_PID" || true
       - name: Upload Linux Desktop Artifact
         uses: actions/upload-artifact@v4
         with:
           name: capstudio-0.1.0-linux-x64
           if-no-files-found: error
           path: apps/capstudio_app/build/linux/x64/release/bundle
+      - name: Upload Real Linux Screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-linux
+          if-no-files-found: error
+          path: screenshots/linux
 
   web-opfs-coop-coep:
     name: Web (OPFS + COOP/COEP Header Gate)
     needs: compliance-preflight
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'web' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Cache Dart Pub Packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('apps/capstudio_app/pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.50.3"
@@ -244,9 +567,88 @@ jobs:
           python3 -c 'import json; h = json.load(open(".github/release/web/coop-coep-headers.json"))["headers"]; assert h["Cross-Origin-Opener-Policy"] == "same-origin" and h["Cross-Origin-Embedder-Policy"] == "require-corp"'
           grep -q "Cross-Origin-Opener-Policy: same-origin" apps/capstudio_app/build/web/_headers
           grep -q "Cross-Origin-Embedder-Policy: require-corp" apps/capstudio_app/build/web/_headers
+      - name: Capture Real Web Screenshots via Playwright Chromium (1440x900 & 390x844)
+        run: |
+          mkdir -p screenshots/web
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install chromium
+          python3 - << 'EOF'
+          import functools, http.server, socketserver, threading
+          from playwright.sync_api import sync_playwright
+
+          class CoopCoepHandler(http.server.SimpleHTTPRequestHandler):
+              def end_headers(self):
+                  self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+                  self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+                  super().end_headers()
+              def log_message(self, format, *args):
+                  pass
+
+          handler = functools.partial(CoopCoepHandler, directory="apps/capstudio_app/build/web")
+          httpd = socketserver.TCPServer(("127.0.0.1", 8787), handler)
+          thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+          thread.start()
+          try:
+              with sync_playwright() as pw:
+                  browser = pw.chromium.launch()
+                  for name, w, h in (
+                      ("web_desktop_1440x900.png", 1440, 900),
+                      ("web_mobile_390x844.png", 390, 844),
+                  ):
+                      page = browser.new_page(viewport={"width": w, "height": h})
+                      page.goto("http://127.0.0.1:8787/", wait_until="networkidle", timeout=60000)
+                      page.wait_for_timeout(4000)
+                      page.screenshot(path=f"screenshots/web/{name}", full_page=False)
+                      page.close()
+                  browser.close()
+          finally:
+              httpd.shutdown()
+              httpd.server_close()
+          EOF
       - name: Upload Web Release Artifact
         uses: actions/upload-artifact@v4
         with:
           name: capstudio-0.1.0-web
           if-no-files-found: error
           path: apps/capstudio_app/build/web
+      - name: Upload Real Web Screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-web
+          if-no-files-found: error
+          path: screenshots/web
+
+  publish-real-screenshot-gallery:
+    name: Publish Real 6-Platform Screenshot Gallery
+    needs:
+      - android-api36-16kb
+      - macos-desktop
+      - ios-mobile
+      - windows-x64-arm64
+      - linux-desktop
+      - web-opfs-coop-coep
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download All 6-Platform Screenshot Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: screenshots-*
+          path: collected-screenshots
+          merge-multiple: false
+      - name: Validate PNGs & Generate Obsidian Glass Gallery + Step Summary
+        run: |
+          mkdir -p collected-screenshots
+          python3 tools/generate_gallery.py \
+            --input-dir collected-screenshots \
+            --output-dir gallery \
+            --commit-sha "${{ github.sha }}" \
+            --summary-file "${GITHUB_STEP_SUMMARY}"
+      - name: Upload Complete 6-Platform Real Gallery Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: capstudio-6platform-real-gallery
+          if-no-files-found: warn
+          path: gallery

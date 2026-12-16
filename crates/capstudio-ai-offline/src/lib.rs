@@ -19,6 +19,7 @@ pub mod semantic_emoji;
 pub mod stt_diarization;
 pub mod subtitles;
 pub mod teleprompter;
+pub mod tts_g2p_lipsync;
 pub mod vad_diarization;
 pub mod vision_onnx;
 mod whisper_mel;
@@ -50,6 +51,12 @@ pub use subtitles::{
     parse_subtitles, parse_vtt, serialize_ass, serialize_srt, serialize_subtitles, serialize_vtt,
 };
 pub use teleprompter::{TeleprompterConfig, TeleprompterUpdate, VoiceTeleprompterTracker};
+pub use tts_g2p_lipsync::{
+    BANNED_TTS_G2P_BACKENDS, G2pLanguage, PermissiveG2pEngine, PhonemeToken,
+    TTS_SEQUENTIAL_RAM_CAP_MB, TTS_SEQUENTIAL_RAM_CAP_MIB, TtsOnnxModel, TtsOnnxRegistry,
+    VISEME_FPS, VisemeFrame, VisemeId, generate_viseme_track_60fps, ipa_to_viseme,
+    text_to_viseme_track_60fps, validate_g2p_backend_id,
+};
 pub use vad_diarization::{
     DiarizationConfig, DiarizedSegment, TimeSegment, VadConfig, WHISPER_SAMPLE_RATE_HZ,
     WavPcm16kMono, WhisperModelSpec, WhisperModelTier, WhisperThreadPlan,

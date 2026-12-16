@@ -13,6 +13,7 @@ pub mod mp4_init;
 pub mod mp4_pipeline;
 pub mod probe;
 pub mod streaming_mp4;
+pub mod web_streaming_export;
 
 pub use checkpoint::{
     CHECKPOINT_SCHEMA_VERSION, CheckpointState, ChunkRecord, ChunkedExportSession, ExportJobConfig,
@@ -34,6 +35,11 @@ pub use streaming_mp4::{
     AudioCodecSpec, StreamingAudioSample, StreamingDemuxedSample, StreamingMp4Config,
     StreamingMp4Reader, StreamingMp4Writer, StreamingTrackSummary, StreamingVideoSample,
     VideoCodecSpec,
+};
+pub use web_streaming_export::{
+    BrowserFamily, BrowserProbeResult, FlushedMediaSegment, Fmp4SegmentStreamWriter,
+    OpfsCheckpointManifest, OpfsSegmentCheckpoint, WebEncodedSample, WebExecutionMode,
+    WebExportCapabilities, WebFmp4StreamConfig, WebTrackKind, validate_opfs_filename,
 };
 
 #[cfg(test)]

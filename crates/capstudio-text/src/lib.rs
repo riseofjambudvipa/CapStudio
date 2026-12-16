@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! CapStudio text, vector stroke-draw, and offline emoji indexing crate:
+//! CapStudio text, vector stroke-draw, sparse-strip caption rasterizer, and offline emoji indexing crate:
 //! - `fontique`-backed cross-platform font catalog with Devanagari, RTL, and COLR v1 fallback planning
 //! - `kurbo` exact arclength SVG `trim_path` stroke-draw animation
+//! - Pure-Rust compute-free Vello Sparse-Strip vector tile rasterizer (`vello_captions`)
 //! - 153-language offline Unicode CLDR + custom Ultra-HD Emoji Pack index (`ADR-005`)
 
 #![deny(clippy::all)]
@@ -12,6 +13,7 @@ pub mod emoji_index;
 pub mod error;
 pub mod fonts;
 pub mod svg_trim;
+pub mod vello_captions;
 
 pub use emoji_index::{EmojiAssetFormat, EmojiEntry, EmojiPackIndex};
 pub use error::{TextError, TextResult};
@@ -20,6 +22,10 @@ pub use fonts::{
     detect_script_and_direction,
 };
 pub use svg_trim::{TrimPathSpec, TrimmedStrokeResult, trim_svg_path};
+pub use vello_captions::{
+    CaptionGlyphStrip, CaptionPillStyle, CaptionWordSpan, EmojiBitmapStrip,
+    MAX_CAPTION_CANVAS_DIM, SPARSE_STRIP_HEIGHT, SparseStripRasterizer, VelloParityTarget,
+};
 
 #[cfg(test)]
 mod tests {
