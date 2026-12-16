@@ -56,6 +56,21 @@ NOOB_FILENAME_PATTERN = re.compile(r"(^|[_-])(wave|batch|lane|team|schedule|w_\d
 HOLLOW_TEST_PATTERN = re.compile(r"(assert!\(\s*true\s*\)|expect\(\s*true\s*,\s*isTrue\s*\))")
 HARDCODED_PATH_PATTERN = re.compile(r'["\'](/home/[A-Za-z0-9._-]+/|/Users/[A-Za-z0-9._-]+/|[A-Za-z]:\\\\Users\\\\[A-Za-z0-9._-]+\\\\)')
 
+BANNED_CARGO_CRATES = (
+    "ffmpeg-next",
+    "ffmpeg-sys",
+    "ffmpeg-sys-next",
+    "x264",
+    "x265",
+    "espeak-ng",
+    "piper-tts",
+    "loqui",
+)
+OPENH264_SOURCE_PATTERN = re.compile(
+    r'openh264\s*=\s*\{[^\n}]*features\s*=\s*\[[^\n\]]*"source"',
+    re.IGNORECASE,
+)
+
 FORBIDDEN_IMPORTS = {
     "capstudio-api": ["capstudio_timeline", "capstudio_ai_provider", "capstudio_cli", "rusqlite", "wgpu"],
     "capstudio-timeline": ["capstudio_cli", "capstudio_ai_provider", "wgpu"],
@@ -107,6 +122,16 @@ def check_file(path: pathlib.Path, errors: list[str]) -> None:
                 errors.append(f"[LAYER] {rel} ({crate_name}) imports forbidden crate {forbidden}")
 
 
+def check_cargo_manifest(path: pathlib.Path, errors: list[str]) -> None:
+    rel = path.relative_to(ROOT).as_posix()
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if OPENH264_SOURCE_PATTERN.search(text):
+        errors.append(f"[ZERO-GPL] {rel} activates forbidden openh264/source feature (libloading-only required)")
+    for crate in BANNED_CARGO_CRATES:
+        if re.search(rf"^\s*{re.escape(crate)}\s*=", text, re.MULTILINE):
+            errors.append(f"[ZERO-GPL] {rel} declares banned GPL/LGPL crate {crate}")
+
+
 def main() -> int:
     errors: list[str] = []
 
@@ -119,6 +144,9 @@ def main() -> int:
         if not path.is_file():
             continue
         if any(part in IGNORE_DIRS for part in path.parts):
+            continue
+        if path.name == "Cargo.toml":
+            check_cargo_manifest(path, errors)
             continue
         if path.suffix in SOURCE_EXTS:
             checked += 1

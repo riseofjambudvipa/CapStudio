@@ -11,6 +11,7 @@
 pub mod android_mc;
 pub mod apple_vt;
 pub mod bitstream;
+pub mod encoder_router;
 pub mod linux_vaapi;
 pub mod software_fallback;
 pub mod web_codecs;
