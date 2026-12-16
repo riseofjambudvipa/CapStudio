@@ -1,69 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
-/// Supported stock B-Roll providers in the M11.3 panel.
-enum StockBrollProvider {
-  pexels('Pexels'),
-  pixabay('Pixabay'),
-  offlineCc0('Offline CC0');
+import '../../core/ffi/capstudio_engine_service.dart';
+import 'diarization_ahc_bridge.dart';
 
-  const StockBrollProvider(this.label);
-  final String label;
-}
-
-/// Detected speaker entry for diarization badge and caption color controls.
-class DiarizedSpeaker {
-  const DiarizedSpeaker({required this.id, required this.name, required this.badgeColor, required this.usePerSpeakerCaptionColor});
-  final String id;
-  final String name;
-  final Color badgeColor;
-  final bool usePerSpeakerCaptionColor;
-
-  DiarizedSpeaker copyWith({String? name, Color? badgeColor, bool? usePerSpeakerCaptionColor}) => DiarizedSpeaker(
-        id: id,
-        name: name ?? this.name,
-        badgeColor: badgeColor ?? this.badgeColor,
-        usePerSpeakerCaptionColor: usePerSpeakerCaptionColor ?? this.usePerSpeakerCaptionColor,
-      );
-}
-
-/// Royalty-free background music track option.
-class BgmTrack {
-  const BgmTrack({required this.id, required this.title, required this.bpm, required this.license});
-  final String id;
-  final String title;
-  final int bpm;
-  final String license;
-}
-
-/// Stock B-Roll clip candidate available for 1-tap magnetic insertion.
-class StockBrollCandidate {
-  const StockBrollCandidate({required this.id, required this.title, required this.provider, required this.durationMs, required this.license});
-  final String id;
-  final String title;
-  final StockBrollProvider provider;
-  final int durationMs;
-  final String license;
-}
-
-/// Overlap-free magnetic B-Roll placement record.
-class MagneticBrollPlacement {
-  const MagneticBrollPlacement({required this.clipId, required this.title, required this.startMs, required this.endMs, required this.snappedBoundary});
-  final String clipId;
-  final String title;
-  final int startMs;
-  final int endMs;
-  final String snappedBoundary;
-}
-
-/// Computes WCAG 2.x contrast ratio between [a] and [b].
-double computeWcagContrastRatio(Color a, Color b) {
-  final double l1 = a.computeLuminance(), l2 = b.computeLuminance();
-  return (math.max(l1, l2) + 0.05) / (math.min(l1, l2) + 0.05);
-}
+export 'diarization_ahc_bridge.dart';
 
 /// Controller managing speaker diarization, BGM auto-ducking, and magnetic B-Roll state.
 class DiarizationBgmBrollController extends ChangeNotifier {
@@ -73,7 +16,9 @@ class DiarizationBgmBrollController extends ChangeNotifier {
     List<StockBrollCandidate>? candidates,
     this.timelineDurationMs = 30000,
     this.beatIntervalMs = 500,
-  })  : _speakers = List<DiarizedSpeaker>.of(initialSpeakers ?? _defaultSpeakers),
+    CapStudioEngineService? engineService,
+  })  : _engine = engineService,
+        _speakers = List<DiarizedSpeaker>.of(initialSpeakers ?? _defaultSpeakers),
         bgmTracks = List<BgmTrack>.unmodifiable(bgmTracks ?? _defaultTracks),
         _candidates = List<StockBrollCandidate>.of(candidates ?? _defaultCandidates) {
     _selectedBgmTrackId = this.bgmTracks.first.id;
@@ -95,6 +40,7 @@ class DiarizationBgmBrollController extends ChangeNotifier {
     StockBrollCandidate(id: 'cc0_01', title: 'Creator Desk Setup', provider: StockBrollProvider.offlineCc0, durationMs: 2000, license: 'CC0-1.0'),
   ];
 
+  final CapStudioEngineService? _engine;
   final int timelineDurationMs, beatIntervalMs;
   final List<DiarizedSpeaker> _speakers;
   final List<BgmTrack> bgmTracks;
@@ -106,8 +52,12 @@ class DiarizationBgmBrollController extends ChangeNotifier {
   StockBrollProvider _selectedProvider = StockBrollProvider.offlineCc0;
   String _searchQuery = '';
   String? _lastPlacementFeedback;
+  String? _lastDiarizationStatus;
+  bool _usedNativeDiarizationFfi = false;
 
   List<DiarizedSpeaker> get speakers => List<DiarizedSpeaker>.unmodifiable(_speakers);
+  String? get lastDiarizationStatus => _lastDiarizationStatus;
+  bool get usedNativeDiarizationFfi => _usedNativeDiarizationFfi;
   String get selectedBgmTrackId => _selectedBgmTrackId;
   double get bgmVolume => _bgmVolume;
   double get duckingDb => _duckingDb;
@@ -123,6 +73,28 @@ class DiarizationBgmBrollController extends ChangeNotifier {
   List<StockBrollCandidate> get filteredCandidates {
     final String needle = _searchQuery.trim().toLowerCase();
     return _candidates.where((StockBrollCandidate c) => c.provider == _selectedProvider && (needle.isEmpty || c.title.toLowerCase().contains(needle))).toList(growable: false);
+  }
+
+  DiarizationRunResult runAhcDiarization({
+    List<Map<String, Object?>>? embeddingSegments,
+    int expectedDim = 3,
+    double cosineDistanceThreshold = 0.35,
+  }) {
+    final DiarizationRunResult result = runSpeakerDiarizationAhc(
+      engineService: _engine,
+      embeddingSegments: embeddingSegments,
+      expectedDim: expectedDim,
+      cosineDistanceThreshold: cosineDistanceThreshold,
+    );
+    _usedNativeDiarizationFfi = result.usedNativeFfi;
+    _lastDiarizationStatus = result.statusMessage;
+    if (result.speakers.isNotEmpty) {
+      _speakers
+        ..clear()
+        ..addAll(result.speakers);
+    }
+    notifyListeners();
+    return result;
   }
 
   bool renameSpeaker(String speakerId, String newName) {
@@ -249,6 +221,27 @@ class SpeakerDiarizationDialog extends StatelessWidget {
       isMicro: isMicro,
       text: text,
       children: <Widget>[
+        Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            FilledButton.tonalIcon(
+              key: const Key('speaker_diarize_ahc_btn'),
+              style: _compactBtn(isMicro),
+              onPressed: controller.runAhcDiarization,
+              icon: const Icon(Icons.record_voice_over_outlined, size: 14),
+              label: Text(isMicro ? 'Detect' : 'Detect Speakers (AHC)'),
+            ),
+            if (controller.lastDiarizationStatus != null)
+              Text(
+                controller.lastDiarizationStatus!,
+                key: const Key('speaker_diarization_status'),
+                style: text.labelSmall,
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
         for (final DiarizedSpeaker speaker in controller.speakers)
           Container(
             key: Key('speaker_row_${speaker.id}'),

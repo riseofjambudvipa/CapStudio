@@ -55,7 +55,8 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
     _controller.addListener(_onControllerChanged);
     _ownsDiarizationController = widget.diarizationController == null;
     _diarizationController =
-        widget.diarizationController ?? DiarizationBgmBrollController();
+        widget.diarizationController ??
+        DiarizationBgmBrollController(engineService: widget.engineService);
     _stockSearchController = TextEditingController(
       text: _controller.stockSearchQuery,
     );
