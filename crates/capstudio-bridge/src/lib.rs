@@ -10,6 +10,8 @@ pub mod ffi_export_jobs;
 pub mod ffi_media;
 pub mod ffi_preview;
 pub mod ffi_pro_nle;
+pub mod ffi_storage;
+pub mod ffi_subtitles;
 pub mod platform_adapter;
 pub mod surface_lifecycle;
 

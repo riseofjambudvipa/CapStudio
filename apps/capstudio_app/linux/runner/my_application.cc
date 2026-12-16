@@ -23,7 +23,13 @@ static void my_application_activate(GApplication* application) {
 
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
-  gtk_window_set_default_size(window, 1440, 900);
+  gtk_window_set_default_size(window, 1200, 760);
+  gtk_widget_set_size_request(GTK_WIDGET(window), 960, 600);
+  GdkGeometry min_geometry = {};
+  min_geometry.min_width = 960;
+  min_geometry.min_height = 600;
+  gtk_window_set_geometry_hints(window, nullptr, &min_geometry,
+                                GDK_HINT_MIN_SIZE);
   gtk_window_set_title(window, "CapStudio");
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();

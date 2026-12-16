@@ -6,69 +6,32 @@ import 'dart:ffi';
 import 'dart:io';
 import 'dart:typed_data';
 
-/// Native C-ABI bindings to the compiled Rust `capstudio-bridge` library.
+import 'capstudio_ffi_bindings.dart';
+import 'capstudio_ffi_models.dart';
+
+export 'capstudio_ffi_models.dart';
+
+/// Native C-ABI bridge to all 25 exported symbols in `capstudio-bridge`.
 ///
 /// Uses pure `dart:ffi` with zero third-party FFI packages, supporting Linux,
-/// macOS, Windows, Android, and iOS via `DynamicLibrary`.
+/// macOS, Windows, Android, and iOS via `DynamicLibrary`. Every returned
+/// `*mut c_char` is freed with `capstudio_string_free` and every allocated
+/// buffer is released with `capstudio_bytes_free`.
 class CapStudioNativeBridge {
-  CapStudioNativeBridge._(this._lib) {
-    _engineNew = _lib
-        .lookup<NativeFunction<Pointer<Void> Function()>>('capstudio_engine_new')
-        .asFunction();
-    _engineFree = _lib
-        .lookup<NativeFunction<Void Function(Pointer<Void>)>>(
-          'capstudio_engine_free',
-        )
-        .asFunction();
-    _executeJson = _lib
-        .lookup<
-            NativeFunction<
-                Pointer<Uint8> Function(Pointer<Void>, Pointer<Uint8>)>>(
-          'capstudio_engine_execute_json',
-        )
-        .asFunction();
-    _snapshotJson = _lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Void>)>>(
-          'capstudio_engine_snapshot_json',
-        )
-        .asFunction();
-    _providersJson = _lib
-        .lookup<NativeFunction<Pointer<Uint8> Function()>>(
-          'capstudio_providers_json',
-        )
-        .asFunction();
-    _redactText = _lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_redact_text',
-        )
-        .asFunction();
-    _stringFree = _lib
-        .lookup<NativeFunction<Void Function(Pointer<Uint8>)>>(
-          'capstudio_string_free',
-        )
-        .asFunction();
-    _bytesAlloc = _lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(IntPtr)>>(
-          'capstudio_bytes_alloc',
-        )
-        .asFunction();
-    _bytesFree = _lib
-        .lookup<NativeFunction<Void Function(Pointer<Uint8>, IntPtr)>>(
-          'capstudio_bytes_free',
-        )
-        .asFunction();
-  }
+  CapStudioNativeBridge._(DynamicLibrary lib, this.loadedLibraryPath)
+      : _bindings = CapStudioFfiBindings(lib);
 
-  final DynamicLibrary _lib;
-  late final Pointer<Void> Function() _engineNew;
-  late final void Function(Pointer<Void>) _engineFree;
-  late final Pointer<Uint8> Function(Pointer<Void>, Pointer<Uint8>) _executeJson;
-  late final Pointer<Uint8> Function(Pointer<Void>) _snapshotJson;
-  late final Pointer<Uint8> Function() _providersJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) _redactText;
-  late final void Function(Pointer<Uint8>) _stringFree;
-  late final Pointer<Uint8> Function(int) _bytesAlloc;
-  late final void Function(Pointer<Uint8>, int) _bytesFree;
+  /// Complete ordered list of all C-ABI symbols bound by this bridge.
+  static const List<String> boundSymbolNames = CapStudioFfiBindings.symbolNames;
+
+  static const int _maxSurfaceWidth = 7680;
+  static const int _maxSurfaceHeight = 4320;
+
+  final CapStudioFfiBindings _bindings;
+  final String? loadedLibraryPath;
+
+  /// Number of C-ABI symbols bound by this bridge instance.
+  int get boundSymbolCount => boundSymbolNames.length;
 
   /// Opens the native `capstudio_bridge` dynamic library from [libraryPath] or
   /// discovers it from `CAPSTUDIO_BRIDGE_LIB` / standard platform library names.
@@ -83,14 +46,14 @@ class CapStudioNativeBridge {
     Object? lastError;
     for (final String path in candidates) {
       try {
-        return CapStudioNativeBridge._(DynamicLibrary.open(path));
+        return CapStudioNativeBridge._(DynamicLibrary.open(path), path);
       } catch (err) {
         lastError = err;
       }
     }
     if (Platform.isIOS || Platform.isMacOS) {
       try {
-        return CapStudioNativeBridge._(DynamicLibrary.process());
+        return CapStudioNativeBridge._(DynamicLibrary.process(), 'process');
       } catch (err) {
         lastError = err;
       }
@@ -118,7 +81,7 @@ class CapStudioNativeBridge {
   /// Creates a new live Rust engine session. Call [CapStudioEngineSession.dispose]
   /// when finished to release native memory.
   CapStudioEngineSession createSession() {
-    final Pointer<Void> handle = _engineNew();
+    final Pointer<Void> handle = _bindings.engineNew();
     if (handle == nullptr) {
       throw StateError('capstudio_engine_new returned null handle');
     }
@@ -126,15 +89,13 @@ class CapStudioNativeBridge {
   }
 
   /// Returns live provider descriptors from Rust `ProviderRegistry::with_defaults()`.
-  Map<String, Object?> listProviders() {
-    final String raw = _takeRustString(_providersJson());
-    return jsonDecode(raw) as Map<String, Object?>;
-  }
+  Map<String, Object?> listProviders() =>
+      _decodeRustJson(_bindings.providersJson());
 
   /// Redacts API keys, Bearer tokens, emails, and user paths via Rust diagnostics.
   String redactText(String input) {
     return _withCString(input, (Pointer<Uint8> ptr) {
-      final Pointer<Uint8> out = _redactText(ptr);
+      final Pointer<Uint8> out = _bindings.redactText(ptr);
       if (out == nullptr) {
         throw StateError('capstudio_redact_text returned null');
       }
@@ -142,10 +103,235 @@ class CapStudioNativeBridge {
     });
   }
 
+  /// Renders and muxes a sample AV1+Opus `.mp4` file on disk.
+  SampleMp4ExportResult exportSampleMp4(
+    String outputPath, {
+    Map<String, Object?> params = const <String, Object?>{},
+  }) {
+    final String encodedParams = jsonEncode(params);
+    final Map<String, Object?> json = _withCString(outputPath, (pathPtr) {
+      return _withCString(encodedParams, (paramsPtr) {
+        return _decodeRustJson(
+          _bindings.exportSampleMp4Json(pathPtr, paramsPtr),
+        );
+      });
+    });
+    return SampleMp4ExportResult.fromJson(json);
+  }
+
+  /// Probes an `.mp4` container on disk and returns structured track/box metadata.
+  MediaProbeResult probeMp4(String inputPath) {
+    final Map<String, Object?> json = _withCString(
+      inputPath,
+      (pathPtr) => _decodeRustJson(_bindings.probeMp4Json(pathPtr)),
+    );
+    return MediaProbeResult.fromJson(json);
+  }
+
+  /// Renders a live RGBA8 preview frame at [timestampMs] into a newly copied [Uint8List].
+  RenderedRgbaFrame renderFrameRgba({
+    required int width,
+    required int height,
+    int timestampMs = 0,
+    Map<String, Object?>? sceneSpec,
+  }) {
+    final bool dimsValid = width > 0 &&
+        height > 0 &&
+        width <= _maxSurfaceWidth &&
+        height <= _maxSurfaceHeight;
+    final int allocBytes = dimsValid ? width * height * 4 : 4;
+    final Pointer<Uint8> outBuf = _bindings.bytesAlloc(allocBytes);
+    if (outBuf == nullptr) {
+      throw StateError('capstudio_bytes_alloc failed for $allocBytes bytes');
+    }
+    try {
+      final int status = sceneSpec == null
+          ? _bindings.renderFrameRgba(
+              width,
+              height,
+              timestampMs,
+              nullptr,
+              outBuf,
+              allocBytes,
+            )
+          : _withCString(
+              jsonEncode(sceneSpec),
+              (scenePtr) => _bindings.renderFrameRgba(
+                width,
+                height,
+                timestampMs,
+                scenePtr,
+                outBuf,
+                allocBytes,
+              ),
+            );
+      final Uint8List pixels = status > 0
+          ? Uint8List.fromList(outBuf.asTypedList(status))
+          : Uint8List(0);
+      return RenderedRgbaFrame(
+        width: width,
+        height: height,
+        timestampMs: timestampMs,
+        bytes: pixels,
+        statusCode: status,
+      );
+    } finally {
+      _bindings.bytesFree(outBuf, allocBytes);
+    }
+  }
+
+  /// Extracts multi-resolution audio waveform peaks (`min`, `max`, `rms`).
+  WaveformPeaksResult extractWaveformPeaks(
+    String inputPath, {
+    int bucketCount = 64,
+  }) {
+    final Map<String, Object?> json = _withCString(
+      inputPath,
+      (pathPtr) => _decodeRustJson(
+        _bindings.extractWaveformPeaksJson(pathPtr, bucketCount),
+      ),
+    );
+    return WaveformPeaksResult.fromJson(json);
+  }
+
+  /// Starts an asynchronous background MP4 export job.
+  ExportJobStatus startExportJob(Map<String, Object?> request) {
+    final Map<String, Object?> json = _withCString(
+      jsonEncode(request),
+      (reqPtr) => _decodeRustJson(_bindings.exportJobStart(reqPtr)),
+    );
+    return ExportJobStatus.fromJson(json);
+  }
+
+  /// Polls an asynchronous export job by [jobId].
+  ExportJobStatus pollExportJob(int jobId) =>
+      ExportJobStatus.fromJson(_decodeRustJson(_bindings.exportJobPoll(jobId)));
+
+  /// Requests cancellation of an asynchronous export job by [jobId].
+  ExportJobStatus cancelExportJob(int jobId) => ExportJobStatus.fromJson(
+        _decodeRustJson(_bindings.exportJobCancel(jobId)),
+      );
+
+  /// Evaluates a Bézier or analytical spring keyframe track across rational timestamps.
+  Map<String, Object?> evalKeyframeCurve(Map<String, Object?> spec) {
+    return _withCString(
+      jsonEncode(spec),
+      (specPtr) => _decodeRustJson(_bindings.evalKeyframeCurveJson(specPtr)),
+    );
+  }
+
+  /// Validates an Adobe `.cube` 1.0 3D LUT string and reports its VRAM footprint.
+  CubeLutValidationResult validateCubeLut(String cubeText) {
+    final Map<String, Object?> json = _withCString(
+      cubeText,
+      (cubePtr) => _decodeRustJson(_bindings.validateCubeLutJson(cubePtr)),
+    );
+    return CubeLutValidationResult.fromJson(json);
+  }
+
+  /// Lists all built-in linear-light WGSL GPU transitions and default uniforms.
+  List<GpuTransitionDescriptor> listGpuTransitions() {
+    final Map<String, Object?> json = _decodeRustJson(
+      _bindings.listGpuTransitionsJson(),
+    );
+    final List<Object?> items =
+        (json['transitions'] as List<Object?>?) ?? const <Object?>[];
+    return items
+        .whereType<Map<String, Object?>>()
+        .map(GpuTransitionDescriptor.fromJson)
+        .toList(growable: false);
+  }
+
+  /// Computes EBU R128 loudness mastering + sidechain ducking preview metrics.
+  Map<String, Object?> masterAudioPreview(Map<String, Object?> spec) {
+    return _withCString(
+      jsonEncode(spec),
+      (specPtr) => _decodeRustJson(_bindings.masterAudioPreviewJson(specPtr)),
+    );
+  }
+
+  /// Computes 1-Euro smoothed 9:16 auto-reframe crop rectangles across frames.
+  Map<String, Object?> autoReframePreview(Map<String, Object?> spec) {
+    return _withCString(
+      jsonEncode(spec),
+      (specPtr) => _decodeRustJson(_bindings.autoReframePreviewJson(specPtr)),
+    );
+  }
+
+  /// Registers a Flutter external GPU texture surface handle.
+  SurfaceLifecycleStatus registerSurface({
+    required int flutterTextureId,
+    required int width,
+    required int height,
+    SurfacePixelFormat pixelFormat = SurfacePixelFormat.rgba8UnormSrgb,
+  }) {
+    final Map<String, Object?> json = _decodeRustJson(
+      _bindings.surfaceRegister(
+        flutterTextureId,
+        width,
+        height,
+        pixelFormat.ffiCode,
+      ),
+    );
+    return SurfaceLifecycleStatus.fromJson(json);
+  }
+
+  /// Resizes an active external GPU texture surface by [surfaceId].
+  SurfaceLifecycleStatus resizeSurface({
+    required int surfaceId,
+    required int width,
+    required int height,
+  }) {
+    final Map<String, Object?> json = _decodeRustJson(
+      _bindings.surfaceResize(surfaceId, width, height),
+    );
+    return SurfaceLifecycleStatus.fromJson(json);
+  }
+
+  /// Presents an RGBA8 pixel buffer onto an active external GPU texture surface.
+  SurfaceLifecycleStatus presentSurfaceRgba({
+    required int surfaceId,
+    required Uint8List rgbaBytes,
+    int timestampMs = 0,
+  }) {
+    if (rgbaBytes.isEmpty) {
+      final Map<String, Object?> json = _decodeRustJson(
+        _bindings.surfacePresentRgba(surfaceId, nullptr, 0, timestampMs),
+      );
+      return SurfaceLifecycleStatus.fromJson(json);
+    }
+    final int len = rgbaBytes.length;
+    final Pointer<Uint8> ptr = _bindings.bytesAlloc(len);
+    if (ptr == nullptr) {
+      throw StateError('capstudio_bytes_alloc failed for $len bytes');
+    }
+    try {
+      ptr.asTypedList(len).setAll(0, rgbaBytes);
+      final Map<String, Object?> json = _decodeRustJson(
+        _bindings.surfacePresentRgba(surfaceId, ptr, len, timestampMs),
+      );
+      return SurfaceLifecycleStatus.fromJson(json);
+    } finally {
+      _bindings.bytesFree(ptr, len);
+    }
+  }
+
+  /// Releases an external GPU texture surface and reclaims its staging buffer.
+  SurfaceLifecycleStatus releaseSurface(int surfaceId) {
+    return SurfaceLifecycleStatus.fromJson(
+      _decodeRustJson(_bindings.surfaceRelease(surfaceId)),
+    );
+  }
+
+  Map<String, Object?> _decodeRustJson(Pointer<Uint8> ptr) {
+    final String raw = _takeRustString(ptr);
+    return jsonDecode(raw) as Map<String, Object?>;
+  }
+
   T _withCString<T>(String value, T Function(Pointer<Uint8>) action) {
     final Uint8List encoded = utf8.encode(value);
     final int len = encoded.length + 1;
-    final Pointer<Uint8> ptr = _bytesAlloc(len);
+    final Pointer<Uint8> ptr = _bindings.bytesAlloc(len);
     if (ptr == nullptr) {
       throw StateError('capstudio_bytes_alloc failed for $len bytes');
     }
@@ -155,7 +341,7 @@ class CapStudioNativeBridge {
       view[encoded.length] = 0;
       return action(ptr);
     } finally {
-      _bytesFree(ptr, len);
+      _bindings.bytesFree(ptr, len);
     }
   }
 
@@ -171,7 +357,7 @@ class CapStudioNativeBridge {
       final Uint8List bytes = Uint8List.fromList(ptr.asTypedList(length));
       return utf8.decode(bytes);
     } finally {
-      _stringFree(ptr);
+      _bindings.stringFree(ptr);
     }
   }
 }
@@ -189,26 +375,24 @@ class CapStudioEngineSession {
   Map<String, Object?> executeCommand(Map<String, Object?> command) {
     _ensureOpen();
     final String payload = jsonEncode(command);
-    final String raw = _bridge._withCString(
+    return _bridge._withCString(
       payload,
-      (Pointer<Uint8> ptr) => _bridge._takeRustString(
-        _bridge._executeJson(_handle, ptr),
+      (Pointer<Uint8> ptr) => _bridge._decodeRustJson(
+        _bridge._bindings.executeJson(_handle, ptr),
       ),
     );
-    return jsonDecode(raw) as Map<String, Object?>;
   }
 
   /// Reads the current revision, counts, and full timeline snapshot from Rust.
   Map<String, Object?> snapshot() {
     _ensureOpen();
-    final String raw = _bridge._takeRustString(_bridge._snapshotJson(_handle));
-    return jsonDecode(raw) as Map<String, Object?>;
+    return _bridge._decodeRustJson(_bridge._bindings.snapshotJson(_handle));
   }
 
   /// Releases the underlying Rust engine handle. Safe to call multiple times.
   void dispose() {
     if (_handle != nullptr) {
-      _bridge._engineFree(_handle);
+      _bridge._bindings.engineFree(_handle);
       _handle = nullptr;
     }
   }

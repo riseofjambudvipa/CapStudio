@@ -2,6 +2,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/studio_palettes.dart';
 import 'caption_overlay.dart';
 import 'caption_style_registry.dart';
 import 'editor_studio_controller.dart';
@@ -116,33 +117,16 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(
-          'Editor Studio',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: isMicro ? text.titleSmall : text.titleLarge,
-        ),
+        Text('Editor Studio', maxLines: 1, overflow: TextOverflow.ellipsis, style: isMicro ? text.titleSmall : text.titleLarge),
         const SizedBox(height: 6),
         Wrap(
           spacing: 6,
           runSpacing: 6,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
-            OutlinedButton(
-              key: const Key('editor_undo_button'),
-              onPressed: _controller.canUndo ? _controller.undo : null,
-              child: const Text('Undo'),
-            ),
-            OutlinedButton(
-              key: const Key('editor_redo_button'),
-              onPressed: _controller.canRedo ? _controller.redo : null,
-              child: const Text('Redo'),
-            ),
-            FilledButton.tonal(
-              key: const Key('editor_srt_button'),
-              onPressed: () => _showSrtPreviewDialog(context),
-              child: Text(isMicro ? 'SRT' : 'SRT Preview'),
-            ),
+            OutlinedButton(key: const Key('editor_undo_button'), onPressed: _controller.canUndo ? _controller.undo : null, child: const Text('Undo')),
+            OutlinedButton(key: const Key('editor_redo_button'), onPressed: _controller.canRedo ? _controller.redo : null, child: const Text('Redo')),
+            FilledButton.tonal(key: const Key('editor_srt_button'), onPressed: () => _showSrtPreviewDialog(context), child: Text(isMicro ? 'SRT' : 'SRT Preview')),
           ],
         ),
       ],
@@ -159,11 +143,7 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
           key: const Key('editor_preview_canvas'),
           height: isMicro ? 96.0 : 210.0,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: <Color>[Color(0xFF0F172A), Color(0xFF1E293B)],
-            ),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: <Color>[Color(0xFF0F172A), Color(0xFF1E293B)]),
             borderRadius: BorderRadius.circular(8),
           ),
           child: CaptionOverlay(
@@ -196,24 +176,14 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
   Widget _buildStyleGallery(BuildContext context, ColorScheme colors, {required bool isMicro}) {
     final List<KineticCaptionStyle> styles = _controller.filteredStyles;
     final TextTheme text = Theme.of(context).textTheme;
+    final Color chipInk = highContrastInkFor(colors.primaryContainer);
     return _sectionBox(
       color: colors.surfaceContainerHigh,
       isMicro: isMicro,
       children: <Widget>[
-        Text(
-          '120 Kinetic Caption Styles',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: isMicro ? text.labelLarge : text.titleMedium,
-        ),
+        Text('120 Kinetic Caption Styles', maxLines: 1, overflow: TextOverflow.ellipsis, style: isMicro ? text.labelLarge : text.titleMedium),
         const SizedBox(height: 4),
-        Text(
-          '${styles.length} matching styles',
-          key: const Key('editor_style_count_label'),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: text.labelSmall,
-        ),
+        Text('${styles.length} matching styles', key: const Key('editor_style_count_label'), maxLines: 1, overflow: TextOverflow.ellipsis, style: text.labelSmall),
         const SizedBox(height: 6),
         TextField(
           key: const Key('editor_style_search_field'),
@@ -223,10 +193,7 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
             isDense: true,
             hintText: isMicro ? 'Search...' : 'Search 120 styles, SFX, category...',
             border: const OutlineInputBorder(),
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: isMicro ? 6 : 10,
-              vertical: isMicro ? 6 : 8,
-            ),
+            contentPadding: EdgeInsets.symmetric(horizontal: isMicro ? 6 : 10, vertical: isMicro ? 6 : 8),
           ),
         ),
         const SizedBox(height: 6),
@@ -234,25 +201,9 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: ChoiceChip(
-                  key: const Key('editor_category_all'),
-                  label: const Text('All'),
-                  selected: _controller.selectedCategory == null,
-                  onSelected: (_) => _controller.setSelectedCategory(null),
-                ),
-              ),
+              _categoryChip(const Key('editor_category_all'), 'All', _controller.selectedCategory == null, colors, chipInk, () => _controller.setSelectedCategory(null)),
               for (final CaptionStyleCategory cat in CaptionStyleRegistry.categories)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: ChoiceChip(
-                    key: Key('editor_category_${cat.slug}'),
-                    label: Text(cat.label),
-                    selected: _controller.selectedCategory == cat,
-                    onSelected: (_) => _controller.setSelectedCategory(cat),
-                  ),
-                ),
+                _categoryChip(Key('editor_category_${cat.slug}'), cat.label, _controller.selectedCategory == cat, colors, chipInk, () => _controller.setSelectedCategory(cat)),
             ],
           ),
         ),
@@ -260,15 +211,15 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
         SizedBox(
           height: isMicro ? 130 : 210,
           child: styles.isEmpty
-              ? const Center(
-                  child: Text('No styles match filter', maxLines: 2, overflow: TextOverflow.ellipsis),
-                )
+              ? const Center(child: Text('No styles match filter', maxLines: 2, overflow: TextOverflow.ellipsis))
               : ListView.builder(
                   itemCount: styles.length,
                   itemExtent: isMicro ? 46 : 56,
                   itemBuilder: (BuildContext context, int index) {
                     final KineticCaptionStyle item = styles[index];
                     final bool selected = item.id == _controller.selectedStyle.id;
+                    final Color cardBg = selected ? colors.primaryContainer : colors.surface;
+                    final Color cardFg = selected ? highContrastInkFor(cardBg) : colors.onSurface;
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: InkWell(
@@ -278,28 +229,16 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
                         child: Container(
                           padding: EdgeInsets.symmetric(horizontal: isMicro ? 6 : 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: selected ? colors.primaryContainer : colors.surface,
+                            color: cardBg,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: selected ? colors.primary : colors.outlineVariant,
-                            ),
+                            border: Border.all(color: selected ? colors.primary : colors.outlineVariant),
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Text(
-                                item.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontWeight: item.fontWeight, fontSize: isMicro ? 10 : 13),
-                              ),
-                              Text(
-                                '${item.category.label} · ${item.defaultSfx}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: text.labelSmall,
-                              ),
+                              Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: cardFg, fontWeight: item.fontWeight, fontSize: isMicro ? 10 : 13)),
+                              Text('${item.category.label} · ${item.defaultSfx}', maxLines: 1, overflow: TextOverflow.ellipsis, style: (text.labelSmall ?? const TextStyle(fontSize: 11)).copyWith(color: cardFg)),
                             ],
                           ),
                         ),
@@ -312,8 +251,24 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
     );
   }
 
+  Widget _categoryChip(Key key, String label, bool selected, ColorScheme colors, Color chipInk, VoidCallback onTap) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: ChoiceChip(
+        key: key,
+        label: Text(label),
+        selected: selected,
+        selectedColor: colors.primaryContainer,
+        checkmarkColor: chipInk,
+        labelStyle: TextStyle(color: selected ? chipInk : colors.onSurface),
+        onSelected: (_) => onTap(),
+      ),
+    );
+  }
+
   Widget _buildStyleCustomizer(BuildContext context, ColorScheme colors, {required bool isMicro}) {
     final TextTheme text = Theme.of(context).textTheme;
+    final Color chipInk = highContrastInkFor(colors.primaryContainer);
     return _sectionBox(
       color: colors.surfaceContainerHigh,
       isMicro: isMicro,
@@ -321,21 +276,9 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
         Text('Style Customizer', maxLines: 1, overflow: TextOverflow.ellipsis, style: isMicro ? text.labelLarge : text.titleMedium),
         const SizedBox(height: 4),
         Text('Scale: ${_controller.fontScale.toStringAsFixed(2)}x', maxLines: 1, overflow: TextOverflow.ellipsis, style: text.labelSmall),
-        Slider(
-          key: const Key('editor_font_scale_slider'),
-          min: 0.6,
-          max: 2.0,
-          value: _controller.fontScale,
-          onChanged: _controller.setFontScale,
-        ),
+        Slider(key: const Key('editor_font_scale_slider'), min: 0.6, max: 2.0, value: _controller.fontScale, onChanged: _controller.setFontScale),
         Text('Stroke: ${_controller.strokeWidth.toStringAsFixed(1)}px', maxLines: 1, overflow: TextOverflow.ellipsis, style: text.labelSmall),
-        Slider(
-          key: const Key('editor_stroke_width_slider'),
-          min: 0.0,
-          max: 8.0,
-          value: _controller.strokeWidth,
-          onChanged: _controller.setStrokeWidth,
-        ),
+        Slider(key: const Key('editor_stroke_width_slider'), min: 0.0, max: 8.0, value: _controller.strokeWidth, onChanged: _controller.setStrokeWidth),
         Wrap(
           spacing: 6,
           runSpacing: 4,
@@ -345,6 +288,9 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
               key: const Key('editor_uppercase_switch'),
               label: Text(isMicro ? 'CAPS' : 'Uppercase'),
               selected: _controller.uppercase,
+              selectedColor: colors.primaryContainer,
+              checkmarkColor: chipInk,
+              labelStyle: TextStyle(color: _controller.uppercase ? chipInk : colors.onSurface),
               onSelected: _controller.setUppercase,
             ),
             TextButton(onPressed: _controller.resetCustomizer, child: const Text('Reset')),
@@ -356,6 +302,7 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
 
   Widget _buildWordAndSfxPanel(BuildContext context, ColorScheme colors, {required bool isMicro}) {
     final TextTheme text = Theme.of(context).textTheme;
+    final Color chipInk = highContrastInkFor(colors.primaryContainer);
     return _sectionBox(
       color: colors.surfaceContainerHigh,
       isMicro: isMicro,
@@ -371,36 +318,27 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
               key: const Key('editor_auto_sfx_toggle'),
               label: Text(isMicro ? 'Auto-SFX' : 'Auto-Fill SFX'),
               selected: _controller.autoFillSfx,
+              selectedColor: colors.primaryContainer,
+              checkmarkColor: chipInk,
+              labelStyle: TextStyle(color: _controller.autoFillSfx ? chipInk : colors.onSurface),
               onSelected: _controller.toggleAutoFillSfx,
             ),
-            OutlinedButton(
-              key: const Key('editor_apply_auto_sfx_button'),
-              onPressed: _controller.applyAutoFillSfx,
-              child: Text(isMicro ? 'Fill' : 'Apply SFX'),
-            ),
-            FilledButton.tonal(
-              key: const Key('editor_add_word_button'),
-              onPressed: () => _controller.addWord(text: 'New'),
-              child: Text(isMicro ? '+Word' : 'Add Word'),
-            ),
+            OutlinedButton(key: const Key('editor_apply_auto_sfx_button'), onPressed: _controller.applyAutoFillSfx, child: Text(isMicro ? 'Fill' : 'Apply SFX')),
+            FilledButton.tonal(key: const Key('editor_add_word_button'), onPressed: () => _controller.addWord(text: 'New'), child: Text(isMicro ? '+Word' : 'Add Word')),
           ],
         ),
         const SizedBox(height: 4),
-        Text(
-          '${_controller.words.length} words · ${_controller.sfxAssignedCount} SFX cues',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: text.labelSmall,
-        ),
+        Text('${_controller.words.length} words · ${_controller.sfxAssignedCount} SFX cues', maxLines: 1, overflow: TextOverflow.ellipsis, style: text.labelSmall),
         const SizedBox(height: 6),
-        for (final CaptionWord word in _controller.words)
-          _buildWordCard(context, colors, word, isMicro: isMicro),
+        for (final CaptionWord word in _controller.words) _buildWordCard(context, colors, word, isMicro: isMicro),
       ],
     );
   }
 
   Widget _buildWordCard(BuildContext context, ColorScheme colors, CaptionWord word, {required bool isMicro}) {
     final bool isActive = _controller.activeWord?.id == word.id;
+    final Color cardBg = isActive ? colors.secondaryContainer : colors.surface;
+    final Color cardFg = isActive ? highContrastInkFor(cardBg) : colors.onSurface;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: InkWell(
@@ -410,40 +348,22 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
         child: Container(
           padding: EdgeInsets.all(isMicro ? 4 : 8),
           decoration: BoxDecoration(
-            color: isActive ? colors.secondaryContainer : colors.surface,
+            color: cardBg,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: isActive ? colors.primary : colors.outlineVariant),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                '${word.emoji.isNotEmpty ? '${word.emoji} ' : ''}${word.text}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: isMicro ? 10 : 13),
-              ),
-              Text(
-                '${word.startMs}-${word.endMs}ms${word.sfx.isNotEmpty ? ' · ${word.sfx}' : ''}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall,
-              ),
+              Text('${word.emoji.isNotEmpty ? '${word.emoji} ' : ''}${word.text}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: cardFg, fontWeight: FontWeight.w700, fontSize: isMicro ? 10 : 13)),
+              Text('${word.startMs}-${word.endMs}ms${word.sfx.isNotEmpty ? ' · ${word.sfx}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: (Theme.of(context).textTheme.labelSmall ?? const TextStyle(fontSize: 11)).copyWith(color: cardFg)),
               const SizedBox(height: 4),
               Wrap(
                 spacing: 4,
                 runSpacing: 4,
                 children: <Widget>[
-                  TextButton(
-                    key: Key('editor_word_split_${word.id}'),
-                    onPressed: () => _controller.splitWord(word.id),
-                    child: const Text('Split'),
-                  ),
-                  TextButton(
-                    key: Key('editor_word_delete_${word.id}'),
-                    onPressed: () => _controller.deleteWord(word.id),
-                    child: const Text('Del'),
-                  ),
+                  TextButton(key: Key('editor_word_split_${word.id}'), style: TextButton.styleFrom(foregroundColor: cardFg), onPressed: () => _controller.splitWord(word.id), child: const Text('Split')),
+                  TextButton(key: Key('editor_word_delete_${word.id}'), style: TextButton.styleFrom(foregroundColor: cardFg), onPressed: () => _controller.deleteWord(word.id), child: const Text('Del')),
                 ],
               ),
             ],
@@ -468,10 +388,7 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
       builder: (BuildContext dialogContext) => AlertDialog(
         title: const Text('SRT Export Preview'),
         content: SingleChildScrollView(
-          child: SelectableText(
-            srt.isEmpty ? '(No caption cues)' : srt,
-            key: const Key('editor_srt_preview_text'),
-          ),
+          child: SelectableText(srt.isEmpty ? '(No caption cues)' : srt, key: const Key('editor_srt_preview_text')),
         ),
         actions: <Widget>[
           TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Close')),

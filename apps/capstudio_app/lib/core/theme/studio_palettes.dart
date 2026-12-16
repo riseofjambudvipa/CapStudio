@@ -5,6 +5,16 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+/// Cross-platform system emoji & symbol font fallback chain so Linux, macOS,
+/// and Windows resolve emoji glyphs cleanly instead of rendering tofu boxes.
+const List<String> kStudioFontFamilyFallback = <String>[
+  'Noto Color Emoji',
+  'Apple Color Emoji',
+  'Segoe UI Emoji',
+  'Noto Emoji',
+  'DejaVu Sans',
+];
+
 /// Identifiers for the 6 curated WCAG-AA CapStudio studio palettes.
 enum StudioPaletteId {
   obsidianPro,
@@ -43,6 +53,41 @@ double contrastRatio(Color fg, Color bg) {
 /// `>= 3.0` large text).
 bool meetsWcagAa(Color fg, Color bg, {bool largeText = false}) {
   return contrastRatio(fg, bg) >= (largeText ? 3.0 : 4.5);
+}
+
+/// Returns a high-contrast foreground ink (`Color(0xFF141414)` on bright/amber
+/// surfaces or `Color(0xFFF8FAFC)` on dark surfaces) meeting WCAG AA `>= 4.5`.
+Color highContrastInkFor(Color bg) {
+  const Color darkInk = Color(0xFF141414);
+  const Color lightInk = Color(0xFFF8FAFC);
+  return contrastRatio(darkInk, bg) >= contrastRatio(lightInk, bg)
+      ? darkInk
+      : lightInk;
+}
+
+TextTheme _applyEmojiFontFallback(TextTheme base) {
+  TextStyle patch(TextStyle? style) =>
+      (style ?? const TextStyle()).copyWith(
+        fontFamilyFallback: kStudioFontFamilyFallback,
+      );
+
+  return base.copyWith(
+    displayLarge: patch(base.displayLarge),
+    displayMedium: patch(base.displayMedium),
+    displaySmall: patch(base.displaySmall),
+    headlineLarge: patch(base.headlineLarge),
+    headlineMedium: patch(base.headlineMedium),
+    headlineSmall: patch(base.headlineSmall),
+    titleLarge: patch(base.titleLarge),
+    titleMedium: patch(base.titleMedium),
+    titleSmall: patch(base.titleSmall),
+    bodyLarge: patch(base.bodyLarge),
+    bodyMedium: patch(base.bodyMedium),
+    bodySmall: patch(base.bodySmall),
+    labelLarge: patch(base.labelLarge),
+    labelMedium: patch(base.labelMedium),
+    labelSmall: patch(base.labelSmall),
+  );
 }
 
 /// Immutable WCAG-AA studio color palette definition.
@@ -90,7 +135,8 @@ class StudioPalette {
   /// Returns `true` if every foreground/background pair meets WCAG AA (>= 4.5).
   bool get passesWcagAa => minimumContrastRatio >= 4.5;
 
-  /// Builds a Material 3 [ThemeData] configured with this studio palette.
+  /// Builds a Material 3 [ThemeData] configured with this studio palette and
+  /// cross-platform emoji font fallbacks on its [TextTheme].
   ThemeData toThemeData() {
     final ColorScheme scheme = ColorScheme(
       brightness: brightness,
@@ -109,13 +155,19 @@ class StudioPalette {
       outline: border,
     );
 
-    return ThemeData(
+    final ThemeData baseTheme = ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
+      fontFamilyFallback: kStudioFontFamilyFallback,
       scaffoldBackgroundColor: background,
       cardColor: surface,
       dividerColor: border,
+    );
+
+    return baseTheme.copyWith(
+      textTheme: _applyEmojiFontFallback(baseTheme.textTheme),
+      primaryTextTheme: _applyEmojiFontFallback(baseTheme.primaryTextTheme),
     );
   }
 }

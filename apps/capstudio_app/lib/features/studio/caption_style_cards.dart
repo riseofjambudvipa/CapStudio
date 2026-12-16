@@ -15,6 +15,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_palettes.dart';
 import '../editor/caption_style_registry.dart';
 import '../editor/editor_studio_controller.dart';
 import 'caption_style_customizer.dart';
@@ -253,7 +254,7 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (BuildContext _, BoxConstraints constraints) {
+      builder: (BuildContext ctx, BoxConstraints constraints) {
         final bool isMicro = constraints.maxWidth < 190;
         final List<ProCaptionStylePreset> filtered = _filteredPresets();
         return Column(
@@ -273,9 +274,9 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
             else ...<Widget>[
               _buildSearchField(isMicro: isMicro),
               SizedBox(height: isMicro ? 6 : 8),
-              _buildCategoryPills(),
+              _buildCategoryPills(ctx),
               SizedBox(height: isMicro ? 6 : 10),
-              Expanded(child: _buildStyleGrid(filtered, constraints.maxWidth)),
+              Expanded(child: _buildStyleGrid(ctx, filtered, constraints.maxWidth)),
             ],
           ],
         );
@@ -354,7 +355,8 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
     );
   }
 
-  Widget _buildCategoryPills() {
+  Widget _buildCategoryPills(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
     final List<CaptionStyleCategory?> pills = <CaptionStyleCategory?>[null, ...CaptionStyleCategory.values];
     return SizedBox(
       height: 28,
@@ -365,6 +367,8 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
         itemBuilder: (BuildContext _, int index) {
           final CaptionStyleCategory? cat = pills[index];
           final bool active = cat == _selectedCategory;
+          final Color pillBg = active ? scheme.primary : Colors.white.withValues(alpha: 0.04);
+          final Color pillFg = active ? highContrastInkFor(pillBg) : StudioTokens.textMuted;
           return InkWell(
             key: ValueKey<String>('category_pill_${cat == null ? 'all' : cat.slug}'),
             onTap: () => _onCategorySelected(cat),
@@ -372,11 +376,11 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: active ? StudioTokens.accentIndigo.withValues(alpha: 0.26) : Colors.white.withValues(alpha: 0.04),
+                color: pillBg,
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: active ? StudioTokens.accentCyan : StudioTokens.borderGlass, width: 0.8),
+                border: Border.all(color: active ? scheme.primary : StudioTokens.borderGlass, width: 0.8),
               ),
-              child: Text(cat == null ? 'All' : cat.label, style: TextStyle(color: active ? StudioTokens.textPrimary : StudioTokens.textMuted, fontSize: 11, fontWeight: active ? FontWeight.w600 : FontWeight.w500)),
+              child: Text(cat == null ? 'All' : cat.label, style: TextStyle(color: pillFg, fontSize: 11, fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
             ),
           );
         },
@@ -384,7 +388,8 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
     );
   }
 
-  Widget _buildStyleGrid(List<ProCaptionStylePreset> filtered, double width) {
+  Widget _buildStyleGrid(BuildContext context, List<ProCaptionStylePreset> filtered, double width) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
     if (filtered.isEmpty) {
       return Center(
         child: SingleChildScrollView(
@@ -419,6 +424,9 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
       itemBuilder: (BuildContext _, int index) {
         final ProCaptionStylePreset preset = filtered[index];
         final bool selected = preset.id == widget.selectedPreset.id;
+        final Color cardBg = selected ? scheme.primaryContainer : Colors.white.withValues(alpha: 0.035);
+        final Color cardFg = selected ? highContrastInkFor(cardBg) : StudioTokens.textSecondary;
+        final Color sfxColor = selected ? highContrastInkFor(cardBg) : StudioTokens.accentCyan;
         return InkWell(
           key: ValueKey<String>('style_card_${preset.id}'),
           onTap: () {
@@ -429,24 +437,32 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
           child: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: selected ? StudioTokens.accentIndigo.withValues(alpha: 0.16) : Colors.white.withValues(alpha: 0.035),
+              color: cardBg,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: selected ? StudioTokens.accentCyan : StudioTokens.borderGlass, width: selected ? 1.4 : 0.8),
+              border: Border.all(color: selected ? scheme.primary : StudioTokens.borderGlass, width: selected ? 1.4 : 0.8),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
                 Expanded(
-                  child: Center(
-                    child: FittedBox(fit: BoxFit.scaleDown, child: LiveStyledCaptionText(preset: preset, words: const <String>['The', 'boy', 'slips'], activeIndex: 1, fontSize: 13.5)),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0E1322),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Center(
+                      child: FittedBox(fit: BoxFit.scaleDown, child: LiveStyledCaptionText(preset: preset, words: const <String>['The', 'boy', 'slips'], activeIndex: 1, fontSize: 13.5)),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 4),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
-                    Expanded(child: Text(preset.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: selected ? StudioTokens.textPrimary : StudioTokens.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600))),
-                    if (preset.hasSfx) const Icon(Icons.volume_up_rounded, size: 11, color: StudioTokens.accentCyan),
+                    Expanded(child: Text(preset.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: cardFg, fontSize: 10.5, fontWeight: FontWeight.w600))),
+                    if (preset.hasSfx) Icon(Icons.volume_up_rounded, size: 11, color: sfxColor),
                   ],
                 ),
               ],

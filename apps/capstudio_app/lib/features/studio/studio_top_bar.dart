@@ -46,12 +46,15 @@ class StudioTopBar extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints c) {
         final double w = c.maxWidth;
         final bool micro = w < 260;
+        final bool compact = w < 600;
         final double r = micro ? 10.0 : 16.0;
         final Widget body = Container(
-          height: micro ? 40 : 52,
-          padding: EdgeInsets.symmetric(horizontal: micro ? 6 : 12),
+          height: micro ? 40 : 50,
+          padding: EdgeInsets.symmetric(horizontal: micro ? 6 : (compact ? 8 : 10)),
           decoration: g.surfaceDecoration(radius: r),
-          child: micro ? _microRow(g, r) : (w >= 680 ? _expandedRow(context, g, r) : _compactRow(g, r, w)),
+          child: micro
+              ? _microRow(g, r)
+              : (compact ? _compactRow(g, r, w) : _expandedRow(context, g, r, w)),
         );
         final Widget bar = ClipRRect(
           borderRadius: BorderRadius.circular(r),
@@ -59,7 +62,10 @@ class StudioTopBar extends StatelessWidget {
               ? BackdropFilter(filter: ImageFilter.blur(sigmaX: g.blurSigma, sigmaY: g.blurSigma), child: body)
               : body,
         );
-        return Padding(padding: EdgeInsets.fromLTRB(micro ? 4 : 12, micro ? 4 : 8, micro ? 4 : 12, 0), child: bar);
+        return Padding(
+          padding: EdgeInsets.fromLTRB(micro ? 4 : (compact ? 8 : 12), micro ? 4 : 8, micro ? 4 : (compact ? 8 : 12), 0),
+          child: bar,
+        );
       },
     );
   }
@@ -73,40 +79,65 @@ class StudioTopBar extends StatelessWidget {
 
   Widget _compactRow(StudioGlassTheme g, double r, double w) => Row(children: <Widget>[
     _brandMark(22, concentricRadius(r, 8), g),
-    const SizedBox(width: 6),
-    Flexible(child: _brandText(g, 13)),
-    const SizedBox(width: 6),
-    _modeSwitcher(g, compact: true, iconOnly: w < 330),
-    const Spacer(),
+    const SizedBox(width: 5),
+    Flexible(flex: 2, child: _brandText(g, 12.5)),
+    const SizedBox(width: 5),
+    Expanded(
+      flex: 3,
+      child: Align(
+        alignment: Alignment.center,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: _modeSwitcher(g, compact: true, iconOnly: w < 420),
+        ),
+      ),
+    ),
+    const SizedBox(width: 4),
     _paletteMenu(g),
-    if (w >= 460) ...<Widget>[
-      const SizedBox(width: 4),
+    if (w >= 480) ...<Widget>[
+      const SizedBox(width: 2),
       _actionIcon(const Key('top_bar_reduce_transparency_btn'), reduceTransparency ? 'Reduce Transparency: On' : 'Reduce Transparency: Off', reduceTransparency ? Icons.contrast_rounded : Icons.blur_on_rounded, reduceTransparency ? g.accent : g.textSecondary, g, () => onReduceTransparencyChanged(!reduceTransparency), active: reduceTransparency),
-      const SizedBox(width: 4),
+      const SizedBox(width: 2),
       _actionIcon(const Key('top_bar_diagnostics_btn'), 'Diagnostics & Bug Report', Icons.bug_report_outlined, g.textSecondary, g, onOpenDiagnostics),
-      const SizedBox(width: 6),
-      _exportBtn(g, compact: true),
-    ] else ...<Widget>[
+    ],
+    const SizedBox(width: 4),
+    _exportBtn(g, compact: true, iconOnly: true),
+    if (w < 480) ...<Widget>[
       const SizedBox(width: 2),
       _overflowMenu(g, includeMode: false),
     ],
   ]);
 
-  Widget _expandedRow(BuildContext context, StudioGlassTheme g, double r) {
+  Widget _expandedRow(BuildContext context, StudioGlassTheme g, double r, double w) {
     final double innerR = concentricRadius(r, 6);
+    final bool wide = w >= 960;
+    final bool showProjectPill = w >= 760;
     return Row(children: <Widget>[
-      _brandMark(26, concentricRadius(r, 9), g),
-      const SizedBox(width: 8),
-      _brandText(g, 14),
-      const SizedBox(width: 10),
-      Container(width: 1, height: 18, color: g.divider),
-      const SizedBox(width: 10),
-      Flexible(child: _projectTitlePill(context, g, innerR)),
-      const Spacer(),
-      _modeSwitcher(g, compact: false, iconOnly: false),
-      const Spacer(),
+      _brandMark(wide ? 26 : 24, concentricRadius(r, 9), g),
+      SizedBox(width: wide ? 8 : 6),
+      _brandText(g, wide ? 14 : 13),
+      if (showProjectPill) ...<Widget>[
+        SizedBox(width: wide ? 10 : 6),
+        Container(width: 1, height: 18, color: g.divider),
+        SizedBox(width: wide ? 10 : 6),
+        Flexible(
+          flex: 2,
+          child: _projectTitlePill(context, g, innerR),
+        ),
+      ],
+      SizedBox(width: wide ? 8 : 6),
+      Expanded(
+        flex: 3,
+        child: Center(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: _modeSwitcher(g, compact: !wide, iconOnly: false),
+          ),
+        ),
+      ),
+      SizedBox(width: wide ? 8 : 6),
       Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+        padding: EdgeInsets.symmetric(horizontal: wide ? 4 : 3, vertical: 3),
         decoration: BoxDecoration(color: g.elevatedSurface, borderRadius: BorderRadius.circular(innerR), border: Border.all(color: g.borderGlass, width: 0.8)),
         child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
           _paletteMenu(g),
@@ -116,8 +147,8 @@ class StudioTopBar extends StatelessWidget {
           _actionIcon(const Key('top_bar_diagnostics_btn'), 'Diagnostics & Bug Report', Icons.bug_report_outlined, g.textSecondary, g, onOpenDiagnostics),
         ]),
       ),
-      const SizedBox(width: 8),
-      _exportBtn(g, compact: false),
+      SizedBox(width: wide ? 8 : 6),
+      _exportBtn(g, compact: !wide, iconOnly: false),
     ]);
   }
 
@@ -173,7 +204,7 @@ class StudioTopBar extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: iconOnly ? 7 : (compact ? 8 : 12), vertical: compact ? 4 : 5),
+        padding: EdgeInsets.symmetric(horizontal: iconOnly ? 7 : (compact ? 8 : 11), vertical: compact ? 4 : 5),
         decoration: BoxDecoration(
           color: active ? g.accent.withValues(alpha: 0.18) : Colors.transparent,
           borderRadius: BorderRadius.circular(999),
@@ -183,7 +214,7 @@ class StudioTopBar extends StatelessWidget {
           Icon(icon, size: compact ? 12 : 13, color: active ? g.accent : g.textMuted),
           if (!iconOnly) ...<Widget>[
             const SizedBox(width: 4),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: active ? g.textPrimary : g.textMuted, fontSize: compact ? 10.5 : 11.5, fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
+            Text(label, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis, style: TextStyle(color: active ? g.textPrimary : g.textMuted, fontSize: compact ? 10.5 : 11.5, fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
           ],
         ]),
       ),
@@ -238,23 +269,40 @@ class StudioTopBar extends StatelessWidget {
     child: Icon(icon, size: 15, color: color),
   );
 
-  Widget _exportBtn(StudioGlassTheme g, {required bool compact}) => Material(
-    color: Colors.transparent,
-    child: InkWell(
-      key: const Key('top_bar_export_btn'),
-      onTap: onExport,
-      borderRadius: BorderRadius.circular(999),
-      child: Ink(
-        padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 13, vertical: compact ? 5 : 6.5),
-        decoration: BoxDecoration(color: g.accent, borderRadius: BorderRadius.circular(999), border: Border.all(color: g.onAccent.withValues(alpha: 0.22), width: 0.8)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-          Icon(Icons.ios_share_rounded, size: 13.5, color: g.onAccent),
-          const SizedBox(width: 5),
-          Text('Export', style: TextStyle(color: g.onAccent, fontSize: compact ? 11 : 12, fontWeight: FontWeight.w700)),
-        ]),
+  Widget _exportBtn(StudioGlassTheme g, {required bool compact, required bool iconOnly}) {
+    final Color fg = highContrastInkFor(g.accent);
+    return Tooltip(
+      message: 'Export',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const Key('top_bar_export_btn'),
+          onTap: onExport,
+          borderRadius: BorderRadius.circular(999),
+          child: Ink(
+            padding: EdgeInsets.symmetric(horizontal: iconOnly ? 8 : (compact ? 10 : 12), vertical: compact ? 5 : 6),
+            decoration: BoxDecoration(
+              color: g.accent,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: fg.withValues(alpha: 0.22), width: 0.8),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+              Icon(Icons.ios_share_rounded, size: 13.5, color: fg),
+              if (!iconOnly) ...<Widget>[
+                const SizedBox(width: 5),
+                Text(
+                  'Export',
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(color: fg, fontSize: compact ? 11 : 12, fontWeight: FontWeight.w700),
+                ),
+              ],
+            ]),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _overflowMenu(StudioGlassTheme g, {required bool includeMode}) => PopupMenuButton<_TopBarAction>(
     key: const Key('top_bar_overflow_menu'),
