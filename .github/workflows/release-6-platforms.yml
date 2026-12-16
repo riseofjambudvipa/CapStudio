@@ -6,6 +6,24 @@ on:
     tags:
       - "v*.*.*"
   workflow_dispatch:
+    inputs:
+      platform:
+        description: "Target platform to build (or 'all' for all 6 platforms)"
+        required: false
+        default: "all"
+        type: choice
+        options:
+          - all
+          - linux
+          - windows
+          - macos
+          - ios
+          - android
+          - web
+
+concurrency:
+  group: capstudio-release-6p-${{ github.ref }}-${{ inputs.platform || 'all' }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -36,6 +54,7 @@ jobs:
   android-api36-16kb:
     name: Android (API 36 + 16 KB ELF Page Alignment)
     needs: compliance-preflight
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'android' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,69 +62,136 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: Accept Android SDK Licenses
+        run: |
+          if [ -x "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          fi
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.50.3"
           channel: stable
           cache: true
-      - name: Build Android App Bundle (release)
+      - name: Build Android APK & App Bundle (release)
         working-directory: apps/capstudio_app
         run: |
           flutter pub get
+          flutter build apk --release
           flutter build appbundle --release
       - name: Verify 16 KB Page-Size & API 36 Policy Config
         run: |
           python3 -c 'import json; cfg = json.load(open(".github/release/android/store-compliance.json")); assert cfg["elfPageSizeKb"] == 16 and cfg["targetSdk"] == 36'
+      - name: Upload Android APK & AAB Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: capstudio-0.1.0-android
+          if-no-files-found: error
+          path: |
+            apps/capstudio_app/build/app/outputs/flutter-apk/app-release.apk
+            apps/capstudio_app/build/app/outputs/bundle/release/app-release.aab
 
-  apple-ios-macos:
-    name: Apple iOS & macOS (PrivacyInfo.xcprivacy Gate)
+  macos-desktop:
+    name: macOS Desktop (Apple Silicon/Universal + PrivacyInfo)
     needs: compliance-preflight
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'macos' }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - name: Lint Apple PrivacyInfo.xcprivacy
-        run: plutil -lint .github/release/apple/PrivacyInfo.xcprivacy
+        run: |
+          plutil -lint .github/release/apple/PrivacyInfo.xcprivacy
+          plutil -lint apps/capstudio_app/macos/Runner/PrivacyInfo.xcprivacy
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build capstudio-bridge dylib (release)
+        run: cargo build -p capstudio-bridge --release
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.50.3"
           channel: stable
           cache: true
-      - name: Build macOS release & iOS codesign-free verification
+      - name: Build Flutter macOS release & bundle native bridge
         working-directory: apps/capstudio_app
         run: |
           flutter pub get
           flutter build macos --release
-          flutter build ios --release --no-codesign
+          mkdir -p build/macos/Build/Products/Release/CapStudio.app/Contents/Frameworks
+          cp ../../target/release/libcapstudio_bridge.dylib build/macos/Build/Products/Release/CapStudio.app/Contents/Frameworks/
+      - name: Upload macOS App Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: capstudio-0.1.0-macos
+          if-no-files-found: error
+          path: apps/capstudio_app/build/macos/Build/Products/Release/CapStudio.app
 
-  windows-x64-arm64:
-    name: Windows (x86_64 + ARM64 Gate)
+  ios-mobile:
+    name: iOS (Codesign-Free Release + PrivacyInfo)
     needs: compliance-preflight
-    runs-on: windows-latest
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'ios' }}
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: "1.95"
-          targets: x86_64-pc-windows-msvc,aarch64-pc-windows-msvc
-      - uses: Swatinem/rust-cache@v2
-      - name: Check Rust Windows x86_64 & ARM64 targets
+      - name: Lint Apple PrivacyInfo.xcprivacy
         run: |
-          cargo check --workspace --target x86_64-pc-windows-msvc
-          cargo check --workspace --target aarch64-pc-windows-msvc
+          plutil -lint .github/release/apple/PrivacyInfo.xcprivacy
+          plutil -lint apps/capstudio_app/ios/Runner/PrivacyInfo.xcprivacy
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.50.3"
           channel: stable
           cache: true
-      - name: Build Flutter Windows release
+      - name: Build Flutter iOS release (no-codesign)
+        working-directory: apps/capstudio_app
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign
+      - name: Upload iOS Unsigned App Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: capstudio-0.1.0-ios-unsigned
+          if-no-files-found: error
+          path: apps/capstudio_app/build/ios/iphoneos/Runner.app
+
+  windows-x64-arm64:
+    name: Windows (MSVC x64 + ARM64 Core Check)
+    needs: compliance-preflight
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'windows' }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust stable toolchain (Windows x64 + ARM64)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc,aarch64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+      - name: Build capstudio-bridge DLL (x64) & check ARM64 core crates
+        run: |
+          cargo build -p capstudio-bridge --release --target x86_64-pc-windows-msvc
+          cargo check -p capstudio-api -p capstudio-timeline -p capstudio-shaders -p capstudio-plugin-wasm --target aarch64-pc-windows-msvc
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+      - name: Build Flutter Windows release & bundle capstudio_bridge.dll
+        shell: pwsh
         working-directory: apps/capstudio_app
         run: |
           flutter pub get
           flutter build windows --release
+          Copy-Item -Force ../../target/x86_64-pc-windows-msvc/release/capstudio_bridge.dll build/windows/x64/runner/Release/
+      - name: Upload Windows Release Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: capstudio-0.1.0-windows-x64
+          if-no-files-found: error
+          path: apps/capstudio_app/build/windows/x64/runner/Release
 
   linux-desktop:
-    name: Linux Desktop Release Gate
+    name: Linux Desktop (GTK + Native Bridge)
     needs: compliance-preflight
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'linux' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -113,20 +199,33 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build capstudio-bridge shared library (release)
+        run: cargo build -p capstudio-bridge --release
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.50.3"
           channel: stable
           cache: true
-      - name: Build Flutter Linux release
+      - name: Build Flutter Linux release & bundle libcapstudio_bridge.so
         working-directory: apps/capstudio_app
         run: |
           flutter pub get
           flutter build linux --release
+          cp ../../target/release/libcapstudio_bridge.so build/linux/x64/release/bundle/lib/
+      - name: Upload Linux Desktop Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: capstudio-0.1.0-linux-x64
+          if-no-files-found: error
+          path: apps/capstudio_app/build/linux/x64/release/bundle
 
   web-opfs-coop-coep:
     name: Web (OPFS + COOP/COEP Header Gate)
     needs: compliance-preflight
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'web' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -143,3 +242,11 @@ jobs:
       - name: Verify OPFS COOP/COEP deployment headers
         run: |
           python3 -c 'import json; h = json.load(open(".github/release/web/coop-coep-headers.json"))["headers"]; assert h["Cross-Origin-Opener-Policy"] == "same-origin" and h["Cross-Origin-Embedder-Policy"] == "require-corp"'
+          grep -q "Cross-Origin-Opener-Policy: same-origin" apps/capstudio_app/build/web/_headers
+          grep -q "Cross-Origin-Embedder-Policy: require-corp" apps/capstudio_app/build/web/_headers
+      - name: Upload Web Release Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: capstudio-0.1.0-web
+          if-no-files-found: error
+          path: apps/capstudio_app/build/web

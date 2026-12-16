@@ -38,10 +38,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install Rust 1.95
-        uses: dtolnay/rust-toolchain@master
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: "1.95"
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
       - name: Run Rust workspace tests
@@ -55,17 +54,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Run cargo-deny (Zero-GPL + Advisories)
+      - name: Run cargo-deny (Zero-GPL + Bans + Sources)
         uses: EmbarkStudios/cargo-deny-action@v2
         with:
-          command: check licenses bans
+          rust-version: stable
+          command: check licenses bans sources
+          arguments: ""
 
   flutter-quality:
-    name: Flutter 3.50.3 Analyze & Responsive Tests
+    name: Flutter 3.50.3 Analyze, FFI Bridge & Responsive Tests
     needs: arch-guard
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build capstudio-bridge cdylib for live dart:ffi tests
+        run: cargo build -p capstudio-bridge --release
       - name: Setup Flutter 3.50.3
         uses: subosito/flutter-action@v2
         with:
@@ -78,6 +84,9 @@ jobs:
       - name: Flutter analyze (zero warnings/infos)
         working-directory: apps/capstudio_app
         run: flutter analyze --fatal-infos --fatal-warnings
-      - name: Flutter responsive widget tests (120x240 to 4K)
+      - name: Flutter responsive & live FFI bridge tests
         working-directory: apps/capstudio_app
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
+          CAPSTUDIO_BRIDGE_LIB: ${{ github.workspace }}/target/release/libcapstudio_bridge.so
         run: flutter test
