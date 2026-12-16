@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.0-milestone10-12] - 2026-12-16
+### Added
+- **Milestone 10 (`M10.1`–`M10.5`, 100% Complete) — 6-Platform Zero-Copy GPU Textures & Sub-50 ms Hindi/Hinglish AI (`crates/capstudio-{render,bridge,ai-offline}`, `apps/capstudio_app`):**
+  - Added OS-agnostic `ExternalTextureTarget` and generation-fenced triple-buffer swap ring (`external_texture.rs`, `surface_lifecycle.rs`) with automatic `HeadlessRgba` fallback.
+  - Wired 6-platform zero-copy adapters (`desktop_zero_copy.rs` Linux DMA-BUF / macOS `IOSurface` / Windows DXGI; `mobile_web_zero_copy.rs` Android `SurfaceProducer` / iOS Metal pause guard / WebGPU→WebGL2 `<canvas>`) and native platform runner bridges + Flutter `ZeroCopySurfaceController`.
+  - Shipped pure-Rust Whisper cross-attention DTW `< 50 ms` word aligner (`dtw_align.rs`) plus `whisper-hinglish-tiny-onnx` (`MIT`) and Tier-2 `paraphrase-multilingual-MiniLM-L12-v2` INT8 (`Apache-2.0`) inside `SpdxModelLicenseFirewall` (`< 128 MiB` peak RAM).
+- **Milestone 11 (`M11.1`–`M11.5`, 100% Complete) — Legacy Parity & Retention-First Creator UX (`crates/capstudio-{ingest,storage}`, `apps/capstudio_app`):**
+  - Added Descript-style multilingual filler-word ripple cut with Undo/Redo, regex Find/Replace, floating word popover, customizable `RetentionProgressBar`, and **141/141** caption styles (`120 + 21`) with lossless JSON preset import/export.
+  - Added Zero-GPL Pexels/Pixabay/CC0 `MagneticBrollPlanner` (`stock_broll.rs`), WCAG-AA speaker diarization + BGM auto-ducking panel, dual-language (`English + Hindi/Hinglish`) captions + `.srt`/`.vtt`/`.ass` import + voice-synced Teleprompter, and SQLite WAL Brand Kits / 540p Proxy / relink / `.ttf`/`.otf` magic-byte font importer (`brand_kit_proxy.rs`).
+- **Milestone 12 (`M12.3` Complete + Blueprint) — Zero-GPL 3-Tier Video Encoder Router & CI Lint (`crates/capstudio-container`, `tools/capstudio-arch-guard.py`, `docs/RESEARCH_M12_IMPLEMENTATION_BLUEPRINT.md`):**
+  - Implemented `VideoEncoderRouter` (`encoder_router.rs`) routing Tier-1 OS hardware encoders → Tier-2 `shiguredo_svt_av1`/`rav1e` AV1 → Tier-3 explicit opt-in Cisco `openh264` (`libloading`-only + SHA-256 & path-traversal guards), and added fail-fast `openh264/source` + GPL/LGPL crate lints to `tools/capstudio-arch-guard.py` (`+97 Done / -5 Remaining`).
+
 ## [0.1.0-milestone9] - 2026-12-16
 ### Added
 - **Milestone 9 (`M9.1`–`M9.9`, +86 Done / -1 Remaining) — End-to-End Live Rust↔Flutter FFI Wiring, SQLite WAL Persistence, Real Disk I/O & Linux Desktop Polish (`crates/capstudio-bridge`, `apps/capstudio_app`, `docs/RESEARCH_PARITY_AND_ARCHITECTURE.md`):**

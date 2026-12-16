@@ -48,13 +48,16 @@ done
 echo "==> Storage check"
 df -h "$HOME" "$TMP_ROOT" 2>/dev/null || true
 
-if [[ -d "$CARGO_TARGET_DIR" ]]; then
-  TARGET_KB=$(du -sk "$CARGO_TARGET_DIR" | awk '{print $1}')
-  if (( TARGET_KB > 8388608 )); then
-    echo "==> Pruning $CARGO_TARGET_DIR (>8 GiB)"
-    rm -rf "$CARGO_TARGET_DIR"
+ensure_tmp_headroom() {
+  local avail_kb
+  avail_kb=$(df -Pk "$TMP_ROOT" 2>/dev/null | awk 'NR==2 {print $4}')
+  if [[ -n "$avail_kb" && "$avail_kb" -lt 1572864 ]]; then
+    echo "==> Freeing $CARGO_TARGET_DIR ($TMP_ROOT < 1.5 GiB available)"
+    cargo clean >/dev/null 2>&1 || true
   fi
-fi
+}
+
+ensure_tmp_headroom
 
 run_guard() {
   echo "==> Running CapStudio architecture guard"
@@ -84,6 +87,7 @@ ensure_bridge_cdylib() {
      && ! -f "$CARGO_TARGET_DIR/release/libcapstudio_bridge.dylib" \
      && ! -f "$CARGO_TARGET_DIR/debug/capstudio_bridge.dll" \
      && ! -f "$CARGO_TARGET_DIR/release/capstudio_bridge.dll" ]]; then
+    ensure_tmp_headroom
     echo "==> Building capstudio-bridge cdylib for live dart:ffi tests"
     cargo build -p capstudio-bridge
   fi
