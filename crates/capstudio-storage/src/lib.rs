@@ -16,10 +16,14 @@
 
 //! Crash-safe single SQLite WAL project storage and schema migrations for CapStudio.
 
+pub mod brand_kit_proxy;
 mod error;
 mod migrations;
 mod store;
 
+pub use brand_kit_proxy::{
+    BrandKitProxyStore, BrandKitRecord, MediaProxyRecord, MediaProxyStatus,
+};
 pub use error::{StorageError, StorageResult};
 pub use migrations::LATEST_SCHEMA_VERSION;
 pub use store::{ProjectRecord, ProjectStore, ProjectSummary, RecoverySnapshot};

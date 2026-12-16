@@ -3,7 +3,9 @@
 //! Typed Flutter-Rust FFI bridge contracts, Android `SurfaceProducer` lifecycle management,
 //! and 6-platform OS adapter traits for CapStudio.
 
+pub mod desktop_zero_copy;
 pub mod error;
+pub mod mobile_web_zero_copy;
 pub mod ffi_abi;
 pub mod ffi_contract;
 pub mod ffi_export_jobs;

@@ -4,6 +4,7 @@
 //! - Pure-Rust Evidence Wall PDF inspection (`hayro-syntax`)
 //! - Zero-Chromium Paste-a-Link OpenGraph/HTML metadata extraction with SSRF guard
 //! - Oklab Brand-Kit palette generation & WCAG 2.x contrast verification
+//! - Stock B-Roll query sanitization, Zero-GPL license verification, and 1-tap magnetic planning
 
 #![deny(clippy::all)]
 #![deny(missing_docs)]
@@ -12,6 +13,7 @@ pub mod brand_kit;
 pub mod error;
 pub mod link_metadata;
 pub mod pdf_evidence;
+pub mod stock_broll;
 
 pub use brand_kit::{
     BrandKitPalette, SrgbColor, WcagLevel, generate_accessible_brand_kit, relative_luminance,
@@ -20,6 +22,10 @@ pub use brand_kit::{
 pub use error::{IngestError, IngestResult};
 pub use link_metadata::{LinkMetadata, extract_html_link_metadata, validate_public_http_url};
 pub use pdf_evidence::{PdfEvidenceSummary, PdfPageGeometry, inspect_pdf_evidence};
+pub use stock_broll::{
+    MagneticBrollPlanner, MagneticPlacement, SanitizedStockQuery, SnapBoundary, SnapBoundaryKind,
+    StockClipMetadata, StockProvider, StockQueryRequest, TimelineInterval, is_zero_gpl_license,
+};
 
 #[cfg(test)]
 mod tests {
