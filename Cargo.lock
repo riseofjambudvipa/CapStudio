@@ -341,6 +341,7 @@ dependencies = [
  "capstudio-audio",
  "capstudio-container",
  "capstudio-diagnostics",
+ "capstudio-publish",
  "capstudio-render",
  "capstudio-shaders",
  "capstudio-storage",

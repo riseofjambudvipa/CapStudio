@@ -24,3 +24,4 @@ capstudio-container = { path = "../capstudio-container" }
 capstudio-render = { path = "../capstudio-render" }
 capstudio-shaders = { path = "../capstudio-shaders" }
 capstudio-ai-offline = { path = "../capstudio-ai-offline" }
+capstudio-publish = { path = "../capstudio-publish" }
