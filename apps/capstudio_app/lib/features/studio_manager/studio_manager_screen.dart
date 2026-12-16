@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
+import '../plugins/wasm_plugin_manager_screen.dart';
+import 'brand_kit_proxy_fonts_panel.dart';
 import 'studio_manager_controller.dart';
 import 'studio_manager_views.dart';
 
@@ -11,7 +15,9 @@ enum StudioManagerTab {
   onboarding('Onboarding', 'Setup'),
   packs('Packs', 'Packs'),
   plugins('Plugins', 'Plugins'),
-  comments('Comments', 'Notes');
+  comments('Comments', 'Notes'),
+  brandKit('Brand & Fonts', 'Brand'),
+  wasmPlugins('WASM Sandbox', 'WASM');
 
   const StudioManagerTab(this.label, this.shortLabel);
 
@@ -20,8 +26,8 @@ enum StudioManagerTab {
 }
 
 /// Responsive zero-overflow Studio Manager hub covering Onboarding & Asset
-/// Recovery, Downloadable Packs, `.vskill` Plugin Manager, and Collaboration
-/// Comments across `120x240` through `3840x2160`.
+/// Recovery, Downloadable Packs, `.vskill` Plugin Manager, Collaboration
+/// Comments, Brand Kits/Proxies/Fonts, and WASM Sandbox across `120x240`..`4K`.
 class StudioManagerScreen extends StatefulWidget {
   const StudioManagerScreen({
     super.key,
@@ -57,7 +63,8 @@ class _StudioManagerScreenState extends State<StudioManagerScreen> {
     super.dispose();
   }
 
-  Widget _buildActiveView(bool isMicro) {
+  Widget _buildActiveView(bool isMicro, double viewportHeight) {
+    final double wasmHeight = math.max(180.0, viewportHeight * 0.72);
     return switch (_activeTab) {
       StudioManagerTab.onboarding => OnboardingRecoveryView(
         controller: _controller,
@@ -74,6 +81,15 @@ class _StudioManagerScreenState extends State<StudioManagerScreen> {
       StudioManagerTab.comments => CollaborationCommentsView(
         controller: _controller,
         isMicro: isMicro,
+      ),
+      StudioManagerTab.brandKit => const BrandKitProxyFontsPanel(
+        key: Key('studio_manager_brand_kit_panel'),
+      ),
+      StudioManagerTab.wasmPlugins => SizedBox(
+        height: wasmHeight,
+        child: const WasmPluginManagerScreen(
+          key: Key('studio_manager_wasm_plugin_screen'),
+        ),
       ),
     };
   }
@@ -150,7 +166,7 @@ class _StudioManagerScreenState extends State<StudioManagerScreen> {
                             ],
                           ),
                           SizedBox(height: isMicro ? 6 : 12),
-                          _buildActiveView(isMicro),
+                          _buildActiveView(isMicro, constraints.maxHeight),
                         ],
                       ),
                     ),

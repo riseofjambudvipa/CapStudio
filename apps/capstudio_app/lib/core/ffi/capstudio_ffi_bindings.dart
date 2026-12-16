@@ -3,9 +3,10 @@
 
 import 'dart:ffi';
 
-/// Low-level C-ABI symbol lookup table for all 28 exported `capstudio-bridge`
+/// Low-level C-ABI symbol lookup table for all 38 exported `capstudio-bridge`
 /// functions across `ffi_abi`, `ffi_media`, `ffi_preview`, `ffi_export_jobs`,
-/// `ffi_pro_nle`, `surface_lifecycle`, and `ffi_studio_pro`.
+/// `ffi_pro_nle`, `surface_lifecycle`, `ffi_studio_pro`, `ffi_storage`,
+/// `ffi_settings`, `ffi_subtitles`, and `ffi_denoise_depth`.
 class CapStudioFfiBindings {
   CapStudioFfiBindings(DynamicLibrary lib) {
     // 1-9: Core engine, providers, redaction, memory lifecycle (ffi_abi.rs)
@@ -178,9 +179,81 @@ class CapStudioFfiBindings {
           'capstudio_frame_cache_probe_json',
         )
         .asFunction();
+
+    // 29-32: SQLite WAL project storage (ffi_storage.rs)
+    storageSaveProjectJson = lib
+        .lookup<
+            NativeFunction<
+                Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)>>(
+          'capstudio_storage_save_project_json',
+        )
+        .asFunction();
+    storageLoadProjectJson = lib
+        .lookup<
+            NativeFunction<
+                Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)>>(
+          'capstudio_storage_load_project_json',
+        )
+        .asFunction();
+    storageListProjectsJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_storage_list_projects_json',
+        )
+        .asFunction();
+    storageDeleteProjectJson = lib
+        .lookup<
+            NativeFunction<
+                Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)>>(
+          'capstudio_storage_delete_project_json',
+        )
+        .asFunction();
+
+    // 33-34: Subtitle export/import (.srt/.vtt/.ass) (ffi_subtitles.rs)
+    subtitlesExportJson = lib
+        .lookup<
+            NativeFunction<
+                Pointer<Uint8> Function(
+                  Pointer<Uint8>,
+                  Pointer<Uint8>,
+                  Pointer<Uint8>,
+                )>>(
+          'capstudio_subtitles_export_json',
+        )
+        .asFunction();
+    subtitlesImportJson = lib
+        .lookup<
+            NativeFunction<
+                Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)>>(
+          'capstudio_subtitles_import_json',
+        )
+        .asFunction();
+
+    // 35-36: M14.3 ONNX denoise/matting & 3-layer depth compositor probes (ffi_denoise_depth.rs)
+    denoiseMattingProbeJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_denoise_matting_probe_json',
+        )
+        .asFunction();
+    depthBehindSubjectProbeJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_depth_behind_subject_probe_json',
+        )
+        .asFunction();
+
+    // 37-38: SQLite WAL app_settings persistence (ffi_settings.rs)
+    storageSetSettingJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_storage_set_setting_json',
+        )
+        .asFunction();
+    storageGetSettingJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_storage_get_setting_json',
+        )
+        .asFunction();
   }
 
-  /// Complete ordered list of all 28 C-ABI symbols bound by this table.
+  /// Complete ordered list of all 38 C-ABI symbols bound by this table.
   static const List<String> symbolNames = <String>[
     'capstudio_engine_new',
     'capstudio_engine_free',
@@ -210,6 +283,16 @@ class CapStudioFfiBindings {
     'capstudio_enhance_voice_preview_json',
     'capstudio_analyze_retention_json',
     'capstudio_frame_cache_probe_json',
+    'capstudio_storage_save_project_json',
+    'capstudio_storage_load_project_json',
+    'capstudio_storage_list_projects_json',
+    'capstudio_storage_delete_project_json',
+    'capstudio_subtitles_export_json',
+    'capstudio_subtitles_import_json',
+    'capstudio_denoise_matting_probe_json',
+    'capstudio_depth_behind_subject_probe_json',
+    'capstudio_storage_set_setting_json',
+    'capstudio_storage_get_setting_json',
   ];
 
   late final Pointer<Void> Function() engineNew;
@@ -249,4 +332,27 @@ class CapStudioFfiBindings {
   late final Pointer<Uint8> Function(Pointer<Uint8>) enhanceVoicePreviewJson;
   late final Pointer<Uint8> Function(Pointer<Uint8>) analyzeRetentionJson;
   late final Pointer<Uint8> Function(Pointer<Uint8>) frameCacheProbeJson;
+
+  late final Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)
+      storageSaveProjectJson;
+  late final Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)
+      storageLoadProjectJson;
+  late final Pointer<Uint8> Function(Pointer<Uint8>) storageListProjectsJson;
+  late final Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)
+      storageDeleteProjectJson;
+
+  late final Pointer<Uint8> Function(
+    Pointer<Uint8>,
+    Pointer<Uint8>,
+    Pointer<Uint8>,
+  ) subtitlesExportJson;
+  late final Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)
+      subtitlesImportJson;
+
+  late final Pointer<Uint8> Function(Pointer<Uint8>) denoiseMattingProbeJson;
+  late final Pointer<Uint8> Function(Pointer<Uint8>)
+      depthBehindSubjectProbeJson;
+
+  late final Pointer<Uint8> Function(Pointer<Uint8>) storageSetSettingJson;
+  late final Pointer<Uint8> Function(Pointer<Uint8>) storageGetSettingJson;
 }

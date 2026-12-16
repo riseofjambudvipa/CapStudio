@@ -26,12 +26,15 @@ pub use brand_kit_proxy::{
 };
 pub use error::{StorageError, StorageResult};
 pub use migrations::LATEST_SCHEMA_VERSION;
-pub use store::{ProjectRecord, ProjectStore, ProjectSummary, RecoverySnapshot};
+pub use store::{
+    MAX_SETTING_KEY_BYTES, MAX_SETTING_VALUE_BYTES, ProjectRecord, ProjectStore, ProjectSummary,
+    RecoverySnapshot,
+};
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rusqlite::Connection;
+    use rusqlite::{Connection, params};
     use serde_json::json;
     use tempfile::TempDir;
 
@@ -142,6 +145,139 @@ mod tests {
             err,
             StorageError::UnsupportedSchemaVersion { found, max_supported }
                 if found == LATEST_SCHEMA_VERSION + 5 && max_supported == LATEST_SCHEMA_VERSION
+        ));
+    }
+
+    #[test]
+    fn migrates_v1_database_to_v2_without_project_data_loss() {
+        let dir = TempDir::new().unwrap();
+        let db_path = dir.path().join("legacy_v1.db");
+
+        // Seed an authentic Schema v1 SQLite database before opening with ProjectStore.
+        {
+            let conn = Connection::open(&db_path).unwrap();
+            conn.execute_batch(
+                r#"
+                CREATE TABLE projects (
+                    id TEXT PRIMARY KEY NOT NULL,
+                    name TEXT NOT NULL,
+                    schema_version INTEGER NOT NULL,
+                    timeline_json TEXT NOT NULL,
+                    updated_at_epoch_ms INTEGER NOT NULL
+                );
+                CREATE TABLE recovery_snapshots (
+                    snapshot_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    project_id TEXT NOT NULL,
+                    label TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    created_at_epoch_ms INTEGER NOT NULL,
+                    FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+                );
+                PRAGMA user_version = 1;
+                "#,
+            )
+            .unwrap();
+            conn.execute(
+                "INSERT INTO projects (id, name, schema_version, timeline_json, updated_at_epoch_ms)
+                 VALUES (?1, ?2, 1, ?3, ?4)",
+                params!["legacy-1", "Legacy Cut", r#"{"tracks":3}"#, 1_700_000_000_000_i64],
+            )
+            .unwrap();
+        }
+
+        let store = ProjectStore::open(&db_path).unwrap();
+        assert_eq!(store.schema_version().unwrap(), 2);
+        let legacy = store.load_project("legacy-1").unwrap();
+        assert_eq!(legacy.name, "Legacy Cut");
+        assert_eq!(legacy.timeline_payload["tracks"], 3);
+
+        store
+            .set_setting("ui.theme", r#""studio_dark""#, 1_765_900_000_000)
+            .unwrap();
+        assert_eq!(
+            store.get_setting("ui.theme").unwrap().as_deref(),
+            Some(r#""studio_dark""#)
+        );
+    }
+
+    #[test]
+    fn app_settings_set_get_list_persists_across_reopen_and_rejects_invalid_inputs() {
+        let dir = TempDir::new().unwrap();
+        let db_path = dir.path().join("settings.db");
+
+        {
+            let store = ProjectStore::open(&db_path).unwrap();
+            assert_eq!(store.schema_version().unwrap(), 2);
+            assert!(store.get_setting("missing.key").unwrap().is_none());
+
+            store
+                .set_setting("export.preset", r#"{"fps":60,"codec":"av01"}"#, 1000)
+                .unwrap();
+            store
+                .set_setting("audio.ducking_db", "-14.0", 2000)
+                .unwrap();
+            // Upsert existing key with newer timestamp.
+            store
+                .set_setting("export.preset", r#"{"fps":30,"codec":"av01"}"#, 3000)
+                .unwrap();
+            store.checkpoint().unwrap();
+        }
+
+        let reopened = ProjectStore::open(&db_path).unwrap();
+        assert_eq!(
+            reopened.get_setting("export.preset").unwrap().as_deref(),
+            Some(r#"{"fps":30,"codec":"av01"}"#)
+        );
+        let all = reopened.list_settings().unwrap();
+        assert_eq!(
+            all,
+            vec![
+                ("audio.ducking_db".to_string(), "-14.0".to_string(), 2000),
+                (
+                    "export.preset".to_string(),
+                    r#"{"fps":30,"codec":"av01"}"#.to_string(),
+                    3000
+                ),
+            ]
+        );
+
+        // Negative validation checks (fail-closed).
+        for bad_key in [
+            "",
+            "   ",
+            " leading.space",
+            "trailing.space ",
+            "bad\nkey",
+            &"k".repeat(MAX_SETTING_KEY_BYTES + 1),
+        ] {
+            assert!(
+                matches!(
+                    reopened.set_setting(bad_key, "true", 10),
+                    Err(StorageError::InvalidInput(_))
+                ),
+                "expected invalid key rejection for {bad_key:?}"
+            );
+            assert!(
+                matches!(
+                    reopened.get_setting(bad_key),
+                    Err(StorageError::InvalidInput(_))
+                ),
+                "expected invalid get_setting key rejection for {bad_key:?}"
+            );
+        }
+
+        for bad_val in ["", "   ", "{not valid json", "[1, 2,"] {
+            assert!(
+                matches!(
+                    reopened.set_setting("valid.key", bad_val, 10),
+                    Err(StorageError::InvalidInput(_))
+                ),
+                "expected invalid JSON rejection for {bad_val:?}"
+            );
+        }
+        assert!(matches!(
+            reopened.set_setting("valid.key", "true", -1),
+            Err(StorageError::InvalidInput(_))
         ));
     }
 }

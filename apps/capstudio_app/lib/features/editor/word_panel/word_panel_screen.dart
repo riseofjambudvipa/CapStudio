@@ -6,7 +6,8 @@
 // Module:      apps/capstudio_app/lib/features/editor/word_panel/word_panel_screen.dart
 // Purpose:     Complete Word-Level Caption CRUD editor composing Transcription
 //              Quality cards, Auto-Fill Sounds bar, AI Custom Emoji dialog,
-//              and YouTube Chapter Generator with zero-overflow 120x240-4K UI.
+//              YouTube Chapter Generator, Dual-Language Teleprompter, and
+//              Ripple Filler Cut / Find & Replace dialog.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  package:material_ui/material_ui.dart only; zero RenderFlex overflow.
 // License:     SPDX-License-Identifier: Apache-2.0
@@ -14,12 +15,14 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../dual_lang_teleprompter.dart';
 import '../editor_studio_controller.dart';
+import 'filler_find_replace.dart';
 import 'word_panel_engine.dart';
 import 'word_panel_widgets.dart';
 
 /// Sub-view filter for compact / micro-screen navigation in [WordPanelScreen].
-enum WordPanelSection { words, quality, autoSfx, chapters }
+enum WordPanelSection { words, quality, autoSfx, chapters, teleprompter }
 
 /// Complete Word Panel workspace for word-level caption editing and enrichment.
 class WordPanelScreen extends StatefulWidget {
@@ -35,6 +38,8 @@ class WordPanelScreen extends StatefulWidget {
 class _WordPanelScreenState extends State<WordPanelScreen> {
   late final EditorStudioController _controller;
   late final bool _ownsController;
+  late final DualLanguageCaptionController _dualCaptionController;
+  late final VoiceTeleprompterController _teleprompterController;
 
   WordPanelSection _section = WordPanelSection.words;
   AutoFillSfxPreset _sfxPreset = AutoFillSfxPreset.viralPop;
@@ -48,11 +53,15 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
     super.initState();
     _ownsController = widget.controller == null;
     _controller = widget.controller ?? EditorStudioController();
+    _dualCaptionController = DualLanguageCaptionController();
+    _teleprompterController = VoiceTeleprompterController();
     _regenerateChapters();
   }
 
   @override
   void dispose() {
+    _dualCaptionController.dispose();
+    _teleprompterController.dispose();
     if (_ownsController) {
       _controller.dispose();
     }
@@ -109,6 +118,32 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
     }
   }
 
+  Future<void> _openFillerFindReplace() async {
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext _) => FillerFindReplaceDialog(
+        controller: _controller,
+      ),
+    );
+    if (mounted) {
+      setState(_regenerateChapters);
+    }
+  }
+
+  Widget _buildDualTeleprompterBox({required bool isMicro}) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        height: isMicro ? 180 : 340,
+        child: DualLangTeleprompterPanel(
+          key: const ValueKey<String>('word_panel_dual_teleprompter'),
+          captionController: _dualCaptionController,
+          teleprompterController: _teleprompterController,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -140,7 +175,14 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
                       children: <Widget>[
                         Expanded(
                           flex: 3,
-                          child: _buildWordCrudCard(context, isMicro: false),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              _buildWordCrudCard(context, isMicro: false),
+                              const SizedBox(height: 10),
+                              _buildDualTeleprompterBox(isMicro: false),
+                            ],
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -224,6 +266,11 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
           child: const Text('+ Word'),
         ),
         OutlinedButton(
+          key: const ValueKey<String>('word_panel_filler_find_replace_btn'),
+          onPressed: _openFillerFindReplace,
+          child: Text(isMicro ? 'Find' : 'Filler & Replace'),
+        ),
+        OutlinedButton(
           onPressed: _controller.canUndo ? _controller.undo : null,
           child: const Text('Undo'),
         ),
@@ -256,6 +303,13 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
         label: const Text('Chapters'),
         selected: _section == WordPanelSection.chapters,
         onSelected: (_) => setState(() => _section = WordPanelSection.chapters),
+      ),
+      ChoiceChip(
+        key: const ValueKey<String>('word_panel_section_teleprompter'),
+        label: Text(isMicro ? 'Dual' : 'Dual & Prompter'),
+        selected: _section == WordPanelSection.teleprompter,
+        onSelected: (_) =>
+            setState(() => _section = WordPanelSection.teleprompter),
       ),
     ];
     return SingleChildScrollView(
@@ -312,6 +366,8 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
             });
           },
         );
+      case WordPanelSection.teleprompter:
+        return _buildDualTeleprompterBox(isMicro: isMicro);
     }
   }
 

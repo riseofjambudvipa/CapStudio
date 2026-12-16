@@ -6,7 +6,8 @@
 // Module:      apps/capstudio_app/lib/main.dart
 // Purpose:     Bootstraps CapStudio with 50 MiB ImageCache cap, clamped OS
 //              text scaling, dynamic 6-palette StudioGlassTheme extension,
-//              native minimal-chrome StudioTopBar, Creator Home, and Pro NLE.
+//              SQLite WAL StudioProjectStore persistence, Creator Home, and
+//              the unified 7-tab Pro NLE workspace.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  package:material_ui/material_ui.dart only; zero hardcoded OS paths.
 // License:     SPDX-License-Identifier: Apache-2.0
@@ -19,6 +20,7 @@ import 'core/theme/studio_palettes.dart';
 import 'features/diagnostics/bug_report_dialog.dart';
 import 'features/studio/pro_studio_shell.dart';
 import 'features/studio/studio_home_dashboard.dart';
+import 'features/studio/studio_project_store.dart';
 import 'features/studio/studio_top_bar.dart';
 
 /// Maximum decoded image cache size (50 MiB) for 2-3 GB RAM budget Android.
@@ -41,18 +43,20 @@ void main() {
   runApp(const CapStudioApp());
 }
 
-/// Root 6-platform CapStudio Flutter application with live palette & glass
-/// accessibility state.
+/// Root 6-platform CapStudio Flutter application with live palette, glass
+/// accessibility state, and SQLite WAL project persistence.
 class CapStudioApp extends StatefulWidget {
   /// Creates the root CapStudio application widget.
   const CapStudioApp({
     super.key,
     this.initialPaletteId = StudioPaletteId.obsidianPro,
     this.initialReduceTransparency = false,
+    this.projectStore,
   });
 
   final StudioPaletteId initialPaletteId;
   final bool initialReduceTransparency;
+  final StudioProjectStore? projectStore;
 
   @override
   State<CapStudioApp> createState() => _CapStudioAppState();
@@ -107,6 +111,7 @@ class _CapStudioAppState extends State<CapStudioApp> {
         onPaletteChanged: _handlePaletteChanged,
         reduceTransparency: _reduceTransparency,
         onReduceTransparencyChanged: _handleReduceTransparencyChanged,
+        projectStore: widget.projectStore,
       ),
     );
   }
@@ -121,22 +126,42 @@ class CapStudioHomeShell extends StatefulWidget {
     this.onPaletteChanged,
     this.reduceTransparency = false,
     this.onReduceTransparencyChanged,
+    this.projectStore,
   });
 
   final StudioPaletteId activePaletteId;
   final ValueChanged<StudioPaletteId>? onPaletteChanged;
   final bool reduceTransparency;
   final ValueChanged<bool>? onReduceTransparencyChanged;
+  final StudioProjectStore? projectStore;
 
   @override
   State<CapStudioHomeShell> createState() => _CapStudioHomeShellState();
 }
 
 class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
+  late final StudioProjectStore _projectStore;
+  late final bool _ownsProjectStore;
   bool _inEditor = false;
   ProInspectorTab _inspectorTab = ProInspectorTab.styles;
   String _projectTitle = 'Launch_Reel_9x16.capstudio';
+  StudioProjectRecord? _activeProjectRecord;
   bool _hasUnsavedChanges = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsProjectStore = widget.projectStore == null;
+    _projectStore = widget.projectStore ?? StudioProjectStore();
+  }
+
+  @override
+  void dispose() {
+    if (_ownsProjectStore) {
+      _projectStore.dispose();
+    }
+    super.dispose();
+  }
 
   void _handleHomeAction(StudioHomeAction action) {
     setState(() {
@@ -155,6 +180,49 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
         case StudioHomeAction.openPacks:
           _inspectorTab = ProInspectorTab.packs;
       }
+    });
+  }
+
+  void _handleOpenProject(StudioProjectSummary summary) {
+    StudioProjectRecord? record;
+    try {
+      record = _projectStore.loadProjectById(summary.id);
+    } catch (_) {
+      record = null;
+    }
+    record ??= StudioProjectRecord(
+      id: summary.id,
+      name: summary.name,
+      timelinePayload: const <String, Object?>{},
+      updatedAtEpochMs: summary.updatedAtEpochMs,
+    );
+    setState(() {
+      _activeProjectRecord = record;
+      _projectTitle = record!.name;
+      _hasUnsavedChanges = false;
+      _inspectorTab = ProInspectorTab.styles;
+      _inEditor = true;
+    });
+  }
+
+  void _handleProjectTitleChanged(String title) {
+    final String trimmed = title.trim();
+    StudioProjectRecord? updatedRecord = _activeProjectRecord;
+    if (updatedRecord != null && trimmed.isNotEmpty) {
+      try {
+        updatedRecord = _projectStore.saveProject(
+          id: updatedRecord.id,
+          name: trimmed,
+          timelinePayload: updatedRecord.timelinePayload,
+        );
+      } catch (_) {
+        // Keep in-memory title if storage rejects an invalid name.
+      }
+    }
+    setState(() {
+      _projectTitle = title;
+      _activeProjectRecord = updatedRecord;
+      _hasUnsavedChanges = true;
     });
   }
 
@@ -187,12 +255,7 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
                     setState(() => _inEditor = editor),
                 projectTitle: _projectTitle,
                 hasUnsavedChanges: _hasUnsavedChanges,
-                onProjectTitleChanged: (String title) {
-                  setState(() {
-                    _projectTitle = title;
-                    _hasUnsavedChanges = true;
-                  });
-                },
+                onProjectTitleChanged: _handleProjectTitleChanged,
                 activePaletteId: widget.activePaletteId,
                 onPaletteChanged: (StudioPaletteId id) {
                   widget.onPaletteChanged?.call(id);
@@ -213,11 +276,17 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
                 child: _inEditor
                     ? ProStudioWorkspace(
                         initialTab: _inspectorTab,
+                        projectTitle: _projectTitle,
+                        activeProject: _activeProjectRecord,
                         onTabChanged: (ProInspectorTab t) {
                           setState(() => _inspectorTab = t);
                         },
                       )
-                    : StudioHomeDashboard(onAction: _handleHomeAction),
+                    : StudioHomeDashboard(
+                        onAction: _handleHomeAction,
+                        projectStore: _projectStore,
+                        onOpenProject: _handleOpenProject,
+                      ),
               ),
             ],
           ),

@@ -2,11 +2,11 @@
   "schema_version": 1,
   "app_version": "0.1.0",
   "spdx_policy": "Zero-GPL (Apache-2.0 / MIT / OFL-1.1 / CC0-1.0 / Unicode-3.0)",
-  "total_files": 227,
-  "total_bytes": 16759074,
+  "total_files": 229,
+  "total_bytes": 18249486,
   "cldr_languages": 153,
   "sfx_audio_files": 53,
-  "font_catalog_count": 260,
+  "font_catalog_count": 255,
   "entries": [
     {
       "path": "assets/custom_stickers/fire_trending.png",
@@ -1185,6 +1185,20 @@
       "sha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7"
     },
     {
+      "path": "assets/fonts/NotoSansArabic-Variable.ttf",
+      "category": "fonts",
+      "spdx_license": "OFL-1.1",
+      "bytes": 844676,
+      "sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e"
+    },
+    {
+      "path": "assets/fonts/NotoSansDevanagari-Variable.ttf",
+      "category": "fonts",
+      "spdx_license": "OFL-1.1",
+      "bytes": 647144,
+      "sha256": "9ce7b04f60e363d8870e5997744cf85cf69d38a4d7d129d364d92a3b14b461d7"
+    },
+    {
       "path": "assets/fonts/Poppins-Bold.ttf",
       "category": "fonts",
       "spdx_license": "OFL-1.1",
@@ -1195,8 +1209,8 @@
       "path": "assets/fonts/font_catalog.json",
       "category": "fonts",
       "spdx_license": "OFL-1.1",
-      "bytes": 73055,
-      "sha256": "1da0b851b16935fcb5e8a737c1d51c0f3e5d72e36f658327a863549c05978a30"
+      "bytes": 71647,
+      "sha256": "17620123df922d2f9afdb88505f158c6ae5f0304ad1cc6ca750f4c4eb2c736a5"
     },
     {
       "path": "assets/logo/capstudio_logo.png",

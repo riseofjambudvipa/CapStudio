@@ -7,20 +7,23 @@ import 'package:material_ui/material_ui.dart';
 
 import 'export_studio_cards.dart';
 import 'export_studio_controller.dart';
+import 'web_opfs_export_controller.dart';
 
 /// Full-window responsive Export Project Studio (`120x240` to `3840x2160`)
 /// composing preset/codec selection, Audio Mastering & Ducking, Auto-Reframe,
-/// Subtitle & `.capstudio` Bundle cards, Batch Export Queue, dry-run summary,
-/// and real Rust FFI disk export controls.
+/// Subtitle & `.capstudio` Bundle cards, Batch Export Queue, WebGPU/OPFS
+/// export status, dry-run summary, and real Rust FFI disk export controls.
 class ExportStudioScreen extends StatefulWidget {
   const ExportStudioScreen({
     super.key,
     this.controller,
+    this.webOpfsController,
     this.onBack,
     this.exportDirectoryPath,
   });
 
   final ExportStudioController? controller;
+  final WebOpfsExportController? webOpfsController;
   final VoidCallback? onBack;
   final String? exportDirectoryPath;
 
@@ -31,16 +34,21 @@ class ExportStudioScreen extends StatefulWidget {
 class _ExportStudioScreenState extends State<ExportStudioScreen> {
   late final ExportStudioController _controller;
   late final bool _ownsController;
+  late final WebOpfsExportController _webOpfsController;
+  late final bool _ownsWebOpfsController;
 
   @override
   void initState() {
     super.initState();
     _ownsController = widget.controller == null;
     _controller = widget.controller ?? ExportStudioController();
+    _ownsWebOpfsController = widget.webOpfsController == null;
+    _webOpfsController = widget.webOpfsController ?? WebOpfsExportController();
   }
 
   @override
   void dispose() {
+    if (_ownsWebOpfsController) _webOpfsController.dispose();
     if (_ownsController) _controller.dispose();
     super.dispose();
   }
@@ -218,6 +226,8 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
                           ],
                           SizedBox(height: gap),
                           _buildRealDiskExportCard(context, isMicro: isMicro),
+                          SizedBox(height: gap),
+                          WebOpfsExportStatusCard(controller: _webOpfsController),
                           SizedBox(height: gap),
                           _buildDryRunSummaryCard(context, isMicro: isMicro),
                         ],

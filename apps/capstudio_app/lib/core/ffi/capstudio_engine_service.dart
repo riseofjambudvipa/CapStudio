@@ -9,7 +9,7 @@ import 'capstudio_native_bridge.dart';
 ///
 /// Loads the native `capstudio-bridge` library once, tracks [isNativeLoaded],
 /// manages the active [CapStudioEngineSession], and exposes ergonomic methods
-/// for Flutter UI controllers.
+/// for all 38 centralized C-ABI symbols.
 class CapStudioEngineService extends ChangeNotifier {
   CapStudioEngineService([this._bridge]);
 
@@ -195,6 +195,101 @@ class CapStudioEngineService extends ChangeNotifier {
   /// Probes the 6-platform `<128 MiB` NV12/P010 4K60 scrubbing frame-cache ring.
   Map<String, Object?> probeFrameCache(Map<String, Object?> spec) {
     return _requireBridge().probeFrameCache(spec);
+  }
+
+  /// Probes the M14.3 ONNX speech denoiser & portrait matting registry + EMA smoother.
+  Map<String, Object?> probeDenoiseMatting(Map<String, Object?> request) {
+    return _requireBridge().probeDenoiseMatting(request);
+  }
+
+  /// Probes the M14.3 3-layer depth-behind-subject WGSL shader & CPU parity compositor.
+  Map<String, Object?> probeDepthBehindSubject(Map<String, Object?> request) {
+    return _requireBridge().probeDepthBehindSubject(request);
+  }
+
+  /// Atomically upserts a project record into the SQLite WAL database at [dbPath].
+  StorageSaveProjectResult saveStorageProject({
+    required String dbPath,
+    required Map<String, Object?> project,
+  }) {
+    return _requireBridge().saveStorageProject(
+      dbPath: dbPath,
+      project: project,
+    );
+  }
+
+  /// Loads a project record by [projectId] from the SQLite WAL database at [dbPath].
+  StorageLoadProjectResult loadStorageProject({
+    required String dbPath,
+    required String projectId,
+  }) {
+    return _requireBridge().loadStorageProject(
+      dbPath: dbPath,
+      projectId: projectId,
+    );
+  }
+
+  /// Lists all project summaries from the SQLite WAL database at [dbPath].
+  StorageListProjectsResult listStorageProjects(String dbPath) {
+    return _requireBridge().listStorageProjects(dbPath);
+  }
+
+  /// Atomically deletes a project by [projectId] from the SQLite WAL database at [dbPath].
+  StorageDeleteProjectResult deleteStorageProject({
+    required String dbPath,
+    required String projectId,
+  }) {
+    return _requireBridge().deleteStorageProject(
+      dbPath: dbPath,
+      projectId: projectId,
+    );
+  }
+
+  /// Persists a validated JSON setting in SQLite WAL `app_settings`.
+  StorageSetSettingResult setSetting({
+    required String dbPath,
+    required String key,
+    required String valueJson,
+    int? updatedAtMs,
+  }) {
+    return _requireBridge().setSetting(
+      dbPath: dbPath,
+      key: key,
+      valueJson: valueJson,
+      updatedAtMs: updatedAtMs,
+    );
+  }
+
+  /// Reads a single setting when [key] is set, or all persisted settings when omitted.
+  StorageGetSettingResult getSetting({
+    required String dbPath,
+    String? key,
+  }) {
+    return _requireBridge().getSetting(dbPath: dbPath, key: key);
+  }
+
+  /// Exports timed words or cues into `.srt`, `.vtt`, or `.ass` format.
+  SubtitleExportResult exportSubtitles({
+    required Object payload,
+    required String format,
+    String? outputPath,
+  }) {
+    return _requireBridge().exportSubtitles(
+      payload: payload,
+      format: format,
+      outputPath: outputPath,
+    );
+  }
+
+  /// Parses raw `.srt`, `.vtt`, or `.ass` subtitle text into structured cues.
+  SubtitleImportResult importSubtitles({
+    required String subtitleText,
+    required String format,
+  }) {
+    return _requireBridge().importSubtitles(
+      subtitleText: subtitleText,
+      format: format,
+    );
   }
 
   /// Registers a Flutter external GPU texture surface handle.

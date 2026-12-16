@@ -2,11 +2,11 @@
 // Copyright (c) 2026 CapStudio Contributors
 
 // =============================================================================
-// CapStudio — Desktop NLE Keyboard Shortcut Engine & Liquid Glass '?' Overlay
+// CapStudio — Creator NLE Keyboard Shortcut Engine, Hint Bar & '?' Overlay
 // Module:      apps/capstudio_app/lib/features/studio/studio_shortcuts.dart
 // Purpose:     Declarative Shortcuts/Actions host for Space, J/K/L shuttle,
-//              Arrow step, Cmd/Ctrl+Z/Y Undo/Redo, Shift+Z timeline fit, and
-//              '?' Liquid Glass keyboard shortcuts cheat-sheet modal.
+//              Arrow/Shift+Arrow step, Cmd/Ctrl+Z/Y/S/F/E, S/X/I/O/Home/End/F,
+//              modal-safe input guarding, compact hint bar, and '?' overlay.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  package:material_ui/material_ui.dart only; strictly <500 LOC.
 // License:     SPDX-License-Identifier: Apache-2.0
@@ -17,51 +17,31 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/studio_glass.dart';
 
-class TogglePlayPauseIntent extends Intent {
-  const TogglePlayPauseIntent();
-}
+class TogglePlayPauseIntent extends Intent { const TogglePlayPauseIntent(); }
+class ShuttleReverseIntent extends Intent { const ShuttleReverseIntent(); }
+class ShuttlePauseIntent extends Intent { const ShuttlePauseIntent(); }
+class ShuttleForwardIntent extends Intent { const ShuttleForwardIntent(); }
+class StepBackwardIntent extends Intent { const StepBackwardIntent(); }
+class StepForwardIntent extends Intent { const StepForwardIntent(); }
+class StepLargeBackwardIntent extends Intent { const StepLargeBackwardIntent(); }
+class StepLargeForwardIntent extends Intent { const StepLargeForwardIntent(); }
+class StudioUndoIntent extends Intent { const StudioUndoIntent(); }
+class StudioRedoIntent extends Intent { const StudioRedoIntent(); }
+class ZoomTimelineToFitIntent extends Intent { const ZoomTimelineToFitIntent(); }
+class ToggleShortcutsOverlayIntent extends Intent { const ToggleShortcutsOverlayIntent(); }
+class DismissShortcutsOverlayIntent extends Intent { const DismissShortcutsOverlayIntent(); }
+class SaveProjectIntent extends Intent { const SaveProjectIntent(); }
+class FindInStudioIntent extends Intent { const FindInStudioIntent(); }
+class ExportProjectIntent extends Intent { const ExportProjectIntent(); }
+class SplitAtPlayheadIntent extends Intent { const SplitAtPlayheadIntent(); }
+class RippleDeleteIntent extends Intent { const RippleDeleteIntent(); }
+class SetInPointIntent extends Intent { const SetInPointIntent(); }
+class SetOutPointIntent extends Intent { const SetOutPointIntent(); }
+class JumpStartIntent extends Intent { const JumpStartIntent(); }
+class JumpEndIntent extends Intent { const JumpEndIntent(); }
+class ToggleFullscreenIntent extends Intent { const ToggleFullscreenIntent(); }
 
-class ShuttleReverseIntent extends Intent {
-  const ShuttleReverseIntent();
-}
-
-class ShuttlePauseIntent extends Intent {
-  const ShuttlePauseIntent();
-}
-
-class ShuttleForwardIntent extends Intent {
-  const ShuttleForwardIntent();
-}
-
-class StepBackwardIntent extends Intent {
-  const StepBackwardIntent();
-}
-
-class StepForwardIntent extends Intent {
-  const StepForwardIntent();
-}
-
-class StudioUndoIntent extends Intent {
-  const StudioUndoIntent();
-}
-
-class StudioRedoIntent extends Intent {
-  const StudioRedoIntent();
-}
-
-class ZoomTimelineToFitIntent extends Intent {
-  const ZoomTimelineToFitIntent();
-}
-
-class ToggleShortcutsOverlayIntent extends Intent {
-  const ToggleShortcutsOverlayIntent();
-}
-
-class DismissShortcutsOverlayIntent extends Intent {
-  const DismissShortcutsOverlayIntent();
-}
-
-/// Wraps the Pro Studio workspace with desktop NLE keyboard shortcuts.
+/// Wraps the Pro Studio workspace with creator NLE keyboard shortcuts.
 class StudioShortcutHost extends StatelessWidget {
   const StudioShortcutHost({
     super.key,
@@ -79,6 +59,17 @@ class StudioShortcutHost extends StatelessWidget {
     required this.onToggleShortcutsOverlay,
     required this.onDismissShortcutsOverlay,
     required this.isShortcutsOverlayOpen,
+    this.onSave,
+    this.onFind,
+    this.onExport,
+    this.onSplitAtPlayhead,
+    this.onRippleDelete,
+    this.onSetInPoint,
+    this.onSetOutPoint,
+    this.onJumpStart,
+    this.onJumpEnd,
+    this.onStepLarge,
+    this.onToggleFullscreen,
   });
 
   final Widget child;
@@ -95,10 +86,25 @@ class StudioShortcutHost extends StatelessWidget {
   final VoidCallback onToggleShortcutsOverlay;
   final VoidCallback onDismissShortcutsOverlay;
   final bool isShortcutsOverlayOpen;
+  final VoidCallback? onSave;
+  final VoidCallback? onFind;
+  final VoidCallback? onExport;
+  final VoidCallback? onSplitAtPlayhead;
+  final VoidCallback? onRippleDelete;
+  final VoidCallback? onSetInPoint;
+  final VoidCallback? onSetOutPoint;
+  final VoidCallback? onJumpStart;
+  final VoidCallback? onJumpEnd;
+  final ValueChanged<int>? onStepLarge;
+  final VoidCallback? onToggleFullscreen;
 
   static bool _isTextInputFocused() {
     final BuildContext? ctx = FocusManager.instance.primaryFocus?.context;
-    return ctx?.widget is EditableText;
+    if (ctx == null) return false;
+    if (ctx.widget is EditableText) return true;
+    if (ctx.findAncestorWidgetOfExactType<EditableText>() != null) return true;
+    if (ctx.findAncestorWidgetOfExactType<Dialog>() != null) return true;
+    return ModalRoute.of(ctx) is PopupRoute<dynamic>;
   }
 
   static final Map<ShortcutActivator, Intent> _shortcutMap = <ShortcutActivator, Intent>{
@@ -108,6 +114,8 @@ class StudioShortcutHost extends StatelessWidget {
     const SingleActivator(LogicalKeyboardKey.keyL): const ShuttleForwardIntent(),
     const SingleActivator(LogicalKeyboardKey.arrowLeft): const StepBackwardIntent(),
     const SingleActivator(LogicalKeyboardKey.arrowRight): const StepForwardIntent(),
+    const SingleActivator(LogicalKeyboardKey.arrowLeft, shift: true): const StepLargeBackwardIntent(),
+    const SingleActivator(LogicalKeyboardKey.arrowRight, shift: true): const StepLargeForwardIntent(),
     const SingleActivator(LogicalKeyboardKey.keyZ, control: true): const StudioUndoIntent(),
     const SingleActivator(LogicalKeyboardKey.keyZ, meta: true): const StudioUndoIntent(),
     const SingleActivator(LogicalKeyboardKey.keyY, control: true): const StudioRedoIntent(),
@@ -115,15 +123,30 @@ class StudioShortcutHost extends StatelessWidget {
     const SingleActivator(LogicalKeyboardKey.keyZ, control: true, shift: true): const StudioRedoIntent(),
     const SingleActivator(LogicalKeyboardKey.keyZ, meta: true, shift: true): const StudioRedoIntent(),
     const SingleActivator(LogicalKeyboardKey.keyZ, shift: true): const ZoomTimelineToFitIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyS, control: true): const SaveProjectIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyS, meta: true): const SaveProjectIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyF, control: true): const FindInStudioIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyF, meta: true): const FindInStudioIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyE, control: true): const ExportProjectIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyE, meta: true): const ExportProjectIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyS): const SplitAtPlayheadIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyX): const RippleDeleteIntent(),
+    const SingleActivator(LogicalKeyboardKey.delete): const RippleDeleteIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyI): const SetInPointIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyO): const SetOutPointIntent(),
+    const SingleActivator(LogicalKeyboardKey.home): const JumpStartIntent(),
+    const SingleActivator(LogicalKeyboardKey.end): const JumpEndIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyF): const ToggleFullscreenIntent(),
     const SingleActivator(LogicalKeyboardKey.slash, shift: true): const ToggleShortcutsOverlayIntent(),
     const SingleActivator(LogicalKeyboardKey.question): const ToggleShortcutsOverlayIntent(),
     const SingleActivator(LogicalKeyboardKey.question, shift: true): const ToggleShortcutsOverlayIntent(),
     const SingleActivator(LogicalKeyboardKey.escape): const DismissShortcutsOverlayIntent(),
   };
 
-  CallbackAction<T> _guarded<T extends Intent>(VoidCallback callback, {bool allowInText = false}) {
+  CallbackAction<T> _guarded<T extends Intent>(VoidCallback? callback, {bool allowInText = false}) {
     return CallbackAction<T>(
       onInvoke: (T _) {
+        if (callback == null) return null;
         if (!allowInText && _isTextInputFocused()) return null;
         callback();
         return null;
@@ -143,9 +166,25 @@ class StudioShortcutHost extends StatelessWidget {
           ShuttleForwardIntent: _guarded<ShuttleForwardIntent>(onShuttleForward),
           StepBackwardIntent: _guarded<StepBackwardIntent>(onStepBackward),
           StepForwardIntent: _guarded<StepForwardIntent>(onStepForward),
+          StepLargeBackwardIntent: _guarded<StepLargeBackwardIntent>(
+            onStepLarge == null ? null : () => onStepLarge!(-1),
+          ),
+          StepLargeForwardIntent: _guarded<StepLargeForwardIntent>(
+            onStepLarge == null ? null : () => onStepLarge!(1),
+          ),
           StudioUndoIntent: _guarded<StudioUndoIntent>(onUndo, allowInText: true),
           StudioRedoIntent: _guarded<StudioRedoIntent>(onRedo, allowInText: true),
           ZoomTimelineToFitIntent: _guarded<ZoomTimelineToFitIntent>(onZoomTimelineToFit),
+          SaveProjectIntent: _guarded<SaveProjectIntent>(onSave),
+          FindInStudioIntent: _guarded<FindInStudioIntent>(onFind),
+          ExportProjectIntent: _guarded<ExportProjectIntent>(onExport),
+          SplitAtPlayheadIntent: _guarded<SplitAtPlayheadIntent>(onSplitAtPlayhead),
+          RippleDeleteIntent: _guarded<RippleDeleteIntent>(onRippleDelete),
+          SetInPointIntent: _guarded<SetInPointIntent>(onSetInPoint),
+          SetOutPointIntent: _guarded<SetOutPointIntent>(onSetOutPoint),
+          JumpStartIntent: _guarded<JumpStartIntent>(onJumpStart),
+          JumpEndIntent: _guarded<JumpEndIntent>(onJumpEnd),
+          ToggleFullscreenIntent: _guarded<ToggleFullscreenIntent>(onToggleFullscreen),
           ToggleShortcutsOverlayIntent: _guarded<ToggleShortcutsOverlayIntent>(onToggleShortcutsOverlay),
           DismissShortcutsOverlayIntent: CallbackAction<DismissShortcutsOverlayIntent>(
             onInvoke: (DismissShortcutsOverlayIntent _) {
@@ -154,10 +193,89 @@ class StudioShortcutHost extends StatelessWidget {
             },
           ),
         },
-        child: Focus(
-          focusNode: focusNode,
-          autofocus: true,
-          child: child,
+        child: Focus(focusNode: focusNode, autofocus: true, child: child),
+      ),
+    );
+  }
+}
+
+/// Compact Liquid Glass status strip displaying Saved/Unsaved state and NLE shortcut hints.
+class StudioShortcutHintBar extends StatelessWidget {
+  const StudioShortcutHintBar({super.key, this.isUnsaved = false, this.onOpenShortcuts});
+
+  final bool isUnsaved;
+  final VoidCallback? onOpenShortcuts;
+
+  static const List<({String keys, String label})> _topHints = <({String keys, String label})>[
+    (keys: 'Space', label: 'Play'),
+    (keys: 'S', label: 'Split'),
+    (keys: 'X', label: 'Ripple'),
+    (keys: 'I/O', label: 'In/Out'),
+    (keys: '⌘S', label: 'Save'),
+    (keys: '⌘E', label: 'Export'),
+    (keys: 'F', label: 'Full'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final Color statusColor = isUnsaved ? StudioTokens.accentAmber : StudioTokens.accentMint;
+    return Container(
+      key: const ValueKey<String>('studio_shortcut_hint_bar'),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: StudioTokens.bgWindow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: StudioTokens.borderGlass, width: 0.85),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Container(
+              key: const ValueKey<String>('studio_save_status_dot'),
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                color: statusColor,
+                shape: BoxShape.circle,
+                boxShadow: <BoxShadow>[BoxShadow(color: statusColor.withValues(alpha: 0.55), blurRadius: 6)],
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              isUnsaved ? 'Unsaved' : 'Saved',
+              style: TextStyle(color: statusColor, fontSize: 10.5, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(width: 10),
+            for (final ({String keys, String label}) hint in _topHints) ...<Widget>[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(5),
+                  border: Border.all(color: StudioTokens.borderSpecular, width: 0.6),
+                ),
+                child: Text(
+                  hint.keys,
+                  style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 9.5, fontWeight: FontWeight.w700),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                hint.label,
+                style: const TextStyle(color: StudioTokens.textMuted, fontSize: 10, fontWeight: FontWeight.w500),
+              ),
+              const SizedBox(width: 8),
+            ],
+            if (onOpenShortcuts != null)
+              StudioGlassActionChip(
+                key: const ValueKey<String>('studio_hint_bar_help_btn'),
+                icon: Icons.keyboard_rounded,
+                label: '?',
+                onTap: onOpenShortcuts,
+              ),
+          ],
         ),
       ),
     );
@@ -166,7 +284,6 @@ class StudioShortcutHost extends StatelessWidget {
 
 class _ShortcutEntry {
   const _ShortcutEntry(this.keys, this.description);
-
   final String keys;
   final String description;
 }
@@ -183,18 +300,29 @@ class StudioShortcutsOverlay extends StatelessWidget {
       title: 'Playback & Shuttle',
       items: <_ShortcutEntry>[
         _ShortcutEntry('Space', 'Play / Pause'),
-        _ShortcutEntry('J', 'Shuttle Reverse (-1× / -2× / -4×)'),
-        _ShortcutEntry('K', 'Shuttle Pause'),
-        _ShortcutEntry('L', 'Shuttle Forward (1× / 2× / 4×)'),
+        _ShortcutEntry('J / K / L', 'Shuttle Reverse / Pause / Forward'),
         _ShortcutEntry('← / →', 'Step Backward / Forward'),
+        _ShortcutEntry('Shift + ← / →', 'Large Step Backward / Forward'),
+        _ShortcutEntry('Home / End', 'Jump to Start / End'),
+        _ShortcutEntry('F', 'Toggle Fullscreen Preview'),
       ],
     ),
     (
       title: 'Editing & Timeline',
       items: <_ShortcutEntry>[
-        _ShortcutEntry('⌘/Ctrl + Z', 'Undo'),
-        _ShortcutEntry('⌘/Ctrl + Y · ⇧+⌘/Ctrl+Z', 'Redo'),
+        _ShortcutEntry('S', 'Split at Playhead'),
+        _ShortcutEntry('X / Delete', 'Ripple Delete'),
+        _ShortcutEntry('I / O', 'Set In / Out Point'),
+        _ShortcutEntry('⌘/Ctrl + Z / Y', 'Undo / Redo'),
         _ShortcutEntry('Shift + Z', 'Zoom Timeline to Fit'),
+      ],
+    ),
+    (
+      title: 'Project & Export',
+      items: <_ShortcutEntry>[
+        _ShortcutEntry('⌘/Ctrl + S', 'Save Project'),
+        _ShortcutEntry('⌘/Ctrl + F', 'Find in Transcript'),
+        _ShortcutEntry('⌘/Ctrl + E', 'Open Export Studio'),
         _ShortcutEntry('?', 'Toggle Keyboard Shortcuts'),
       ],
     ),
@@ -209,14 +337,14 @@ class StudioShortcutsOverlay extends StatelessWidget {
         child: Container(
           color: Colors.black.withValues(alpha: 0.56),
           alignment: Alignment.center,
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(12),
           child: GestureDetector(
             onTap: () {},
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520, maxHeight: 460),
+              constraints: const BoxConstraints(maxWidth: 520, maxHeight: 480),
               child: StudioGlassPanel(
-                radius: 22,
-                padding: const EdgeInsets.all(18),
+                radius: 20,
+                padding: const EdgeInsets.all(14),
                 color: StudioTokens.bgWindow,
                 borderColor: StudioTokens.borderSpecular,
                 glow: true,
@@ -227,16 +355,14 @@ class StudioShortcutsOverlay extends StatelessWidget {
                     children: <Widget>[
                       Row(
                         children: <Widget>[
-                          const Icon(Icons.keyboard_rounded, size: 18, color: StudioTokens.accentCyan),
+                          const Icon(Icons.keyboard_rounded, size: 17, color: StudioTokens.accentCyan),
                           const SizedBox(width: 8),
                           const Expanded(
                             child: Text(
                               'Keyboard Shortcuts',
-                              style: TextStyle(
-                                color: StudioTokens.textPrimary,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: StudioTokens.textPrimary, fontSize: 14, fontWeight: FontWeight.w700),
                             ),
                           ),
                           StudioGlassActionChip(
@@ -247,12 +373,14 @@ class StudioShortcutsOverlay extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
                       for (final ({String title, List<_ShortcutEntry> items}) sec in _sections) ...<Widget>[
                         Padding(
-                          padding: const EdgeInsets.only(top: 6, bottom: 6),
+                          padding: const EdgeInsets.only(top: 6, bottom: 4),
                           child: Text(
                             sec.title.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: StudioTokens.accentCyan,
                               fontSize: 10,
@@ -263,22 +391,19 @@ class StudioShortcutsOverlay extends StatelessWidget {
                         ),
                         for (final _ShortcutEntry item in sec.items)
                           Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Row(
+                            padding: const EdgeInsets.symmetric(vertical: 3),
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              runSpacing: 4,
                               children: <Widget>[
-                                Expanded(
-                                  child: Text(
-                                    item.description,
-                                    style: const TextStyle(
-                                      color: StudioTokens.textSecondary,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
+                                Text(
+                                  item.description,
+                                  style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w500),
                                 ),
-                                const SizedBox(width: 10),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                                   decoration: BoxDecoration(
                                     color: Colors.white.withValues(alpha: 0.08),
                                     borderRadius: BorderRadius.circular(7),
@@ -288,7 +413,7 @@ class StudioShortcutsOverlay extends StatelessWidget {
                                     item.keys,
                                     style: const TextStyle(
                                       color: StudioTokens.textPrimary,
-                                      fontSize: 10.5,
+                                      fontSize: 10,
                                       fontWeight: FontWeight.w600,
                                       fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
                                     ),

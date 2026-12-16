@@ -6,33 +6,31 @@
 // Module:      apps/capstudio_app/lib/features/studio/pro_m7_inspector.dart
 // Purpose:     Tabbed Liquid Glass inspector for Keyframe Curves (Bézier /
 //              Analytical Spring), 3D .cube LUTs & WGSL Transitions, EBU R128
-//              Loudness + Sidechain Ducking, and 9:16 Smart Auto-Reframe.
+//              Loudness + Sidechain Ducking, 9:16 Smart Auto-Reframe, and
+//              Viral Retention Coach & Broadcast Voice Enhance.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  package:material_ui/material_ui.dart only; strictly <500 LOC.
 // License:     SPDX-License-Identifier: Apache-2.0
 // =============================================================================
 
-import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
-import '../../core/theme/studio_glass.dart';
 
-/// Four Milestone 7 Pro NLE & AI inspector sections.
+import '../../core/ffi/capstudio_engine_service.dart';
+import '../../core/theme/studio_glass.dart';
+import 'pro_m7_painters.dart';
+import 'retention_voice_panel.dart';
+
+/// Five Pro NLE & AI inspector sections including Voice & Coach.
 enum ProM7Tab {
   curves('Curves', Icons.show_chart_rounded),
   lutFx('LUT & FX', Icons.palette_outlined),
   audio('Audio', Icons.graphic_eq_rounded),
-  reframe('Reframe', Icons.crop_portrait_rounded);
+  reframe('Reframe', Icons.crop_portrait_rounded),
+  voiceCoach('Voice & Coach', Icons.record_voice_over_rounded);
 
   const ProM7Tab(this.label, this.icon);
   final String label;
   final IconData icon;
-}
-
-class _CurvePreset {
-  const _CurvePreset(this.id, this.label, this.isSpring, {this.y1 = 0.1, this.y2 = 1.0, this.k = 180, this.c = 14});
-  final String id, label;
-  final bool isSpring;
-  final double y1, y2, k, c;
 }
 
 class _LutPreset {
@@ -49,11 +47,11 @@ class _TxItem {
   final IconData icon;
 }
 
-const List<_CurvePreset> _kCurves = <_CurvePreset>[
-  _CurvePreset('ease_out', 'Ease Out', false, y1: 1.0, y2: 1.0),
-  _CurvePreset('ease_io', 'Ease In-Out', false, y1: 0.0, y2: 1.0),
-  _CurvePreset('spring_snap', 'Snappy Spring', true, k: 260, c: 22),
-  _CurvePreset('spring_bounce', 'Bouncy Spring', true, k: 180, c: 10),
+const List<ProM7CurvePreset> _kCurves = <ProM7CurvePreset>[
+  ProM7CurvePreset('ease_out', 'Ease Out', false, y1: 1.0, y2: 1.0),
+  ProM7CurvePreset('ease_io', 'Ease In-Out', false, y1: 0.0, y2: 1.0),
+  ProM7CurvePreset('spring_snap', 'Snappy Spring', true, k: 260, c: 22),
+  ProM7CurvePreset('spring_bounce', 'Bouncy Spring', true, k: 180, c: 10),
 ];
 
 const List<_LutPreset> _kLuts = <_LutPreset>[
@@ -70,10 +68,16 @@ const List<_TxItem> _kTx = <_TxItem>[
   _TxItem('whip_pan', 'Whip Pan', 'High-speed smear', Icons.fast_forward_rounded),
 ];
 
-/// Cohesive Apple Liquid Glass inspector for Milestone 7 Pro NLE & On-Device AI controls.
+/// Cohesive Apple Liquid Glass inspector for Pro NLE & On-Device AI controls.
 class ProM7Inspector extends StatefulWidget {
-  const ProM7Inspector({super.key, this.initialTab = ProM7Tab.curves});
+  const ProM7Inspector({
+    super.key,
+    this.initialTab = ProM7Tab.curves,
+    this.engineService,
+  });
+
   final ProM7Tab initialTab;
+  final CapStudioEngineService? engineService;
 
   @override
   State<ProM7Inspector> createState() => _ProM7InspectorState();
@@ -123,15 +127,21 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
             ),
             SizedBox(height: micro ? 6 : 10),
             Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.only(bottom: micro ? 4 : 8),
-                child: switch (_tab) {
-                  ProM7Tab.curves => _buildCurves(micro),
-                  ProM7Tab.lutFx => _buildLutFx(micro),
-                  ProM7Tab.audio => _buildAudio(micro),
-                  ProM7Tab.reframe => _buildReframe(micro),
-                },
-              ),
+              child: _tab == ProM7Tab.voiceCoach
+                  ? RetentionVoicePanel(
+                      key: const ValueKey<String>('m7_retention_voice_panel'),
+                      engineService: widget.engineService,
+                    )
+                  : SingleChildScrollView(
+                      padding: EdgeInsets.only(bottom: micro ? 4 : 8),
+                      child: switch (_tab) {
+                        ProM7Tab.curves => _buildCurves(micro),
+                        ProM7Tab.lutFx => _buildLutFx(micro),
+                        ProM7Tab.audio => _buildAudio(micro),
+                        ProM7Tab.reframe => _buildReframe(micro),
+                        ProM7Tab.voiceCoach => const SizedBox.shrink(),
+                      },
+                    ),
             ),
           ],
         );
@@ -140,7 +150,7 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
   }
 
   Widget _buildCurves(bool micro) {
-    final _CurvePreset p = _kCurves[_curveIdx];
+    final ProM7CurvePreset p = _kCurves[_curveIdx];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -148,14 +158,14 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
         const SizedBox(height: 8),
         StudioGlassPanel(
           radius: 14, padding: const EdgeInsets.all(10), blurSigma: 0,
-          child: SizedBox(height: micro ? 76 : 124, child: CustomPaint(key: const ValueKey<String>('m7_curve_graph_paint'), painter: _KeyframeCurvePainter(preset: p, tension: _curveTension), size: Size.infinite)),
+          child: SizedBox(height: micro ? 76 : 124, child: CustomPaint(key: const ValueKey<String>('m7_curve_graph_paint'), painter: KeyframeCurvePainter(preset: p, tension: _curveTension), size: Size.infinite)),
         ),
         const SizedBox(height: 10),
         Wrap(
           spacing: 6,
           runSpacing: 6,
           children: List<Widget>.generate(_kCurves.length, (int idx) {
-            final _CurvePreset c = _kCurves[idx];
+            final ProM7CurvePreset c = _kCurves[idx];
             return _fitChip(key: ValueKey<String>('m7_curve_preset_${c.id}'), icon: c.isSpring ? Icons.waves_rounded : Icons.timeline_rounded, label: c.label, active: _curveIdx == idx, onTap: () => setState(() => _curveIdx = idx));
           }),
         ),
@@ -343,7 +353,7 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
         const SizedBox(height: 8),
         StudioGlassPanel(
           radius: 14, padding: const EdgeInsets.all(10), blurSigma: 0,
-          child: SizedBox(height: micro ? 68 : 104, child: CustomPaint(key: const ValueKey<String>('m7_reframe_crop_indicator'), painter: _ReframeCropPainter(enabled: _reframeOn, cropCenterX: cx, snapActive: _shotSnap), size: Size.infinite)),
+          child: SizedBox(height: micro ? 68 : 104, child: CustomPaint(key: const ValueKey<String>('m7_reframe_crop_indicator'), painter: ReframeCropPainter(enabled: _reframeOn, cropCenterX: cx, snapActive: _shotSnap), size: Size.infinite)),
         ),
       ],
     );
@@ -402,78 +412,4 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
           Switch(key: key, value: value, activeThumbColor: StudioTokens.accentCyan, onChanged: onChanged),
         ],
       );
-}
-
-class _KeyframeCurvePainter extends CustomPainter {
-  const _KeyframeCurvePainter({required this.preset, required this.tension});
-  final _CurvePreset preset;
-  final double tension;
-
-  double _sampleY(double t) {
-    if (preset.isSpring) {
-      final double k = preset.k * (0.5 + tension);
-      final double w0 = math.sqrt(k);
-      final double zeta = preset.c / (2.0 * w0);
-      if (zeta < 1.0) {
-        final double wd = w0 * math.sqrt(1.0 - zeta * zeta);
-        return 1.0 - math.exp(-zeta * w0 * t) * (math.cos(wd * t) + (zeta * w0 / wd) * math.sin(wd * t));
-      }
-      return 1.0 - math.exp(-w0 * t) * (1.0 + w0 * t);
-    }
-    final double u = 1.0 - t;
-    final double y1 = (preset.y1 * (0.6 + 0.4 * tension)).clamp(0.0, 1.35);
-    final double y2 = (preset.y2 * (0.6 + 0.4 * tension)).clamp(0.0, 1.35);
-    return 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t;
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    final Paint grid = Paint()..color = Colors.white.withValues(alpha: 0.08)..strokeWidth = 0.8;
-    for (int i = 1; i <= 3; i++) {
-      canvas.drawLine(Offset(size.width * i / 4, 0), Offset(size.width * i / 4, size.height), grid);
-      canvas.drawLine(Offset(0, size.height * i / 4), Offset(size.width, size.height * i / 4), grid);
-    }
-    final Path path = Path();
-    for (int i = 0; i <= 48; i++) {
-      final double t = i / 48;
-      final double yNorm = _sampleY(t).clamp(-0.15, 1.25);
-      final double px = t * size.width;
-      final double py = size.height - ((yNorm + 0.15) / 1.4) * size.height;
-      i == 0 ? path.moveTo(px, py) : path.lineTo(px, py);
-    }
-    canvas.drawPath(path, Paint()..color = StudioTokens.accentCyan..style = PaintingStyle.stroke..strokeWidth = 2.2);
-    final Paint dot = Paint()..color = StudioTokens.accentIndigo;
-    canvas.drawCircle(Offset(0, size.height - (0.15 / 1.4) * size.height), 3.5, dot);
-    canvas.drawCircle(Offset(size.width, size.height - (1.15 / 1.4) * size.height), 3.5, dot);
-  }
-
-  @override
-  bool shouldRepaint(covariant _KeyframeCurvePainter old) => old.preset.id != preset.id || old.tension != tension;
-}
-
-class _ReframeCropPainter extends CustomPainter {
-  const _ReframeCropPainter({required this.enabled, required this.cropCenterX, required this.snapActive});
-  final bool enabled, snapActive;
-  final double cropCenterX;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    final Rect src = Rect.fromLTWH(2, 2, size.width - 4, size.height - 4);
-    canvas.drawRRect(RRect.fromRectAndRadius(src, const Radius.circular(8)), Paint()..color = Colors.white.withValues(alpha: 0.05));
-    final double cropW = (src.height * 9 / 16).clamp(18.0, src.width);
-    final double cx = (src.left + src.width * cropCenterX).clamp(src.left + cropW / 2, src.right - cropW / 2);
-    final Rect crop = Rect.fromCenter(center: Offset(cx, src.center.dy), width: cropW, height: src.height - 4);
-    final Color c = enabled ? StudioTokens.accentCyan : StudioTokens.textMuted;
-    canvas.drawRRect(RRect.fromRectAndRadius(crop, const Radius.circular(6)), Paint()..color = c.withValues(alpha: enabled ? 0.16 : 0.06));
-    canvas.drawRRect(RRect.fromRectAndRadius(crop, const Radius.circular(6)), Paint()..color = c..style = PaintingStyle.stroke..strokeWidth = 1.6);
-    if (enabled) {
-      canvas.drawCircle(crop.center, snapActive ? 4.0 : 2.5, Paint()..color = snapActive ? StudioTokens.accentMint : StudioTokens.accentAmber);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _ReframeCropPainter old) =>
-      old.enabled != enabled || old.cropCenterX != cropCenterX || old.snapActive != snapActive;
 }

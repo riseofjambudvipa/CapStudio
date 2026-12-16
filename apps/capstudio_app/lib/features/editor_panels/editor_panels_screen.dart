@@ -3,17 +3,26 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'diarization_bgm_broll_panel.dart';
 import 'editor_panels_controller.dart';
 import 'editor_panels_widgets.dart';
 
 /// Responsive zero-overflow Editor Panels screen (`120x240` to `3840x2160`)
-/// switching between B-Roll & Stock, Transitions/Zoom, Hook Title, and WGSL FX.
+/// switching between B-Roll & Stock, Transitions/Zoom, Hook Title, WGSL FX,
+/// and Speakers, BGM & Magnetic B-Roll.
 class EditorPanelsScreen extends StatefulWidget {
   /// Creates an [EditorPanelsScreen].
-  const EditorPanelsScreen({super.key, this.controller});
+  const EditorPanelsScreen({
+    super.key,
+    this.controller,
+    this.diarizationController,
+  });
 
   /// Optional external controller for state inspection and testing.
   final EditorPanelsController? controller;
+
+  /// Optional external controller for Speaker Diarization, BGM & Magnetic B-Roll.
+  final DiarizationBgmBrollController? diarizationController;
 
   @override
   State<EditorPanelsScreen> createState() => _EditorPanelsScreenState();
@@ -22,15 +31,24 @@ class EditorPanelsScreen extends StatefulWidget {
 class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
   late final EditorPanelsController _controller;
   late final bool _ownsController;
+  late final DiarizationBgmBrollController _diarizationController;
+  late final bool _ownsDiarizationController;
   late final TextEditingController _stockSearchController;
   late final TextEditingController _hookTextController;
   late final TextEditingController _hookBadgeController;
+  late EditorPanelTab _lastControllerTab;
+  bool _showSpeakersBgm = false;
 
   @override
   void initState() {
     super.initState();
     _ownsController = widget.controller == null;
     _controller = widget.controller ?? EditorPanelsController();
+    _lastControllerTab = _controller.activeTab;
+    _controller.addListener(_onControllerChanged);
+    _ownsDiarizationController = widget.diarizationController == null;
+    _diarizationController =
+        widget.diarizationController ?? DiarizationBgmBrollController();
     _stockSearchController = TextEditingController(
       text: _controller.stockSearchQuery,
     );
@@ -42,11 +60,22 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
     );
   }
 
+  void _onControllerChanged() {
+    if (_controller.activeTab != _lastControllerTab) {
+      _lastControllerTab = _controller.activeTab;
+      if (_showSpeakersBgm && mounted) {
+        setState(() => _showSpeakersBgm = false);
+      }
+    }
+  }
+
   @override
   void dispose() {
+    _controller.removeListener(_onControllerChanged);
     _stockSearchController.dispose();
     _hookTextController.dispose();
     _hookBadgeController.dispose();
+    if (_ownsDiarizationController) _diarizationController.dispose();
     if (_ownsController) _controller.dispose();
     super.dispose();
   }
@@ -105,10 +134,20 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
           ChoiceChip(
             key: Key('editor_panel_tab_${tab.name}'),
             label: Text(isMicro ? tab.shortLabel : tab.label),
-            selected: _controller.activeTab == tab,
+            selected: !_showSpeakersBgm && _controller.activeTab == tab,
             visualDensity: VisualDensity.compact,
-            onSelected: (_) => _controller.selectTab(tab),
+            onSelected: (_) {
+              setState(() => _showSpeakersBgm = false);
+              _controller.selectTab(tab);
+            },
           ),
+        ChoiceChip(
+          key: const Key('editor_panel_tab_speakersBgm'),
+          label: Text(isMicro ? 'BGM' : 'Speakers & BGM'),
+          selected: _showSpeakersBgm,
+          visualDensity: VisualDensity.compact,
+          onSelected: (_) => setState(() => _showSpeakersBgm = true),
+        ),
       ],
     );
   }
@@ -118,6 +157,13 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
     required bool isWide,
     required double gap,
   }) {
+    if (_showSpeakersBgm) {
+      return DiarizationBgmBrollPanel(
+        key: const Key('editor_panels_diarization_bgm_broll'),
+        controller: _diarizationController,
+      );
+    }
+
     switch (_controller.activeTab) {
       case EditorPanelTab.bRoll:
         final Widget timelineCard = BRollTimelineCard(

@@ -17,6 +17,7 @@
         android:label="CapStudio"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:largeHeap="true"
         android:enableOnBackInvokedCallback="true"
         android:requestLegacyExternalStorage="false">
         <activity

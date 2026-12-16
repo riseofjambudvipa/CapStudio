@@ -4,8 +4,8 @@
 // CapStudio — Single SQLite WAL Project Store
 // Module:      crates/capstudio-storage/src/store.rs
 // Purpose:     Implements crash-safe SQLite WAL persistence for CapStudio
-//              projects and recovery snapshots with atomic transactions,
-//              bounded snapshot retention, and integrity verification.
+//              projects, recovery snapshots, and app settings with atomic
+//              transactions, bounded snapshot retention, and integrity checks.
 // Platforms:   Windows, macOS, Linux, Android, iOS
 // Invariants:  WAL mode on disk, foreign keys enforced, zero hardcoded paths,
 //              every mutation runs inside an atomic SQLite transaction.
@@ -21,6 +21,12 @@ use serde_json::Value;
 
 use crate::error::{StorageError, StorageResult};
 use crate::migrations::{LATEST_SCHEMA_VERSION, apply_migrations, current_schema_version};
+
+/// Maximum permitted byte length for an `app_settings` key.
+pub const MAX_SETTING_KEY_BYTES: usize = 128;
+
+/// Maximum permitted byte length for a serialized `app_settings` JSON value.
+pub const MAX_SETTING_VALUE_BYTES: usize = 65_536;
 
 /// Persistent CapStudio project record stored in SQLite.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -299,6 +305,65 @@ impl ProjectStore {
         }
     }
 
+    /// Atomically inserts or updates a validated JSON setting in `app_settings`.
+    pub fn set_setting(&self, key: &str, value_json: &str, updated_at_ms: i64) -> StorageResult<()> {
+        validate_setting_key(key)?;
+        validate_setting_value_json(value_json)?;
+        if updated_at_ms < 0 {
+            return Err(StorageError::InvalidInput(
+                "updated_at_ms must be non-negative".into(),
+            ));
+        }
+        self.conn.execute(
+            r#"
+            INSERT INTO app_settings (key, value_json, updated_at_ms)
+            VALUES (?1, ?2, ?3)
+            ON CONFLICT(key) DO UPDATE SET
+                value_json = excluded.value_json,
+                updated_at_ms = excluded.updated_at_ms
+            "#,
+            params![key, value_json, updated_at_ms],
+        )?;
+        Ok(())
+    }
+
+    /// Reads a single setting's JSON string from `app_settings` by validated `key`.
+    pub fn get_setting(&self, key: &str) -> StorageResult<Option<String>> {
+        validate_setting_key(key)?;
+        let value = self
+            .conn
+            .query_row(
+                "SELECT value_json FROM app_settings WHERE key = ?1",
+                params![key],
+                |row| row.get::<_, String>(0),
+            )
+            .optional()?;
+        Ok(value)
+    }
+
+    /// Lists all persisted `(key, value_json, updated_at_ms)` tuples ordered by `key ASC`.
+    pub fn list_settings(&self) -> StorageResult<Vec<(String, String, i64)>> {
+        let mut stmt = self.conn.prepare(
+            r#"
+            SELECT key, value_json, updated_at_ms
+            FROM app_settings
+            ORDER BY key ASC
+            "#,
+        )?;
+        let rows = stmt.query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, i64>(2)?,
+            ))
+        })?;
+        let mut entries = Vec::new();
+        for item in rows {
+            entries.push(item?);
+        }
+        Ok(entries)
+    }
+
     /// Runs a WAL truncate checkpoint to flush pages cleanly back into the main DB file.
     pub fn checkpoint(&self) -> StorageResult<()> {
         self.conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);")?;
@@ -337,5 +402,48 @@ fn validate_project(record: &ProjectRecord) -> StorageResult<()> {
             "project name cannot be empty".into(),
         ));
     }
+    Ok(())
+}
+
+fn validate_setting_key(key: &str) -> StorageResult<()> {
+    if key.trim().is_empty() {
+        return Err(StorageError::InvalidInput(
+            "setting key cannot be empty".into(),
+        ));
+    }
+    if key != key.trim() {
+        return Err(StorageError::InvalidInput(
+            "setting key must not have leading or trailing whitespace".into(),
+        ));
+    }
+    if key.len() > MAX_SETTING_KEY_BYTES {
+        return Err(StorageError::InvalidInput(format!(
+            "setting key length {} exceeds maximum {MAX_SETTING_KEY_BYTES} bytes",
+            key.len()
+        )));
+    }
+    if key.bytes().any(|b| b < 0x20 || b == 0x7f) {
+        return Err(StorageError::InvalidInput(
+            "setting key contains disallowed control characters".into(),
+        ));
+    }
+    Ok(())
+}
+
+fn validate_setting_value_json(value_json: &str) -> StorageResult<()> {
+    if value_json.trim().is_empty() {
+        return Err(StorageError::InvalidInput(
+            "setting value_json cannot be empty".into(),
+        ));
+    }
+    if value_json.len() > MAX_SETTING_VALUE_BYTES {
+        return Err(StorageError::InvalidInput(format!(
+            "setting value_json length {} exceeds maximum {MAX_SETTING_VALUE_BYTES} bytes",
+            value_json.len()
+        )));
+    }
+    serde_json::from_str::<Value>(value_json).map_err(|err| {
+        StorageError::InvalidInput(format!("setting value_json is not valid JSON: {err}"))
+    })?;
     Ok(())
 }

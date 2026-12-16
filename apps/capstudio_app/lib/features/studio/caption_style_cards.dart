@@ -2,11 +2,11 @@
 // Copyright (c) 2026 CapStudio Contributors
 
 // =============================================================================
-// CapStudio — 120-Style Live Visual Caption Gallery & Customizer Switcher
+// CapStudio — 141-Style Live Visual Caption Gallery & Customizer Switcher
 // Module:      apps/capstudio_app/lib/features/studio/caption_style_cards.dart
-// Purpose:     Exposes all 120 styles from CaptionStyleRegistry across all 10
-//              CaptionStyleCategory pills with live miniature previews, search,
-//              and a top Presets (120) | Customize segmented switcher.
+// Purpose:     Exposes 120 core styles from CaptionStyleRegistry and all 141
+//              unique parity styles (120 + 21 from CaptionStyleParityCatalog)
+//              across 10 CaptionStyleCategory pills with search & customizer.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  package:material_ui/material_ui.dart only; zero RenderFlex overflow.
 // License:     SPDX-License-Identifier: Apache-2.0
@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/studio_glass.dart';
 import '../../core/theme/studio_palettes.dart';
+import '../editor/caption_style_parity_ext.dart';
 import '../editor/caption_style_registry.dart';
 import '../editor/editor_studio_controller.dart';
 import 'caption_style_customizer.dart';
@@ -137,9 +138,15 @@ class ProCaptionStylePreset {
 /// Alias matching Milestone 6 specification naming while preserving callers.
 typedef ProCaptionPreset = ProCaptionStylePreset;
 
-/// Complete 120-style catalog converted directly from [CaptionStyleRegistry.allStyles].
+/// Core 120-style catalog converted directly from [CaptionStyleRegistry.allStyles].
 final List<ProCaptionStylePreset> kProCaptionPresets = List<ProCaptionStylePreset>.unmodifiable(
   CaptionStyleRegistry.allStyles.map(ProCaptionStylePreset.fromKinetic),
+);
+
+/// Unified 141-style parity catalog (120 core + 21 extended creator styles)
+/// converted directly from [CaptionStyleParityCatalog.allPresets].
+final List<ProCaptionStylePreset> kProCaptionParityPresets = List<ProCaptionStylePreset>.unmodifiable(
+  CaptionStyleParityCatalog.allPresets.map(ProCaptionStylePreset.fromKinetic),
 );
 
 /// Renders a live miniature or full-stage styled caption preview.
@@ -200,14 +207,24 @@ class LiveStyledCaptionText extends StatelessWidget {
 
 enum _GalleryTab { presets, customize }
 
-/// 120-style live visual gallery & customizer switcher for the editor inspector.
+/// Live visual caption style gallery (120 core or 141 full parity) & customizer.
 class ProCaptionStyleBrowser extends StatefulWidget {
-  const ProCaptionStyleBrowser({super.key, required this.selectedPreset, required this.onSelectPreset, this.controller, this.onPresetCustomized});
+  const ProCaptionStyleBrowser({
+    super.key,
+    required this.selectedPreset,
+    required this.onSelectPreset,
+    this.controller,
+    this.onPresetCustomized,
+    this.includeParityStyles = false,
+  });
 
   final ProCaptionStylePreset selectedPreset;
   final ValueChanged<ProCaptionStylePreset> onSelectPreset;
   final EditorStudioController? controller;
   final ValueChanged<ProCaptionStylePreset>? onPresetCustomized;
+
+  /// When `true`, exposes all 141 unique presets (120 core + 21 parity styles).
+  final bool includeParityStyles;
 
   @override
   State<ProCaptionStyleBrowser> createState() => _ProCaptionStyleBrowserState();
@@ -222,6 +239,9 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
   String _query = '';
   final TextEditingController _searchController = TextEditingController();
 
+  List<ProCaptionStylePreset> get _catalog =>
+      widget.includeParityStyles ? kProCaptionParityPresets : kProCaptionPresets;
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -230,7 +250,7 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
 
   List<ProCaptionStylePreset> _filteredPresets() {
     final String q = _query.trim().toLowerCase();
-    return kProCaptionPresets.where((ProCaptionStylePreset item) {
+    return _catalog.where((ProCaptionStylePreset item) {
       if (_selectedCategory != null && item.styleCategory != _selectedCategory) return false;
       if (q.isEmpty) return true;
       return item.name.toLowerCase().contains(q) ||
@@ -257,22 +277,23 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
       builder: (BuildContext ctx, BoxConstraints constraints) {
         final bool isMicro = constraints.maxWidth < 190;
         final List<ProCaptionStylePreset> filtered = _filteredPresets();
+        final int total = _catalog.length;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Row(
               children: <Widget>[
                 const Expanded(child: Text('Caption Styles', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioTokens.textPrimary, fontSize: 14.5, fontWeight: FontWeight.w700, letterSpacing: -0.2))),
-                if (!isMicro) StudioBadgePill(label: '${filtered.length} / ${kProCaptionPresets.length}', accent: StudioTokens.accentCyan),
+                if (!isMicro) StudioBadgePill(label: '${filtered.length} / $total', accent: StudioTokens.accentCyan),
               ],
             ),
             SizedBox(height: isMicro ? 6 : 8),
-            _buildSegmentedTabs(),
+            _buildSegmentedTabs(total),
             SizedBox(height: isMicro ? 6 : 10),
             if (_tab == _GalleryTab.customize)
               Expanded(child: CaptionStyleCustomizerPanel(selectedPreset: widget.selectedPreset, controller: widget.controller, onPresetCustomized: widget.onPresetCustomized))
             else ...<Widget>[
-              _buildSearchField(isMicro: isMicro),
+              _buildSearchField(isMicro: isMicro, total: total),
               SizedBox(height: isMicro ? 6 : 8),
               _buildCategoryPills(ctx),
               SizedBox(height: isMicro ? 6 : 10),
@@ -284,13 +305,13 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
     );
   }
 
-  Widget _buildSegmentedTabs() {
+  Widget _buildSegmentedTabs(int total) {
     return Container(
       padding: const EdgeInsets.all(2.5),
       decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(999), border: Border.all(color: StudioTokens.borderGlass, width: 0.8)),
       child: Row(
         children: <Widget>[
-          _buildTabBtn(const ValueKey<String>('gallery_tab_presets'), 'Presets (${kProCaptionPresets.length})', _tab == _GalleryTab.presets, () => setState(() => _tab = _GalleryTab.presets)),
+          _buildTabBtn(const ValueKey<String>('gallery_tab_presets'), 'Presets ($total)', _tab == _GalleryTab.presets, () => setState(() => _tab = _GalleryTab.presets)),
           _buildTabBtn(const ValueKey<String>('gallery_tab_customize'), 'Customize', _tab == _GalleryTab.customize, () => setState(() => _tab = _GalleryTab.customize)),
         ],
       ),
@@ -323,7 +344,7 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
     );
   }
 
-  Widget _buildSearchField({required bool isMicro}) {
+  Widget _buildSearchField({required bool isMicro, required int total}) {
     final OutlineInputBorder border = OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: StudioTokens.borderGlass));
     return TextField(
       key: const ValueKey<String>('style_gallery_search'),
@@ -332,7 +353,7 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
       style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 12),
       decoration: InputDecoration(
         isDense: true,
-        hintText: isMicro ? 'Search...' : 'Search 120 styles...',
+        hintText: isMicro ? 'Search...' : 'Search $total styles...',
         hintStyle: const TextStyle(color: StudioTokens.textMuted, fontSize: 11.5),
         prefixIcon: const Icon(Icons.search_rounded, size: 15, color: StudioTokens.textMuted),
         suffixIcon: _query.isNotEmpty

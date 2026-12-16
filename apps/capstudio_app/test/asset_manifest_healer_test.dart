@@ -23,7 +23,7 @@ void main() {
       );
     });
 
-    test('real assets/asset_manifest.json verifies all 227 Zero-GPL files on disk',
+    test('real assets/asset_manifest.json verifies all 229 Zero-GPL files on disk',
         () async {
       final appRoot = Directory.current;
       final manifestFile = File('${appRoot.path}/assets/asset_manifest.json');
@@ -35,15 +35,15 @@ void main() {
       expect(manifest.appVersion, '0.1.0');
       expect(manifest.cldrLanguages, 153);
       expect(manifest.sfxAudioFiles, 53);
-      expect(manifest.fontCatalogCount, 260);
-      expect(manifest.entries.length, greaterThanOrEqualTo(227));
+      expect(manifest.fontCatalogCount, 255);
+      expect(manifest.entries.length, greaterThanOrEqualTo(229));
 
       // Verify category coverage.
       expect(manifest.entriesInCategory('sfx').length, 54);
       expect(manifest.entriesInCategory('custom_stickers').length, 8);
       expect(manifest.entriesInCategory('studio_styles').length, 2);
       expect(manifest.entriesInCategory('emojis').length, 155);
-      expect(manifest.entriesInCategory('fonts').length, 7);
+      expect(manifest.entriesInCategory('fonts').length, 9);
       expect(manifest.entriesInCategory('logo').length, 1);
 
       const healer = AssetManifestHealer();

@@ -6,7 +6,8 @@
 // Module:      apps/capstudio_app/lib/features/studio/pro_studio_shell.dart
 // Purpose:     Cohesive Liquid Glass 3-pane NLE workspace with resizable
 //              vertical & horizontal splitters, 5-platform safe-zone selector,
-//              real disk media import & probe badge, and '?' shortcuts modal.
+//              all 7 inspector tabs reachable in desktop & compact modes,
+//              141-style live gallery, AI/Autopilot/Code hub, and shortcuts.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  package:material_ui/material_ui.dart only; strictly <500 LOC.
 // License:     SPDX-License-Identifier: Apache-2.0
@@ -17,7 +18,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/studio_glass.dart';
-import '../content_tools/content_tools_screen.dart';
 import '../editor/editor_studio_controller.dart';
 import '../editor/word_panel/word_panel_screen.dart';
 import '../editor_panels/editor_panels_screen.dart';
@@ -25,10 +25,13 @@ import '../exporter/export_studio_screen.dart';
 import '../studio_manager/studio_manager_screen.dart';
 import 'caption_style_cards.dart';
 import 'media_import_service.dart';
+import 'pro_ai_workspace_hub.dart';
 import 'pro_m7_inspector.dart';
+import 'pro_studio_compact_view.dart';
 import 'pro_studio_stage.dart';
 import 'pro_studio_timeline.dart';
 import 'safe_zone_overlay.dart';
+import 'studio_project_store.dart';
 import 'studio_shortcuts.dart';
 import 'studio_split_pane.dart';
 
@@ -57,12 +60,16 @@ class ProStudioWorkspace extends StatefulWidget {
     required this.onTabChanged,
     this.controller,
     this.mediaImportService,
+    this.projectTitle,
+    this.activeProject,
   });
 
   final ProInspectorTab initialTab;
   final ValueChanged<ProInspectorTab> onTabChanged;
   final EditorStudioController? controller;
   final MediaImportService? mediaImportService;
+  final String? projectTitle;
+  final StudioProjectRecord? activeProject;
 
   @override
   State<ProStudioWorkspace> createState() => _ProStudioWorkspaceState();
@@ -75,7 +82,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   late final bool _ownsMediaImportService;
   late final FocusNode _shortcutFocusNode;
   late ProInspectorTab _activeTab;
-  ProCaptionStylePreset _selectedPreset = kProCaptionPresets.first;
+  ProCaptionStylePreset _selectedPreset = kProCaptionParityPresets.first;
   StudioAspectRatio _aspectRatio = StudioAspectRatio.ratio9x16;
   SafeZonePlatform _safeZonePlatform = SafeZonePlatform.tiktok;
   double _captionX = 0.5;
@@ -158,6 +165,14 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
     setState(() => _importedMedia = result);
   }
 
+  String get _resolvedProjectTitle {
+    final String? recordName = widget.activeProject?.name.trim();
+    if (recordName != null && recordName.isNotEmpty) return recordName;
+    final String? title = widget.projectTitle?.trim();
+    if (title != null && title.isNotEmpty) return title;
+    return '';
+  }
+
   Widget _buildMediaOrStatusBadge({required String fallbackLabel, required Color fallbackAccent}) {
     final Mp4ProbeResult? media = _importedMedia;
     if (media != null) {
@@ -200,7 +215,24 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
               return LayoutBuilder(
                 builder: (BuildContext _, BoxConstraints constraints) {
                   final bool isDesktop = constraints.maxWidth >= 860 && constraints.maxHeight >= 460;
-                  if (!isDesktop) return _buildCompactMobileStudio(isMicro: constraints.maxWidth < 260);
+                  if (!isDesktop) {
+                    return ProStudioCompactView(
+                      isMicro: constraints.maxWidth < 260,
+                      activeTab: _activeTab,
+                      selectedPreset: _selectedPreset,
+                      aspectRatio: _aspectRatio,
+                      projectTitle: _resolvedProjectTitle,
+                      isPlaying: _isPlaying,
+                      mobileShowStage: _mobileShowStage,
+                      importedMedia: _importedMedia,
+                      onSelectTab: _selectTab,
+                      onTogglePlay: _togglePlayPause,
+                      onMobileShowStageChanged: (bool stage) => setState(() => _mobileShowStage = stage),
+                      onImportMedia: _handleImportMedia,
+                      previewStage: _buildPreviewStage(),
+                      inspectorBody: _buildInspectorBody(),
+                    );
+                  }
                   return _buildDesktopThreePaneStudio(constraints.maxWidth, constraints.maxHeight);
                 },
               );
@@ -305,6 +337,10 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   }
 
   Widget _buildStudioToolbar(double width) {
+    final String proj = _resolvedProjectTitle;
+    final String statusText = proj.isNotEmpty
+        ? '$proj · ${_aspectRatio.label}'
+        : '${_aspectRatio.label} · ${_controller.words.length} words';
     return StudioGlassPanel(
       radius: 16,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -315,24 +351,33 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
         children: <Widget>[
           StudioBadgePill(label: _activeTab.title, accent: StudioTokens.accentCyan, icon: _activeTab.icon),
           const SizedBox(width: 8),
-          StudioSegmentedControl<ProInspectorTab>(
-            compact: true,
-            selected: _activeTab,
-            onChanged: _selectTab,
-            items: const <StudioSegmentItem<ProInspectorTab>>[
-              StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.styles, label: 'Styles'),
-              StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.words, label: 'Words'),
-              StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.broll, label: 'B-Roll'),
-              StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.aiTools, label: 'AI Tools'),
-              StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.export, label: 'Export'),
-            ],
+          Flexible(
+            flex: 3,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: StudioSegmentedControl<ProInspectorTab>(
+                key: const ValueKey<String>('studio_toolbar_tabs'),
+                compact: true,
+                selected: _activeTab,
+                onChanged: _selectTab,
+                items: const <StudioSegmentItem<ProInspectorTab>>[
+                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.styles, label: 'Styles'),
+                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.words, label: 'Words'),
+                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.broll, label: 'B-Roll'),
+                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.aiTools, label: 'AI Tools'),
+                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.export, label: 'Export'),
+                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.proNle, label: 'Pro NLE'),
+                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.packs, label: 'Studio Packs'),
+                ],
+              ),
+            ),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Align(
               alignment: Alignment.centerRight,
               child: _buildMediaOrStatusBadge(
-                fallbackLabel: '${_aspectRatio.label} · ${_controller.words.length} words',
+                fallbackLabel: statusText,
                 fallbackAccent: StudioTokens.textSecondary,
               ),
             ),
@@ -341,7 +386,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
           StudioGlassActionChip(
             key: const ValueKey<String>('studio_import_media_btn'),
             icon: Icons.video_file_outlined,
-            label: width >= 1020 ? 'Import Media' : null,
+            label: width >= 1120 ? 'Import Media' : null,
             tooltip: 'Import Media (.mp4 / .wav)',
             accent: StudioTokens.accentCyan,
             active: _importedMedia != null,
@@ -367,117 +412,12 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
     );
   }
 
-  Widget _buildCompactMobileStudio({required bool isMicro}) {
-    if (isMicro) {
-      return Padding(
-        padding: const EdgeInsets.all(4),
-        child: StudioGlassPanel(
-          radius: 10,
-          padding: const EdgeInsets.all(8),
-          color: StudioTokens.bgWindow,
-          blurSigma: 0,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Text(_activeTab.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 11, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 6),
-                Text('${_selectedPreset.name} · ${_aspectRatio.label}', maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: StudioTokens.textMuted, fontSize: 9.5)),
-                const SizedBox(height: 8),
-                StudioGradientButton(label: _isPlaying ? 'Pause' : 'Play', compact: true, onPressed: _togglePlayPause),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Column(
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
-          child: Row(
-            children: <Widget>[
-              StudioSegmentedControl<bool>(
-                compact: true,
-                selected: _mobileShowStage,
-                onChanged: (bool stage) => setState(() => _mobileShowStage = stage),
-                items: const <StudioSegmentItem<bool>>[
-                  StudioSegmentItem<bool>(value: false, label: 'Inspector', icon: Icons.tune_rounded),
-                  StudioSegmentItem<bool>(value: true, label: 'Stage', icon: Icons.play_circle_outline_rounded),
-                ],
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: _buildMediaOrStatusBadge(
-                    fallbackLabel: _aspectRatio.label,
-                    fallbackAccent: StudioTokens.accentCyan,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
-              StudioGlassActionChip(
-                key: const ValueKey<String>('studio_import_media_btn'),
-                icon: Icons.video_file_outlined,
-                tooltip: 'Import Media (.mp4 / .wav)',
-                accent: StudioTokens.accentCyan,
-                active: _importedMedia != null,
-                onTap: _handleImportMedia,
-              ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: _mobileShowStage
-                ? _buildPreviewStage()
-                : StudioGlassPanel(
-                    radius: 18,
-                    padding: const EdgeInsets.all(12),
-                    color: StudioTokens.bgWindow,
-                    blurSigma: 14,
-                    child: _buildInspectorBody(),
-                  ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-          child: StudioGlassPanel(
-            radius: 18,
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-            color: StudioTokens.bgWindow,
-            borderColor: StudioTokens.borderSpecular,
-            blurSigma: 14,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: ProInspectorTab.values.map((ProInspectorTab tab) {
-                final bool active = tab == _activeTab && !_mobileShowStage;
-                return InkWell(
-                  onTap: () => _selectTab(tab),
-                  borderRadius: BorderRadius.circular(10),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                    child: Icon(tab.icon, size: 19, color: active ? StudioTokens.accentCyan : StudioTokens.textMuted),
-                  ),
-                );
-              }).toList(growable: false),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildInspectorBody() {
     switch (_activeTab) {
       case ProInspectorTab.styles:
         return ProCaptionStyleBrowser(
           selectedPreset: _selectedPreset,
+          includeParityStyles: true,
           onSelectPreset: (ProCaptionStylePreset preset) => setState(() => _selectedPreset = preset),
         );
       case ProInspectorTab.words:
@@ -485,7 +425,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       case ProInspectorTab.broll:
         return const EditorPanelsScreen();
       case ProInspectorTab.aiTools:
-        return const ContentToolsScreen();
+        return const ProAiWorkspaceHub();
       case ProInspectorTab.export:
         return const ExportStudioScreen();
       case ProInspectorTab.proNle:

@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=CapStudio
+GenericName=AI Video & Kinetic Caption Studio
+Comment=Local-first AI video editor and kinetic caption studio (Apache-2.0)
+Exec=capstudio_app %F
+Icon=capstudio
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+MimeType=application/x-capstudio;video/mp4;video/webm;
+StartupNotify=true
+StartupWMClass=com.capstudio.app

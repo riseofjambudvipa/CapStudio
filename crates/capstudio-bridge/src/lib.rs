@@ -13,6 +13,7 @@ pub mod ffi_export_jobs;
 pub mod ffi_media;
 pub mod ffi_preview;
 pub mod ffi_pro_nle;
+pub mod ffi_settings;
 pub mod ffi_studio_pro;
 pub mod ffi_storage;
 pub mod ffi_subtitles;
@@ -22,6 +23,9 @@ pub mod surface_lifecycle;
 
 pub use error::{BridgeError, BridgeResult};
 pub use ffi_denoise_depth::*;
+pub use ffi_settings::{
+    capstudio_storage_get_setting_json, capstudio_storage_set_setting_json,
+};
 pub use frame_cache_bridge::{
     FrameCacheBridgeSession, PlatformFrameImportSpec, ScrubLookupOutcome,
     platform_frame_import_spec, validate_handle_for_platform,

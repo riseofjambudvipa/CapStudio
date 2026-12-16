@@ -17,16 +17,17 @@ use rusqlite::Connection;
 use crate::error::{StorageError, StorageResult};
 
 /// Current authoritative CapStudio SQLite schema version.
-pub const LATEST_SCHEMA_VERSION: u32 = 1;
+pub const LATEST_SCHEMA_VERSION: u32 = 2;
 
 struct Migration {
     version: u32,
     sql: &'static str,
 }
 
-const MIGRATIONS: &[Migration] = &[Migration {
-    version: 1,
-    sql: r#"
+const MIGRATIONS: &[Migration] = &[
+    Migration {
+        version: 1,
+        sql: r#"
         CREATE TABLE IF NOT EXISTS projects (
             id TEXT PRIMARY KEY NOT NULL,
             name TEXT NOT NULL,
@@ -50,7 +51,18 @@ const MIGRATIONS: &[Migration] = &[Migration {
         CREATE INDEX IF NOT EXISTS idx_snapshots_project_created
             ON recovery_snapshots (project_id, created_at_epoch_ms DESC, snapshot_id DESC);
     "#,
-}];
+    },
+    Migration {
+        version: 2,
+        sql: r#"
+        CREATE TABLE IF NOT EXISTS app_settings (
+            key TEXT PRIMARY KEY,
+            value_json TEXT NOT NULL,
+            updated_at_ms INTEGER NOT NULL
+        );
+    "#,
+    },
+];
 
 /// Reads `PRAGMA user_version` from an open SQLite connection.
 pub fn current_schema_version(conn: &Connection) -> StorageResult<u32> {

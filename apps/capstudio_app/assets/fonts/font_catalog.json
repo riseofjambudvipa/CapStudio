@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "spdx_license": "OFL-1.1",
-  "total_fonts": 260,
-  "bundled_core_fonts": 5,
+  "total_fonts": 255,
+  "bundled_core_fonts": 7,
   "fonts": [
     {
       "category": "design",
@@ -780,15 +780,6 @@
     },
     {
       "category": "studio",
-      "filename": "Anton-Regular.ttf",
-      "family": "Anton",
-      "bytes": 170812,
-      "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
-      "spdx_license": "OFL-1.1",
-      "bundled_offline": true
-    },
-    {
-      "category": "studio",
       "filename": "ArchivoBlack-Regular.ttf",
       "family": "ArchivoBlack",
       "bytes": 90988,
@@ -840,15 +831,6 @@
       "sha256": "fc224bf301c1c9204ab89fff5a8962472aea25af01a20223d8fe2aa69d06d6b9",
       "spdx_license": "OFL-1.1",
       "bundled_offline": false
-    },
-    {
-      "category": "studio",
-      "filename": "BebasNeue-Regular.ttf",
-      "family": "BebasNeue",
-      "bytes": 61400,
-      "sha256": "08e4623805102d819f58601e46e345648846075e363b2ceb23313c2d1c83ec73",
-      "spdx_license": "OFL-1.1",
-      "bundled_offline": true
     },
     {
       "category": "studio",
@@ -1248,15 +1230,6 @@
     },
     {
       "category": "studio",
-      "filename": "PressStart2P-Regular.ttf",
-      "family": "PressStart2P",
-      "bytes": 118204,
-      "sha256": "034c77f1f05ec89421e4a63f0e3a4ca1ecf852cc6d2bf611f126f275728e017d",
-      "spdx_license": "OFL-1.1",
-      "bundled_offline": false
-    },
-    {
-      "category": "studio",
       "filename": "Quattrocento-Bold.ttf",
       "family": "Quattrocento",
       "bytes": 164948,
@@ -1270,15 +1243,6 @@
       "family": "Quicksand",
       "bytes": 78956,
       "sha256": "b56aaf9ec0da7a85c5ce0cf3776a74ab1dfe5c927ab242192de583bcf7969fff",
-      "spdx_license": "OFL-1.1",
-      "bundled_offline": false
-    },
-    {
-      "category": "studio",
-      "filename": "Righteous.ttf",
-      "family": "Righteous",
-      "bytes": 43104,
-      "sha256": "2ffb3fe5c27d7e6571210b800448c4e234e651b46c6b4426c1bb567e5341348a",
       "spdx_license": "OFL-1.1",
       "bundled_offline": false
     },
@@ -2049,15 +2013,6 @@
     },
     {
       "category": "studio",
-      "filename": "Montserrat-Black.otf",
-      "family": "Montserrat",
-      "bytes": 230124,
-      "sha256": "265c987d31386e86de49089c55d9298a004e7d659d6f890e2e8e849ea12e8e3c",
-      "spdx_license": "OFL-1.1",
-      "bundled_offline": false
-    },
-    {
-      "category": "studio",
       "filename": "Montserrat-Bold.otf",
       "family": "Montserrat",
       "bytes": 235192,
@@ -2135,7 +2090,7 @@
       "bytes": 844676,
       "sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e",
       "spdx_license": "OFL-1.1",
-      "bundled_offline": false
+      "bundled_offline": true
     },
     {
       "category": "languages",
@@ -2162,7 +2117,7 @@
       "bytes": 647144,
       "sha256": "9ce7b04f60e363d8870e5997744cf85cf69d38a4d7d129d364d92a3b14b461d7",
       "spdx_license": "OFL-1.1",
-      "bundled_offline": false
+      "bundled_offline": true
     },
     {
       "category": "languages",

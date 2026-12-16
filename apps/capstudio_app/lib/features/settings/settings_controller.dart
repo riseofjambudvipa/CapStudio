@@ -1,0 +1,259 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 CapStudio Contributors
+
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+
+import '../../core/l10n/capstudio_l10n.dart';
+import '../../core/theme/studio_palettes.dart';
+
+/// Supported local MCP client integration targets.
+enum McpClientTarget {
+  claudeDesktop('Claude Desktop'),
+  cursor('Cursor'),
+  windsurf('Windsurf');
+
+  const McpClientTarget(this.label);
+  final String label;
+}
+
+/// Manages unified CapStudio settings with deterministic JSON roundtrip,
+/// fail-closed bounds, loopback-only MCP/Ollama validation, and redacted BYOK previews.
+class StudioSettingsController extends ChangeNotifier {
+  StudioSettingsController({
+    String localeCode = 'en',
+    StudioPaletteId paletteId = StudioPaletteId.obsidianPro,
+    bool reduceTransparency = false,
+    String whisperModel = 'base',
+    int whisperThreads = 4,
+    bool useVad = true,
+    String defaultExportFolder = kDefaultExportFolder,
+    bool alwaysAskExportPath = false,
+    bool autoSaveEnabled = true,
+    String aiProvider = 'ollama',
+    String ollamaBaseUrl = kDefaultOllamaUrl,
+    String byokRedactedPreview = '',
+    bool mcpEnabled = false,
+    int mcpPort = kDefaultMcpPort,
+    int mcpTokenGeneration = 1,
+  }) : _localeCode = CapStudioL10n.normalizeLocale(localeCode),
+       _paletteId = StudioPalettes.byId(paletteId).id,
+       _reduceTransparency = reduceTransparency == true,
+       _whisperModel = validateWhisperModel(whisperModel),
+       _whisperThreads = clampWhisperThreads(whisperThreads),
+       _useVad = useVad == true,
+       _defaultExportFolder = sanitizeExportFolder(defaultExportFolder),
+       _alwaysAskExportPath = alwaysAskExportPath == true,
+       _autoSaveEnabled = autoSaveEnabled == true,
+       _aiProvider = validateAiProvider(aiProvider),
+       _ollamaBaseUrl = validateLoopbackUrl(ollamaBaseUrl),
+       _byokRedactedPreview = normalizeRedactedPreview(byokRedactedPreview),
+       _mcpEnabled = mcpEnabled == true,
+       _mcpPort = validateMcpPort(mcpPort),
+       _mcpTokenGeneration = mcpTokenGeneration < 1 ? 1 : mcpTokenGeneration;
+
+  factory StudioSettingsController.fromJson(Map<String, Object?> json) =>
+      StudioSettingsController()..applyJson(json, notify: false);
+
+  static const String kAppVersion = '0.1.0';
+  static const String kAppLicense = 'Apache-2.0';
+  static const String kMcpLoopbackHost = '127.0.0.1';
+  static const int kDefaultMcpPort = 47821;
+  static const String kDefaultOllamaUrl = 'http://127.0.0.1:11434';
+  static const String kDefaultExportFolder = 'CapStudioExports';
+  static const List<String> whisperModelTiers = <String>[
+    'tiny',
+    'base',
+    'small',
+    'hinglish-tiny',
+  ];
+  static const List<String> aiProviders = <String>['ollama', 'openrouter'];
+
+  String _localeCode;
+  StudioPaletteId _paletteId;
+  bool _reduceTransparency;
+  String _whisperModel;
+  int _whisperThreads;
+  bool _useVad;
+  String _defaultExportFolder;
+  bool _alwaysAskExportPath;
+  bool _autoSaveEnabled;
+  String _aiProvider;
+  String _ollamaBaseUrl;
+  String _byokRedactedPreview;
+  bool _mcpEnabled;
+  int _mcpPort;
+  int _mcpTokenGeneration;
+
+  String get localeCode => _localeCode;
+  StudioPaletteId get paletteId => _paletteId;
+  bool get reduceTransparency => _reduceTransparency;
+  String get whisperModel => _whisperModel;
+  int get whisperThreads => _whisperThreads;
+  bool get useVad => _useVad;
+  String get defaultExportFolder => _defaultExportFolder;
+  bool get alwaysAskExportPath => _alwaysAskExportPath;
+  bool get autoSaveEnabled => _autoSaveEnabled;
+  String get aiProvider => _aiProvider;
+  String get ollamaBaseUrl => _ollamaBaseUrl;
+  String get byokRedactedPreview => _byokRedactedPreview;
+  bool get hasByokKey => _byokRedactedPreview.isNotEmpty;
+  bool get mcpEnabled => _mcpEnabled;
+  String get mcpHost => kMcpLoopbackHost;
+  int get mcpPort => _mcpPort;
+  int get mcpTokenGeneration => _mcpTokenGeneration;
+  CapStudioL10n get l10n => CapStudioL10n(_localeCode);
+  StudioPalette get palette => StudioPalettes.byId(_paletteId);
+  String get mcpEndpointUrl => 'http://$kMcpLoopbackHost:$_mcpPort/mcp';
+  String get mcpRedactedToken => redactSecret(mcpToken);
+
+  String get mcpToken {
+    int hash = 0x811c9dc5 ^ (_mcpTokenGeneration * 0x01000193);
+    hash = ((hash ^ _mcpPort) * 0x01000193) & 0xFFFFFFFF;
+    final String a = hash.toRadixString(16).padLeft(8, '0');
+    final int hashB = ((hash ^ 0x5bd1e995) * 0x27d4eb2d) & 0xFFFFFFFF;
+    return 'cap_mcp_g${_mcpTokenGeneration}_$a${hashB.toRadixString(16).padLeft(8, '0')}';
+  }
+
+  static int clampWhisperThreads(int threads) => threads.clamp(1, 16);
+
+  static String validateWhisperModel(String model) {
+    final String c = model.trim().toLowerCase();
+    return whisperModelTiers.contains(c) ? c : 'base';
+  }
+
+  static String validateAiProvider(String provider) {
+    final String c = provider.trim().toLowerCase();
+    return aiProviders.contains(c) ? c : 'ollama';
+  }
+
+  static int validateMcpPort(int port) =>
+      (port >= 1024 && port <= 65535) ? port : kDefaultMcpPort;
+
+  static bool isLoopbackHost(String host) {
+    final String c = host.trim().toLowerCase();
+    return c == '127.0.0.1' || c == 'localhost';
+  }
+
+  static String validateLoopbackUrl(String rawUrl) {
+    final Uri? u = Uri.tryParse(rawUrl.trim());
+    if (u == null || (u.scheme != 'http' && u.scheme != 'https') || !isLoopbackHost(u.host)) {
+      return kDefaultOllamaUrl;
+    }
+    final int port = u.hasPort ? u.port : 11434;
+    if (port < 1 || port > 65535) return kDefaultOllamaUrl;
+    return '${u.scheme}://$kMcpLoopbackHost:$port';
+  }
+
+  static String sanitizeExportFolder(String rawFolder) {
+    if (rawFolder.contains('..')) return kDefaultExportFolder;
+    final String c = rawFolder.replaceAll(RegExp(r'[\x00-\x1F\x7F]'), '').trim();
+    return c.isEmpty || c == '/' || c == r'\' ? kDefaultExportFolder : c;
+  }
+
+  static String redactSecret(String rawSecret) {
+    final String c = rawSecret.trim();
+    if (c.isEmpty) return '';
+    if (c.length <= 8) return '****${c.substring(c.length > 2 ? c.length - 2 : 0)}';
+    return '${c.substring(0, 4)}...${c.substring(c.length - 4)}';
+  }
+
+  static String normalizeRedactedPreview(String raw) {
+    final String c = raw.trim();
+    if (c.isEmpty) return '';
+    return (c.contains('...') && c.length <= 16) ? c : redactSecret(c);
+  }
+
+  void _update<T>(T current, T next, void Function(T) assign) {
+    if (current == next) return;
+    assign(next);
+    notifyListeners();
+  }
+
+  void setLocaleCode(String code) => _update(_localeCode, CapStudioL10n.normalizeLocale(code), (String v) => _localeCode = v);
+  void setPaletteId(StudioPaletteId id) => _update(_paletteId, id, (StudioPaletteId v) => _paletteId = v);
+  void setReduceTransparency(bool value) => _update(_reduceTransparency, value, (bool v) => _reduceTransparency = v);
+  void setWhisperModel(String model) => _update(_whisperModel, validateWhisperModel(model), (String v) => _whisperModel = v);
+  void setWhisperThreads(int threads) => _update(_whisperThreads, clampWhisperThreads(threads), (int v) => _whisperThreads = v);
+  void setUseVad(bool value) => _update(_useVad, value, (bool v) => _useVad = v);
+  void setDefaultExportFolder(String folder) => _update(_defaultExportFolder, sanitizeExportFolder(folder), (String v) => _defaultExportFolder = v);
+  void setAlwaysAskExportPath(bool value) => _update(_alwaysAskExportPath, value, (bool v) => _alwaysAskExportPath = v);
+  void setAutoSaveEnabled(bool value) => _update(_autoSaveEnabled, value, (bool v) => _autoSaveEnabled = v);
+  void setAiProvider(String provider) => _update(_aiProvider, validateAiProvider(provider), (String v) => _aiProvider = v);
+  void setOllamaBaseUrl(String rawUrl) => _update(_ollamaBaseUrl, validateLoopbackUrl(rawUrl), (String v) => _ollamaBaseUrl = v);
+  void setByokSecret(String rawSecret) => _update(_byokRedactedPreview, redactSecret(rawSecret), (String v) => _byokRedactedPreview = v);
+  void clearKeys() => _update(_byokRedactedPreview, '', (String v) => _byokRedactedPreview = v);
+  void setMcpEnabled(bool value) => _update(_mcpEnabled, value, (bool v) => _mcpEnabled = v);
+  void setMcpPort(int port) => _update(_mcpPort, validateMcpPort(port), (int v) => _mcpPort = v);
+
+  void rotateMcpToken() {
+    _mcpTokenGeneration += 1;
+    notifyListeners();
+  }
+
+  String mcpClientSnippet(McpClientTarget target) {
+    final Map<String, String> headers = <String, String>{'Authorization': 'Bearer $mcpToken'};
+    final Map<String, Object?> entry = target == McpClientTarget.windsurf
+        ? <String, Object?>{'serverUrl': mcpEndpointUrl, 'headers': headers}
+        : <String, Object?>{'transport': 'streamable-http', 'url': mcpEndpointUrl, 'headers': headers};
+    return const JsonEncoder.withIndent('  ').convert(<String, Object?>{
+      'mcpServers': <String, Object?>{'capstudio-local': entry},
+    });
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'localeCode': _localeCode,
+    'paletteId': _paletteId.name,
+    'reduceTransparency': _reduceTransparency,
+    'whisperModel': _whisperModel,
+    'whisperThreads': _whisperThreads,
+    'useVad': _useVad,
+    'defaultExportFolder': _defaultExportFolder,
+    'alwaysAskExportPath': _alwaysAskExportPath,
+    'autoSaveEnabled': _autoSaveEnabled,
+    'aiProvider': _aiProvider,
+    'ollamaBaseUrl': _ollamaBaseUrl,
+    'byokRedactedPreview': _byokRedactedPreview,
+    'mcpEnabled': _mcpEnabled,
+    'mcpHost': kMcpLoopbackHost,
+    'mcpPort': _mcpPort,
+    'mcpTokenGeneration': _mcpTokenGeneration,
+  };
+
+  void applyJson(Map<String, Object?> json, {bool notify = true}) {
+    _localeCode = CapStudioL10n.normalizeLocale(json['localeCode'] is String ? json['localeCode']! as String : 'en');
+    _paletteId = _parsePaletteId(json['paletteId']);
+    _reduceTransparency = json['reduceTransparency'] is bool ? json['reduceTransparency']! as bool : false;
+    _whisperModel = validateWhisperModel(json['whisperModel'] is String ? json['whisperModel']! as String : 'base');
+    _whisperThreads = json['whisperThreads'] is int ? clampWhisperThreads(json['whisperThreads']! as int) : 4;
+    _useVad = json['useVad'] is bool ? json['useVad']! as bool : true;
+    _defaultExportFolder = sanitizeExportFolder(json['defaultExportFolder'] is String ? json['defaultExportFolder']! as String : kDefaultExportFolder);
+    _alwaysAskExportPath = json['alwaysAskExportPath'] is bool ? json['alwaysAskExportPath']! as bool : false;
+    _autoSaveEnabled = json['autoSaveEnabled'] is bool ? json['autoSaveEnabled']! as bool : true;
+    _aiProvider = validateAiProvider(json['aiProvider'] is String ? json['aiProvider']! as String : 'ollama');
+    _ollamaBaseUrl = validateLoopbackUrl(json['ollamaBaseUrl'] is String ? json['ollamaBaseUrl']! as String : kDefaultOllamaUrl);
+    _byokRedactedPreview = normalizeRedactedPreview(json['byokRedactedPreview'] is String ? json['byokRedactedPreview']! as String : '');
+    final Object? rawHost = json['mcpHost'];
+    final bool hostValid = rawHost == null || (rawHost is String && isLoopbackHost(rawHost));
+    _mcpEnabled = hostValid && (json['mcpEnabled'] is bool ? json['mcpEnabled']! as bool : false);
+    _mcpPort = json['mcpPort'] is int ? validateMcpPort(json['mcpPort']! as int) : kDefaultMcpPort;
+    final Object? rawGen = json['mcpTokenGeneration'];
+    _mcpTokenGeneration = rawGen is int && rawGen >= 1 ? rawGen : 1;
+    if (notify) notifyListeners();
+  }
+
+  static StudioPaletteId _parsePaletteId(Object? raw) {
+    if (raw is String) {
+      for (final StudioPaletteId id in StudioPaletteId.values) {
+        if (id.name == raw) return id;
+      }
+    }
+    return StudioPaletteId.obsidianPro;
+  }
+
+  @override
+  String toString() =>
+      'StudioSettingsController(locale=$_localeCode, palette=${_paletteId.name}, '
+      'whisper=$_whisperModel@$_whisperThreads, mcp=$_mcpEnabled@$kMcpLoopbackHost:$_mcpPort)';
+}
