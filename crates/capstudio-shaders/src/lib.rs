@@ -8,6 +8,7 @@
 #![deny(missing_docs)]
 
 pub mod cube_lut;
+pub mod depth_compositor;
 pub mod error;
 pub mod registry;
 pub mod transitions;
@@ -17,6 +18,10 @@ pub use cube_lut::{
     CUBE_LUT_3D_WGSL, CubeLut3D, CubeLutUniforms, MAX_LUT_3D_SIZE, MIN_LUT_3D_SIZE,
     MOBILE_33_VRAM_BUDGET_BYTES, RGBA16F_BYTES_PER_TEXEL, validate_cube_lut_wgsl,
     vram_bytes_rgba16f,
+};
+pub use depth_compositor::{
+    DEPTH_BEHIND_SUBJECT_WGSL, DepthCompositeUniforms, composite_depth_behind_subject_rgba8,
+    validate_depth_compositor_wgsl,
 };
 pub use error::{ShaderError, ShaderResult};
 pub use registry::{ShaderDescriptor, ShaderId, ShaderRegistry, validate_wgsl_source};

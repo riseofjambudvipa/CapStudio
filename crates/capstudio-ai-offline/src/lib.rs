@@ -10,6 +10,7 @@
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+pub mod denoise_matting;
 pub mod dtw_align;
 pub mod error;
 pub mod hinglish_emoji;
@@ -25,6 +26,11 @@ pub mod vision_onnx;
 mod whisper_mel;
 pub mod whisper_onnx;
 
+pub use denoise_matting::{
+    BANNED_DENOISE_MATTING_MODELS, DENOISE_MOBILE_ONNX_CAP_MIB, DenoiseMattingDescriptor,
+    DenoiseMattingRegistry, DenoiseOnnxModel, EnhanceMattingTask, MATTING_MOBILE_ONNX_CAP_MIB,
+    PortraitMattingModel, smooth_matte_ema, validate_denoise_matting_model_id,
+};
 pub use dtw_align::{
     AlignedWord, DtwAlignError, dtw_align_tokens, median_filter_attention,
     refine_srt_with_audio_onsets,
