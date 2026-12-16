@@ -8,6 +8,7 @@ pub mod error;
 pub mod mobile_web_zero_copy;
 pub mod ffi_abi;
 pub mod ffi_contract;
+pub mod ffi_denoise_depth;
 pub mod ffi_export_jobs;
 pub mod ffi_media;
 pub mod ffi_preview;
@@ -20,6 +21,7 @@ pub mod platform_adapter;
 pub mod surface_lifecycle;
 
 pub use error::{BridgeError, BridgeResult};
+pub use ffi_denoise_depth::*;
 pub use frame_cache_bridge::{
     FrameCacheBridgeSession, PlatformFrameImportSpec, ScrubLookupOutcome,
     platform_frame_import_spec, validate_handle_for_platform,
