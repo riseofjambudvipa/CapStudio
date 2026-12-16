@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 CapStudio Contributors
+
+import 'capstudio_native_bridge.dart';
+
+/// Typed Dart helpers for the 6 Milestone 15.6 on-device AI C-ABI exports
+/// (`whisper_onnx`, `dtw_align`, `neural_vad`, `stt_diarization`,
+/// `tts_g2p_lipsync`, and `semantic_emoji`).
+extension CapStudioAiOfflineBridge on CapStudioNativeBridge {
+  /// Plans Whisper tier/threads and decodes Whisper timestamp tokens into cues.
+  Map<String, Object?> whisperPlanDecode(Map<String, Object?> request) =>
+      callAiOfflineSymbol('whisper_plan_decode', request);
+
+  /// Runs pure-Rust Whisper cross-attention DTW word alignment.
+  Map<String, Object?> dtwAlign(Map<String, Object?> request) =>
+      callAiOfflineSymbol('dtw_align', request);
+
+  /// Runs `earshot` neural VAD speech segmentation and silence cut-list.
+  Map<String, Object?> neuralVad(Map<String, Object?> request) =>
+      callAiOfflineSymbol('neural_vad', request);
+
+  /// Runs L2-normalized cosine AHC speaker diarization.
+  Map<String, Object?> diarizeAhc(Map<String, Object?> request) =>
+      callAiOfflineSymbol('diarize_ahc', request);
+
+  /// Runs permissive English/Hinglish G2P + 60fps Preston-Blair viseme generation.
+  Map<String, Object?> ttsViseme(Map<String, Object?> request) =>
+      callAiOfflineSymbol('tts_viseme', request);
+
+  /// Runs 3-tier Hinglish + semantic cosine emoji matching with Zero-GPL audit.
+  Map<String, Object?> semanticEmoji(Map<String, Object?> request) =>
+      callAiOfflineSymbol('semantic_emoji', request);
+}

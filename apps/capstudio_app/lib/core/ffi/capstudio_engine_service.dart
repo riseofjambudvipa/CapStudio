@@ -3,6 +3,7 @@
 
 import 'package:flutter/foundation.dart';
 
+import 'capstudio_ai_offline_ffi.dart';
 import 'capstudio_native_bridge.dart';
 
 /// High-level Flutter [ChangeNotifier] facade over [CapStudioNativeBridge].
@@ -348,6 +349,30 @@ class CapStudioEngineService extends ChangeNotifier {
     }
     return status;
   }
+
+  /// Plans Whisper tier/threads and decodes timestamp tokens via Rust FFI.
+  Map<String, Object?> whisperPlanDecode(Map<String, Object?> req) =>
+      _requireBridge().whisperPlanDecode(req);
+
+  /// Runs Whisper cross-attention DTW word alignment via Rust FFI.
+  Map<String, Object?> dtwAlign(Map<String, Object?> req) =>
+      _requireBridge().dtwAlign(req);
+
+  /// Runs neural VAD speech/silence detection via Rust FFI.
+  Map<String, Object?> neuralVad(Map<String, Object?> req) =>
+      _requireBridge().neuralVad(req);
+
+  /// Runs cosine AHC speaker diarization via Rust FFI.
+  Map<String, Object?> diarizeAhc(Map<String, Object?> req) =>
+      _requireBridge().diarizeAhc(req);
+
+  /// Runs permissive G2P + 60fps viseme generation via Rust FFI.
+  Map<String, Object?> ttsViseme(Map<String, Object?> req) =>
+      _requireBridge().ttsViseme(req);
+
+  /// Runs 3-tier Hinglish + semantic cosine emoji matching via Rust FFI.
+  Map<String, Object?> semanticEmoji(Map<String, Object?> req) =>
+      _requireBridge().semanticEmoji(req);
 
   CapStudioNativeBridge _requireBridge() {
     final CapStudioNativeBridge? bridge = _bridge;

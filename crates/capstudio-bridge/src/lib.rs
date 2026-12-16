@@ -7,6 +7,7 @@ pub mod desktop_zero_copy;
 pub mod error;
 pub mod mobile_web_zero_copy;
 pub mod ffi_abi;
+pub mod ffi_ai_offline;
 pub mod ffi_contract;
 pub mod ffi_denoise_depth;
 pub mod ffi_export_jobs;
@@ -22,6 +23,7 @@ pub mod platform_adapter;
 pub mod surface_lifecycle;
 
 pub use error::{BridgeError, BridgeResult};
+pub use ffi_ai_offline::*;
 pub use ffi_denoise_depth::*;
 pub use ffi_settings::{
     capstudio_storage_get_setting_json, capstudio_storage_set_setting_json,

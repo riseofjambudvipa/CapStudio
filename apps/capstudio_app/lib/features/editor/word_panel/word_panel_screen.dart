@@ -17,12 +17,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../dual_lang_teleprompter.dart';
 import '../editor_studio_controller.dart';
+import '../transcription_panel.dart';
 import 'filler_find_replace.dart';
 import 'word_panel_engine.dart';
 import 'word_panel_widgets.dart';
 
 /// Sub-view filter for compact / micro-screen navigation in [WordPanelScreen].
-enum WordPanelSection { words, quality, autoSfx, chapters, teleprompter }
+enum WordPanelSection { words, quality, autoSfx, chapters, teleprompter, transcribe }
 
 /// Complete Word Panel workspace for word-level caption editing and enrichment.
 class WordPanelScreen extends StatefulWidget {
@@ -311,6 +312,13 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
         onSelected: (_) =>
             setState(() => _section = WordPanelSection.teleprompter),
       ),
+      ChoiceChip(
+        key: const ValueKey<String>('word_panel_section_transcribe'),
+        label: Text(isMicro ? 'STT' : 'Transcribe'),
+        selected: _section == WordPanelSection.transcribe,
+        onSelected: (_) =>
+            setState(() => _section = WordPanelSection.transcribe),
+      ),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -368,6 +376,11 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
         );
       case WordPanelSection.teleprompter:
         return _buildDualTeleprompterBox(isMicro: isMicro);
+      case WordPanelSection.transcribe:
+        return TranscriptionPanel(
+          onRetranscribe: (TranscriptionPlanSummary s) =>
+              setState(() => _statusBanner = s.statusMessage),
+        );
     }
   }
 

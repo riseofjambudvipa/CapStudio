@@ -471,6 +471,20 @@ class CapStudioNativeBridge {
         _marshaler.decodeRustJson(_bindings.surfaceRelease(surfaceId)),
       );
 
+  /// Dispatches one of the 6 M15.6 on-device AI C-ABI JSON functions.
+  Map<String, Object?> callAiOfflineSymbol(String op, Map<String, Object?> spec) {
+    final Pointer<Uint8> Function(Pointer<Uint8>) fn = switch (op) {
+      'whisper_plan_decode' => _bindings.whisperPlanDecodeJson,
+      'dtw_align' => _bindings.dtwAlignJson,
+      'neural_vad' => _bindings.neuralVadJson,
+      'diarize_ahc' => _bindings.diarizeAhcJson,
+      'tts_viseme' => _bindings.ttsVisemeJson,
+      'semantic_emoji' => _bindings.semanticEmojiJson,
+      _ => throw ArgumentError.value(op, 'op', 'Unknown AI offline FFI op'),
+    };
+    return _callJsonSpec(spec, fn);
+  }
+
   Map<String, Object?> _callJsonSpec(
     Map<String, Object?> spec,
     Pointer<Uint8> Function(Pointer<Uint8>) fn,

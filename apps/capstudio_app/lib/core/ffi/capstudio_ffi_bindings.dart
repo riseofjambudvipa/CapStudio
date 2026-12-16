@@ -3,7 +3,7 @@
 
 import 'dart:ffi';
 
-/// Low-level C-ABI symbol lookup table for all 38 exported `capstudio-bridge`
+/// Low-level C-ABI symbol lookup table for all 44 exported `capstudio-bridge`
 /// functions across `ffi_abi`, `ffi_media`, `ffi_preview`, `ffi_export_jobs`,
 /// `ffi_pro_nle`, `surface_lifecycle`, `ffi_studio_pro`, `ffi_storage`,
 /// `ffi_settings`, `ffi_subtitles`, and `ffi_denoise_depth`.
@@ -251,9 +251,41 @@ class CapStudioFfiBindings {
           'capstudio_storage_get_setting_json',
         )
         .asFunction();
+
+    // 39-44: M15.6 On-device AI C-ABI surface (ffi_ai_offline.rs)
+    whisperPlanDecodeJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_whisper_plan_decode_json',
+        )
+        .asFunction();
+    dtwAlignJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_dtw_align_json',
+        )
+        .asFunction();
+    neuralVadJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_neural_vad_json',
+        )
+        .asFunction();
+    diarizeAhcJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_diarize_ahc_json',
+        )
+        .asFunction();
+    ttsVisemeJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_tts_viseme_json',
+        )
+        .asFunction();
+    semanticEmojiJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_semantic_emoji_json',
+        )
+        .asFunction();
   }
 
-  /// Complete ordered list of all 38 C-ABI symbols bound by this table.
+  /// Complete ordered list of all 44 C-ABI symbols bound by this table.
   static const List<String> symbolNames = <String>[
     'capstudio_engine_new',
     'capstudio_engine_free',
@@ -293,6 +325,12 @@ class CapStudioFfiBindings {
     'capstudio_depth_behind_subject_probe_json',
     'capstudio_storage_set_setting_json',
     'capstudio_storage_get_setting_json',
+    'capstudio_whisper_plan_decode_json',
+    'capstudio_dtw_align_json',
+    'capstudio_neural_vad_json',
+    'capstudio_diarize_ahc_json',
+    'capstudio_tts_viseme_json',
+    'capstudio_semantic_emoji_json',
   ];
 
   late final Pointer<Void> Function() engineNew;
@@ -355,4 +393,11 @@ class CapStudioFfiBindings {
 
   late final Pointer<Uint8> Function(Pointer<Uint8>) storageSetSettingJson;
   late final Pointer<Uint8> Function(Pointer<Uint8>) storageGetSettingJson;
+
+  late final Pointer<Uint8> Function(Pointer<Uint8>) whisperPlanDecodeJson;
+  late final Pointer<Uint8> Function(Pointer<Uint8>) dtwAlignJson;
+  late final Pointer<Uint8> Function(Pointer<Uint8>) neuralVadJson;
+  late final Pointer<Uint8> Function(Pointer<Uint8>) diarizeAhcJson;
+  late final Pointer<Uint8> Function(Pointer<Uint8>) ttsVisemeJson;
+  late final Pointer<Uint8> Function(Pointer<Uint8>) semanticEmojiJson;
 }

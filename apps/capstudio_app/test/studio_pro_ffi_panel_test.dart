@@ -116,7 +116,7 @@ void main() {
               'pts_den': 60,
               'tier': 'Playback4k',
             },
-            'width': 3840,
+            'width': 4440,
             'height': 2160,
             'format': 'Nv12Biplanar8',
             'handle': <String, Object?>{
@@ -124,8 +124,8 @@ void main() {
                 'dma_buf_fd': 12,
                 'va_surface_id': 4,
                 'drm_modifier': 0,
-                'y_stride': 3840,
-                'uv_stride': 3840,
+                'y_stride': 4440,
+                'uv_stride': 4440,
               },
             },
             'frame_index': 10,
@@ -223,8 +223,8 @@ void main() {
     });
   });
 
-  test('CapStudioNativeBridge exposes 38 bound symbols including Studio Pro FFI', () {
-    expect(CapStudioNativeBridge.boundSymbolNames.length, equals(38));
+  test('CapStudioNativeBridge exposes 44 bound symbols including Studio Pro FFI', () {
+    expect(CapStudioNativeBridge.boundSymbolNames.length, equals(44));
     expect(
       CapStudioNativeBridge.boundSymbolNames,
       containsAll(<String>[

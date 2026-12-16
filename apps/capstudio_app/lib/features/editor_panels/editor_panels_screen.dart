@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'diarization_bgm_broll_panel.dart';
 import 'editor_panels_controller.dart';
 import 'editor_panels_widgets.dart';
+import 'viral_clipper_panel.dart';
 
 /// Responsive zero-overflow Editor Panels screen (`120x240` to `3840x2160`)
 /// switching between B-Roll & Stock, Transitions/Zoom, Hook Title, WGSL FX,
@@ -38,6 +39,7 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
   late final TextEditingController _hookBadgeController;
   late EditorPanelTab _lastControllerTab;
   bool _showSpeakersBgm = false;
+  bool _showViralClipper = false;
 
   @override
   void initState() {
@@ -63,8 +65,11 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
   void _onControllerChanged() {
     if (_controller.activeTab != _lastControllerTab) {
       _lastControllerTab = _controller.activeTab;
-      if (_showSpeakersBgm && mounted) {
-        setState(() => _showSpeakersBgm = false);
+      if ((_showSpeakersBgm || _showViralClipper) && mounted) {
+        setState(() {
+          _showSpeakersBgm = false;
+          _showViralClipper = false;
+        });
       }
     }
   }
@@ -134,10 +139,13 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
           ChoiceChip(
             key: Key('editor_panel_tab_${tab.name}'),
             label: Text(isMicro ? tab.shortLabel : tab.label),
-            selected: !_showSpeakersBgm && _controller.activeTab == tab,
+            selected: !_showSpeakersBgm && !_showViralClipper && _controller.activeTab == tab,
             visualDensity: VisualDensity.compact,
             onSelected: (_) {
-              setState(() => _showSpeakersBgm = false);
+              setState(() {
+                _showSpeakersBgm = false;
+                _showViralClipper = false;
+              });
               _controller.selectTab(tab);
             },
           ),
@@ -146,7 +154,20 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
           label: Text(isMicro ? 'BGM' : 'Speakers & BGM'),
           selected: _showSpeakersBgm,
           visualDensity: VisualDensity.compact,
-          onSelected: (_) => setState(() => _showSpeakersBgm = true),
+          onSelected: (_) => setState(() {
+            _showSpeakersBgm = true;
+            _showViralClipper = false;
+          }),
+        ),
+        ChoiceChip(
+          key: const Key('editor_panel_tab_viralClipper'),
+          label: Text(isMicro ? 'Clips' : 'Viral Clipper'),
+          selected: _showViralClipper,
+          visualDensity: VisualDensity.compact,
+          onSelected: (_) => setState(() {
+            _showViralClipper = true;
+            _showSpeakersBgm = false;
+          }),
         ),
       ],
     );
@@ -161,6 +182,11 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
       return DiarizationBgmBrollPanel(
         key: const Key('editor_panels_diarization_bgm_broll'),
         controller: _diarizationController,
+      );
+    }
+    if (_showViralClipper) {
+      return const ViralClipperPanel(
+        key: Key('editor_panels_viral_clipper'),
       );
     }
 
