@@ -182,6 +182,21 @@ class CapStudioEngineService extends ChangeNotifier {
     return _requireBridge().autoReframePreview(spec);
   }
 
+  /// Runs offline broadcast voice enhancer + spectral Wiener denoiser on mono PCM.
+  Map<String, Object?> enhanceVoicePreview(Map<String, Object?> spec) {
+    return _requireBridge().enhanceVoicePreview(spec);
+  }
+
+  /// Runs the viral 3-second hook-score & retention pacing analyzer on timeline captions.
+  Map<String, Object?> analyzeRetention(Map<String, Object?> spec) {
+    return _requireBridge().analyzeRetention(spec);
+  }
+
+  /// Probes the 6-platform `<128 MiB` NV12/P010 4K60 scrubbing frame-cache ring.
+  Map<String, Object?> probeFrameCache(Map<String, Object?> spec) {
+    return _requireBridge().probeFrameCache(spec);
+  }
+
   /// Registers a Flutter external GPU texture surface handle.
   SurfaceLifecycleStatus registerSurface({
     required int flutterTextureId,

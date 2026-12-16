@@ -3,9 +3,9 @@
 
 import 'dart:ffi';
 
-/// Low-level C-ABI symbol lookup table for all 25 exported `capstudio-bridge`
+/// Low-level C-ABI symbol lookup table for all 28 exported `capstudio-bridge`
 /// functions across `ffi_abi`, `ffi_media`, `ffi_preview`, `ffi_export_jobs`,
-/// `ffi_pro_nle`, and `surface_lifecycle`.
+/// `ffi_pro_nle`, `surface_lifecycle`, and `ffi_studio_pro`.
 class CapStudioFfiBindings {
   CapStudioFfiBindings(DynamicLibrary lib) {
     // 1-9: Core engine, providers, redaction, memory lifecycle (ffi_abi.rs)
@@ -161,9 +161,26 @@ class CapStudioFfiBindings {
           'capstudio_surface_release',
         )
         .asFunction();
+
+    // 26-28: Studio Pro voice enhancer, retention analyzer & NV12 frame cache (ffi_studio_pro.rs)
+    enhanceVoicePreviewJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_enhance_voice_preview_json',
+        )
+        .asFunction();
+    analyzeRetentionJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_analyze_retention_json',
+        )
+        .asFunction();
+    frameCacheProbeJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_frame_cache_probe_json',
+        )
+        .asFunction();
   }
 
-  /// Complete ordered list of all 25 C-ABI symbols bound by this table.
+  /// Complete ordered list of all 28 C-ABI symbols bound by this table.
   static const List<String> symbolNames = <String>[
     'capstudio_engine_new',
     'capstudio_engine_free',
@@ -190,6 +207,9 @@ class CapStudioFfiBindings {
     'capstudio_surface_resize',
     'capstudio_surface_present_rgba',
     'capstudio_surface_release',
+    'capstudio_enhance_voice_preview_json',
+    'capstudio_analyze_retention_json',
+    'capstudio_frame_cache_probe_json',
   ];
 
   late final Pointer<Void> Function() engineNew;
@@ -225,4 +245,8 @@ class CapStudioFfiBindings {
   late final Pointer<Uint8> Function(int, Pointer<Uint8>, int, int)
       surfacePresentRgba;
   late final Pointer<Uint8> Function(int) surfaceRelease;
+
+  late final Pointer<Uint8> Function(Pointer<Uint8>) enhanceVoicePreviewJson;
+  late final Pointer<Uint8> Function(Pointer<Uint8>) analyzeRetentionJson;
+  late final Pointer<Uint8> Function(Pointer<Uint8>) frameCacheProbeJson;
 }

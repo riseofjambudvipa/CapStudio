@@ -4,172 +4,25 @@
 // CapStudio — Viral Retention Coach & Broadcast Voice Enhance Liquid Glass Panel
 // Module:      apps/capstudio_app/lib/features/studio/retention_voice_panel.dart
 // Purpose:     2-tab Apple Liquid Glass panel for 3s Hook & Retention Coach
-//              with 1-tap fixes and Broadcast Voice Enhance DSP controls.
-// Invariants:  package:material_ui/material_ui.dart only; strictly <450 LOC.
+//              with 1-tap fixes and Broadcast Voice Enhance DSP controls,
+//              backed by live Rust C-ABI FFI with graceful fallback.
+// Invariants:  package:material_ui/material_ui.dart only; strictly <350 LOC.
 // =============================================================================
 
 import 'package:material_ui/material_ui.dart';
+import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
+import 'retention_voice_controller.dart';
 
-/// Two primary tabs of [RetentionVoicePanel].
-enum RetentionVoiceTab {
-  retentionCoach('Retention Coach', Icons.insights_rounded),
-  voiceEnhance('Voice Enhance', Icons.graphic_eq_rounded);
-  const RetentionVoiceTab(this.label, this.icon);
-  final String label;
-  final IconData icon;
-}
-
-/// Broadcast voice enhancement DSP presets.
-enum VoicePreset {
-  podcastWarm('Podcast Warm', Icons.podcasts_rounded),
-  shortsCrisp('Shorts Crisp', Icons.bolt_rounded),
-  noiseGateClean('Noise Gate Clean', Icons.noise_aware_rounded),
-  custom('Custom', Icons.tune_rounded);
-  const VoicePreset(this.label, this.icon);
-  final String label;
-  final IconData icon;
-}
-
-/// Actionable 3-second retention improvement suggestion.
-class RetentionSuggestion {
-  const RetentionSuggestion({
-    required this.id, required this.title, required this.detail,
-    required this.hookBoost, required this.overallBoost,
-    this.deadAirReductionMs = 0, this.wpmDelta = 0, this.applied = false,
-  });
-
-  final String id, title, detail;
-  final int hookBoost, overallBoost, deadAirReductionMs, wpmDelta;
-  final bool applied;
-
-  RetentionSuggestion copyWith({bool? applied}) => RetentionSuggestion(
-        id: id, title: title, detail: detail, hookBoost: hookBoost, overallBoost: overallBoost,
-        deadAirReductionMs: deadAirReductionMs, wpmDelta: wpmDelta, applied: applied ?? this.applied,
-      );
-}
-
-const List<RetentionSuggestion> _kDefaultSuggestions = <RetentionSuggestion>[
-  RetentionSuggestion(
-    id: 'trim_dead_air', title: 'Trim 0.55s Opening Silence',
-    detail: 'Remove leading breath pause before word #1 to lock 3s retention.',
-    hookBoost: 14, overallBoost: 8, deadAirReductionMs: 550, wpmDelta: 12,
-  ),
-  RetentionSuggestion(
-    id: 'punch_hook_caption', title: 'Add Kinetic 3s Hook Pop',
-    detail: 'Trigger spring-scale word highlight at 0.4s for scroll-stop lift.',
-    hookBoost: 12, overallBoost: 9, wpmDelta: 8,
-  ),
-  RetentionSuggestion(
-    id: 'tighten_pacing', title: 'Tighten First-3s Cadence',
-    detail: 'Compress mid-phrase gap to hit optimal 150–165 WPM hook pace.',
-    hookBoost: 8, overallBoost: 7, deadAirReductionMs: 210, wpmDelta: 14,
-  ),
-];
-
-/// Reactive state controller for Viral Retention Coach & Broadcast Voice Enhance.
-class RetentionVoiceController extends ChangeNotifier {
-  RetentionVoiceController({
-    int baseHookScore = 64, int baseOverallScore = 71, int baseHookWpm = 128, int baseDeadAirMs = 840,
-    List<RetentionSuggestion>? initialSuggestions,
-  })  : _baseHookScore = baseHookScore.clamp(0, 100),
-        _baseOverallScore = baseOverallScore.clamp(0, 100),
-        _baseHookWpm = baseHookWpm.clamp(60, 260),
-        _baseDeadAirMs = baseDeadAirMs.clamp(0, 10000),
-        _suggestions = List<RetentionSuggestion>.from(initialSuggestions ?? _kDefaultSuggestions);
-
-  final int _baseHookScore, _baseOverallScore, _baseHookWpm, _baseDeadAirMs;
-  final List<RetentionSuggestion> _suggestions;
-
-  VoicePreset _voicePreset = VoicePreset.podcastWarm;
-  double _noiseReduction = 0.45;
-  bool _rumbleHighpassEnabled = true;
-  double _presenceBoostDb = 2.5;
-
-  int get hookScore => (_baseHookScore + _sumApplied((RetentionSuggestion s) => s.hookBoost)).clamp(0, 100);
-  int get overallScore => (_baseOverallScore + _sumApplied((RetentionSuggestion s) => s.overallBoost)).clamp(0, 100);
-  int get hookWpm => (_baseHookWpm + _sumApplied((RetentionSuggestion s) => s.wpmDelta)).clamp(60, 260);
-  int get deadAirMs => (_baseDeadAirMs - _sumApplied((RetentionSuggestion s) => s.deadAirReductionMs)).clamp(0, 10000);
-  List<RetentionSuggestion> get suggestions => List<RetentionSuggestion>.unmodifiable(_suggestions);
-  int get appliedCount => _suggestions.where((RetentionSuggestion s) => s.applied).length;
-
-  VoicePreset get voicePreset => _voicePreset;
-  double get noiseReduction => _noiseReduction;
-  bool get rumbleHighpassEnabled => _rumbleHighpassEnabled;
-  double get presenceBoostDb => _presenceBoostDb;
-
-  double get estimatedSnrGainDb {
-    final double nrGain = _noiseReduction * 14.0;
-    final double hpfGain = _rumbleHighpassEnabled ? 2.4 : 0.0;
-    final double presenceGain = _presenceBoostDb >= 0 ? _presenceBoostDb * 0.35 : _presenceBoostDb * 0.2;
-    return double.parse((nrGain + hpfGain + presenceGain).clamp(0.0, 24.0).toStringAsFixed(1));
-  }
-
-  int _sumApplied(int Function(RetentionSuggestion) pick) {
-    int total = 0;
-    for (final RetentionSuggestion s in _suggestions) {
-      if (s.applied) total += pick(s);
-    }
-    return total;
-  }
-
-  bool applySuggestion(String id) {
-    final int idx = _suggestions.indexWhere((RetentionSuggestion s) => s.id == id);
-    if (idx < 0 || _suggestions[idx].applied) return false;
-    _suggestions[idx] = _suggestions[idx].copyWith(applied: true);
-    notifyListeners();
-    return true;
-  }
-
-  void resetSuggestions() {
-    bool changed = false;
-    for (int i = 0; i < _suggestions.length; i++) {
-      if (_suggestions[i].applied) {
-        _suggestions[i] = _suggestions[i].copyWith(applied: false);
-        changed = true;
-      }
-    }
-    if (changed) notifyListeners();
-  }
-
-  void selectPreset(VoicePreset preset) {
-    _voicePreset = preset;
-    switch (preset) {
-      case VoicePreset.podcastWarm:
-        _noiseReduction = 0.45; _rumbleHighpassEnabled = true; _presenceBoostDb = 2.5;
-      case VoicePreset.shortsCrisp:
-        _noiseReduction = 0.72; _rumbleHighpassEnabled = true; _presenceBoostDb = 6.0;
-      case VoicePreset.noiseGateClean:
-        _noiseReduction = 0.90; _rumbleHighpassEnabled = true; _presenceBoostDb = 1.0;
-      case VoicePreset.custom:
-        break;
-    }
-    notifyListeners();
-  }
-
-  void setNoiseReduction(double value) {
-    _noiseReduction = value.clamp(0.0, 1.0);
-    _voicePreset = VoicePreset.custom;
-    notifyListeners();
-  }
-
-  void setRumbleHighpassEnabled(bool enabled) {
-    _rumbleHighpassEnabled = enabled;
-    _voicePreset = VoicePreset.custom;
-    notifyListeners();
-  }
-
-  void setPresenceBoostDb(double db) {
-    _presenceBoostDb = db.clamp(-6.0, 12.0);
-    _voicePreset = VoicePreset.custom;
-    notifyListeners();
-  }
-}
+export 'retention_voice_controller.dart';
 
 /// Responsive 2-tab Apple Liquid Glass panel for Retention Coach & Voice Enhance.
 class RetentionVoicePanel extends StatefulWidget {
-  const RetentionVoicePanel({super.key, this.controller, this.initialTab = RetentionVoiceTab.retentionCoach});
+  const RetentionVoicePanel({
+    super.key, this.controller, this.engineService, this.initialTab = RetentionVoiceTab.retentionCoach,
+  });
   final RetentionVoiceController? controller;
+  final CapStudioEngineService? engineService;
   final RetentionVoiceTab initialTab;
 
   @override
@@ -186,16 +39,19 @@ class _RetentionVoicePanelState extends State<RetentionVoicePanel> {
   void initState() {
     super.initState();
     _tab = widget.initialTab;
-    if (widget.controller == null) _ownedController = RetentionVoiceController();
+    if (widget.controller == null) {
+      _ownedController = RetentionVoiceController(engineService: widget.engineService);
+    }
   }
 
   @override
   void didUpdateWidget(covariant RetentionVoicePanel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller != widget.controller) {
-      if (widget.controller == null && _ownedController == null) {
-        _ownedController = RetentionVoiceController();
-      } else if (widget.controller != null && _ownedController != null) {
+    if (oldWidget.controller != widget.controller || oldWidget.engineService != widget.engineService) {
+      if (widget.controller == null) {
+        _ownedController?.dispose();
+        _ownedController = RetentionVoiceController(engineService: widget.engineService);
+      } else if (_ownedController != null) {
         _ownedController!.dispose();
         _ownedController = null;
       }
@@ -215,6 +71,7 @@ class _RetentionVoicePanelState extends State<RetentionVoicePanel> {
       builder: (BuildContext _, Widget? _) => LayoutBuilder(
         builder: (BuildContext _, BoxConstraints constraints) {
           final bool micro = constraints.maxWidth < 210;
+          final bool native = _ctrl.engineBackend == StudioProBackend.rustNativeFfi;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
@@ -230,7 +87,28 @@ class _RetentionVoicePanelState extends State<RetentionVoicePanel> {
                       .toList(growable: false),
                 ),
               ),
-              SizedBox(height: micro ? 6 : 10),
+              SizedBox(height: micro ? 4 : 6),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 4,
+                children: <Widget>[
+                  _fitBadge(
+                    key: const ValueKey<String>('rv_engine_backend_badge'),
+                    label: _ctrl.engineBackend.label,
+                    accent: native ? StudioTokens.accentMint : StudioTokens.accentAmber,
+                    icon: native ? Icons.memory_rounded : Icons.offline_bolt_rounded,
+                  ),
+                  _fitChip(
+                    key: const ValueKey<String>('rv_sync_rust_btn'),
+                    icon: Icons.sync_rounded,
+                    label: _tab == RetentionVoiceTab.retentionCoach ? 'Analyze' : 'Preview DSP',
+                    active: false, accent: StudioTokens.accentCyan,
+                    onTap: () => _tab == RetentionVoiceTab.retentionCoach
+                        ? _ctrl.syncRetentionFromEngine()
+                        : _ctrl.syncVoicePreviewFromEngine(),
+                  ),
+                ],
+              ),
+              SizedBox(height: micro ? 6 : 8),
               Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.only(bottom: micro ? 4 : 8),
@@ -372,9 +250,12 @@ class _RetentionVoicePanelState extends State<RetentionVoicePanel> {
               const SizedBox(height: 6),
               _meterBar((snr / 24.0).clamp(0.0, 1.0), StudioTokens.accentMint, micro),
               const SizedBox(height: 6),
-              Text('Preset: ${_ctrl.voicePreset.label} · ${_ctrl.rumbleHighpassEnabled ? '80 Hz HPF On' : 'HPF Bypassed'}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: StudioTokens.textMuted, fontSize: 10)),
+              Text(
+                'Preset: ${_ctrl.voicePreset.label} · ${_ctrl.rumbleHighpassEnabled ? '80 Hz HPF On' : 'HPF Bypassed'}'
+                '${_ctrl.nativePeakDbfs != null ? ' · Peak ${_ctrl.nativePeakDbfs!.toStringAsFixed(1)} dBFS' : ''}',
+                maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: StudioTokens.textMuted, fontSize: 10),
+              ),
             ],
           ),
         ),

@@ -11,7 +11,7 @@ import 'capstudio_ffi_models.dart';
 
 export 'capstudio_ffi_models.dart';
 
-/// Native C-ABI bridge to all 25 exported symbols in `capstudio-bridge`.
+/// Native C-ABI bridge to all 28 exported symbols in `capstudio-bridge`.
 ///
 /// Uses pure `dart:ffi` with zero third-party FFI packages, supporting Linux,
 /// macOS, Windows, Android, and iOS via `DynamicLibrary`. Every returned
@@ -255,6 +255,30 @@ class CapStudioNativeBridge {
     return _withCString(
       jsonEncode(spec),
       (specPtr) => _decodeRustJson(_bindings.autoReframePreviewJson(specPtr)),
+    );
+  }
+
+  /// Runs the offline broadcast voice enhancer + spectral Wiener denoiser on mono PCM.
+  Map<String, Object?> enhanceVoicePreview(Map<String, Object?> spec) {
+    return _withCString(
+      jsonEncode(spec),
+      (specPtr) => _decodeRustJson(_bindings.enhanceVoicePreviewJson(specPtr)),
+    );
+  }
+
+  /// Runs the viral 3-second hook-score & retention pacing analyzer on timeline words/events.
+  Map<String, Object?> analyzeRetention(Map<String, Object?> spec) {
+    return _withCString(
+      jsonEncode(spec),
+      (specPtr) => _decodeRustJson(_bindings.analyzeRetentionJson(specPtr)),
+    );
+  }
+
+  /// Probes the 6-platform `<128 MiB` dual-tier NV12/P010 4K60 scrubbing frame-cache ring.
+  Map<String, Object?> probeFrameCache(Map<String, Object?> spec) {
+    return _withCString(
+      jsonEncode(spec),
+      (specPtr) => _decodeRustJson(_bindings.frameCacheProbeJson(specPtr)),
     );
   }
 
