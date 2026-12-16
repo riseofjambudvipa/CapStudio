@@ -10,7 +10,9 @@
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+pub mod dtw_align;
 pub mod error;
+pub mod hinglish_emoji;
 pub mod neural_vad;
 pub mod onnx_manager;
 pub mod semantic_emoji;
@@ -22,7 +24,17 @@ pub mod vision_onnx;
 mod whisper_mel;
 pub mod whisper_onnx;
 
+pub use dtw_align::{
+    AlignedWord, DtwAlignError, dtw_align_tokens, median_filter_attention,
+    refine_srt_with_audio_onsets,
+};
 pub use error::{OfflineAiError, OfflineAiResult};
+pub use hinglish_emoji::{
+    BLOCKED_NON_COMMERCIAL_MODELS, BlockedModelAuditEntry, CloudFallbackDescriptor,
+    DEFAULT_EMOJI_PACK_ID, EmojiMatchTier, HINGLISH_MOBILE_RAM_CEILING_MB, HinglishEmojiHit,
+    HinglishEmojiMatcher, HinglishEmojiResolution, HinglishPipelineModel, register_hinglish_models,
+    validate_simultaneous_ram_budget, verify_blocked_non_commercial_models_rejected,
+};
 pub use neural_vad::{
     NEURAL_VAD_FRAME_MS, NEURAL_VAD_FRAME_SAMPLES, NEURAL_VAD_SAMPLE_RATE_HZ,
     NeuralVadAggressiveness, NeuralVadConfig, NeuralVadEngine, NeuralVadFrame,

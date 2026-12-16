@@ -10,6 +10,7 @@
 pub mod budget;
 pub mod compositor;
 pub mod error;
+pub mod external_texture;
 pub mod gpu_wgpu;
 pub mod graph;
 pub mod oracle;
@@ -20,6 +21,11 @@ pub use compositor::{
     rgba8_to_yuv420p_bt709_tv, yuv420p_to_rgba8,
 };
 pub use error::{RenderError, RenderResult};
+pub use external_texture::{
+    ExternalTextureTarget, HeadlessRgbaTextureTarget, MAX_EXTERNAL_TEXTURE_HEIGHT,
+    MAX_EXTERNAL_TEXTURE_WIDTH, NativeTextureHandle, SWAP_RING_SLOTS, SurfacePixelFormat,
+    TextureSlot, TextureSlotState, TripleBufferSwapRing,
+};
 pub use gpu_wgpu::{
     RGBA_TO_YUV420P_BT709_WGSL, RenderShaderMetadata, WgpuHeadlessCompositor,
     bt709_yuv420p_shader_metadata, validate_render_shaders,
