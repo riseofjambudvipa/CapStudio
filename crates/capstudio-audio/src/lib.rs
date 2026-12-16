@@ -7,6 +7,7 @@
 //! - J-cut / L-cut equal-power cosine crossfades
 //! - Beat/transient onset detection & plosive-safe zero-crossing cut snapping
 //! - Captiono-style live sound-synced kinetic caption SFX scheduling
+//! - Offline broadcast voice enhancement & spectral Wiener denoising
 
 #![deny(clippy::all)]
 #![deny(missing_docs)]
@@ -20,6 +21,7 @@ mod mastering_ducking;
 pub mod media_decode;
 pub mod snap;
 pub mod viseme_mfcc;
+pub mod voice_enhance;
 
 pub use caption_sfx::{
     CaptionSfxConfig, CaptionSfxPreset, CaptionTokenTiming, CaptionTriggerMode, ScheduledSfxEvent,
@@ -44,6 +46,9 @@ pub use snap::{OnsetSnapConfig, SnapOutcome, detect_energy_onsets, snap_cut_poin
 pub use viseme_mfcc::{
     ACOUSTIC_VISEME_FPS, AcousticVisemeConfig, AcousticVisemeFrame, AcousticVisemeId,
     MFCC_COEFFS, MFCC_FFT_SIZE, MFCC_MEL_BANDS, extract_acoustic_visemes_60fps,
+};
+pub use voice_enhance::{
+    VoiceEnhanceConfig, VoiceEnhancePreset, VoiceEnhanceReport, enhance_voice_mono,
 };
 
 #[cfg(test)]

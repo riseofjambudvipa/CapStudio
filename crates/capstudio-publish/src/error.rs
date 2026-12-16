@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! Typed error definitions for safe-zone overlays, cross-post validation, and retention CSV parsing.
+//! Typed error definitions for safe-zone overlays, cross-post validation, retention CSV parsing,
+//! and retention pacing analysis.
 
 use thiserror::Error;
 
 /// Result alias for all `capstudio-publish` operations.
 pub type PublishResult<T> = Result<T, PublishError>;
 
-/// Errors returned by publishing validators, safe-zone math, and retention importers.
+/// Errors returned by publishing validators, safe-zone math, and retention analyzers.
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum PublishError {
     /// Canvas dimensions are zero or unsupported.
@@ -28,4 +29,8 @@ pub enum PublishError {
     /// Retention CSV input is empty, malformed, out of bounds, or non-monotonic.
     #[error("invalid retention CSV at line {line}: {reason}")]
     InvalidRetentionCsv { line: usize, reason: String },
+
+    /// Retention pacing analyzer input is empty, inverted, or out of timeline bounds.
+    #[error("invalid retention timeline input: {reason}")]
+    InvalidRetentionTimeline { reason: String },
 }

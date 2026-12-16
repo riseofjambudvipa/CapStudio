@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! Platform safe-zone masks, cross-post metadata validators, and local Retention CSV heatmap
-//! importer for CapStudio.
+//! Platform safe-zone masks, cross-post metadata validators, local Retention CSV heatmap
+//! importer, and Viral Hook-Score & Retention Pacing Analyzer for CapStudio.
 
 pub mod error;
 pub mod metadata_validator;
+pub mod retention_analyzer;
 pub mod retention_csv;
 pub mod safe_zones;
 
@@ -13,6 +14,10 @@ pub use metadata_validator::{
     CrossPostMetadata, INSTAGRAM_MAX_CAPTION_CHARS, INSTAGRAM_MAX_HASHTAGS, MetadataAuditSummary,
     TIKTOK_MAX_CAPTION_UTF16_UNITS, YOUTUBE_MAX_DESCRIPTION_BYTES, YOUTUBE_MAX_TAGS_CHARS,
     YOUTUBE_MAX_TITLE_CHARS, count_hashtags, validate_cross_post_metadata,
+};
+pub use retention_analyzer::{
+    CaptionWordTiming, PacingFixKind, PacingSuggestion, RetentionAuditReport, RetentionPlatform,
+    VisualEvent, VisualEventKind, analyze_retention,
 };
 pub use retention_csv::{DropOffMarker, RetentionHeatmap, RetentionPoint};
 pub use safe_zones::{NormalizedRect, PixelRect, PublishPlatform, SafeZoneMask};

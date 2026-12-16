@@ -2,6 +2,10 @@
 
 ## [0.1.0-milestone10-12] - 2026-12-16
 ### Added
+- **Milestone 13 Wave 1 (`M13.1`, `M13.3` + Research Blueprint `docs/RESEARCH_M13_STUDIO_PRO_NEXTGEN.md`, `+103 Done / -3 Remaining`) — Broadcast Voice Enhancer, Viral Retention Pacing Analyzer & Liquid Glass Coach UI:**
+  - Added pure-Rust 4-stage offline Broadcast Voice Enhancer (`crates/capstudio-audio/src/voice_enhance.rs`: Butterworth HPF, 75%-overlap Hann FFT Wiener denoiser, 3 kHz presence EQ, soft-knee compressor + brickwall clamp, 4 presets, `+4` E2E tests).
+  - Added pure-Rust Viral Hook-Score & Retention Pacing Analyzer (`crates/capstudio-publish/src/retention_analyzer.rs`: 3s hook density, short/long-form dead-air & static-span detection, sorted non-overlapping `PacingSuggestion` fixes, `+4` E2E tests).
+  - Added 2-tab Apple Liquid Glass `RetentionVoicePanel` (`apps/capstudio_app/lib/features/studio/retention_voice_panel.dart`, `+8` Flutter tests including `120x240`–`4K` zero-overflow matrix QA) and verified 2026 research blueprint (`docs/RESEARCH_M13_STUDIO_PRO_NEXTGEN.md`).
 - **Milestone 10 (`M10.1`–`M10.5`, 100% Complete) — 6-Platform Zero-Copy GPU Textures & Sub-50 ms Hindi/Hinglish AI (`crates/capstudio-{render,bridge,ai-offline}`, `apps/capstudio_app`):**
   - Added OS-agnostic `ExternalTextureTarget` and generation-fenced triple-buffer swap ring (`external_texture.rs`, `surface_lifecycle.rs`) with automatic `HeadlessRgba` fallback.
   - Wired 6-platform zero-copy adapters (`desktop_zero_copy.rs` Linux DMA-BUF / macOS `IOSurface` / Windows DXGI; `mobile_web_zero_copy.rs` Android `SurfaceProducer` / iOS Metal pause guard / WebGPU→WebGL2 `<canvas>`) and native platform runner bridges + Flutter `ZeroCopySurfaceController`.
