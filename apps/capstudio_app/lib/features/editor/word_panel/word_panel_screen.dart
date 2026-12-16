@@ -15,6 +15,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/ffi/capstudio_engine_service.dart';
 import '../dual_lang_teleprompter.dart';
 import '../editor_studio_controller.dart';
 import '../transcription_panel.dart';
@@ -28,9 +29,10 @@ enum WordPanelSection { words, quality, autoSfx, chapters, teleprompter, transcr
 /// Complete Word Panel workspace for word-level caption editing and enrichment.
 class WordPanelScreen extends StatefulWidget {
   /// Creates a [WordPanelScreen], optionally sharing an [EditorStudioController].
-  const WordPanelScreen({super.key, this.controller});
+  const WordPanelScreen({super.key, this.controller, this.engineService});
 
   final EditorStudioController? controller;
+  final CapStudioEngineService? engineService;
 
   @override
   State<WordPanelScreen> createState() => _WordPanelScreenState();
@@ -378,6 +380,7 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
         return _buildDualTeleprompterBox(isMicro: isMicro);
       case WordPanelSection.transcribe:
         return TranscriptionPanel(
+          engineService: widget.engineService,
           onRetranscribe: (TranscriptionPlanSummary s) =>
               setState(() => _statusBanner = s.statusMessage),
         );

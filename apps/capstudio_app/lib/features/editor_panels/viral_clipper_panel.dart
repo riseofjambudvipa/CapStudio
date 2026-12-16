@@ -101,23 +101,29 @@ class ViralClipperController extends ChangeNotifier {
         final Map<String, Object?> resp = svc.analyzeRetention(
           <String, Object?>{
             'duration_ms': 180000,
-            'is_short_form': true,
+            'platform': 'YoutubeShorts',
             'words': const <Map<String, Object?>>[
-              <String, Object?>{'text': 'Stop', 'start_ms': 0, 'end_ms': 350},
-              <String, Object?>{'text': 'scrolling', 'start_ms': 360, 'end_ms': 850},
-              <String, Object?>{'text': 'this', 'start_ms': 900, 'end_ms': 1250},
-              <String, Object?>{'text': 'trick', 'start_ms': 1300, 'end_ms': 1800},
-              <String, Object?>{'text': 'saves', 'start_ms': 1850, 'end_ms': 2400},
-              <String, Object?>{'text': 'hours', 'start_ms': 2450, 'end_ms': 2950},
+              <String, Object?>{'text': 'Stop', 'start_ms': 0, 'end_ms': 350, 'has_emoji': true, 'has_sfx': true},
+              <String, Object?>{'text': 'scrolling', 'start_ms': 360, 'end_ms': 850, 'has_emoji': false, 'has_sfx': false},
+              <String, Object?>{'text': 'this', 'start_ms': 900, 'end_ms': 1250, 'has_emoji': false, 'has_sfx': false},
+              <String, Object?>{'text': 'trick', 'start_ms': 1300, 'end_ms': 1800, 'has_emoji': true, 'has_sfx': true},
+              <String, Object?>{'text': 'saves', 'start_ms': 1850, 'end_ms': 2400, 'has_emoji': false, 'has_sfx': false},
+              <String, Object?>{'text': 'hours', 'start_ms': 2450, 'end_ms': 2950, 'has_emoji': false, 'has_sfx': false},
             ],
-            'visual_change_timestamps_ms': const <int>[0, 1200, 2600, 5000],
+            'events': const <Map<String, Object?>>[
+              <String, Object?>{'timestamp_ms': 1200, 'kind': 'Cut'},
+              <String, Object?>{'timestamp_ms': 2600, 'kind': 'Cut'},
+            ],
           },
         );
-        if (resp['ok'] == true) {
+        if (resp['ok'] == true && resp['report'] is Map<String, Object?>) {
           _usedNativeFfi = true;
-          final num? hook = resp['hook_score'] as num?;
+          final Map<String, Object?> report =
+              resp['report']! as Map<String, Object?>;
+          final num? hook = report['hook_3s_score_0_to_100'] as num?;
           if (hook != null) {
-            baseHookBoost = ((hook.toDouble() - 75.0) / 5.0).round().clamp(-5, 8);
+            baseHookBoost =
+                ((hook.toDouble() - 75.0) / 5.0).round().clamp(-5, 8);
           }
         }
       } catch (_) {
@@ -224,10 +230,12 @@ class ViralClipperPanel extends StatefulWidget {
   const ViralClipperPanel({
     super.key,
     this.controller,
+    this.engineService,
     this.onExtractShorts,
   });
 
   final ViralClipperController? controller;
+  final CapStudioEngineService? engineService;
   final ValueChanged<List<ViralClipCandidate>>? onExtractShorts;
 
   @override
@@ -242,7 +250,8 @@ class _ViralClipperPanelState extends State<ViralClipperPanel> {
   void initState() {
     super.initState();
     _ownsController = widget.controller == null;
-    _controller = widget.controller ?? ViralClipperController();
+    _controller = widget.controller ??
+        ViralClipperController(engineService: widget.engineService);
   }
 
   @override

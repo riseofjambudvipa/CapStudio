@@ -5,7 +5,9 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:capstudio_app/core/ffi/capstudio_ai_offline_ffi.dart';
+import 'package:capstudio_app/core/ffi/capstudio_engine_service.dart';
 import 'package:capstudio_app/core/ffi/capstudio_native_bridge.dart';
+import 'package:capstudio_app/features/studio/pro_studio_shell.dart';
 import 'package:capstudio_app/features/editor/transcription_panel.dart';
 import 'package:capstudio_app/features/editor/word_panel/word_panel_screen.dart';
 import 'package:capstudio_app/features/editor_panels/editor_panels_screen.dart';
@@ -195,6 +197,88 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'ProStudioWorkspace wires shared live CapStudioEngineService to TranscriptionPanel & ViralClipperPanel',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final CapStudioEngineService engine = CapStudioEngineService();
+    expect(engine.initialize(libraryPath: _resolveBridgeLib()), isTrue);
+    addTearDown(engine.dispose);
+
+    ProInspectorTab current = ProInspectorTab.words;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (BuildContext _, StateSetter setState) {
+              return ProStudioWorkspace(
+                initialTab: current,
+                engineService: engine,
+                onTabChanged: (ProInspectorTab t) => setState(() => current = t),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // 1. Words -> Transcribe uses live Rust FFI via shared engineService
+    final Finder transcribeTab =
+        find.byKey(const ValueKey<String>('word_panel_section_transcribe'));
+    await tester.ensureVisible(transcribeTab);
+    await tester.tap(transcribeTab);
+    await tester.pumpAndSettle();
+    expect(find.text('Rust FFI'), findsOneWidget);
+    expect(find.textContaining('Ready via Rust FFI'), findsOneWidget);
+
+    // 2. Switch to B-Roll -> Viral Clipper uses live Rust Retention FFI
+    final Finder brollTab = find.text('B-Roll').first;
+    await tester.tap(brollTab);
+    await tester.pumpAndSettle();
+    final Finder clipperTab = find.byKey(const Key('editor_panel_tab_viralClipper'));
+    await tester.ensureVisible(clipperTab);
+    await tester.tap(clipperTab);
+    await tester.pumpAndSettle();
+    expect(find.text('Rust FFI'), findsOneWidget);
+    expect(find.textContaining('Rust Retention FFI'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'TranscriptionPanel & ViralClipperPanel fail closed to Offline Plan when engineService is uninitialized',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(480, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final CapStudioEngineService uninitialized = CapStudioEngineService();
+    addTearDown(uninitialized.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: <Widget>[
+                TranscriptionPanel(engineService: uninitialized),
+                ViralClipperPanel(engineService: uninitialized),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Offline Plan'), findsOneWidget);
+    expect(find.text('Zero-GPL Offline'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

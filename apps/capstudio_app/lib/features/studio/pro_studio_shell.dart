@@ -17,6 +17,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
 import '../editor/editor_studio_controller.dart';
 import '../editor/word_panel/word_panel_screen.dart';
@@ -59,6 +60,7 @@ class ProStudioWorkspace extends StatefulWidget {
     required this.initialTab,
     required this.onTabChanged,
     this.controller,
+    this.engineService,
     this.mediaImportService,
     this.projectTitle,
     this.activeProject,
@@ -67,6 +69,7 @@ class ProStudioWorkspace extends StatefulWidget {
   final ProInspectorTab initialTab;
   final ValueChanged<ProInspectorTab> onTabChanged;
   final EditorStudioController? controller;
+  final CapStudioEngineService? engineService;
   final MediaImportService? mediaImportService;
   final String? projectTitle;
   final StudioProjectRecord? activeProject;
@@ -78,6 +81,8 @@ class ProStudioWorkspace extends StatefulWidget {
 class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   late final EditorStudioController _controller;
   late final bool _ownsController;
+  late final CapStudioEngineService _engineService;
+  late final bool _ownsEngineService;
   late final MediaImportService _mediaImportService;
   late final bool _ownsMediaImportService;
   late final FocusNode _shortcutFocusNode;
@@ -103,8 +108,11 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
     super.initState();
     _ownsController = widget.controller == null;
     _controller = widget.controller ?? EditorStudioController();
+    _ownsEngineService = widget.engineService == null;
+    _engineService = widget.engineService ?? (CapStudioEngineService()..initialize());
     _ownsMediaImportService = widget.mediaImportService == null;
-    _mediaImportService = widget.mediaImportService ?? MediaImportService();
+    _mediaImportService =
+        widget.mediaImportService ?? MediaImportService(engineService: _engineService);
     _shortcutFocusNode = FocusNode(debugLabel: 'ProStudioShortcutFocus');
     _activeTab = widget.initialTab;
   }
@@ -119,6 +127,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   void dispose() {
     _shortcutFocusNode.dispose();
     if (_ownsMediaImportService) _mediaImportService.dispose();
+    if (_ownsEngineService) _engineService.dispose();
     if (_ownsController) _controller.dispose();
     super.dispose();
   }
@@ -308,6 +317,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
           ProStudioTimelineDock(
             key: const ValueKey<String>('studio_timeline_dock'),
             controller: _controller,
+            engineService: _engineService,
             onScrub: _controller.setPlayheadMs,
             trackAreaHeight: timelineTrackH,
             zoom: _timelineZoom,
@@ -321,6 +331,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   Widget _buildPreviewStage() {
     return ProStudioPreviewStage(
       controller: _controller,
+      engineService: _engineService,
       selectedPreset: _selectedPreset,
       aspectRatio: _aspectRatio,
       safeZonePlatform: _safeZonePlatform,
@@ -421,15 +432,15 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
           onSelectPreset: (ProCaptionStylePreset preset) => setState(() => _selectedPreset = preset),
         );
       case ProInspectorTab.words:
-        return const WordPanelScreen();
+        return WordPanelScreen(controller: _controller, engineService: _engineService);
       case ProInspectorTab.broll:
-        return const EditorPanelsScreen();
+        return EditorPanelsScreen(engineService: _engineService);
       case ProInspectorTab.aiTools:
         return const ProAiWorkspaceHub();
       case ProInspectorTab.export:
         return const ExportStudioScreen();
       case ProInspectorTab.proNle:
-        return const ProM7Inspector();
+        return ProM7Inspector(engineService: _engineService);
       case ProInspectorTab.packs:
         return const StudioManagerScreen();
     }

@@ -205,10 +205,12 @@ class TranscriptionPanel extends StatefulWidget {
   const TranscriptionPanel({
     super.key,
     this.controller,
+    this.engineService,
     this.onRetranscribe,
   });
 
   final TranscriptionPanelController? controller;
+  final CapStudioEngineService? engineService;
   final ValueChanged<TranscriptionPlanSummary>? onRetranscribe;
 
   @override
@@ -223,7 +225,8 @@ class _TranscriptionPanelState extends State<TranscriptionPanel> {
   void initState() {
     super.initState();
     _ownsController = widget.controller == null;
-    _controller = widget.controller ?? TranscriptionPanelController();
+    _controller = widget.controller ??
+        TranscriptionPanelController(engineService: widget.engineService);
   }
 
   @override

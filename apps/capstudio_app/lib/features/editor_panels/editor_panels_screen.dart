@@ -3,6 +3,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ffi/capstudio_engine_service.dart';
 import 'diarization_bgm_broll_panel.dart';
 import 'editor_panels_controller.dart';
 import 'editor_panels_widgets.dart';
@@ -17,6 +18,7 @@ class EditorPanelsScreen extends StatefulWidget {
     super.key,
     this.controller,
     this.diarizationController,
+    this.engineService,
   });
 
   /// Optional external controller for state inspection and testing.
@@ -24,6 +26,9 @@ class EditorPanelsScreen extends StatefulWidget {
 
   /// Optional external controller for Speaker Diarization, BGM & Magnetic B-Roll.
   final DiarizationBgmBrollController? diarizationController;
+
+  /// Optional live Rust FFI engine forwarded to on-device AI panels.
+  final CapStudioEngineService? engineService;
 
   @override
   State<EditorPanelsScreen> createState() => _EditorPanelsScreenState();
@@ -185,8 +190,9 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
       );
     }
     if (_showViralClipper) {
-      return const ViralClipperPanel(
-        key: Key('editor_panels_viral_clipper'),
+      return ViralClipperPanel(
+        key: const Key('editor_panels_viral_clipper'),
+        engineService: widget.engineService,
       );
     }
 
