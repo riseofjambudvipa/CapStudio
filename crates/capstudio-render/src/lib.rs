@@ -16,6 +16,7 @@ pub mod frame_cache;
 pub mod frame_cache_types;
 pub mod gpu_wgpu;
 pub mod graph;
+pub mod hdr_pipeline;
 pub mod oracle;
 
 pub use budget::{GpuBudgetPolicy, RenderSurfaceTier, bytes_per_pixel};
@@ -40,6 +41,12 @@ pub use external_texture::{
 pub use gpu_wgpu::{
     RGBA_TO_YUV420P_BT709_WGSL, RenderShaderMetadata, WgpuHeadlessCompositor,
     bt709_yuv420p_shader_metadata, validate_render_shaders,
+};
+pub use hdr_pipeline::{
+    ColorWorkingSpace, HdrPipelineConfig, HdrPipelineProbeReport, HdrPipelineToneMapper,
+    HdrRenderPipeline, P010_BYTES_PER_PIXEL, P010Frame, RGBA16F_BYTES_PER_PIXEL,
+    RGBA16F_TO_P010_BT2020_WGSL, aces2_jmh_tonemap_rgb, agx_tonemap_rgb, hlg_oetf,
+    pq_oetf, rgba16f_to_p010_bt2020_cpu, validate_hdr_p010_wgsl,
 };
 pub use graph::{
     BlendMode, CompositeGraphPlan, CompositorLayerSpec, LayerSource, PixelRect, RenderGraphPlan,

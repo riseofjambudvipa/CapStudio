@@ -482,6 +482,7 @@ class CapStudioNativeBridge {
       'semantic_emoji' => _bindings.semanticEmojiJson,
       'asr_route' => _bindings.asrRouteJson,
       'stem_mixer_probe' => _bindings.stemMixerProbeJson,
+      'hdr_pipeline_probe' => _bindings.hdrPipelineProbeJson,
       _ => throw ArgumentError.value(op, 'op', 'Unknown AI offline FFI op'),
     };
     return _callJsonSpec(spec, fn);

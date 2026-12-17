@@ -28,6 +28,7 @@ use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
 use capstudio_bridge::ffi_settings::*;
 use capstudio_bridge::ffi_stem_mixer::*;
+use capstudio_bridge::ffi_hdr_pipeline::*;
 use capstudio_bridge::ffi_storage::*;
 use capstudio_bridge::ffi_studio_pro::*;
 use capstudio_bridge::ffi_subtitles::*;
@@ -37,7 +38,7 @@ use capstudio_bridge::surface_lifecycle::{
 };
 use serde_json::{Value, json};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 46;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 47;
 static AUDIT_DIR_SEQ: AtomicU64 = AtomicU64::new(1);
 
 struct TempAuditDir(PathBuf);
@@ -257,6 +258,7 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_semantic_emoji_json", capstudio_semantic_emoji_json as *const ()),
         ("capstudio_asr_route_json", capstudio_asr_route_json as *const ()),
         ("capstudio_stem_mixer_probe_json", capstudio_stem_mixer_probe_json as *const ()),
+        ("capstudio_hdr_pipeline_probe_json", capstudio_hdr_pipeline_probe_json as *const ()),
         ("capstudio_denoise_matting_probe_json", capstudio_denoise_matting_probe_json as *const ()),
         ("capstudio_depth_behind_subject_probe_json", capstudio_depth_behind_subject_probe_json as *const ()),
         ("capstudio_export_job_start", capstudio_export_job_start as *const ()),

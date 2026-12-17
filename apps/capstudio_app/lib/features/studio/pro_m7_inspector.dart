@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
 import 'pro_m7_ffi_adapter.dart';
+import 'pro_m7_hdr_card.dart';
 import 'pro_m7_painters.dart';
 import 'retention_voice_panel.dart';
 
@@ -298,6 +299,8 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
         ),
         const SizedBox(height: 6),
         _ffiLine(const ValueKey<String>('m7_lutfx_ffi_status'), _lutFxTelemetry.statusLabel, _lutFxTelemetry.usedNativeFfi),
+        const SizedBox(height: 10),
+        ProM7HdrCard(engineService: widget.engineService),
       ],
     );
   }

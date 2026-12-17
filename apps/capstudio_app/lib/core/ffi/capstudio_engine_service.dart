@@ -213,6 +213,11 @@ class CapStudioEngineService extends ChangeNotifier {
     return _requireBridge().stemMixerProbe(request);
   }
 
+  /// Probes the M16.3b 10-bit Rgba16Float -> P010 BT.2020 HDR render pipeline.
+  Map<String, Object?> probeHdrPipeline(Map<String, Object?> request) {
+    return _requireBridge().hdrPipelineProbe(request);
+  }
+
   /// Atomically upserts a project record into the SQLite WAL database at [dbPath].
   StorageSaveProjectResult saveStorageProject({
     required String dbPath,

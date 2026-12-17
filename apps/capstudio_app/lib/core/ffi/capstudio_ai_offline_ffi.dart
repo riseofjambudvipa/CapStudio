@@ -38,4 +38,8 @@ extension CapStudioAiOfflineBridge on CapStudioNativeBridge {
   /// Probes MossFormer2/DeepFilterNet3/GTCRN registry and runs LUFS-locked 3-stem mixing.
   Map<String, Object?> stemMixerProbe(Map<String, Object?> request) =>
       callAiOfflineSymbol('stem_mixer_probe', request);
+
+  /// Probes the M16.3b 10-bit Rgba16Float -> P010 BT.2020 HDR render pipeline.
+  Map<String, Object?> hdrPipelineProbe(Map<String, Object?> request) =>
+      callAiOfflineSymbol('hdr_pipeline_probe', request);
 }
