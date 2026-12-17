@@ -66,7 +66,9 @@ ensure_tmp_headroom
 
 run_guard() {
   echo "==> Running CapStudio architecture guard"
-  python3 "$REPO_ROOT/tools/capstudio-arch-guard.py"
+  python3 -B "$REPO_ROOT/tools/capstudio-arch-guard.py"
+  echo "==> Running CapStudio tool script unit tests"
+  python3 -B -m unittest discover -s "$REPO_ROOT/tools" -p "test_*.py" -v
 }
 
 run_rust_workspace() {
