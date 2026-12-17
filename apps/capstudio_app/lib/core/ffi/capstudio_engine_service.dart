@@ -374,6 +374,10 @@ class CapStudioEngineService extends ChangeNotifier {
   Map<String, Object?> semanticEmoji(Map<String, Object?> req) =>
       _requireBridge().semanticEmoji(req);
 
+  /// Routes streaming Indic ASR and normalizes Hinglish tokens via Rust FFI.
+  Map<String, Object?> asrRoute(Map<String, Object?> req) =>
+      _requireBridge().asrRoute(req);
+
   CapStudioNativeBridge _requireBridge() {
     final CapStudioNativeBridge? bridge = _bridge;
     if (bridge == null) {

@@ -30,4 +30,8 @@ extension CapStudioAiOfflineBridge on CapStudioNativeBridge {
   /// Runs 3-tier Hinglish + semantic cosine emoji matching with Zero-GPL audit.
   Map<String, Object?> semanticEmoji(Map<String, Object?> request) =>
       callAiOfflineSymbol('semantic_emoji', request);
+
+  /// Routes streaming Indic/multilingual ASR and normalizes code-switched tokens.
+  Map<String, Object?> asrRoute(Map<String, Object?> request) =>
+      callAiOfflineSymbol('asr_route', request);
 }

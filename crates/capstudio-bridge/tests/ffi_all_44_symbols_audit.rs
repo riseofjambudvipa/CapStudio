@@ -20,6 +20,7 @@ use std::time::{Duration, Instant};
 use capstudio_api::{TimelineCommand, Track, TrackKind};
 use capstudio_bridge::ffi_abi::*;
 use capstudio_bridge::ffi_ai_offline::*;
+use capstudio_bridge::ffi_asr_router::*;
 use capstudio_bridge::ffi_denoise_depth::*;
 use capstudio_bridge::ffi_export_jobs::*;
 use capstudio_bridge::ffi_media::*;
@@ -35,7 +36,7 @@ use capstudio_bridge::surface_lifecycle::{
 };
 use serde_json::{Value, json};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 44;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 45;
 static AUDIT_DIR_SEQ: AtomicU64 = AtomicU64::new(1);
 
 struct TempAuditDir(PathBuf);
@@ -155,13 +156,14 @@ fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
     unsafe { capstudio_engine_free(handle) };
 
     // 3. All 18 single-argument JSON/text exports (null, invalid UTF-8, malformed payload).
-    let single_json_exports: [(&str, unsafe extern "C" fn(*const c_char) -> *mut c_char); 18] = [
+    let single_json_exports: [(&str, unsafe extern "C" fn(*const c_char) -> *mut c_char); 19] = [
         ("capstudio_whisper_plan_decode_json", capstudio_whisper_plan_decode_json),
         ("capstudio_dtw_align_json", capstudio_dtw_align_json),
         ("capstudio_neural_vad_json", capstudio_neural_vad_json),
         ("capstudio_diarize_ahc_json", capstudio_diarize_ahc_json),
         ("capstudio_tts_viseme_json", capstudio_tts_viseme_json),
         ("capstudio_semantic_emoji_json", capstudio_semantic_emoji_json),
+        ("capstudio_asr_route_json", capstudio_asr_route_json),
         ("capstudio_denoise_matting_probe_json", capstudio_denoise_matting_probe_json),
         ("capstudio_depth_behind_subject_probe_json", capstudio_depth_behind_subject_probe_json),
         ("capstudio_export_job_start", capstudio_export_job_start),
@@ -251,6 +253,7 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_diarize_ahc_json", capstudio_diarize_ahc_json as *const ()),
         ("capstudio_tts_viseme_json", capstudio_tts_viseme_json as *const ()),
         ("capstudio_semantic_emoji_json", capstudio_semantic_emoji_json as *const ()),
+        ("capstudio_asr_route_json", capstudio_asr_route_json as *const ()),
         ("capstudio_denoise_matting_probe_json", capstudio_denoise_matting_probe_json as *const ()),
         ("capstudio_depth_behind_subject_probe_json", capstudio_depth_behind_subject_probe_json as *const ()),
         ("capstudio_export_job_start", capstudio_export_job_start as *const ()),
@@ -417,4 +420,6 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
     assert_eq!(take_json(capstudio_tts_viseme_json(tts.as_ptr()), "tts")["ok"], true);
     let emoji = cstr(&json!({"caption": "rocket launch", "embedding_dim": 2, "embeddings": [{"shortcode": "rocket", "pack_id": "google_noto_animated", "vector": [1.0, 0.0]}], "query_embedding": [1.0, 0.0], "min_cosine_score": 0.5, "limit": 1}).to_string());
     assert_eq!(take_json(capstudio_semantic_emoji_json(emoji.as_ptr()), "emoji")["ok"], true);
+    let asr = cstr(&json!({"language_tag": "hinglish", "ram_budget_mib": 512, "streaming_required": true, "script_mode": "AutoCodeSwitch"}).to_string());
+    assert_eq!(take_json(capstudio_asr_route_json(asr.as_ptr()), "asr_route")["ok"], true);
 }

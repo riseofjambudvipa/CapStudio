@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
+import 'transcription_asr_controls.dart';
 
 /// Immutable configuration snapshot for offline Whisper + DTW transcription.
 class TranscriptionConfig {
@@ -17,6 +16,9 @@ class TranscriptionConfig {
     this.ramBudgetMb = 512,
     this.enableNeuralVad = true,
     this.enableDtwAlign = true,
+    this.asrEngine = 'auto',
+    this.scriptMode = 'AutoCodeSwitch',
+    this.streamingRequired = true,
   });
 
   final String modelTier;
@@ -25,6 +27,9 @@ class TranscriptionConfig {
   final int ramBudgetMb;
   final bool enableNeuralVad;
   final bool enableDtwAlign;
+  final String asrEngine;
+  final String scriptMode;
+  final bool streamingRequired;
 
   TranscriptionConfig copyWith({
     String? modelTier,
@@ -33,6 +38,9 @@ class TranscriptionConfig {
     int? ramBudgetMb,
     bool? enableNeuralVad,
     bool? enableDtwAlign,
+    String? asrEngine,
+    String? scriptMode,
+    bool? streamingRequired,
   }) =>
       TranscriptionConfig(
         modelTier: modelTier ?? this.modelTier,
@@ -41,6 +49,9 @@ class TranscriptionConfig {
         ramBudgetMb: ramBudgetMb ?? this.ramBudgetMb,
         enableNeuralVad: enableNeuralVad ?? this.enableNeuralVad,
         enableDtwAlign: enableDtwAlign ?? this.enableDtwAlign,
+        asrEngine: asrEngine ?? this.asrEngine,
+        scriptMode: scriptMode ?? this.scriptMode,
+        streamingRequired: streamingRequired ?? this.streamingRequired,
       );
 }
 
@@ -59,6 +70,13 @@ class TranscriptionPlanSummary {
     this.dtwAlignedWords = 0,
     this.usedVadFfi = false,
     this.usedDtwFfi = false,
+    this.asrRoute = const AsrRouteSnapshot(
+      engineKind: 'auto',
+      modelId: 'sravaani-1.0-tdt-int8',
+      scriptMode: 'AutoCodeSwitch',
+      previewText: '',
+      usedAsrFfi: false,
+    ),
   });
 
   final String modelId;
@@ -72,6 +90,7 @@ class TranscriptionPlanSummary {
   final int dtwAlignedWords;
   final bool usedVadFfi;
   final bool usedDtwFfi;
+  final AsrRouteSnapshot asrRoute;
 }
 
 /// Controller for on-device Whisper ONNX + DTW + Neural VAD transcription.
@@ -132,6 +151,25 @@ class TranscriptionPanelController extends ChangeNotifier {
 
   void setLanguage(String lang) {
     _config = _config.copyWith(language: lang);
+    _lastSummary = _planInternal(_config);
+    notifyListeners();
+  }
+
+  void setAsrEngine(String engine) {
+    _config = _config.copyWith(asrEngine: engine);
+    _lastSummary = _planInternal(_config);
+    notifyListeners();
+  }
+
+  void setScriptMode(String mode) {
+    _config = _config.copyWith(scriptMode: mode);
+    _lastSummary = _planInternal(_config);
+    notifyListeners();
+  }
+
+  void setStreamingRequired(bool streaming) {
+    _config = _config.copyWith(streamingRequired: streaming);
+    _lastSummary = _planInternal(_config);
     notifyListeners();
   }
 
@@ -163,6 +201,14 @@ class TranscriptionPanelController extends ChangeNotifier {
 
   TranscriptionPlanSummary _planInternal(TranscriptionConfig cfg) {
     final CapStudioEngineService? svc = _engine;
+    final AsrRouteSnapshot asrRoute = resolveAsrRouteSnapshot(
+      engine: svc,
+      language: cfg.language,
+      ramBudgetMb: cfg.ramBudgetMb,
+      streamingRequired: cfg.streamingRequired,
+      asrEngine: cfg.asrEngine,
+      scriptMode: cfg.scriptMode,
+    );
     if (svc != null && svc.isNativeLoaded) {
       try {
         final Map<String, Object?> resp = svc.whisperPlanDecode(
@@ -187,7 +233,7 @@ class TranscriptionPanelController extends ChangeNotifier {
           if (cfg.enableNeuralVad) {
             final Map<String, Object?> vadResp = svc.neuralVad(
               <String, Object?>{
-                'pcm_16k': _buildVadProbePcm16k(),
+                'pcm_16k': buildVadProbePcm16k(),
                 'min_speech_ms': 60,
                 'min_silence_ms': 100,
               },
@@ -201,9 +247,9 @@ class TranscriptionPanelController extends ChangeNotifier {
           int dtwAligned = 0;
           bool usedDtw = false;
           if (cfg.enableDtwAlign) {
-            final List<String> words = _extractWordTexts(resp['words']);
+            final List<String> words = extractWhisperWordTexts(resp['words']);
             final Map<String, Object?> dtwResp = svc.dtwAlign(
-              _buildDtwProbeRequest(words),
+              buildDtwProbeRequest(words),
             );
             if (dtwResp['ok'] == true) {
               dtwAligned = (dtwResp['aligned_count'] as num?)?.toInt() ?? 0;
@@ -229,8 +275,9 @@ class TranscriptionPanelController extends ChangeNotifier {
             dtwAlignedWords: dtwAligned,
             usedVadFfi: usedVad,
             usedDtwFfi: usedDtw,
+            asrRoute: asrRoute,
             statusMessage:
-                'Ready via Rust FFI (${cfg.language.toUpperCase()}, VAD: $vadLabel, DTW: $dtwLabel).',
+                'Ready via Rust FFI (${cfg.language.toUpperCase()}, ASR: ${asrRoute.modelId}, VAD: $vadLabel, DTW: $dtwLabel).',
           );
         }
       } catch (_) {
@@ -245,50 +292,12 @@ class TranscriptionPanelController extends ChangeNotifier {
       estimatedRamMb: estRam,
       licenseSpdx: 'MIT',
       usedNativeFfi: false,
+      asrRoute: asrRoute,
       statusMessage:
-          'Offline plan ready (${cfg.language.toUpperCase()}, $workers threads, ~$estRam MiB).',
+          'Offline plan ready (${cfg.language.toUpperCase()}, ASR: ${asrRoute.modelId}, $workers threads, ~$estRam MiB).',
     );
   }
 
-  static List<double> _buildVadProbePcm16k() {
-    final List<double> pcm = List<double>.filled(4000, 0.0, growable: true);
-    for (int i = 0; i < 4000; i++) {
-      pcm.add(0.45 * math.sin(2.0 * math.pi * 300.0 * i / 16000.0));
-    }
-    pcm.addAll(List<double>.filled(4000, 0.0));
-    return pcm;
-  }
-
-  static List<String> _extractWordTexts(Object? rawWords) {
-    final List<String> out = <String>[];
-    if (rawWords is List<Object?>) {
-      for (final Object? item in rawWords) {
-        if (item is Map<Object?, Object?>) {
-          final String text = (item['text'] ?? '').toString().trim();
-          if (text.isNotEmpty) out.add(text);
-        }
-      }
-    }
-    return out.isEmpty ? const <String>['Namaste', 'CapStudio'] : out;
-  }
-
-  static Map<String, Object?> _buildDtwProbeRequest(List<String> words) {
-    final int numTokens = words.length;
-    final int numFrames = numTokens * 2;
-    final List<double> attn = List<double>.filled(numTokens * numFrames, 0.05);
-    for (int i = 0; i < numTokens; i++) {
-      attn[i * numFrames + (i * 2)] = 0.92;
-      attn[i * numFrames + (i * 2) + 1] = 0.85;
-    }
-    return <String, Object?>{
-      'num_tokens': numTokens,
-      'num_frames': numFrames,
-      'frame_hop_ms': 20.0,
-      'median_kernel': 1,
-      'attention': attn,
-      'words': words,
-    };
-  }
 }
 
 /// Responsive zero-overflow Transcription Panel for Whisper model tier,
@@ -400,6 +409,18 @@ class _TranscriptionPanelState extends State<TranscriptionPanel> {
                   ],
                 ),
                 const SizedBox(height: 10),
+                TranscriptionAsrControls(
+                  selectedEngine: cfg.asrEngine,
+                  selectedScriptMode: cfg.scriptMode,
+                  streamingRequired: cfg.streamingRequired,
+                  routedModelId: plan.asrRoute.modelId,
+                  previewText: plan.asrRoute.previewText,
+                  usedAsrFfi: plan.asrRoute.usedAsrFfi,
+                  onEngineSelected: _controller.setAsrEngine,
+                  onScriptModeSelected: _controller.setScriptMode,
+                  onStreamingChanged: _controller.setStreamingRequired,
+                ),
+                const SizedBox(height: 8),
                 Text(
                   'CPU Threads: ${cfg.cpuThreads} (Planned: ${plan.workerThreads}, ~${plan.estimatedRamMb} MiB)',
                   style: text.bodySmall,

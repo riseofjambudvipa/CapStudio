@@ -480,6 +480,7 @@ class CapStudioNativeBridge {
       'diarize_ahc' => _bindings.diarizeAhcJson,
       'tts_viseme' => _bindings.ttsVisemeJson,
       'semantic_emoji' => _bindings.semanticEmojiJson,
+      'asr_route' => _bindings.asrRouteJson,
       _ => throw ArgumentError.value(op, 'op', 'Unknown AI offline FFI op'),
     };
     return _callJsonSpec(spec, fn);

@@ -3,7 +3,7 @@
 
 import 'dart:ffi';
 
-/// Low-level C-ABI symbol lookup table for all 44 exported `capstudio-bridge`
+/// Low-level C-ABI symbol lookup table for all 45 exported `capstudio-bridge`
 /// functions across `ffi_abi`, `ffi_media`, `ffi_preview`, `ffi_export_jobs`,
 /// `ffi_pro_nle`, `surface_lifecycle`, `ffi_studio_pro`, `ffi_storage`,
 /// `ffi_settings`, `ffi_subtitles`, and `ffi_denoise_depth`.
@@ -283,9 +283,14 @@ class CapStudioFfiBindings {
           'capstudio_semantic_emoji_json',
         )
         .asFunction();
+    asrRouteJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_asr_route_json',
+        )
+        .asFunction();
   }
 
-  /// Complete ordered list of all 44 C-ABI symbols bound by this table.
+  /// Complete ordered list of all 45 C-ABI symbols bound by this table.
   static const List<String> symbolNames = <String>[
     'capstudio_engine_new',
     'capstudio_engine_free',
@@ -331,6 +336,7 @@ class CapStudioFfiBindings {
     'capstudio_diarize_ahc_json',
     'capstudio_tts_viseme_json',
     'capstudio_semantic_emoji_json',
+    'capstudio_asr_route_json',
   ];
 
   late final Pointer<Void> Function() engineNew;
@@ -400,4 +406,5 @@ class CapStudioFfiBindings {
   late final Pointer<Uint8> Function(Pointer<Uint8>) diarizeAhcJson;
   late final Pointer<Uint8> Function(Pointer<Uint8>) ttsVisemeJson;
   late final Pointer<Uint8> Function(Pointer<Uint8>) semanticEmojiJson;
+  late final Pointer<Uint8> Function(Pointer<Uint8>) asrRouteJson;
 }
