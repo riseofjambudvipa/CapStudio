@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
+import 'pro_m7_ffi_adapter.dart';
 import 'pro_m7_painters.dart';
 import 'retention_voice_panel.dart';
 
@@ -95,12 +96,38 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
   bool _reframeOn = true;
   double _smoothness = 0.72;
   bool _shotSnap = true;
+  late final ProM7FfiAdapter _ffi;
+  late ProM7CurveTelemetry _curveTelemetry;
+  late ProM7LutFxTelemetry _lutFxTelemetry;
+  late ProM7AudioTelemetry _audioTelemetry;
+  late ProM7ReframeTelemetry _reframeTelemetry;
 
   @override
   void initState() {
     super.initState();
     _tab = widget.initialTab;
+    _ffi = ProM7FfiAdapter(widget.engineService);
+    _syncCurve();
+    _syncLutFx();
+    _syncAudio();
+    _syncReframe();
   }
+
+  void _syncCurve() => _curveTelemetry = _ffi.evalCurve(_kCurves[_curveIdx], _curveTension);
+  void _syncLutFx() => _lutFxTelemetry = _ffi.evaluateLutAndTransitions(
+        lutTitle: _kLuts[_lutIdx].title,
+        intensity: _lutIntensity,
+        transitionId: _txId,
+      );
+  void _syncAudio() => _audioTelemetry = _ffi.previewAudioMastering(
+        lufsTarget: _lufsTarget,
+        duckingDb: _duckingDb,
+      );
+  void _syncReframe() => _reframeTelemetry = _ffi.previewAutoReframe(
+        enabled: _reframeOn,
+        smoothness: _smoothness,
+        shotSnap: _shotSnap,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -166,12 +193,13 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
           runSpacing: 6,
           children: List<Widget>.generate(_kCurves.length, (int idx) {
             final ProM7CurvePreset c = _kCurves[idx];
-            return _fitChip(key: ValueKey<String>('m7_curve_preset_${c.id}'), icon: c.isSpring ? Icons.waves_rounded : Icons.timeline_rounded, label: c.label, active: _curveIdx == idx, onTap: () => setState(() => _curveIdx = idx));
+            return _fitChip(key: ValueKey<String>('m7_curve_preset_${c.id}'), icon: c.isSpring ? Icons.waves_rounded : Icons.timeline_rounded, label: c.label, active: _curveIdx == idx, onTap: () => setState(() { _curveIdx = idx; _syncCurve(); }));
           }),
         ),
         const SizedBox(height: 10),
         _slider(p.isSpring ? 'Spring Stiffness' : 'Curve Tension', '${(_curveTension * 100).round()}%', const ValueKey<String>('m7_curve_tension_slider'),
-          _curveTension, 0.1, 1.0, (double v) => setState(() => _curveTension = v)),
+          _curveTension, 0.1, 1.0, (double v) => setState(() { _curveTension = v; _syncCurve(); })),
+        _ffiLine(const ValueKey<String>('m7_curves_ffi_status'), _curveTelemetry.statusLabel, _curveTelemetry.usedNativeFfi),
       ],
     );
   }
@@ -191,7 +219,7 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
             final bool active = idx == _lutIdx;
             return InkWell(
               key: ValueKey<String>('m7_lut_preset_${item.id}'),
-              onTap: () => setState(() => _lutIdx = idx),
+              onTap: () => setState(() { _lutIdx = idx; _syncLutFx(); }),
               borderRadius: BorderRadius.circular(12),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -231,7 +259,7 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
         ),
         const SizedBox(height: 8),
         _slider('LUT Intensity', '${(_lutIntensity * 100).round()}%', const ValueKey<String>('m7_lut_intensity_slider'),
-          _lutIntensity, 0.0, 1.0, (double v) => setState(() => _lutIntensity = v)),
+          _lutIntensity, 0.0, 1.0, (double v) => setState(() { _lutIntensity = v; _syncLutFx(); })),
         const SizedBox(height: 10),
         _header('WGSL GPU Transitions', 'Linear-Light'),
         const SizedBox(height: 8),
@@ -244,7 +272,7 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
               width: micro ? 96 : 138,
               child: InkWell(
                 key: ValueKey<String>('m7_tx_${tx.id}'),
-                onTap: () => setState(() => _txId = tx.id),
+                onTap: () => setState(() { _txId = tx.id; _syncLutFx(); }),
                 borderRadius: BorderRadius.circular(12),
                 child: StudioGlassPanel(
                   radius: 12,
@@ -268,6 +296,8 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
             );
           }).toList(growable: false),
         ),
+        const SizedBox(height: 6),
+        _ffiLine(const ValueKey<String>('m7_lutfx_ffi_status'), _lutFxTelemetry.statusLabel, _lutFxTelemetry.usedNativeFfi),
       ],
     );
   }
@@ -283,7 +313,7 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
           spacing: 6,
           runSpacing: 6,
           children: const <int>[-14, -16, -23].map((int lufs) {
-            return _fitChip(key: ValueKey<String>('m7_lufs_${lufs.abs()}'), icon: Icons.volume_up_rounded, label: '$lufs LUFS', active: _lufsTarget == lufs, accent: StudioTokens.accentMint, onTap: () => setState(() => _lufsTarget = lufs));
+            return _fitChip(key: ValueKey<String>('m7_lufs_${lufs.abs()}'), icon: Icons.volume_up_rounded, label: '$lufs LUFS', active: _lufsTarget == lufs, accent: StudioTokens.accentMint, onTap: () => setState(() { _lufsTarget = lufs; _syncAudio(); }));
           }).toList(growable: false),
         ),
         const SizedBox(height: 8),
@@ -331,30 +361,33 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
         ),
         const SizedBox(height: 10),
         _slider('Sidechain Ducking', '${_duckingDb.toStringAsFixed(0)} dB', const ValueKey<String>('m7_ducking_depth_slider'),
-          _duckingDb, -24.0, 0.0, (double v) => setState(() => _duckingDb = v)),
+          _duckingDb, -24.0, 0.0, (double v) => setState(() { _duckingDb = v; _syncAudio(); })),
+        _ffiLine(const ValueKey<String>('m7_audio_ffi_status'), _audioTelemetry.statusLabel, _audioTelemetry.usedNativeFfi),
       ],
     );
   }
 
   Widget _buildReframe(bool micro) {
-    final double cx = 0.5 + ((_smoothness - 0.5) * 0.25);
+    final double cx = _reframeTelemetry.normalizedCenterX;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _header('9:16 Smart Auto-Reframe', '1-Euro Tracker'),
         const SizedBox(height: 8),
         _toggle('9:16 Auto-Reframe', _reframeOn, const ValueKey<String>('m7_reframe_enable_switch'),
-            (bool v) => setState(() => _reframeOn = v)),
+            (bool v) => setState(() { _reframeOn = v; _syncReframe(); })),
         _toggle('Shot-Boundary Snap', _shotSnap, const ValueKey<String>('m7_reframe_snap_switch'),
-            (bool v) => setState(() => _shotSnap = v)),
+            (bool v) => setState(() { _shotSnap = v; _syncReframe(); })),
         const SizedBox(height: 6),
         _slider('1-Euro Smoothness', '${(_smoothness * 100).round()}%', const ValueKey<String>('m7_reframe_smoothness_slider'),
-          _smoothness, 0.1, 1.0, (double v) => setState(() => _smoothness = v)),
+          _smoothness, 0.1, 1.0, (double v) => setState(() { _smoothness = v; _syncReframe(); })),
         const SizedBox(height: 8),
         StudioGlassPanel(
           radius: 14, padding: const EdgeInsets.all(10), blurSigma: 0,
           child: SizedBox(height: micro ? 68 : 104, child: CustomPaint(key: const ValueKey<String>('m7_reframe_crop_indicator'), painter: ReframeCropPainter(enabled: _reframeOn, cropCenterX: cx, snapActive: _shotSnap), size: Size.infinite)),
         ),
+        const SizedBox(height: 6),
+        _ffiLine(const ValueKey<String>('m7_reframe_ffi_status'), _reframeTelemetry.statusLabel, _reframeTelemetry.usedNativeFfi),
       ],
     );
   }
@@ -411,5 +444,17 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
           ),
           Switch(key: key, value: value, activeThumbColor: StudioTokens.accentCyan, onChanged: onChanged),
         ],
+      );
+
+  Widget _ffiLine(Key key, String text, bool live) => Text(
+        text,
+        key: key,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: live ? StudioTokens.accentMint : StudioTokens.textMuted,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+        ),
       );
 }
