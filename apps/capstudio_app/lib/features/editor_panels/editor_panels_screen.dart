@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
+import 'denoise_depth_panel.dart';
 import 'diarization_bgm_broll_panel.dart';
 import 'editor_panels_controller.dart';
 import 'editor_panels_widgets.dart';
@@ -11,7 +12,7 @@ import 'viral_clipper_panel.dart';
 
 /// Responsive zero-overflow Editor Panels screen (`120x240` to `3840x2160`)
 /// switching between B-Roll & Stock, Transitions/Zoom, Hook Title, WGSL FX,
-/// and Speakers, BGM & Magnetic B-Roll.
+/// Speakers/BGM, Viral Clipper, and Denoise & Depth WGSL.
 class EditorPanelsScreen extends StatefulWidget {
   /// Creates an [EditorPanelsScreen].
   const EditorPanelsScreen({
@@ -45,6 +46,7 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
   late EditorPanelTab _lastControllerTab;
   bool _showSpeakersBgm = false;
   bool _showViralClipper = false;
+  bool _showDenoiseDepth = false;
 
   @override
   void initState() {
@@ -71,10 +73,12 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
   void _onControllerChanged() {
     if (_controller.activeTab != _lastControllerTab) {
       _lastControllerTab = _controller.activeTab;
-      if ((_showSpeakersBgm || _showViralClipper) && mounted) {
+      if ((_showSpeakersBgm || _showViralClipper || _showDenoiseDepth) &&
+          mounted) {
         setState(() {
           _showSpeakersBgm = false;
           _showViralClipper = false;
+          _showDenoiseDepth = false;
         });
       }
     }
@@ -145,12 +149,16 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
           ChoiceChip(
             key: Key('editor_panel_tab_${tab.name}'),
             label: Text(isMicro ? tab.shortLabel : tab.label),
-            selected: !_showSpeakersBgm && !_showViralClipper && _controller.activeTab == tab,
+            selected: !_showSpeakersBgm &&
+                !_showViralClipper &&
+                !_showDenoiseDepth &&
+                _controller.activeTab == tab,
             visualDensity: VisualDensity.compact,
             onSelected: (_) {
               setState(() {
                 _showSpeakersBgm = false;
                 _showViralClipper = false;
+                _showDenoiseDepth = false;
               });
               _controller.selectTab(tab);
             },
@@ -163,6 +171,7 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
           onSelected: (_) => setState(() {
             _showSpeakersBgm = true;
             _showViralClipper = false;
+            _showDenoiseDepth = false;
           }),
         ),
         ChoiceChip(
@@ -173,6 +182,18 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
           onSelected: (_) => setState(() {
             _showViralClipper = true;
             _showSpeakersBgm = false;
+            _showDenoiseDepth = false;
+          }),
+        ),
+        ChoiceChip(
+          key: const Key('editor_panel_tab_denoiseDepth'),
+          label: Text(isMicro ? 'Denoise' : 'Denoise & Depth'),
+          selected: _showDenoiseDepth,
+          visualDensity: VisualDensity.compact,
+          onSelected: (_) => setState(() {
+            _showDenoiseDepth = true;
+            _showSpeakersBgm = false;
+            _showViralClipper = false;
           }),
         ),
       ],
@@ -193,6 +214,12 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
     if (_showViralClipper) {
       return ViralClipperPanel(
         key: const Key('editor_panels_viral_clipper'),
+        engineService: widget.engineService,
+      );
+    }
+    if (_showDenoiseDepth) {
+      return DenoiseDepthPanel(
+        key: const Key('editor_panels_denoise_depth'),
         engineService: widget.engineService,
       );
     }

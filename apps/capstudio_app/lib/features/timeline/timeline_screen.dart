@@ -2,17 +2,27 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ffi/capstudio_engine_service.dart';
+import 'frame_cache_telemetry_card.dart';
 import 'playhead_painter.dart';
 import 'timeline_controller.dart';
 
 /// Adaptive zero-overflow CapStudio Timeline UI (`120x240dp` to `3840x2160dp`) with
-/// a 120fps `RepaintBoundary` playhead overlay and live sound-synced caption style gallery.
+/// a 120fps `RepaintBoundary` playhead overlay, live sound-synced caption style gallery,
+/// and `<128 MiB` 6-platform GPU frame-cache ring telemetry.
 class TimelineStudioScreen extends StatefulWidget {
   /// Creates the CapStudio Timeline Studio screen.
-  const TimelineStudioScreen({super.key, this.controller});
+  const TimelineStudioScreen({
+    super.key,
+    this.controller,
+    this.engineService,
+  });
 
   /// Optional external controller for state inspection and testing.
   final TimelineUiController? controller;
+
+  /// Optional live Rust FFI engine service for GPU frame-cache ring telemetry.
+  final CapStudioEngineService? engineService;
 
   @override
   State<TimelineStudioScreen> createState() => _TimelineStudioScreenState();
@@ -61,6 +71,16 @@ class _TimelineStudioScreenState extends State<TimelineStudioScreen> {
                       _buildTimelineViewport(context, colors, isMicro: isMicro),
                       SizedBox(height: isMicro ? 6 : 12),
                       _buildCaptionGallery(context, colors, isMicro: isMicro),
+                      SizedBox(height: isMicro ? 6 : 12),
+                      ValueListenableBuilder<double>(
+                        valueListenable: _controller.playheadPosition,
+                        builder: (BuildContext context, double pos, Widget? _) {
+                          return FrameCacheTelemetryCard(
+                            engineService: widget.engineService,
+                            playheadFrame: (pos * 600).round(),
+                          );
+                        },
+                      ),
                     ],
                   ),
                 );

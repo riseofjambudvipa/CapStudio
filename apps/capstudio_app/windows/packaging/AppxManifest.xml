@@ -13,7 +13,7 @@
   <Properties>
     <DisplayName>CapStudio</DisplayName>
     <PublisherDisplayName>CapStudio Contributors</PublisherDisplayName>
-    <Logo>data\flutter_assets\assets\branding\capstudio_logo.png</Logo>
+    <Logo>data\flutter_assets\assets\logo\capstudio_logo.png</Logo>
   </Properties>
   <Dependencies>
     <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
@@ -27,8 +27,8 @@
         DisplayName="CapStudio"
         Description="Local-first AI video and kinetic caption studio (Apache-2.0)."
         BackgroundColor="#0B0D14"
-        Square150x150Logo="data\flutter_assets\assets\branding\capstudio_logo.png"
-        Square44x44Logo="data\flutter_assets\assets\branding\capstudio_logo.png" />
+        Square150x150Logo="data\flutter_assets\assets\logo\capstudio_logo.png"
+        Square44x44Logo="data\flutter_assets\assets\logo\capstudio_logo.png" />
       <Extensions>
         <uap:Extension Category="windows.fileTypeAssociation">
           <uap:FileTypeAssociation Name="capstudioproject">
