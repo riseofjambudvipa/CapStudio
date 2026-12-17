@@ -32,6 +32,12 @@ void main() {
       expect(gradle, contains('minSdk = 26'));
       expect(gradle, contains('useLegacyPackaging = false'));
       expect(gradle, contains('"arm64-v8a"'));
+      expect(gradle, contains('create("release")'));
+      expect(gradle, contains('CAPSTUDIO_KEYSTORE_PATH'));
+      expect(gradle, contains('CAPSTUDIO_KEYSTORE_PASSWORD'));
+      expect(gradle, contains('CAPSTUDIO_KEY_ALIAS'));
+      expect(gradle, contains('CAPSTUDIO_KEY_PASSWORD'));
+      expect(gradle, contains('signingConfigs.getByName("release")'));
       expect(gradle, isNot(contains('TODO')));
     });
 
