@@ -8,6 +8,7 @@
 
 pub mod checkpoint;
 pub mod error;
+pub mod hdr_boxes;
 pub mod hw_codec;
 pub mod mp4_init;
 pub mod mp4_pipeline;
@@ -19,6 +20,15 @@ pub use checkpoint::{
     CHECKPOINT_SCHEMA_VERSION, CheckpointState, ChunkRecord, ChunkedExportSession, ExportJobConfig,
 };
 pub use error::{ContainerError, ContainerResult};
+pub use hdr_boxes::{
+    CLLI_BOX_SIZE, COLR_NCLX_BOX_SIZE, COLOR_PRIMARIES_BT2020, COLOR_PRIMARIES_BT709,
+    ColrNclxBox, ContentLightLevelInfoBox, Hdr10EncoderNegotiator, Hdr10NegotiatedProfile,
+    Hdr10NegotiationRequest, HdrCapabilityProbe, HdrEncoderBackend, HdrPixelFormat,
+    HdrTargetPlatform, HdrTransferFunction, LICENSE_GPU_VIDEO_MIT, LUMINANCE_UNITS_PER_NIT,
+    MATRIX_BT2020_NCL, MATRIX_BT709, MAX_CHROMA_COORD_UNITS, MDCV_BOX_SIZE,
+    MasteringDisplayColorVolumeBox, TRANSFER_BT709, TRANSFER_HLG_ARIB_B67, TRANSFER_PQ_ST2084,
+    TRANSFER_SRGB,
+};
 pub use mp4_init::{
     ContainerProfile, FtypSummary, decode_ftyp_box, encode_ftyp_box, inspect_leading_box_type,
     is_valid_fragment_leading_box,

@@ -10,6 +10,7 @@
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+pub mod asr_router;
 pub mod denoise_matting;
 pub mod dtw_align;
 pub mod error;
@@ -26,6 +27,12 @@ pub mod vision_onnx;
 mod whisper_mel;
 pub mod whisper_onnx;
 
+pub use asr_router::{
+    ASR_ALLOWED_SPDX_LICENSES, AsrEngineKind, AsrEngineRouter, AsrModelDescriptor,
+    AsrRouteDecision, BANNED_ASR_MODEL_PATTERNS, CodeSwitchedToken, MOBILE_ASR_RAM_CAP_MIB,
+    RawAsrToken, ScriptOutputMode, TokenScriptTag, normalize_code_switched_tokens,
+    validate_asr_license_and_model_id,
+};
 pub use denoise_matting::{
     BANNED_DENOISE_MATTING_MODELS, DENOISE_MOBILE_ONNX_CAP_MIB, DenoiseMattingDescriptor,
     DenoiseMattingRegistry, DenoiseOnnxModel, EnhanceMattingTask, MATTING_MOBILE_ONNX_CAP_MIB,

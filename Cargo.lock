@@ -370,6 +370,7 @@ dependencies = [
  "capstudio-api",
  "capstudio-c2pa",
  "capstudio-container",
+ "capstudio-interchange",
  "capstudio-timeline",
  "serde_json",
 ]

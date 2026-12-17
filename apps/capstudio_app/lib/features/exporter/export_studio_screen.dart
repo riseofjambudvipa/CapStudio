@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'c2pa_interchange_card.dart';
 import 'export_studio_cards.dart';
 import 'export_studio_controller.dart';
 import 'web_opfs_export_controller.dart';
@@ -18,12 +19,14 @@ class ExportStudioScreen extends StatefulWidget {
     super.key,
     this.controller,
     this.webOpfsController,
+    this.c2paController,
     this.onBack,
     this.exportDirectoryPath,
   });
 
   final ExportStudioController? controller;
   final WebOpfsExportController? webOpfsController;
+  final C2paInterchangeController? c2paController;
   final VoidCallback? onBack;
   final String? exportDirectoryPath;
 
@@ -36,6 +39,8 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
   late final bool _ownsController;
   late final WebOpfsExportController _webOpfsController;
   late final bool _ownsWebOpfsController;
+  late final C2paInterchangeController _c2paController;
+  late final bool _ownsC2paController;
 
   @override
   void initState() {
@@ -44,10 +49,13 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
     _controller = widget.controller ?? ExportStudioController();
     _ownsWebOpfsController = widget.webOpfsController == null;
     _webOpfsController = widget.webOpfsController ?? WebOpfsExportController();
+    _ownsC2paController = widget.c2paController == null;
+    _c2paController = widget.c2paController ?? C2paInterchangeController();
   }
 
   @override
   void dispose() {
+    if (_ownsC2paController) _c2paController.dispose();
     if (_ownsWebOpfsController) _webOpfsController.dispose();
     if (_ownsController) _controller.dispose();
     super.dispose();
@@ -228,6 +236,14 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
                           _buildRealDiskExportCard(context, isMicro: isMicro),
                           SizedBox(height: gap),
                           WebOpfsExportStatusCard(controller: _webOpfsController),
+                          SizedBox(height: gap),
+                          C2paInterchangeCard(
+                            controller: _c2paController,
+                            projectTitle: _controller.projectName,
+                            durationSeconds: _controller.durationSeconds,
+                            width: _controller.resolvedDimensions.$1,
+                            height: _controller.resolvedDimensions.$2,
+                          ),
                           SizedBox(height: gap),
                           _buildDryRunSummaryCard(context, isMicro: isMicro),
                         ],

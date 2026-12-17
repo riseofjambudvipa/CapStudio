@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! CapStudio hardened localhost MCP (`2026-07-28`) security middleware,
-//! RFC 6902 `json-patch` dry-run diff preview planner, and Ed25519 `.vskill` verifier.
+//! RFC 6902 `json-patch` dry-run diff preview planner, stateless protocol
+//! orchestrator, and Ed25519 `.vskill` verifier.
 
 #![deny(clippy::all)]
 #![deny(missing_docs)]
@@ -9,6 +10,7 @@
 pub mod dry_run;
 pub mod error;
 pub mod http_server;
+pub mod protocol_2026;
 pub mod security;
 pub mod vskill;
 
@@ -17,6 +19,14 @@ pub use error::{McpError, McpResult};
 pub use http_server::{
     LocalMcpHttpServer, LocalMcpServerHandle, LocalhostMcpGuard, MAX_MCP_HTTP_BODY_BYTES,
     McpToolDescriptor, ParsedHttpRequest, capstudio_mcp_tools,
+};
+pub use protocol_2026::{
+    AsyncTaskRecord, AsyncTaskState, AtomicBatchReport, AtomicToolBatchStep,
+    CachedToolsListResponse, DEFAULT_TOOLS_CACHE_SCOPE, DEFAULT_TOOLS_CACHE_TTL_MS,
+    MCP_TASKS_EXTENSION_ID, McpTaskOrchestrator, ServerDiscoverResponse, SubscriptionFilter,
+    SubscriptionRegistration, SubscriptionRegistry, ToolsCachePolicy, build_server_discover,
+    capstudio_server_discover, compute_tools_etag, execute_atomic_tool_batch,
+    handle_cacheable_tools_list,
 };
 pub use security::{
     MCP_PROTOCOL_VERSION, MIN_BEARER_TOKEN_BYTES, McpHttpRequestMeta, McpSecurityPolicy,

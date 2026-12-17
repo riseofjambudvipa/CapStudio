@@ -4,19 +4,22 @@
 // CapStudio — Headless Automation CLI
 // Module:      crates/capstudio-cli/src/main.rs
 // Purpose:     Command-line entry point exercising the exact same CommandBus,
-//              ProviderRegistry, Zero-GPL MP4 container pipeline, and C2PA 2.5
-//              Content Credentials signer/verifier used by the Flutter UI and
-//              MCP server.
+//              ProviderRegistry, Zero-GPL MP4 container pipeline, C2PA 2.5
+//              Content Credentials signer/verifier, and OTIO/FCPXML 1.11
+//              interchange engine used by the Flutter UI and MCP server.
 // Platforms:   Windows, macOS, Linux
 // Invariants:  Zero duplicated business logic; delegates 100% to core crates.
 // Inputs:      CLI subcommands (`info`, `providers`, `demo-tx`, `export-sample`,
-//              `probe`, `c2pa-sign`, `c2pa-verify`, `--help`, `--version`).
+//              `probe`, `c2pa-sign`, `c2pa-verify`, `interchange-export`,
+//              `interchange-verify`, `--help`, `--version`).
 // Outputs:     Deterministic JSON or usage/version responses on stdout.
 // License:     SPDX-License-Identifier: Apache-2.0
 // Copyright:   2026 CapStudio Contributors
 // =============================================================================
 
 #![deny(clippy::all)]
+
+mod interchange_cmd;
 
 use std::env;
 use std::fs;
@@ -39,6 +42,8 @@ use capstudio_container::{
 use capstudio_timeline::TimelineEngine;
 use serde_json::json;
 
+use interchange_cmd::{run_interchange_export, run_interchange_verify};
+
 const CLI_VERSION: &str = env!("CARGO_PKG_VERSION");
 const SAMPLE_VIDEO_WIDTH: u16 = 320;
 const SAMPLE_VIDEO_HEIGHT: u16 = 180;
@@ -59,15 +64,17 @@ fn main() -> ExitCode {
                 "capstudio-cli {CLI_VERSION} (Apache-2.0)\n\
                  Usage: capstudio-cli <subcommand> [args]\n\n\
                  Subcommands:\n\
-                   info                             Emit engine metadata JSON (default)\n\
-                   providers                        List configured AI providers JSON\n\
-                   demo-tx                          Run an atomic timeline transaction + Undo/Redo smoke test\n\
-                   export-sample <out.mp4>          Mux a deterministic 1s AV1+Opus sample MP4 to disk\n\
-                   probe <in.mp4>                   Probe an MP4 container's boxes, tracks, and codecs\n\
-                   c2pa-sign <in.mp4> <out.mp4>     Embed C2PA 2.5 Ed25519 Content Credentials into an MP4\n\
-                   c2pa-verify <in.mp4>             Verify embedded C2PA 2.5 Content Credentials on an MP4\n\
-                   --version                        Print CLI version\n\
-                   --help                           Print this help message"
+                   info                                         Emit engine metadata JSON (default)\n\
+                   providers                                    List configured AI providers JSON\n\
+                   demo-tx                                      Run an atomic timeline transaction + Undo/Redo smoke test\n\
+                   export-sample <out.mp4>                      Mux a deterministic 1s AV1+Opus sample MP4 to disk\n\
+                   probe <in.mp4>                               Probe an MP4 container's boxes, tracks, and codecs\n\
+                   c2pa-sign <in.mp4> <out.mp4>                 Embed C2PA 2.5 Ed25519 Content Credentials into an MP4\n\
+                   c2pa-verify <in.mp4>                         Verify embedded C2PA 2.5 Content Credentials on an MP4\n\
+                   interchange-export <otio|fcpxml> <out_path>  Export a deterministic multi-track OTIO or FCPXML 1.11 timeline\n\
+                   interchange-verify <otio|fcpxml> <in_path>   Parse and validate an OTIO or FCPXML 1.11 interchange file\n\
+                   --version                                    Print CLI version\n\
+                   --help                                       Print this help message"
             );
             ExitCode::SUCCESS
         }
@@ -172,9 +179,41 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
+        "interchange-export" => match (args.get(1), args.get(2)) {
+            (Some(raw_fmt), Some(raw_out)) => match run_interchange_export(raw_fmt, raw_out) {
+                Ok(out) => {
+                    println!("{out}");
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("interchange-export failed: {e}");
+                    ExitCode::FAILURE
+                }
+            },
+            _ => {
+                eprintln!("interchange-export requires <otio|fcpxml> <out_path>");
+                ExitCode::FAILURE
+            }
+        },
+        "interchange-verify" => match (args.get(1), args.get(2)) {
+            (Some(raw_fmt), Some(raw_in)) => match run_interchange_verify(raw_fmt, raw_in) {
+                Ok(out) => {
+                    println!("{out}");
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("interchange-verify failed: {e}");
+                    ExitCode::FAILURE
+                }
+            },
+            _ => {
+                eprintln!("interchange-verify requires <otio|fcpxml> <in_path>");
+                ExitCode::FAILURE
+            }
+        },
         other => {
             eprintln!(
-                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | --help | --version"
+                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | --help | --version"
             );
             ExitCode::FAILURE
         }

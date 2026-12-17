@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! CapStudio Interchange — Zero-GPL SMPTE ST 12-1 timecode, OpenTimelineIO (`.otio`),
-//! and FCPXML 1.11 / DaVinci Resolve conform interchange.
+//! and FCPXML 1.11-1.13 / DaVinci Resolve conform interchange.
 
+pub mod conform_effects;
+mod conform_fcpxml;
 pub mod error;
 pub mod fcpxml;
 mod fcpxml_parser;
@@ -11,6 +13,12 @@ pub mod otio;
 mod otio_types;
 pub mod timecode;
 
+pub use conform_effects::{
+    AudioRoleLane, ConformClip, ConformDiagnostic, ConformReport, ConformSeverity,
+    OTIO_SCHEMA_CLIP, OTIO_SCHEMA_FREEZE_FRAME, OTIO_SCHEMA_LINEAR_TIME_WARP, OTIO_SCHEMA_STACK,
+    SUPPORTED_FCPXML_VERSIONS, TimeEffect, export_fcpxml_conform, export_otio_018_conform,
+    import_fcpxml_conform, import_otio_018_conform,
+};
 pub use error::{InterchangeError, Result};
 pub use fcpxml::{
     AssetClip, AssetResource, AudioClip, AudioRole, ChapterMarker, FcpxmlDocument, FcpxmlMarker,

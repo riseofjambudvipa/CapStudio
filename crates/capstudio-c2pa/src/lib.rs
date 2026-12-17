@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! `capstudio-c2pa`: C2PA 2.4/2.5 (`c2pa.hash.bmff.v3`) Content Credentials signer,
-//! verifier, and ISO-BMFF hard-binding hasher for CapStudio.
+//! `capstudio-c2pa`: C2PA 2.4/2.5 (`c2pa.hash.bmff.v3`, `c2pa.actions.v2`) Content Credentials
+//! signer, verifier, Conformance Trust List policy, and ISO-BMFF hard-binding hasher for CapStudio.
 
+pub mod actions_v2;
 pub mod bmff;
 pub mod error;
 pub mod manifest;
 
+pub use actions_v2::{
+    ACTIONS_V2_LABEL, ActionV2, ActionsV2Assertion, INTERIM_TRUST_LIST_DEPRECATION_DATE,
+    IngredientReference, SoftwareAgentInfo, TrustAnchorRecord, TrustListPolicy, TrustListSource,
+};
 pub use bmff::{
     BmffBoxSpan, BmffExclusion, BmffHashAlgorithm, BmffHashV3Assertion, C2PA_JUMBF_UUID,
     compute_bmff_hash_v3, embed_c2pa_uuid_box, extract_c2pa_uuid_box, parse_top_level_boxes,

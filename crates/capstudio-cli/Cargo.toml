@@ -5,7 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
-description = "Headless Software-API CLI driving CapStudio timeline, AI registries, Zero-GPL MP4 export/probe, and C2PA 2.5 signing/verification."
+description = "Headless Software-API CLI driving CapStudio timeline, AI registries, Zero-GPL MP4 export/probe, C2PA 2.5 signing/verification, and OTIO/FCPXML interchange."
 
 [dependencies]
 capstudio-api.workspace = true
@@ -13,4 +13,5 @@ capstudio-timeline.workspace = true
 capstudio-ai-provider.workspace = true
 capstudio-container = { path = "../capstudio-container" }
 capstudio-c2pa = { path = "../capstudio-c2pa" }
+capstudio-interchange = { path = "../capstudio-interchange" }
 serde_json.workspace = true

@@ -2,7 +2,8 @@
 
 //! CapStudio WGSL shader registry, single-pass chroma key + despill + light-wrap,
 //! Oklab MKL color match, 2.5D virtual relighting, linear-light GPU transitions,
-//! and zero-dependency Adobe `.cube` 1.0 3D LUT color grading passes.
+//! zero-dependency Adobe `.cube` 1.0 3D LUT color grading passes, and HDR-to-SDR
+//! tone-mapping (PQ ST 2084 / HLG BT.2100 -> AgX / Extended Reinhard / Hable).
 
 #![deny(clippy::all)]
 #![deny(missing_docs)]
@@ -10,6 +11,7 @@
 pub mod cube_lut;
 pub mod depth_compositor;
 pub mod error;
+pub mod hdr_tonemap;
 pub mod registry;
 pub mod transitions;
 pub mod uniforms;
@@ -24,6 +26,12 @@ pub use depth_compositor::{
     validate_depth_compositor_wgsl,
 };
 pub use error::{ShaderError, ShaderResult};
+pub use hdr_tonemap::{
+    HDR_TONEMAP_WGSL, HdrToneMapUniforms, HdrTransferFunction, MAX_EXPOSURE_EV, MAX_PEAK_NITS,
+    MAX_SATURATION, MAX_TARGET_SDR_NITS, MIN_EXPOSURE_EV, MIN_PEAK_NITS, MIN_SATURATION,
+    MIN_TARGET_SDR_NITS, ToneMapOperator, bt2020_to_bt709, hlg_eotf, pq_eotf,
+    tonemap_hdr_to_sdr_rgba8, validate_hdr_tonemap_wgsl,
+};
 pub use registry::{ShaderDescriptor, ShaderId, ShaderRegistry, validate_wgsl_source};
 pub use transitions::{
     TransitionKind, TransitionUniforms, eval_transition_rgba8, validate_all_transition_wgsl,
