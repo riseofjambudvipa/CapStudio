@@ -4,12 +4,13 @@
 // CapStudio — Headless Automation CLI
 // Module:      crates/capstudio-cli/src/main.rs
 // Purpose:     Command-line entry point exercising the exact same CommandBus,
-//              ProviderRegistry, and Zero-GPL MP4 container pipeline used by
-//              the Flutter UI and MCP server.
+//              ProviderRegistry, Zero-GPL MP4 container pipeline, and C2PA 2.5
+//              Content Credentials signer/verifier used by the Flutter UI and
+//              MCP server.
 // Platforms:   Windows, macOS, Linux
 // Invariants:  Zero duplicated business logic; delegates 100% to core crates.
 // Inputs:      CLI subcommands (`info`, `providers`, `demo-tx`, `export-sample`,
-//              `probe`, `--help`, `--version`).
+//              `probe`, `c2pa-sign`, `c2pa-verify`, `--help`, `--version`).
 // Outputs:     Deterministic JSON or usage/version responses on stdout.
 // License:     SPDX-License-Identifier: Apache-2.0
 // Copyright:   2026 CapStudio Contributors
@@ -18,12 +19,19 @@
 #![deny(clippy::all)]
 
 use std::env;
+use std::fs;
 use std::path::{Component, Path, PathBuf};
 use std::process::ExitCode;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use capstudio_ai_provider::ProviderRegistry;
 use capstudio_api::{
     API_SCHEMA_VERSION, Clip, CommandBus, RationalTime, TimelineCommand, Track, TrackKind,
+};
+use capstudio_c2pa::{
+    BmffHashAlgorithm, C2paAction, C2paSpecVersion, ContentCredentialsSigner,
+    ContentCredentialsVerifier, DigitalSourceType, Ed25519C2paSigner, Ed25519C2paVerifier,
+    SignedC2paManifest, SigningRequest, embed_c2pa_uuid_box, extract_c2pa_uuid_box,
 };
 use capstudio_container::{
     EncodedAudioPacket, EncodedVideoPacket, Mp4ExportConfig, Mp4MediaMuxer, probe_mp4_file,
@@ -36,6 +44,11 @@ const SAMPLE_VIDEO_WIDTH: u16 = 320;
 const SAMPLE_VIDEO_HEIGHT: u16 = 180;
 const SAMPLE_VIDEO_FRAMES: usize = 30;
 const SAMPLE_AUDIO_PACKETS: usize = 50;
+const C2PA_SEED_ENV_VAR: &str = "CAPSTUDIO_C2PA_SEED_HEX";
+const LOCAL_DEV_C2PA_SEED: [u8; 32] = [
+    0x43, 0x61, 0x70, 0x53, 0x74, 0x75, 0x64, 0x69, 0x6F, 0x2D, 0x43, 0x32, 0x50, 0x41, 0x2D, 0x32,
+    0x35, 0x2D, 0x44, 0x65, 0x76, 0x2D, 0x53, 0x65, 0x65, 0x64, 0x2D, 0x30, 0x30, 0x30, 0x30, 0x31,
+];
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
@@ -46,13 +59,15 @@ fn main() -> ExitCode {
                 "capstudio-cli {CLI_VERSION} (Apache-2.0)\n\
                  Usage: capstudio-cli <subcommand> [args]\n\n\
                  Subcommands:\n\
-                   info                      Emit engine metadata JSON (default)\n\
-                   providers                 List configured AI providers JSON\n\
-                   demo-tx                   Run an atomic timeline transaction + Undo/Redo smoke test\n\
-                   export-sample <out.mp4>   Mux a deterministic 1s AV1+Opus sample MP4 to disk\n\
-                   probe <in.mp4>            Probe an MP4 container's boxes, tracks, and codecs\n\
-                   --version                 Print CLI version\n\
-                   --help                    Print this help message"
+                   info                             Emit engine metadata JSON (default)\n\
+                   providers                        List configured AI providers JSON\n\
+                   demo-tx                          Run an atomic timeline transaction + Undo/Redo smoke test\n\
+                   export-sample <out.mp4>          Mux a deterministic 1s AV1+Opus sample MP4 to disk\n\
+                   probe <in.mp4>                   Probe an MP4 container's boxes, tracks, and codecs\n\
+                   c2pa-sign <in.mp4> <out.mp4>     Embed C2PA 2.5 Ed25519 Content Credentials into an MP4\n\
+                   c2pa-verify <in.mp4>             Verify embedded C2PA 2.5 Content Credentials on an MP4\n\
+                   --version                        Print CLI version\n\
+                   --help                           Print this help message"
             );
             ExitCode::SUCCESS
         }
@@ -125,9 +140,41 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
+        "c2pa-sign" => match (args.get(1), args.get(2)) {
+            (Some(raw_in), Some(raw_out)) => match run_c2pa_sign(raw_in, raw_out) {
+                Ok(out) => {
+                    println!("{out}");
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("c2pa-sign failed: {e}");
+                    ExitCode::FAILURE
+                }
+            },
+            _ => {
+                eprintln!("c2pa-sign requires <in.mp4> <out.mp4>");
+                ExitCode::FAILURE
+            }
+        },
+        "c2pa-verify" => match args.get(1) {
+            Some(raw_in) => match run_c2pa_verify(raw_in) {
+                Ok(out) => {
+                    println!("{out}");
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("c2pa-verify failed: {e}");
+                    ExitCode::FAILURE
+                }
+            },
+            None => {
+                eprintln!("c2pa-verify requires an input .mp4 path");
+                ExitCode::FAILURE
+            }
+        },
         other => {
             eprintln!(
-                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | --help | --version"
+                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | --help | --version"
             );
             ExitCode::FAILURE
         }
@@ -155,10 +202,125 @@ fn validate_safe_path(raw: &str, require_mp4_ext: bool) -> Result<PathBuf, Strin
             .map(|e| e.eq_ignore_ascii_case("mp4"))
             .unwrap_or(false);
         if !is_mp4 {
-            return Err("output path must end with .mp4".to_string());
+            return Err("path must end with .mp4".to_string());
         }
     }
     Ok(path)
+}
+
+fn parse_c2pa_seed_from_env() -> Result<([u8; 32], bool), String> {
+    match env::var(C2PA_SEED_ENV_VAR) {
+        Ok(raw_hex) => {
+            let trimmed = raw_hex.trim();
+            if trimmed.len() != 64 || !trimmed.is_ascii() {
+                return Err(format!(
+                    "{C2PA_SEED_ENV_VAR} must be exactly 64 hex characters (32 bytes)"
+                ));
+            }
+            let bytes = trimmed.as_bytes();
+            let mut seed = [0u8; 32];
+            for (idx, slot) in seed.iter_mut().enumerate() {
+                let pair = std::str::from_utf8(&bytes[idx * 2..idx * 2 + 2])
+                    .map_err(|_| format!("{C2PA_SEED_ENV_VAR} contains invalid UTF-8"))?;
+                *slot = u8::from_str_radix(pair, 16)
+                    .map_err(|_| format!("{C2PA_SEED_ENV_VAR} contains non-hex characters"))?;
+            }
+            Ok((seed, false))
+        }
+        Err(env::VarError::NotPresent) => Ok((LOCAL_DEV_C2PA_SEED, true)),
+        Err(env::VarError::NotUnicode(_)) => {
+            Err(format!("{C2PA_SEED_ENV_VAR} must be valid UTF-8 hex"))
+        }
+    }
+}
+
+fn current_utc_rfc3339() -> String {
+    let secs = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let days = (secs / 86_400) as i64;
+    let rem = secs % 86_400;
+    let hour = rem / 3_600;
+    let minute = (rem % 3_600) / 60;
+    let second = rem % 60;
+
+    // Howard Hinnant civil-from-days algorithm (UTC Gregorian calendar).
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = (z - era * 146_097) as u64;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = yoe as i64 + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = if month <= 2 { y + 1 } else { y };
+    format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z")
+}
+
+fn run_c2pa_sign(raw_in: &str, raw_out: &str) -> Result<serde_json::Value, String> {
+    let in_path = validate_safe_path(raw_in, true)?;
+    let out_path = validate_safe_path(raw_out, true)?;
+    if in_path == out_path {
+        return Err("input and output paths must be distinct".to_string());
+    }
+
+    let mp4_bytes =
+        fs::read(&in_path).map_err(|e| format!("failed to read {}: {e}", in_path.display()))?;
+    let (seed, ephemeral_dev_key) = parse_c2pa_seed_from_env()?;
+    let signer = Ed25519C2paSigner::from_seed(seed);
+    let generator = format!("CapStudio {CLI_VERSION}");
+
+    let request = SigningRequest {
+        spec_version: C2paSpecVersion::V2_5,
+        claim_generator: generator.clone(),
+        instance_id: format!("urn:capstudio:c2pa:cli:v1:{}", mp4_bytes.len()),
+        created_at_utc: current_utc_rfc3339(),
+        actions: vec![C2paAction {
+            action: "c2pa.created".to_owned(),
+            software_agent: generator,
+            digital_source_type: DigitalSourceType::AlgorithmicMedia,
+        }],
+        hash_alg: BmffHashAlgorithm::Sha256,
+        ai_training_opt_out: true,
+    };
+
+    let manifest = signer
+        .sign_bmff(&mp4_bytes, &request)
+        .map_err(|e| e.to_string())?;
+    let manifest_bytes = serde_json::to_vec(&manifest).map_err(|e| e.to_string())?;
+    let signed_mp4 =
+        embed_c2pa_uuid_box(&mp4_bytes, &manifest_bytes).map_err(|e| e.to_string())?;
+
+    fs::write(&out_path, &signed_mp4)
+        .map_err(|e| format!("failed to write {}: {e}", out_path.display()))?;
+
+    Ok(json!({
+        "input_path": in_path.to_string_lossy(),
+        "output_path": out_path.to_string_lossy(),
+        "bytes_written": signed_mp4.len(),
+        "spec_version": "2.5",
+        "signature_alg": manifest.signature_alg,
+        "public_key_hex": manifest.public_key_hex,
+        "ephemeral_dev_key": ephemeral_dev_key,
+        "ai_training_opt_out": true,
+    }))
+}
+
+fn run_c2pa_verify(raw_in: &str) -> Result<String, String> {
+    let in_path = validate_safe_path(raw_in, false)?;
+    let mp4_bytes =
+        fs::read(&in_path).map_err(|e| format!("failed to read {}: {e}", in_path.display()))?;
+    let manifest_bytes = extract_c2pa_uuid_box(&mp4_bytes)
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| "no C2PA Content Credentials uuid box found in MP4".to_string())?;
+    let manifest: SignedC2paManifest = serde_json::from_slice(&manifest_bytes)
+        .map_err(|e| format!("invalid C2PA manifest JSON: {e}"))?;
+    let report = Ed25519C2paVerifier
+        .verify_bmff(&mp4_bytes, &manifest)
+        .map_err(|e| e.to_string())?;
+    serde_json::to_string_pretty(&report).map_err(|e| e.to_string())
 }
 
 fn run_export_sample(raw_path: &str) -> Result<serde_json::Value, String> {

@@ -368,6 +368,7 @@ version = "0.1.0"
 dependencies = [
  "capstudio-ai-provider",
  "capstudio-api",
+ "capstudio-c2pa",
  "capstudio-container",
  "capstudio-timeline",
  "serde_json",

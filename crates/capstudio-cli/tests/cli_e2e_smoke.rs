@@ -10,6 +10,15 @@ use serde_json::Value;
 fn run_cli(args: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_capstudio-cli"))
         .args(args)
+        .env_remove("CAPSTUDIO_C2PA_SEED_HEX")
+        .output()
+        .expect("failed to execute compiled capstudio-cli binary")
+}
+
+fn run_cli_with_env(args: &[&str], key: &str, val: &str) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_capstudio-cli"))
+        .args(args)
+        .env(key, val)
         .output()
         .expect("failed to execute compiled capstudio-cli binary")
 }
@@ -43,8 +52,14 @@ fn cli_info_demo_tx_and_providers_e2e_smoke_succeed() {
         serde_json::from_slice(&prov_out.stdout).expect("providers must emit valid JSON");
     let arr = prov_json.as_array().expect("providers must be a JSON array");
     assert_eq!(arr.len(), 2);
-    assert!(arr.iter().any(|p| p["id"] == "local-openai" && p["supports_free_tier"] == true));
-    assert!(arr.iter().any(|p| p["id"] == "openrouter" && p["requires_cloud_redaction"] == true));
+    assert!(
+        arr.iter()
+            .any(|p| p["id"] == "local-openai" && p["supports_free_tier"] == true)
+    );
+    assert!(
+        arr.iter()
+            .any(|p| p["id"] == "openrouter" && p["requires_cloud_redaction"] == true)
+    );
 }
 
 #[test]
@@ -57,6 +72,8 @@ fn cli_help_and_version_flags_succeed_and_stay_locked_at_0_1_0() {
     assert!(help_text.contains("providers"));
     assert!(help_text.contains("export-sample"));
     assert!(help_text.contains("probe"));
+    assert!(help_text.contains("c2pa-sign"));
+    assert!(help_text.contains("c2pa-verify"));
 
     let ver_out = run_cli(&["--version"]);
     assert!(ver_out.status.success(), "--version exited non-zero");
@@ -110,7 +127,84 @@ fn cli_export_sample_and_probe_roundtrip_e2e_succeeds() {
 }
 
 #[test]
-fn cli_export_sample_and_probe_fail_closed_on_invalid_inputs() {
+fn cli_c2pa_sign_and_verify_roundtrip_and_tamper_detection_succeed() {
+    let pid = process::id();
+    let raw_path = env::temp_dir().join(format!("capstudio_cli_c2pa_raw_{pid}.mp4"));
+    let signed_path = env::temp_dir().join(format!("capstudio_cli_c2pa_signed_{pid}.mp4"));
+    let tampered_path = env::temp_dir().join(format!("capstudio_cli_c2pa_tampered_{pid}.mp4"));
+    let raw_str = raw_path.to_str().expect("temp path UTF-8");
+    let signed_str = signed_path.to_str().expect("temp path UTF-8");
+    let tampered_str = tampered_path.to_str().expect("temp path UTF-8");
+
+    assert!(run_cli(&["export-sample", raw_str]).status.success());
+
+    // Unsigned MP4 must fail c2pa-verify fail-closed.
+    assert!(
+        !run_cli(&["c2pa-verify", raw_str]).status.success(),
+        "unsigned MP4 must fail c2pa-verify"
+    );
+
+    // Sign with explicit 32-byte hex seed via env var (ephemeral_dev_key = false).
+    let custom_seed = "42".repeat(32);
+    let sign_out = run_cli_with_env(
+        &["c2pa-sign", raw_str, signed_str],
+        "CAPSTUDIO_C2PA_SEED_HEX",
+        &custom_seed,
+    );
+    assert!(
+        sign_out.status.success(),
+        "c2pa-sign failed: {}",
+        String::from_utf8_lossy(&sign_out.stderr)
+    );
+    let sign_json: Value =
+        serde_json::from_slice(&sign_out.stdout).expect("c2pa-sign must emit valid JSON");
+    assert_eq!(sign_json["spec_version"], "2.5");
+    assert_eq!(sign_json["signature_alg"], "Ed25519");
+    assert_eq!(sign_json["ephemeral_dev_key"], false);
+    assert_eq!(sign_json["ai_training_opt_out"], true);
+    assert!(
+        !String::from_utf8_lossy(&sign_out.stdout).contains(&custom_seed),
+        "seed must never be echoed in stdout"
+    );
+
+    // Verify signed MP4 passes hard-binding hash and Ed25519 signature check.
+    let verify_out = run_cli(&["c2pa-verify", signed_str]);
+    assert!(
+        verify_out.status.success(),
+        "c2pa-verify failed: {}",
+        String::from_utf8_lossy(&verify_out.stderr)
+    );
+    let verify_json: Value =
+        serde_json::from_slice(&verify_out.stdout).expect("c2pa-verify must emit valid JSON");
+    assert_eq!(verify_json["valid"], true);
+    assert_eq!(verify_json["spec_version"], "2.5");
+    assert_eq!(verify_json["is_synthetic_media"], false);
+    assert_eq!(
+        verify_json["signer_key_fingerprint"].as_str().map(str::len),
+        Some(16)
+    );
+    assert!(
+        verify_json["hashed_box_count"].as_u64().unwrap_or(0) >= 3,
+        "must hash ftyp, moov, mdat boxes"
+    );
+
+    // Flip 1 byte in mdat payload (near end of file) -> c2pa-verify must fail closed.
+    let mut tampered = fs::read(&signed_path).expect("signed MP4 must exist");
+    let last_idx = tampered.len() - 1;
+    tampered[last_idx] ^= 0x01;
+    fs::write(&tampered_path, &tampered).expect("write tampered MP4");
+    assert!(
+        !run_cli(&["c2pa-verify", tampered_str]).status.success(),
+        "tampered MP4 must fail c2pa-verify"
+    );
+
+    let _ = fs::remove_file(&raw_path);
+    let _ = fs::remove_file(&signed_path);
+    let _ = fs::remove_file(&tampered_path);
+}
+
+#[test]
+fn cli_export_sample_probe_and_c2pa_fail_closed_on_invalid_inputs() {
     assert!(!run_cli(&["export-sample"]).status.success());
     assert!(!run_cli(&["export-sample", "../escape.mp4"]).status.success());
     assert!(!run_cli(&["export-sample", "invalid.mkv"]).status.success());
@@ -119,6 +213,29 @@ fn cli_export_sample_and_probe_fail_closed_on_invalid_inputs() {
     assert!(!run_cli(&["probe", "../escape.mp4"]).status.success());
     assert!(
         !run_cli(&["probe", "nonexistent_capstudio_clip_99999.mp4"])
+            .status
+            .success()
+    );
+
+    assert!(!run_cli(&["c2pa-sign"]).status.success());
+    assert!(!run_cli(&["c2pa-sign", "only_one.mp4"]).status.success());
+    assert!(!run_cli(&["c2pa-sign", "same.mp4", "same.mp4"]).status.success());
+    assert!(!run_cli(&["c2pa-sign", "../a.mp4", "b.mp4"]).status.success());
+    assert!(!run_cli(&["c2pa-sign", "a.mp4", "b.mkv"]).status.success());
+    assert!(
+        !run_cli_with_env(
+            &["c2pa-sign", "nonexistent.mp4", "out.mp4"],
+            "CAPSTUDIO_C2PA_SEED_HEX",
+            "not-valid-hex"
+        )
+        .status
+        .success()
+    );
+
+    assert!(!run_cli(&["c2pa-verify"]).status.success());
+    assert!(!run_cli(&["c2pa-verify", "../escape.mp4"]).status.success());
+    assert!(
+        !run_cli(&["c2pa-verify", "nonexistent_capstudio_clip_99999.mp4"])
             .status
             .success()
     );
