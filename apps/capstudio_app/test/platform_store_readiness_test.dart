@@ -50,6 +50,9 @@ void main() {
       expect(privacy, contains('C617.1'));
       expect(privacy, contains('E174.1'));
       expect(privacy, contains('CA92.1'));
+
+      final pbx = _readAppFile('ios/Runner.xcodeproj/project.pbxproj');
+      expect(pbx, contains('PrivacyInfo.xcprivacy in Resources'));
     });
 
     test('macOS Runner configures PhotoKit, PrivacyInfo, sandbox entitlements, and DMG config', () {
@@ -61,6 +64,9 @@ void main() {
       final privacy = _readAppFile('macos/Runner/PrivacyInfo.xcprivacy');
       expect(privacy, contains('<key>NSPrivacyTracking</key>'));
       expect(privacy, contains('NSPrivacyAccessedAPICategoryDiskSpace'));
+
+      final pbx = _readAppFile('macos/Runner.xcodeproj/project.pbxproj');
+      expect(pbx, contains('PrivacyInfo.xcprivacy in Resources'));
 
       final entitlements = _readAppFile('macos/Runner/Release.entitlements');
       expect(entitlements, contains('com.apple.security.app-sandbox'));
@@ -82,6 +88,7 @@ void main() {
       expect(html, contains('viewport-fit=cover'));
       expect(html, contains('crossOriginIsolated'));
       expect(html, contains('SharedArrayBuffer'));
+      expect(html, contains('coi-serviceworker.js'));
 
       final headers = _readAppFile('web/_headers');
       expect(headers, contains('Cross-Origin-Opener-Policy: same-origin'));
@@ -105,6 +112,9 @@ void main() {
       expect(msix, contains('Name="org.capstudio.CapStudio"'));
       expect(msix, contains('Version="0.1.0.0"'));
       expect(msix, contains('.capstudio'));
+      expect(msix, contains(r'assets\logo\capstudio_logo.png'));
+      final pubspec = _readAppFile('pubspec.yaml');
+      expect(pubspec, contains('version: 0.1.0+1'));
 
       final iss = _readAppFile('windows/packaging/capstudio_setup.iss');
       expect(iss, contains('#define MyAppName "CapStudio"'));
