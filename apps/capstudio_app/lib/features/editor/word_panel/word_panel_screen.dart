@@ -19,12 +19,13 @@ import '../../../core/ffi/capstudio_engine_service.dart';
 import '../dual_lang_teleprompter.dart';
 import '../editor_studio_controller.dart';
 import '../transcription_panel.dart';
+import 'ai_emoji_tts_panel.dart';
 import 'filler_find_replace.dart';
 import 'word_panel_engine.dart';
 import 'word_panel_widgets.dart';
 
 /// Sub-view filter for compact / micro-screen navigation in [WordPanelScreen].
-enum WordPanelSection { words, quality, autoSfx, chapters, teleprompter, transcribe }
+enum WordPanelSection { words, quality, autoSfx, chapters, teleprompter, transcribe, aiVoiceEmoji }
 
 /// Complete Word Panel workspace for word-level caption editing and enrichment.
 class WordPanelScreen extends StatefulWidget {
@@ -210,6 +211,11 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
                                 onClear: _clearAllSfx,
                               ),
                               const SizedBox(height: 10),
+                              AiEmojiTtsPanel(
+                                controller: _controller,
+                                engineService: widget.engineService,
+                              ),
+                              const SizedBox(height: 10),
                               ChapterGeneratorCard(
                                 chapters: _chapters,
                                 minChapterSeconds: _minChapterSeconds,
@@ -321,6 +327,13 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
         onSelected: (_) =>
             setState(() => _section = WordPanelSection.transcribe),
       ),
+      ChoiceChip(
+        key: const ValueKey<String>('word_panel_section_ai_emoji_tts'),
+        label: Text(isMicro ? 'AI' : 'Emoji & TTS'),
+        selected: _section == WordPanelSection.aiVoiceEmoji,
+        onSelected: (_) =>
+            setState(() => _section = WordPanelSection.aiVoiceEmoji),
+      ),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -383,6 +396,12 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
           engineService: widget.engineService,
           onRetranscribe: (TranscriptionPlanSummary s) =>
               setState(() => _statusBanner = s.statusMessage),
+        );
+      case WordPanelSection.aiVoiceEmoji:
+        return AiEmojiTtsPanel(
+          controller: _controller,
+          engineService: widget.engineService,
+          isMicro: isMicro,
         );
     }
   }
