@@ -7,8 +7,8 @@
 //              and ProviderRegistry used by the Flutter UI and MCP server.
 // Platforms:   Windows, macOS, Linux
 // Invariants:  Zero duplicated business logic; delegates 100% to core crates.
-// Inputs:      CLI subcommands (`info`, `providers`, `demo-tx`).
-// Outputs:     Deterministic JSON responses on stdout.
+// Inputs:      CLI subcommands (`info`, `providers`, `demo-tx`, `--help`, `--version`).
+// Outputs:     Deterministic JSON or usage/version responses on stdout.
 // License:     SPDX-License-Identifier: Apache-2.0
 // Copyright:   2026 CapStudio Contributors
 // =============================================================================
@@ -25,12 +25,32 @@ use capstudio_api::{
 use capstudio_timeline::TimelineEngine;
 use serde_json::json;
 
+const CLI_VERSION: &str = env!("CARGO_PKG_VERSION");
+
 fn main() -> ExitCode {
     let arg = env::args().nth(1).unwrap_or_else(|| "info".into());
     match arg.as_str() {
+        "-h" | "--help" | "help" => {
+            println!(
+                "capstudio-cli {CLI_VERSION} (Apache-2.0)\n\
+                 Usage: capstudio-cli <subcommand>\n\n\
+                 Subcommands:\n\
+                   info       Emit engine metadata JSON (default)\n\
+                   providers  List configured AI providers JSON\n\
+                   demo-tx    Run an atomic timeline transaction + Undo/Redo smoke test\n\
+                   --version  Print CLI version\n\
+                   --help     Print this help message"
+            );
+            ExitCode::SUCCESS
+        }
+        "-V" | "--version" | "version" => {
+            println!("capstudio-cli {CLI_VERSION}");
+            ExitCode::SUCCESS
+        }
         "info" => {
             let out = json!({
                 "name": "CapStudio",
+                "version": CLI_VERSION,
                 "license": "Apache-2.0",
                 "api_schema_version": API_SCHEMA_VERSION,
             });
@@ -61,7 +81,9 @@ fn main() -> ExitCode {
             }
         },
         other => {
-            eprintln!("unknown subcommand '{other}'. expected: info | providers | demo-tx");
+            eprintln!(
+                "unknown subcommand '{other}'. expected: info | providers | demo-tx | --help | --version"
+            );
             ExitCode::FAILURE
         }
     }

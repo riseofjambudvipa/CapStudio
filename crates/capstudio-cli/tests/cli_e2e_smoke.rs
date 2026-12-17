@@ -20,6 +20,7 @@ fn cli_info_demo_tx_and_providers_e2e_smoke_succeed() {
     let info_json: Value =
         serde_json::from_slice(&info_out.stdout).expect("info must emit valid JSON");
     assert_eq!(info_json["name"], "CapStudio");
+    assert_eq!(info_json["version"], "0.1.0");
     assert_eq!(info_json["license"], "Apache-2.0");
     assert_eq!(info_json["api_schema_version"], 1);
 
@@ -45,7 +46,25 @@ fn cli_info_demo_tx_and_providers_e2e_smoke_succeed() {
 }
 
 #[test]
+fn cli_help_and_version_flags_succeed_and_stay_locked_at_0_1_0() {
+    let help_out = run_cli(&["--help"]);
+    assert!(help_out.status.success(), "--help exited non-zero");
+    let help_text = String::from_utf8(help_out.stdout).expect("help output must be UTF-8");
+    assert!(help_text.contains("capstudio-cli 0.1.0"));
+    assert!(help_text.contains("demo-tx"));
+    assert!(help_text.contains("providers"));
+
+    let ver_out = run_cli(&["--version"]);
+    assert!(ver_out.status.success(), "--version exited non-zero");
+    let ver_text = String::from_utf8(ver_out.stdout).expect("version output must be UTF-8");
+    assert_eq!(ver_text.trim(), "capstudio-cli 0.1.0");
+}
+
+#[test]
 fn cli_rejects_unknown_subcommand_with_nonzero_exit() {
     let bad_out = run_cli(&["nonexistent-subcommand"]);
     assert!(!bad_out.status.success());
+
+    let bad_flag = run_cli(&["--unknown-flag"]);
+    assert!(!bad_flag.status.success());
 }

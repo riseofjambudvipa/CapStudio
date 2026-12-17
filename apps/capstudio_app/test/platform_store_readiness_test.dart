@@ -59,6 +59,8 @@ void main() {
 
       final pbx = _readAppFile('ios/Runner.xcodeproj/project.pbxproj');
       expect(pbx, contains('PrivacyInfo.xcprivacy in Resources'));
+      expect(pbx, contains('PRODUCT_BUNDLE_IDENTIFIER = org.capstudio.capstudio;'));
+      expect(pbx, isNot(contains('org.capstudio.capstudioApp')));
     });
 
     test('macOS Runner configures PhotoKit, PrivacyInfo, sandbox entitlements, and DMG config', () {
@@ -79,6 +81,7 @@ void main() {
       expect(entitlements, contains('com.apple.security.files.user-selected.read-write'));
       expect(entitlements, contains('com.apple.security.network.client'));
 
+      expect(pbx, isNot(contains('org.capstudio.capstudioApp')));
       final xcconfig = _readAppFile('macos/Runner/Configs/AppInfo.xcconfig');
       expect(xcconfig, contains('PRODUCT_NAME = CapStudio'));
 
