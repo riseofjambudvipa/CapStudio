@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
 
 unset BASH_ENV
 
 if [[ $# -lt 2 ]]; then
-  echo "Usage: bash /home/spark/capstudio-monorepo/tools/capstudio-commit.sh \"<commit message>\" <path1> [path2 ...]" >&2
+  echo "Usage: bash tools/capstudio-commit.sh \"<commit message>\" <path1> [path2 ...]" >&2
   exit 2
 fi
 
