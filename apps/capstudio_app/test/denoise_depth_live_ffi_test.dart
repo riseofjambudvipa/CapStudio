@@ -216,7 +216,7 @@ void main() {
       expect(find.byType(DenoiseDepthPanel), findsOneWidget);
       expect(find.byKey(const Key('denoise_matting_glass_card')), findsOneWidget);
       expect(find.byKey(const Key('depth_compositor_glass_card')), findsOneWidget);
-      expect(find.text('Rust FFI'), findsNWidgets(2));
+      expect(find.text('Rust FFI'), findsNWidgets(3));
       expect(find.textContaining('Rust FFI OK: 5 Zero-GPL models'), findsOneWidget);
       expect(find.textContaining('WGSL naga OK'), findsOneWidget);
 
@@ -236,7 +236,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('editor_panel_tab_denoiseDepth')));
       await tester.pumpAndSettle();
-      expect(find.text('Offline'), findsNWidgets(2));
+      expect(find.text('Offline'), findsNWidgets(3));
       expect(tester.takeException(), isNull);
     });
 

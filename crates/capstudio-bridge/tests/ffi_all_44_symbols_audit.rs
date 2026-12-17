@@ -27,6 +27,7 @@ use capstudio_bridge::ffi_media::*;
 use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
 use capstudio_bridge::ffi_settings::*;
+use capstudio_bridge::ffi_stem_mixer::*;
 use capstudio_bridge::ffi_storage::*;
 use capstudio_bridge::ffi_studio_pro::*;
 use capstudio_bridge::ffi_subtitles::*;
@@ -36,7 +37,7 @@ use capstudio_bridge::surface_lifecycle::{
 };
 use serde_json::{Value, json};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 45;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 46;
 static AUDIT_DIR_SEQ: AtomicU64 = AtomicU64::new(1);
 
 struct TempAuditDir(PathBuf);
@@ -156,7 +157,7 @@ fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
     unsafe { capstudio_engine_free(handle) };
 
     // 3. All 18 single-argument JSON/text exports (null, invalid UTF-8, malformed payload).
-    let single_json_exports: [(&str, unsafe extern "C" fn(*const c_char) -> *mut c_char); 19] = [
+    let single_json_exports: [(&str, unsafe extern "C" fn(*const c_char) -> *mut c_char); 20] = [
         ("capstudio_whisper_plan_decode_json", capstudio_whisper_plan_decode_json),
         ("capstudio_dtw_align_json", capstudio_dtw_align_json),
         ("capstudio_neural_vad_json", capstudio_neural_vad_json),
@@ -164,6 +165,7 @@ fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
         ("capstudio_tts_viseme_json", capstudio_tts_viseme_json),
         ("capstudio_semantic_emoji_json", capstudio_semantic_emoji_json),
         ("capstudio_asr_route_json", capstudio_asr_route_json),
+        ("capstudio_stem_mixer_probe_json", capstudio_stem_mixer_probe_json),
         ("capstudio_denoise_matting_probe_json", capstudio_denoise_matting_probe_json),
         ("capstudio_depth_behind_subject_probe_json", capstudio_depth_behind_subject_probe_json),
         ("capstudio_export_job_start", capstudio_export_job_start),
@@ -254,6 +256,7 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_tts_viseme_json", capstudio_tts_viseme_json as *const ()),
         ("capstudio_semantic_emoji_json", capstudio_semantic_emoji_json as *const ()),
         ("capstudio_asr_route_json", capstudio_asr_route_json as *const ()),
+        ("capstudio_stem_mixer_probe_json", capstudio_stem_mixer_probe_json as *const ()),
         ("capstudio_denoise_matting_probe_json", capstudio_denoise_matting_probe_json as *const ()),
         ("capstudio_depth_behind_subject_probe_json", capstudio_depth_behind_subject_probe_json as *const ()),
         ("capstudio_export_job_start", capstudio_export_job_start as *const ()),
@@ -422,4 +425,6 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
     assert_eq!(take_json(capstudio_semantic_emoji_json(emoji.as_ptr()), "emoji")["ok"], true);
     let asr = cstr(&json!({"language_tag": "hinglish", "ram_budget_mib": 512, "streaming_required": true, "script_mode": "AutoCodeSwitch"}).to_string());
     assert_eq!(take_json(capstudio_asr_route_json(asr.as_ptr()), "asr_route")["ok"], true);
+    let stem = cstr(&json!({"model_id": "MossFormer2_SE_48K", "dry_wet_mix": 0.85, "voice_gain_db": 0.0, "music_gain_db": -14.0, "target_lufs": -14.0, "ceiling_dbfs": -1.0}).to_string());
+    assert_eq!(take_json(capstudio_stem_mixer_probe_json(stem.as_ptr()), "stem_mixer")["ok"], true);
 }

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
 import 'denoise_depth_ffi_adapter.dart';
+import 'stem_mixer_card.dart';
 
 /// Responsive zero-overflow Liquid Glass panel (`120x240` to `3840x2160`) for
 /// M14.3 Speech Denoiser & Portrait Matting and 3-Layer Depth-Behind-Subject WGSL.
@@ -75,19 +76,36 @@ class _DenoiseDepthPanelState extends State<DenoiseDepthPanel> {
         final double gap = isMicro ? 6 : 12;
         final Widget denoiseCard = _buildDenoiseMattingCard(context, isMicro);
         final Widget depthCard = _buildDepthCompositorCard(context, isMicro);
+        final Widget stemMixerCard = StemMixerCard(
+          engineService: widget.engineService,
+          isMicro: isMicro,
+        );
         if (isWide) {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Expanded(child: denoiseCard),
-              SizedBox(width: gap),
-              Expanded(child: depthCard),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(child: denoiseCard),
+                  SizedBox(width: gap),
+                  Expanded(child: depthCard),
+                ],
+              ),
+              SizedBox(height: gap),
+              stemMixerCard,
             ],
           );
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[denoiseCard, SizedBox(height: gap), depthCard],
+          children: <Widget>[
+            denoiseCard,
+            SizedBox(height: gap),
+            stemMixerCard,
+            SizedBox(height: gap),
+            depthCard,
+          ],
         );
       },
     );

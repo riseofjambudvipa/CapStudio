@@ -34,4 +34,8 @@ extension CapStudioAiOfflineBridge on CapStudioNativeBridge {
   /// Routes streaming Indic/multilingual ASR and normalizes code-switched tokens.
   Map<String, Object?> asrRoute(Map<String, Object?> request) =>
       callAiOfflineSymbol('asr_route', request);
+
+  /// Probes MossFormer2/DeepFilterNet3/GTCRN registry and runs LUFS-locked 3-stem mixing.
+  Map<String, Object?> stemMixerProbe(Map<String, Object?> request) =>
+      callAiOfflineSymbol('stem_mixer_probe', request);
 }

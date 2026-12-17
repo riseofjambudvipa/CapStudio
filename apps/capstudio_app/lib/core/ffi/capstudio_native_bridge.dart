@@ -481,18 +481,12 @@ class CapStudioNativeBridge {
       'tts_viseme' => _bindings.ttsVisemeJson,
       'semantic_emoji' => _bindings.semanticEmojiJson,
       'asr_route' => _bindings.asrRouteJson,
+      'stem_mixer_probe' => _bindings.stemMixerProbeJson,
       _ => throw ArgumentError.value(op, 'op', 'Unknown AI offline FFI op'),
     };
     return _callJsonSpec(spec, fn);
   }
 
-  Map<String, Object?> _callJsonSpec(
-    Map<String, Object?> spec,
-    Pointer<Uint8> Function(Pointer<Uint8>) fn,
-  ) {
-    return _marshaler.withCString(
-      jsonEncode(spec),
-      (ptr) => _marshaler.decodeRustJson(fn(ptr)),
-    );
-  }
+  Map<String, Object?> _callJsonSpec(Map<String, Object?> spec, Pointer<Uint8> Function(Pointer<Uint8>) fn) =>
+      _marshaler.withCString(jsonEncode(spec), (ptr) => _marshaler.decodeRustJson(fn(ptr)));
 }

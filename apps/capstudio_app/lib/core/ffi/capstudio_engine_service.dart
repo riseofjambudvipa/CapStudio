@@ -208,6 +208,11 @@ class CapStudioEngineService extends ChangeNotifier {
     return _requireBridge().probeDepthBehindSubject(request);
   }
 
+  /// Probes the M16.2b MossFormer2 registry & LUFS-locked 3-stem audio mixer.
+  Map<String, Object?> probeStemMixer(Map<String, Object?> request) {
+    return _requireBridge().stemMixerProbe(request);
+  }
+
   /// Atomically upserts a project record into the SQLite WAL database at [dbPath].
   StorageSaveProjectResult saveStorageProject({
     required String dbPath,
