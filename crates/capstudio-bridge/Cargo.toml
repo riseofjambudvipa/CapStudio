@@ -25,3 +25,5 @@ capstudio-render = { path = "../capstudio-render" }
 capstudio-shaders = { path = "../capstudio-shaders" }
 capstudio-ai-offline = { path = "../capstudio-ai-offline" }
 capstudio-publish = { path = "../capstudio-publish" }
+capstudio-collab = { path = "../capstudio-collab" }
+capstudio-mcp = { path = "../capstudio-mcp" }

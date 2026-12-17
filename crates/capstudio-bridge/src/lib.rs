@@ -17,6 +17,7 @@ pub mod ffi_preview;
 pub mod ffi_pro_nle;
 pub mod ffi_settings;
 pub mod ffi_stem_mixer;
+pub mod ffi_collab_mcp;
 pub mod ffi_hdr_pipeline;
 pub mod ffi_studio_pro;
 pub mod ffi_storage;
@@ -29,6 +30,7 @@ pub use error::{BridgeError, BridgeResult};
 pub use ffi_ai_offline::*;
 pub use ffi_asr_router::capstudio_asr_route_json;
 pub use ffi_stem_mixer::capstudio_stem_mixer_probe_json;
+pub use ffi_collab_mcp::{capstudio_collab_review_branch_json, capstudio_mcp_telemetry_json};
 pub use ffi_hdr_pipeline::capstudio_hdr_pipeline_probe_json;
 pub use ffi_denoise_depth::*;
 pub use ffi_settings::{

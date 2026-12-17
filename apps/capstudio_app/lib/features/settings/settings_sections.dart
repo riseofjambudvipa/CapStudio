@@ -8,6 +8,7 @@ import '../../core/l10n/capstudio_l10n.dart';
 import '../../core/theme/studio_glass.dart';
 import '../../core/theme/studio_glass_theme.dart';
 import '../../core/theme/studio_palettes.dart';
+import 'mcp_telemetry_card.dart';
 import 'settings_controller.dart';
 import 'settings_screen.dart';
 
@@ -346,8 +347,11 @@ Widget buildMcpSettingsSection(
 ) {
   final CapStudioL10n l10n = ctrl.l10n;
   final String snippet = ctrl.mcpClientSnippet(selectedTarget);
-  return SettingsGlassCard(
-    title: l10n.t('settings_tab_mcp'),
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      SettingsGlassCard(
+        title: l10n.t('settings_tab_mcp'),
     glass: glass,
     isMicro: isMicro,
     trailing: StudioBadgePill(label: '${ctrl.mcpHost}:${ctrl.mcpPort}', accent: glass.accent),
@@ -415,6 +419,10 @@ Widget buildMcpSettingsSection(
         ),
       ],
     ),
+      ),
+      SizedBox(height: isMicro ? 6 : 10),
+      McpTelemetryCard(controller: ctrl, glass: glass, isMicro: isMicro),
+    ],
   );
 }
 

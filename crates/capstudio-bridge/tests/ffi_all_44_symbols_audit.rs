@@ -28,6 +28,7 @@ use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
 use capstudio_bridge::ffi_settings::*;
 use capstudio_bridge::ffi_stem_mixer::*;
+use capstudio_bridge::ffi_collab_mcp::*;
 use capstudio_bridge::ffi_hdr_pipeline::*;
 use capstudio_bridge::ffi_storage::*;
 use capstudio_bridge::ffi_studio_pro::*;
@@ -38,7 +39,7 @@ use capstudio_bridge::surface_lifecycle::{
 };
 use serde_json::{Value, json};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 47;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 49;
 static AUDIT_DIR_SEQ: AtomicU64 = AtomicU64::new(1);
 
 struct TempAuditDir(PathBuf);
@@ -288,6 +289,8 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_surface_resize", capstudio_surface_resize as *const ()),
         ("capstudio_surface_present_rgba", capstudio_surface_present_rgba as *const ()),
         ("capstudio_surface_release", capstudio_surface_release as *const ()),
+        ("capstudio_collab_review_branch_json", capstudio_collab_review_branch_json as *const ()),
+        ("capstudio_mcp_telemetry_json", capstudio_mcp_telemetry_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);
@@ -429,4 +432,10 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
     assert_eq!(take_json(capstudio_asr_route_json(asr.as_ptr()), "asr_route")["ok"], true);
     let stem = cstr(&json!({"model_id": "MossFormer2_SE_48K", "dry_wet_mix": 0.85, "voice_gain_db": 0.0, "music_gain_db": -14.0, "target_lufs": -14.0, "ceiling_dbfs": -1.0}).to_string());
     assert_eq!(take_json(capstudio_stem_mixer_probe_json(stem.as_ptr()), "stem_mixer")["ok"], true);
+    let hdr = cstr(&json!({"width": 32, "height": 18, "working_space": "hdr_rec2100_pq", "tone_mapper": "aces2_jmh"}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_hdr_pipeline_probe_json(hdr.as_ptr()) }, "hdr_pipeline")["ok"], true);
+    let collab = cstr(&json!({"action": "add_comment", "branch_name": "review/m16", "timeline_ms": 1500, "author": "QA", "body": "Check HDR roll-off"}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_collab_review_branch_json(collab.as_ptr()) }, "collab_review")["ok"], true);
+    let mcp = cstr(&json!({"max_active_tasks": 8, "tasks": [{"tool_name": "timeline.transcribe", "target_state": "completed"}]}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_mcp_telemetry_json(mcp.as_ptr()) }, "mcp_telemetry")["ok"], true);
 }

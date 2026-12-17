@@ -3,7 +3,7 @@
 
 import 'dart:ffi';
 
-/// Low-level C-ABI symbol lookup table for all 47 exported `capstudio-bridge`
+/// Low-level C-ABI symbol lookup table for all 49 exported `capstudio-bridge`
 /// functions across `ffi_abi`, `ffi_media`, `ffi_preview`, `ffi_export_jobs`,
 /// `ffi_pro_nle`, `surface_lifecycle`, `ffi_studio_pro`, `ffi_storage`,
 /// `ffi_settings`, `ffi_subtitles`, and `ffi_denoise_depth`.
@@ -298,9 +298,19 @@ class CapStudioFfiBindings {
           'capstudio_hdr_pipeline_probe_json',
         )
         .asFunction();
+    collabReviewBranchJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_collab_review_branch_json',
+        )
+        .asFunction();
+    mcpTelemetryJson = lib
+        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
+          'capstudio_mcp_telemetry_json',
+        )
+        .asFunction();
   }
 
-  /// Complete ordered list of all 47 C-ABI symbols bound by this table.
+  /// Complete ordered list of all 49 C-ABI symbols bound by this table.
   static const List<String> symbolNames = <String>[
     'capstudio_engine_new',
     'capstudio_engine_free',
@@ -349,6 +359,8 @@ class CapStudioFfiBindings {
     'capstudio_asr_route_json',
     'capstudio_stem_mixer_probe_json',
     'capstudio_hdr_pipeline_probe_json',
+    'capstudio_collab_review_branch_json',
+    'capstudio_mcp_telemetry_json',
   ];
 
   late final Pointer<Void> Function() engineNew;
@@ -421,4 +433,6 @@ class CapStudioFfiBindings {
   late final Pointer<Uint8> Function(Pointer<Uint8>) asrRouteJson;
   late final Pointer<Uint8> Function(Pointer<Uint8>) stemMixerProbeJson;
   late final Pointer<Uint8> Function(Pointer<Uint8>) hdrPipelineProbeJson;
+  late final Pointer<Uint8> Function(Pointer<Uint8>) collabReviewBranchJson;
+  late final Pointer<Uint8> Function(Pointer<Uint8>) mcpTelemetryJson;
 }

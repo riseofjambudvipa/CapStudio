@@ -42,4 +42,12 @@ extension CapStudioAiOfflineBridge on CapStudioNativeBridge {
   /// Probes the M16.3b 10-bit Rgba16Float -> P010 BT.2020 HDR render pipeline.
   Map<String, Object?> hdrPipelineProbe(Map<String, Object?> request) =>
       callAiOfflineSymbol('hdr_pipeline_probe', request);
+
+  /// Executes Loro 1.0 live review branch CRDT comment & binary delta operations.
+  Map<String, Object?> collabReviewBranch(Map<String, Object?> request) =>
+      callAiOfflineSymbol('collab_review_branch', request);
+
+  /// Probes stateless MCP 2026-07-28 server/discover, ETag tools/list, and tasks telemetry.
+  Map<String, Object?> mcpTelemetry(Map<String, Object?> request) =>
+      callAiOfflineSymbol('mcp_telemetry', request);
 }

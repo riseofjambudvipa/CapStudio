@@ -13,7 +13,7 @@ import 'capstudio_ffi_types.dart';
 export 'capstudio_ffi_models.dart';
 export 'capstudio_ffi_types.dart';
 
-/// Native C-ABI bridge to all 38 exported symbols in `capstudio-bridge`.
+/// Native C-ABI bridge to all 49 exported symbols in `capstudio-bridge`.
 ///
 /// Uses pure `dart:ffi` with zero third-party FFI packages, supporting Linux,
 /// macOS, Windows, Android, and iOS via `DynamicLibrary`. Every returned
@@ -25,7 +25,7 @@ class CapStudioNativeBridge {
     _marshaler = CapStudioFfiMarshaler(_bindings);
   }
 
-  /// Complete ordered list of all 38 C-ABI symbols bound by this bridge.
+  /// Complete ordered list of all 49 C-ABI symbols bound by this bridge.
   static const List<String> boundSymbolNames = CapStudioFfiBindings.symbolNames;
 
   static const int _maxSurfaceWidth = 7680;
@@ -483,6 +483,8 @@ class CapStudioNativeBridge {
       'asr_route' => _bindings.asrRouteJson,
       'stem_mixer_probe' => _bindings.stemMixerProbeJson,
       'hdr_pipeline_probe' => _bindings.hdrPipelineProbeJson,
+      'collab_review_branch' => _bindings.collabReviewBranchJson,
+      'mcp_telemetry' => _bindings.mcpTelemetryJson,
       _ => throw ArgumentError.value(op, 'op', 'Unknown AI offline FFI op'),
     };
     return _callJsonSpec(spec, fn);

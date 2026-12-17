@@ -3,6 +3,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'loro_review_branch_card.dart';
 import 'studio_manager_controller.dart';
 
 /// Shared compact status pill safe across `120x240` through `3840x2160`.
@@ -208,6 +209,7 @@ class _CollaborationCommentsViewState extends State<CollaborationCommentsView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        LoroReviewBranchCard(controller: ctrl, isMicro: isMicro),
         Card(
           child: Padding(
             padding: EdgeInsets.all(pad),

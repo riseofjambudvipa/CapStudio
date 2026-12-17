@@ -388,6 +388,14 @@ class CapStudioEngineService extends ChangeNotifier {
   Map<String, Object?> asrRoute(Map<String, Object?> req) =>
       _requireBridge().asrRoute(req);
 
+  /// Executes Loro 1.0 live review branch CRDT operations via Rust FFI.
+  Map<String, Object?> collabReviewBranch(Map<String, Object?> req) =>
+      _requireBridge().collabReviewBranch(req);
+
+  /// Probes stateless MCP 2026-07-28 server/discover & tasks telemetry via Rust FFI.
+  Map<String, Object?> mcpTelemetry(Map<String, Object?> req) =>
+      _requireBridge().mcpTelemetry(req);
+
   CapStudioNativeBridge _requireBridge() {
     final CapStudioNativeBridge? bridge = _bridge;
     if (bridge == null) {
