@@ -3,16 +3,16 @@
 CapStudio — Mechanical Architecture & Quality Guard
 Module:      tools/capstudio-arch-guard.py
 Purpose:     Enforce CapStudio engineering standards across Rust, Dart, WGSL,
-             and Docs:
-             - Max 500 LOC per source file
+             Tool Scripts, and Docs:
+             - Max 500 LOC per source/tool file
              - Mandatory SPDX-License-Identifier: Apache-2.0 header
              - Zero forbidden version tags in branding (v2, v3, v4, v5...)
              - Zero AI-meta/noob naming (wave_, batch_, lane_, team_, run_, w_1)
              - Zero stubs (todo!, unimplemented!, UnimplementedError)
              - Zero hollow tests (assert!(true), expect(true, isTrue))
-             - Zero hardcoded OS user paths in production source code
+             - Zero hardcoded OS user paths in production source code & tool scripts
              - Strict crate layer isolation
-             - Mandatory A-to-Z living documentation files present
+             - Mandatory A-to-Z living documentation files present (including ADR-001..ADR-008)
 Platforms:   Windows, macOS, Linux (CI & Local)
 Invariants:  Exits non-zero on any architectural, naming, portability, or license violation.
 License:     SPDX-License-Identifier: Apache-2.0
@@ -46,9 +46,13 @@ REQUIRED_DOCS = [
     "docs/adr/ADR-003-provider-agnostic-ai-openrouter-and-offline-onnx.md",
     "docs/adr/ADR-004-opt-in-anonymous-github-diagnostics-and-real-qa.md",
     "docs/adr/ADR-005-multilingual-emoji-and-magic-emoji.md",
+    "docs/adr/ADR-006-offline-tts-and-permissive-ai-media-models.md",
+    "docs/adr/ADR-007-mit-synchronized-audio-video-generation-and-upscaling.md",
+    "docs/adr/ADR-008-vello-sparse-strips-hybrid-gpu-and-cpu-parity.md",
 ]
 
 SOURCE_EXTS = {".rs", ".dart", ".wgsl"}
+TOOL_SCRIPT_EXTS = {".py", ".sh"}
 IGNORE_DIRS = {"target", ".dart_tool", "build", ".git", "linux", "macos", "windows", "android", "ios", "web"}
 STUB_PATTERN = re.compile(r"\b(todo!|unimplemented!|UnimplementedError)\b")
 FORBIDDEN_BRAND_PATTERN = re.compile(r"\bCapStudio[\s_-]?v\d+\b", re.IGNORECASE)
@@ -122,6 +126,29 @@ def check_file(path: pathlib.Path, errors: list[str]) -> None:
                 errors.append(f"[LAYER] {rel} ({crate_name}) imports forbidden crate {forbidden}")
 
 
+def check_tool_script(path: pathlib.Path, errors: list[str]) -> None:
+    rel = path.relative_to(ROOT).as_posix()
+    text = path.read_text(encoding="utf-8", errors="replace")
+    lines = text.splitlines()
+
+    if NOOB_FILENAME_PATTERN.search(path.name):
+        errors.append(f"[NAMING] {rel} uses forbidden AI-meta filename (wave/batch/lane/team/schedule/w_)")
+
+    if len(lines) > MAX_LOC:
+        errors.append(f"[LOC>{MAX_LOC}] {rel} has {len(lines)} lines")
+
+    head = "\n".join(lines[:25])
+    if "SPDX-License-Identifier: Apache-2.0" not in head:
+        errors.append(f"[HEADER] {rel} missing SPDX-License-Identifier: Apache-2.0 in top 25 lines")
+
+    if FORBIDDEN_BRAND_PATTERN.search(text):
+        errors.append(f"[BRAND] {rel} contains forbidden versioned CapStudio brand tag (v2/v3/v4/...)")
+
+    is_self_or_test = rel == "tools/capstudio-arch-guard.py" or path.name.startswith("test_")
+    if not is_self_or_test and HARDCODED_PATH_PATTERN.search(text):
+        errors.append(f"[PORTABILITY] {rel} contains hardcoded OS user path; use dynamic OS/env path resolution")
+
+
 def check_cargo_manifest(path: pathlib.Path, errors: list[str]) -> None:
     rel = path.relative_to(ROOT).as_posix()
     text = path.read_text(encoding="utf-8", errors="replace")
@@ -148,17 +175,24 @@ def main() -> int:
         if path.name == "Cargo.toml":
             check_cargo_manifest(path, errors)
             continue
+        rel_parts = path.relative_to(ROOT).parts
+        if len(rel_parts) >= 2 and rel_parts[0] == "tools" and path.suffix in TOOL_SCRIPT_EXTS:
+            checked += 1
+            check_tool_script(path, errors)
+            continue
         if path.suffix in SOURCE_EXTS:
             checked += 1
             check_file(path, errors)
 
     if errors:
-        print(f"CapStudio Arch Guard FAILED ({len(errors)} violations across {checked} source files):")
+        print(f"CapStudio Arch Guard FAILED ({len(errors)} violations across {checked} source/tool files):")
         for err in errors:
             print(f"  - {err}")
         return 1
 
-    print(f"CapStudio Arch Guard PASSED ({checked} source files, {len(REQUIRED_DOCS)} required docs verified).")
+    print(
+        f"CapStudio Arch Guard PASSED ({checked} source/tool files, {len(REQUIRED_DOCS)} required docs verified)."
+    )
     return 0
 
 

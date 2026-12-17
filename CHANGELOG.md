@@ -2,6 +2,7 @@
 
 ## [0.1.0-milestone10-12] - 2026-12-16
 ### Added
+- **Headless MP4 Export/Probe CLI Parity & Expanded Arch Guard (`crates/capstudio-cli`, `tools/capstudio-arch-guard.py`):** Added `capstudio-cli export-sample <out.mp4>` (deterministic 1s AV1+Opus faststart MP4 via `capstudio-container::Mp4MediaMuxer`) and `capstudio-cli probe <in.mp4>` (`probe_mp4_file` JSON summary) with fail-closed path-traversal/extension guards and `+2` live E2E roundtrip/negative tests; expanded `tools/capstudio-arch-guard.py` to enforce all `20` living docs (`ADR-001`–`ADR-008`) plus SPDX, `<500 LOC`, and zero-hardcoded-path checks across `tools/*.py` and `tools/*.sh`.
 - **100% Live Rust C-ABI FFI UI Wiring (44/44 Symbols), 44/44 Rust C-ABI Audit & 6-Platform Release Fixes (`crates/capstudio-bridge`, `apps/capstudio_app`):**
   - **AI Semantic Emoji & 60fps TTS Viseme FFI (`57de548`):** Added `AiEmojiTtsFfiBridge` + `AiEmojiTtsPanel` inside `WordPanelScreen` wiring `semanticEmoji` and `ttsViseme` with Zero-GPL TTS firewall (`+5` Flutter tests).
   - **M14.3 Denoise/Matting & Depth-Behind-Subject FFI:** Added `DenoiseDepthFfiAdapter` + `DenoiseDepthPanel` inside `EditorPanelsScreen` wiring `probeDenoiseMatting` (Zero-GPL/CC-BY-NC firewall, `<=50/80 MiB` caps) and `probeDepthBehindSubject` (3-layer `naga` WGSL + CPU parity) (`+8` Flutter tests).

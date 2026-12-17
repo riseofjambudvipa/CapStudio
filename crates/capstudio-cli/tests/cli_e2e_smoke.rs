@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-use std::process::Command;
+use std::env;
+use std::fs;
+use std::process::{self, Command};
 
 use serde_json::Value;
 
@@ -53,11 +55,73 @@ fn cli_help_and_version_flags_succeed_and_stay_locked_at_0_1_0() {
     assert!(help_text.contains("capstudio-cli 0.1.0"));
     assert!(help_text.contains("demo-tx"));
     assert!(help_text.contains("providers"));
+    assert!(help_text.contains("export-sample"));
+    assert!(help_text.contains("probe"));
 
     let ver_out = run_cli(&["--version"]);
     assert!(ver_out.status.success(), "--version exited non-zero");
     let ver_text = String::from_utf8(ver_out.stdout).expect("version output must be UTF-8");
     assert_eq!(ver_text.trim(), "capstudio-cli 0.1.0");
+}
+
+#[test]
+fn cli_export_sample_and_probe_roundtrip_e2e_succeeds() {
+    let out_path = env::temp_dir().join(format!(
+        "capstudio_cli_e2e_sample_{}.mp4",
+        process::id()
+    ));
+    let out_str = out_path.to_str().expect("temp path must be UTF-8");
+
+    let export_out = run_cli(&["export-sample", out_str]);
+    assert!(
+        export_out.status.success(),
+        "export-sample failed: {}",
+        String::from_utf8_lossy(&export_out.stderr)
+    );
+    let export_json: Value =
+        serde_json::from_slice(&export_out.stdout).expect("export-sample must emit valid JSON");
+    assert_eq!(export_json["video_frames"], 30);
+    assert_eq!(export_json["audio_packets"], 50);
+    assert_eq!(export_json["video_codec"], "av01");
+    assert_eq!(export_json["audio_codec"], "Opus");
+    let bytes_written = export_json["bytes_written"]
+        .as_u64()
+        .expect("bytes_written must be u64");
+    assert!(bytes_written > 100, "exported MP4 must be non-empty");
+
+    let probe_out = run_cli(&["probe", out_str]);
+    assert!(
+        probe_out.status.success(),
+        "probe failed: {}",
+        String::from_utf8_lossy(&probe_out.stderr)
+    );
+    let probe_json: Value =
+        serde_json::from_slice(&probe_out.stdout).expect("probe must emit valid JSON");
+    assert_eq!(probe_json["file_size_bytes"], bytes_written);
+    assert_eq!(probe_json["has_ftyp"], true);
+    assert_eq!(probe_json["has_moov"], true);
+    assert_eq!(probe_json["has_mdat"], true);
+    assert_eq!(probe_json["codec"], "av01");
+    assert_eq!(probe_json["audio_codec"], "Opus");
+    assert_eq!(probe_json["frame_count"], 30);
+    assert_eq!(probe_json["tracks"].as_array().map(Vec::len), Some(2));
+
+    let _ = fs::remove_file(&out_path);
+}
+
+#[test]
+fn cli_export_sample_and_probe_fail_closed_on_invalid_inputs() {
+    assert!(!run_cli(&["export-sample"]).status.success());
+    assert!(!run_cli(&["export-sample", "../escape.mp4"]).status.success());
+    assert!(!run_cli(&["export-sample", "invalid.mkv"]).status.success());
+
+    assert!(!run_cli(&["probe"]).status.success());
+    assert!(!run_cli(&["probe", "../escape.mp4"]).status.success());
+    assert!(
+        !run_cli(&["probe", "nonexistent_capstudio_clip_99999.mp4"])
+            .status
+            .success()
+    );
 }
 
 #[test]
