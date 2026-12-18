@@ -26,6 +26,8 @@
 
 /// Multi-track keyframe animation curves (Cubic Bézier + Analytical Spring Physics).
 pub mod keyframes;
+/// Multi-camera audio envelope sync and podcast auto-director planning.
+pub mod multicam;
 
 use std::collections::BTreeMap;
 
@@ -35,6 +37,11 @@ use capstudio_api::{
 use serde::{Deserialize, Serialize};
 
 pub use keyframes::{AnimatableProperty, EasingCurve, Keyframe, KeyframeCommand, KeyframeTrack};
+pub use multicam::{
+    build_multicam_timeline_commands, estimate_audio_sync_offset_ms, plan_multicam_cuts,
+    CameraAngle, MulticamCutDecision, MulticamDirectorConfig, MulticamError, MulticamPlan,
+    SpeakerActivitySegment,
+};
 
 /// Immutable snapshot of all tracks, clips, and keyframe animation curves at a given revision.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -420,11 +427,7 @@ mod tests {
             }))
             .unwrap();
 
-        engine
-            .execute(TimelineCommand::BeginGroup {
-                label: "AI rough cut".into(),
-            })
-            .unwrap();
+        engine.execute(TimelineCommand::BeginGroup { label: "AI rough cut".into() }).unwrap();
         engine
             .execute(TimelineCommand::AddClip(Clip {
                 id: "c1".into(),
@@ -452,10 +455,7 @@ mod tests {
         // Single Redo restores both split clips identically.
         engine.execute(TimelineCommand::Redo).unwrap();
         assert_eq!(engine.snapshot().clips.len(), 2);
-        assert_eq!(
-            engine.snapshot().clips["c2"].source_in,
-            RationalTime::new(4, 1).unwrap()
-        );
+        assert_eq!(engine.snapshot().clips["c2"].source_in, RationalTime::new(4, 1).unwrap());
     }
 
     #[test]

@@ -10,7 +10,7 @@ import 'capstudio_native_bridge.dart';
 ///
 /// Loads the native `capstudio-bridge` library once, tracks [isNativeLoaded],
 /// manages the active [CapStudioEngineSession], and exposes ergonomic methods
-/// for all 38 centralized C-ABI symbols.
+/// for all 52 centralized C-ABI symbols.
 class CapStudioEngineService extends ChangeNotifier {
   CapStudioEngineService([this._bridge]);
 
@@ -395,6 +395,18 @@ class CapStudioEngineService extends ChangeNotifier {
   /// Probes stateless MCP 2026-07-28 server/discover & tasks telemetry via Rust FFI.
   Map<String, Object?> mcpTelemetry(Map<String, Object?> req) =>
       _requireBridge().mcpTelemetry(req);
+
+  /// Computes broadcast video scopes (waveform, RGB parade, histogram, vectorscope).
+  Map<String, Object?> computeVideoScopes(Map<String, Object?> req) =>
+      _requireBridge().computeVideoScopes(req);
+
+  /// Detects spectral-flux onsets, BPM beat grid, and optional beat-synced cuts.
+  Map<String, Object?> detectBeats(Map<String, Object?> req) =>
+      _requireBridge().detectBeats(req);
+
+  /// Plans contiguous multi-camera auto-director cuts from speaker activity segments.
+  Map<String, Object?> multicamAutodirect(Map<String, Object?> req) =>
+      _requireBridge().multicamAutodirect(req);
 
   CapStudioNativeBridge _requireBridge() {
     final CapStudioNativeBridge? bridge = _bridge;

@@ -1,27 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // =============================================================================
-// CapStudio — Headless Automation CLI
-// Module:      crates/capstudio-cli/src/main.rs
-// Purpose:     Command-line entry point exercising the exact same CommandBus,
-//              ProviderRegistry, Zero-GPL MP4 container pipeline, C2PA 2.5
-//              Content Credentials signer/verifier, and OTIO/FCPXML 1.11
-//              interchange engine used by the Flutter UI and MCP server.
-// Platforms:   Windows, macOS, Linux
-// Invariants:  Zero duplicated business logic; delegates 100% to core crates.
-// Inputs:      CLI subcommands (`info`, `providers`, `demo-tx`, `export-sample`,
-//              `probe`, `c2pa-sign`, `c2pa-verify`, `interchange-export`,
-//              `interchange-verify`, `--help`, `--version`).
-// Outputs:     Deterministic JSON or usage/version responses on stdout.
-// License:     SPDX-License-Identifier: Apache-2.0
-// Copyright:   2026 CapStudio Contributors
+// CapStudio — Headless Automation CLI (crates/capstudio-cli/src/main.rs)
+// Purpose:  Command-line entry point driving CommandBus, ProviderRegistry,
+//           MP4 container mux/probe, C2PA 2.5 sign/verify, OTIO/FCPXML 1.11
+//           interchange, and deterministic performance benchmarks.
 // =============================================================================
 
 #![deny(clippy::all)]
 
+mod bench_cmd;
 mod interchange_cmd;
 
 use std::env;
+use std::fmt::Display;
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 use std::process::ExitCode;
@@ -42,6 +34,7 @@ use capstudio_container::{
 use capstudio_timeline::TimelineEngine;
 use serde_json::json;
 
+use bench_cmd::run_bench;
 use interchange_cmd::{run_interchange_export, run_interchange_verify};
 
 const CLI_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -54,6 +47,19 @@ const LOCAL_DEV_C2PA_SEED: [u8; 32] = [
     0x43, 0x61, 0x70, 0x53, 0x74, 0x75, 0x64, 0x69, 0x6F, 0x2D, 0x43, 0x32, 0x50, 0x41, 0x2D, 0x32,
     0x35, 0x2D, 0x44, 0x65, 0x76, 0x2D, 0x53, 0x65, 0x65, 0x64, 0x2D, 0x30, 0x30, 0x30, 0x30, 0x31,
 ];
+
+fn emit_result<T: Display, E: Display>(label: &str, res: Result<T, E>) -> ExitCode {
+    match res {
+        Ok(out) => {
+            println!("{out}");
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("{label} failed: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
@@ -73,6 +79,7 @@ fn main() -> ExitCode {
                    c2pa-verify <in.mp4>                         Verify embedded C2PA 2.5 Content Credentials on an MP4\n\
                    interchange-export <otio|fcpxml> <out_path>  Export a deterministic multi-track OTIO or FCPXML 1.11 timeline\n\
                    interchange-verify <otio|fcpxml> <in_path>   Parse and validate an OTIO or FCPXML 1.11 interchange file\n\
+                   bench [--iterations <N>]                     Run deterministic CLI performance benchmarks (default: 3, range: 1..=50)\n\
                    --version                                    Print CLI version\n\
                    --help                                       Print this help message"
             );
@@ -94,126 +101,61 @@ fn main() -> ExitCode {
         }
         "providers" => {
             let registry = ProviderRegistry::with_defaults();
-            match serde_json::to_string_pretty(&registry.list()) {
-                Ok(s) => {
-                    println!("{s}");
-                    ExitCode::SUCCESS
-                }
-                Err(e) => {
-                    eprintln!("serialization error: {e}");
-                    ExitCode::FAILURE
-                }
-            }
+            emit_result("serialization error", serde_json::to_string_pretty(&registry.list()))
         }
-        "demo-tx" => match run_demo_tx() {
-            Ok(out) => {
-                println!("{out}");
-                ExitCode::SUCCESS
-            }
-            Err(e) => {
-                eprintln!("demo-tx failed: {e}");
-                ExitCode::FAILURE
-            }
-        },
+        "demo-tx" => emit_result("demo-tx", run_demo_tx()),
         "export-sample" => match args.get(1) {
-            Some(raw_path) => match run_export_sample(raw_path) {
-                Ok(out) => {
-                    println!("{out}");
-                    ExitCode::SUCCESS
-                }
-                Err(e) => {
-                    eprintln!("export-sample failed: {e}");
-                    ExitCode::FAILURE
-                }
-            },
+            Some(raw_path) => emit_result("export-sample", run_export_sample(raw_path)),
             None => {
                 eprintln!("export-sample requires an output .mp4 path");
                 ExitCode::FAILURE
             }
         },
         "probe" => match args.get(1) {
-            Some(raw_path) => match run_probe(raw_path) {
-                Ok(out) => {
-                    println!("{out}");
-                    ExitCode::SUCCESS
-                }
-                Err(e) => {
-                    eprintln!("probe failed: {e}");
-                    ExitCode::FAILURE
-                }
-            },
+            Some(raw_path) => emit_result("probe", run_probe(raw_path)),
             None => {
                 eprintln!("probe requires an input .mp4 path");
                 ExitCode::FAILURE
             }
         },
         "c2pa-sign" => match (args.get(1), args.get(2)) {
-            (Some(raw_in), Some(raw_out)) => match run_c2pa_sign(raw_in, raw_out) {
-                Ok(out) => {
-                    println!("{out}");
-                    ExitCode::SUCCESS
-                }
-                Err(e) => {
-                    eprintln!("c2pa-sign failed: {e}");
-                    ExitCode::FAILURE
-                }
-            },
+            (Some(raw_in), Some(raw_out)) => {
+                emit_result("c2pa-sign", run_c2pa_sign(raw_in, raw_out))
+            }
             _ => {
                 eprintln!("c2pa-sign requires <in.mp4> <out.mp4>");
                 ExitCode::FAILURE
             }
         },
         "c2pa-verify" => match args.get(1) {
-            Some(raw_in) => match run_c2pa_verify(raw_in) {
-                Ok(out) => {
-                    println!("{out}");
-                    ExitCode::SUCCESS
-                }
-                Err(e) => {
-                    eprintln!("c2pa-verify failed: {e}");
-                    ExitCode::FAILURE
-                }
-            },
+            Some(raw_in) => emit_result("c2pa-verify", run_c2pa_verify(raw_in)),
             None => {
                 eprintln!("c2pa-verify requires an input .mp4 path");
                 ExitCode::FAILURE
             }
         },
         "interchange-export" => match (args.get(1), args.get(2)) {
-            (Some(raw_fmt), Some(raw_out)) => match run_interchange_export(raw_fmt, raw_out) {
-                Ok(out) => {
-                    println!("{out}");
-                    ExitCode::SUCCESS
-                }
-                Err(e) => {
-                    eprintln!("interchange-export failed: {e}");
-                    ExitCode::FAILURE
-                }
-            },
+            (Some(raw_fmt), Some(raw_out)) => {
+                emit_result("interchange-export", run_interchange_export(raw_fmt, raw_out))
+            }
             _ => {
                 eprintln!("interchange-export requires <otio|fcpxml> <out_path>");
                 ExitCode::FAILURE
             }
         },
         "interchange-verify" => match (args.get(1), args.get(2)) {
-            (Some(raw_fmt), Some(raw_in)) => match run_interchange_verify(raw_fmt, raw_in) {
-                Ok(out) => {
-                    println!("{out}");
-                    ExitCode::SUCCESS
-                }
-                Err(e) => {
-                    eprintln!("interchange-verify failed: {e}");
-                    ExitCode::FAILURE
-                }
-            },
+            (Some(raw_fmt), Some(raw_in)) => {
+                emit_result("interchange-verify", run_interchange_verify(raw_fmt, raw_in))
+            }
             _ => {
                 eprintln!("interchange-verify requires <otio|fcpxml> <in_path>");
                 ExitCode::FAILURE
             }
         },
+        "bench" => run_bench(&args[1..]),
         other => {
             eprintln!(
-                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | --help | --version"
+                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | --help | --version"
             );
             ExitCode::FAILURE
         }

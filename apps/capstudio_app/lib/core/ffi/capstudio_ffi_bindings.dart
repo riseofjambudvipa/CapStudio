@@ -3,10 +3,15 @@
 
 import 'dart:ffi';
 
-/// Low-level C-ABI symbol lookup table for all 49 exported `capstudio-bridge`
+typedef CapStudioJsonFn = Pointer<Uint8> Function(Pointer<Uint8>);
+typedef CapStudioJson2Fn = Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>);
+
+/// Low-level C-ABI symbol lookup table for all 52 exported `capstudio-bridge`
 /// functions across `ffi_abi`, `ffi_media`, `ffi_preview`, `ffi_export_jobs`,
 /// `ffi_pro_nle`, `surface_lifecycle`, `ffi_studio_pro`, `ffi_storage`,
-/// `ffi_settings`, `ffi_subtitles`, and `ffi_denoise_depth`.
+/// `ffi_settings`, `ffi_subtitles`, `ffi_denoise_depth`, `ffi_ai_offline`,
+/// `ffi_asr_router`, `ffi_stem_mixer`, `ffi_hdr_pipeline`, `ffi_collab_mcp`,
+/// and `ffi_m17_pro`.
 class CapStudioFfiBindings {
   CapStudioFfiBindings(DynamicLibrary lib) {
     // 1-9: Core engine, providers, redaction, memory lifecycle (ffi_abi.rs)
@@ -35,11 +40,7 @@ class CapStudioFfiBindings {
           'capstudio_providers_json',
         )
         .asFunction();
-    redactText = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_redact_text',
-        )
-        .asFunction();
+    redactText = _jsonFn(lib, 'capstudio_redact_text');
     stringFree = lib
         .lookup<NativeFunction<Void Function(Pointer<Uint8>)>>(
           'capstudio_string_free',
@@ -57,18 +58,8 @@ class CapStudioFfiBindings {
         .asFunction();
 
     // 10-11: Live media pipeline (ffi_media.rs)
-    exportSampleMp4Json = lib
-        .lookup<
-            NativeFunction<
-                Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)>>(
-          'capstudio_export_sample_mp4_json',
-        )
-        .asFunction();
-    probeMp4Json = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_probe_mp4_json',
-        )
-        .asFunction();
+    exportSampleMp4Json = _json2Fn(lib, 'capstudio_export_sample_mp4_json');
+    probeMp4Json = _jsonFn(lib, 'capstudio_probe_mp4_json');
 
     // 12-13: Preview RGBA & waveform peaks (ffi_preview.rs)
     renderFrameRgba = lib
@@ -93,11 +84,7 @@ class CapStudioFfiBindings {
         .asFunction();
 
     // 14-16: Async export jobs (ffi_export_jobs.rs)
-    exportJobStart = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_export_job_start',
-        )
-        .asFunction();
+    exportJobStart = _jsonFn(lib, 'capstudio_export_job_start');
     exportJobPoll = lib
         .lookup<NativeFunction<Pointer<Uint8> Function(Uint64)>>(
           'capstudio_export_job_poll',
@@ -110,31 +97,15 @@ class CapStudioFfiBindings {
         .asFunction();
 
     // 17-21: Pro NLE & on-device AI engines (ffi_pro_nle.rs)
-    evalKeyframeCurveJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_eval_keyframe_curve_json',
-        )
-        .asFunction();
-    validateCubeLutJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_validate_cube_lut_json',
-        )
-        .asFunction();
+    evalKeyframeCurveJson = _jsonFn(lib, 'capstudio_eval_keyframe_curve_json');
+    validateCubeLutJson = _jsonFn(lib, 'capstudio_validate_cube_lut_json');
     listGpuTransitionsJson = lib
         .lookup<NativeFunction<Pointer<Uint8> Function()>>(
           'capstudio_list_gpu_transitions_json',
         )
         .asFunction();
-    masterAudioPreviewJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_master_audio_preview_json',
-        )
-        .asFunction();
-    autoReframePreviewJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_auto_reframe_preview_json',
-        )
-        .asFunction();
+    masterAudioPreviewJson = _jsonFn(lib, 'capstudio_master_audio_preview_json');
+    autoReframePreviewJson = _jsonFn(lib, 'capstudio_auto_reframe_preview_json');
 
     // 22-25: GPU texture surface lifecycle (surface_lifecycle.rs)
     surfaceRegister = lib
@@ -163,50 +134,19 @@ class CapStudioFfiBindings {
         )
         .asFunction();
 
-    // 26-28: Studio Pro voice enhancer, retention analyzer & NV12 frame cache (ffi_studio_pro.rs)
-    enhanceVoicePreviewJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_enhance_voice_preview_json',
-        )
-        .asFunction();
-    analyzeRetentionJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_analyze_retention_json',
-        )
-        .asFunction();
-    frameCacheProbeJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_frame_cache_probe_json',
-        )
-        .asFunction();
+    // 26-28: Studio Pro voice enhancer, retention analyzer & NV12 frame cache
+    enhanceVoicePreviewJson =
+        _jsonFn(lib, 'capstudio_enhance_voice_preview_json');
+    analyzeRetentionJson = _jsonFn(lib, 'capstudio_analyze_retention_json');
+    frameCacheProbeJson = _jsonFn(lib, 'capstudio_frame_cache_probe_json');
 
     // 29-32: SQLite WAL project storage (ffi_storage.rs)
-    storageSaveProjectJson = lib
-        .lookup<
-            NativeFunction<
-                Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)>>(
-          'capstudio_storage_save_project_json',
-        )
-        .asFunction();
-    storageLoadProjectJson = lib
-        .lookup<
-            NativeFunction<
-                Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)>>(
-          'capstudio_storage_load_project_json',
-        )
-        .asFunction();
-    storageListProjectsJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_storage_list_projects_json',
-        )
-        .asFunction();
-    storageDeleteProjectJson = lib
-        .lookup<
-            NativeFunction<
-                Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)>>(
-          'capstudio_storage_delete_project_json',
-        )
-        .asFunction();
+    storageSaveProjectJson = _json2Fn(lib, 'capstudio_storage_save_project_json');
+    storageLoadProjectJson = _json2Fn(lib, 'capstudio_storage_load_project_json');
+    storageListProjectsJson =
+        _jsonFn(lib, 'capstudio_storage_list_projects_json');
+    storageDeleteProjectJson =
+        _json2Fn(lib, 'capstudio_storage_delete_project_json');
 
     // 33-34: Subtitle export/import (.srt/.vtt/.ass) (ffi_subtitles.rs)
     subtitlesExportJson = lib
@@ -220,97 +160,44 @@ class CapStudioFfiBindings {
           'capstudio_subtitles_export_json',
         )
         .asFunction();
-    subtitlesImportJson = lib
-        .lookup<
-            NativeFunction<
-                Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)>>(
-          'capstudio_subtitles_import_json',
-        )
-        .asFunction();
+    subtitlesImportJson = _json2Fn(lib, 'capstudio_subtitles_import_json');
 
-    // 35-36: M14.3 ONNX denoise/matting & 3-layer depth compositor probes (ffi_denoise_depth.rs)
-    denoiseMattingProbeJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_denoise_matting_probe_json',
-        )
-        .asFunction();
-    depthBehindSubjectProbeJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_depth_behind_subject_probe_json',
-        )
-        .asFunction();
+    // 35-36: M14.3 ONNX denoise/matting & 3-layer depth compositor probes
+    denoiseMattingProbeJson =
+        _jsonFn(lib, 'capstudio_denoise_matting_probe_json');
+    depthBehindSubjectProbeJson =
+        _jsonFn(lib, 'capstudio_depth_behind_subject_probe_json');
 
     // 37-38: SQLite WAL app_settings persistence (ffi_settings.rs)
-    storageSetSettingJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_storage_set_setting_json',
-        )
-        .asFunction();
-    storageGetSettingJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_storage_get_setting_json',
-        )
-        .asFunction();
+    storageSetSettingJson = _jsonFn(lib, 'capstudio_storage_set_setting_json');
+    storageGetSettingJson = _jsonFn(lib, 'capstudio_storage_get_setting_json');
 
-    // 39-44: M15.6 On-device AI C-ABI surface (ffi_ai_offline.rs)
-    whisperPlanDecodeJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_whisper_plan_decode_json',
-        )
-        .asFunction();
-    dtwAlignJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_dtw_align_json',
-        )
-        .asFunction();
-    neuralVadJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_neural_vad_json',
-        )
-        .asFunction();
-    diarizeAhcJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_diarize_ahc_json',
-        )
-        .asFunction();
-    ttsVisemeJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_tts_viseme_json',
-        )
-        .asFunction();
-    semanticEmojiJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_semantic_emoji_json',
-        )
-        .asFunction();
-    asrRouteJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_asr_route_json',
-        )
-        .asFunction();
-    stemMixerProbeJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_stem_mixer_probe_json',
-        )
-        .asFunction();
-    hdrPipelineProbeJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_hdr_pipeline_probe_json',
-        )
-        .asFunction();
-    collabReviewBranchJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_collab_review_branch_json',
-        )
-        .asFunction();
-    mcpTelemetryJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Uint8>)>>(
-          'capstudio_mcp_telemetry_json',
-        )
-        .asFunction();
+    // 39-49: M15.6 + M16 on-device AI, ASR, Stem Mixer, HDR, Collab & MCP
+    whisperPlanDecodeJson = _jsonFn(lib, 'capstudio_whisper_plan_decode_json');
+    dtwAlignJson = _jsonFn(lib, 'capstudio_dtw_align_json');
+    neuralVadJson = _jsonFn(lib, 'capstudio_neural_vad_json');
+    diarizeAhcJson = _jsonFn(lib, 'capstudio_diarize_ahc_json');
+    ttsVisemeJson = _jsonFn(lib, 'capstudio_tts_viseme_json');
+    semanticEmojiJson = _jsonFn(lib, 'capstudio_semantic_emoji_json');
+    asrRouteJson = _jsonFn(lib, 'capstudio_asr_route_json');
+    stemMixerProbeJson = _jsonFn(lib, 'capstudio_stem_mixer_probe_json');
+    hdrPipelineProbeJson = _jsonFn(lib, 'capstudio_hdr_pipeline_probe_json');
+    collabReviewBranchJson = _jsonFn(lib, 'capstudio_collab_review_branch_json');
+    mcpTelemetryJson = _jsonFn(lib, 'capstudio_mcp_telemetry_json');
+
+    // 50-52: M17.5 Video scopes, beat-sync & multicam auto-director (ffi_m17_pro.rs)
+    computeVideoScopesJson = _jsonFn(lib, 'capstudio_compute_video_scopes_json');
+    detectBeatsJson = _jsonFn(lib, 'capstudio_detect_beats_json');
+    multicamAutodirectJson = _jsonFn(lib, 'capstudio_multicam_autodirect_json');
   }
 
-  /// Complete ordered list of all 49 C-ABI symbols bound by this table.
+  static CapStudioJsonFn _jsonFn(DynamicLibrary lib, String name) =>
+      lib.lookup<NativeFunction<CapStudioJsonFn>>(name).asFunction();
+
+  static CapStudioJson2Fn _json2Fn(DynamicLibrary lib, String name) =>
+      lib.lookup<NativeFunction<CapStudioJson2Fn>>(name).asFunction();
+
+  /// Complete ordered list of all 52 C-ABI symbols bound by this table.
   static const List<String> symbolNames = <String>[
     'capstudio_engine_new',
     'capstudio_engine_free',
@@ -361,6 +248,9 @@ class CapStudioFfiBindings {
     'capstudio_hdr_pipeline_probe_json',
     'capstudio_collab_review_branch_json',
     'capstudio_mcp_telemetry_json',
+    'capstudio_compute_video_scopes_json',
+    'capstudio_detect_beats_json',
+    'capstudio_multicam_autodirect_json',
   ];
 
   late final Pointer<Void> Function() engineNew;
@@ -368,28 +258,27 @@ class CapStudioFfiBindings {
   late final Pointer<Uint8> Function(Pointer<Void>, Pointer<Uint8>) executeJson;
   late final Pointer<Uint8> Function(Pointer<Void>) snapshotJson;
   late final Pointer<Uint8> Function() providersJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) redactText;
+  late final CapStudioJsonFn redactText;
   late final void Function(Pointer<Uint8>) stringFree;
   late final Pointer<Uint8> Function(int) bytesAlloc;
   late final void Function(Pointer<Uint8>, int) bytesFree;
 
-  late final Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)
-      exportSampleMp4Json;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) probeMp4Json;
+  late final CapStudioJson2Fn exportSampleMp4Json;
+  late final CapStudioJsonFn probeMp4Json;
   late final int Function(int, int, int, Pointer<Uint8>, Pointer<Uint8>, int)
       renderFrameRgba;
   late final Pointer<Uint8> Function(Pointer<Uint8>, int)
       extractWaveformPeaksJson;
 
-  late final Pointer<Uint8> Function(Pointer<Uint8>) exportJobStart;
+  late final CapStudioJsonFn exportJobStart;
   late final Pointer<Uint8> Function(int) exportJobPoll;
   late final Pointer<Uint8> Function(int) exportJobCancel;
 
-  late final Pointer<Uint8> Function(Pointer<Uint8>) evalKeyframeCurveJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) validateCubeLutJson;
+  late final CapStudioJsonFn evalKeyframeCurveJson;
+  late final CapStudioJsonFn validateCubeLutJson;
   late final Pointer<Uint8> Function() listGpuTransitionsJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) masterAudioPreviewJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) autoReframePreviewJson;
+  late final CapStudioJsonFn masterAudioPreviewJson;
+  late final CapStudioJsonFn autoReframePreviewJson;
 
   late final Pointer<Uint8> Function(int, int, int, int) surfaceRegister;
   late final Pointer<Uint8> Function(int, int, int) surfaceResize;
@@ -397,42 +286,40 @@ class CapStudioFfiBindings {
       surfacePresentRgba;
   late final Pointer<Uint8> Function(int) surfaceRelease;
 
-  late final Pointer<Uint8> Function(Pointer<Uint8>) enhanceVoicePreviewJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) analyzeRetentionJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) frameCacheProbeJson;
+  late final CapStudioJsonFn enhanceVoicePreviewJson;
+  late final CapStudioJsonFn analyzeRetentionJson;
+  late final CapStudioJsonFn frameCacheProbeJson;
 
-  late final Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)
-      storageSaveProjectJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)
-      storageLoadProjectJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) storageListProjectsJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)
-      storageDeleteProjectJson;
+  late final CapStudioJson2Fn storageSaveProjectJson;
+  late final CapStudioJson2Fn storageLoadProjectJson;
+  late final CapStudioJsonFn storageListProjectsJson;
+  late final CapStudioJson2Fn storageDeleteProjectJson;
 
   late final Pointer<Uint8> Function(
     Pointer<Uint8>,
     Pointer<Uint8>,
     Pointer<Uint8>,
   ) subtitlesExportJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>)
-      subtitlesImportJson;
+  late final CapStudioJson2Fn subtitlesImportJson;
 
-  late final Pointer<Uint8> Function(Pointer<Uint8>) denoiseMattingProbeJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>)
-      depthBehindSubjectProbeJson;
+  late final CapStudioJsonFn denoiseMattingProbeJson;
+  late final CapStudioJsonFn depthBehindSubjectProbeJson;
 
-  late final Pointer<Uint8> Function(Pointer<Uint8>) storageSetSettingJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) storageGetSettingJson;
+  late final CapStudioJsonFn storageSetSettingJson;
+  late final CapStudioJsonFn storageGetSettingJson;
 
-  late final Pointer<Uint8> Function(Pointer<Uint8>) whisperPlanDecodeJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) dtwAlignJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) neuralVadJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) diarizeAhcJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) ttsVisemeJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) semanticEmojiJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) asrRouteJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) stemMixerProbeJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) hdrPipelineProbeJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) collabReviewBranchJson;
-  late final Pointer<Uint8> Function(Pointer<Uint8>) mcpTelemetryJson;
+  late final CapStudioJsonFn whisperPlanDecodeJson;
+  late final CapStudioJsonFn dtwAlignJson;
+  late final CapStudioJsonFn neuralVadJson;
+  late final CapStudioJsonFn diarizeAhcJson;
+  late final CapStudioJsonFn ttsVisemeJson;
+  late final CapStudioJsonFn semanticEmojiJson;
+  late final CapStudioJsonFn asrRouteJson;
+  late final CapStudioJsonFn stemMixerProbeJson;
+  late final CapStudioJsonFn hdrPipelineProbeJson;
+  late final CapStudioJsonFn collabReviewBranchJson;
+  late final CapStudioJsonFn mcpTelemetryJson;
+  late final CapStudioJsonFn computeVideoScopesJson;
+  late final CapStudioJsonFn detectBeatsJson;
+  late final CapStudioJsonFn multicamAutodirectJson;
 }

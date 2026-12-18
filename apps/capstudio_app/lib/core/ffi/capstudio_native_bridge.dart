@@ -13,7 +13,7 @@ import 'capstudio_ffi_types.dart';
 export 'capstudio_ffi_models.dart';
 export 'capstudio_ffi_types.dart';
 
-/// Native C-ABI bridge to all 49 exported symbols in `capstudio-bridge`.
+/// Native C-ABI bridge to all 52 exported symbols in `capstudio-bridge`.
 ///
 /// Uses pure `dart:ffi` with zero third-party FFI packages, supporting Linux,
 /// macOS, Windows, Android, and iOS via `DynamicLibrary`. Every returned
@@ -25,7 +25,7 @@ class CapStudioNativeBridge {
     _marshaler = CapStudioFfiMarshaler(_bindings);
   }
 
-  /// Complete ordered list of all 49 C-ABI symbols bound by this bridge.
+  /// Complete ordered list of all 52 C-ABI symbols bound by this bridge.
   static const List<String> boundSymbolNames = CapStudioFfiBindings.symbolNames;
 
   static const int _maxSurfaceWidth = 7680;
@@ -98,41 +98,26 @@ class CapStudioNativeBridge {
       _marshaler.decodeRustJson(_bindings.providersJson());
 
   /// Redacts API keys, Bearer tokens, emails, and user paths via Rust diagnostics.
-  String redactText(String input) {
-    return _marshaler.withCString(input, (Pointer<Uint8> ptr) {
-      final Pointer<Uint8> out = _bindings.redactText(ptr);
-      if (out == nullptr) {
-        throw StateError('capstudio_redact_text returned null');
-      }
-      return _marshaler.takeRustString(out);
-    });
-  }
+  String redactText(String input) => _marshaler.withCString(input, (ptr) {
+        final Pointer<Uint8> out = _bindings.redactText(ptr);
+        if (out == nullptr) {
+          throw StateError('capstudio_redact_text returned null');
+        }
+        return _marshaler.takeRustString(out);
+      });
 
   /// Renders and muxes a sample AV1+Opus `.mp4` file on disk.
   SampleMp4ExportResult exportSampleMp4(
     String outputPath, {
     Map<String, Object?> params = const <String, Object?>{},
-  }) {
-    final Map<String, Object?> json = _marshaler.withCString(
-      outputPath,
-      (pathPtr) => _marshaler.withCString(
-        jsonEncode(params),
-        (paramsPtr) => _marshaler.decodeRustJson(
-          _bindings.exportSampleMp4Json(pathPtr, paramsPtr),
-        ),
-      ),
-    );
-    return SampleMp4ExportResult.fromJson(json);
-  }
+  }) =>
+      SampleMp4ExportResult.fromJson(
+        _callStr2(outputPath, jsonEncode(params), _bindings.exportSampleMp4Json),
+      );
 
   /// Probes an `.mp4` container on disk and returns structured track/box metadata.
-  MediaProbeResult probeMp4(String inputPath) {
-    final Map<String, Object?> json = _marshaler.withCString(
-      inputPath,
-      (pathPtr) => _marshaler.decodeRustJson(_bindings.probeMp4Json(pathPtr)),
-    );
-    return MediaProbeResult.fromJson(json);
-  }
+  MediaProbeResult probeMp4(String inputPath) =>
+      MediaProbeResult.fromJson(_callStr1(inputPath, _bindings.probeMp4Json));
 
   /// Renders a live RGBA8 preview frame at [timestampMs] into a newly copied [Uint8List].
   RenderedRgbaFrame renderFrameRgba({
@@ -153,23 +138,11 @@ class CapStudioNativeBridge {
     try {
       final int status = sceneSpec == null
           ? _bindings.renderFrameRgba(
-              width,
-              height,
-              timestampMs,
-              nullptr,
-              outBuf,
-              allocBytes,
-            )
+              width, height, timestampMs, nullptr, outBuf, allocBytes)
           : _marshaler.withCString(
               jsonEncode(sceneSpec),
               (scenePtr) => _bindings.renderFrameRgba(
-                width,
-                height,
-                timestampMs,
-                scenePtr,
-                outBuf,
-                allocBytes,
-              ),
+                width, height, timestampMs, scenePtr, outBuf, allocBytes),
             );
       final Uint8List pixels = status > 0
           ? Uint8List.fromList(outBuf.asTypedList(status))
@@ -190,15 +163,15 @@ class CapStudioNativeBridge {
   WaveformPeaksResult extractWaveformPeaks(
     String inputPath, {
     int bucketCount = 64,
-  }) {
-    final Map<String, Object?> json = _marshaler.withCString(
-      inputPath,
-      (pathPtr) => _marshaler.decodeRustJson(
-        _bindings.extractWaveformPeaksJson(pathPtr, bucketCount),
-      ),
-    );
-    return WaveformPeaksResult.fromJson(json);
-  }
+  }) =>
+      WaveformPeaksResult.fromJson(
+        _marshaler.withCString(
+          inputPath,
+          (pathPtr) => _marshaler.decodeRustJson(
+            _bindings.extractWaveformPeaksJson(pathPtr, bucketCount),
+          ),
+        ),
+      );
 
   /// Starts an asynchronous background MP4 export job.
   ExportJobStatus startExportJob(Map<String, Object?> request) =>
@@ -219,14 +192,10 @@ class CapStudioNativeBridge {
       _callJsonSpec(spec, _bindings.evalKeyframeCurveJson);
 
   /// Validates an Adobe `.cube` 1.0 3D LUT string and reports its VRAM footprint.
-  CubeLutValidationResult validateCubeLut(String cubeText) {
-    final Map<String, Object?> json = _marshaler.withCString(
-      cubeText,
-      (cubePtr) =>
-          _marshaler.decodeRustJson(_bindings.validateCubeLutJson(cubePtr)),
-    );
-    return CubeLutValidationResult.fromJson(json);
-  }
+  CubeLutValidationResult validateCubeLut(String cubeText) =>
+      CubeLutValidationResult.fromJson(
+        _callStr1(cubeText, _bindings.validateCubeLutJson),
+      );
 
   /// Lists all built-in linear-light WGSL GPU transitions and default uniforms.
   List<GpuTransitionDescriptor> listGpuTransitions() {
@@ -272,63 +241,34 @@ class CapStudioNativeBridge {
   StorageSaveProjectResult saveStorageProject({
     required String dbPath,
     required Map<String, Object?> project,
-  }) {
-    final Map<String, Object?> json = _marshaler.withCString(
-      dbPath,
-      (dbPtr) => _marshaler.withCString(
-        jsonEncode(project),
-        (projPtr) => _marshaler.decodeRustJson(
-          _bindings.storageSaveProjectJson(dbPtr, projPtr),
-        ),
-      ),
-    );
-    return StorageSaveProjectResult.fromJson(json);
-  }
+  }) =>
+      StorageSaveProjectResult.fromJson(
+        _callStr2(dbPath, jsonEncode(project), _bindings.storageSaveProjectJson),
+      );
 
   /// Loads a project record by [projectId] from the SQLite WAL database at [dbPath].
   StorageLoadProjectResult loadStorageProject({
     required String dbPath,
     required String projectId,
-  }) {
-    final Map<String, Object?> json = _marshaler.withCString(
-      dbPath,
-      (dbPtr) => _marshaler.withCString(
-        projectId,
-        (idPtr) => _marshaler.decodeRustJson(
-          _bindings.storageLoadProjectJson(dbPtr, idPtr),
-        ),
-      ),
-    );
-    return StorageLoadProjectResult.fromJson(json);
-  }
+  }) =>
+      StorageLoadProjectResult.fromJson(
+        _callStr2(dbPath, projectId, _bindings.storageLoadProjectJson),
+      );
 
   /// Lists all project summaries from the SQLite WAL database at [dbPath].
-  StorageListProjectsResult listStorageProjects(String dbPath) {
-    final Map<String, Object?> json = _marshaler.withCString(
-      dbPath,
-      (dbPtr) => _marshaler.decodeRustJson(
-        _bindings.storageListProjectsJson(dbPtr),
-      ),
-    );
-    return StorageListProjectsResult.fromJson(json);
-  }
+  StorageListProjectsResult listStorageProjects(String dbPath) =>
+      StorageListProjectsResult.fromJson(
+        _callStr1(dbPath, _bindings.storageListProjectsJson),
+      );
 
   /// Atomically deletes a project by [projectId] from the SQLite WAL database at [dbPath].
   StorageDeleteProjectResult deleteStorageProject({
     required String dbPath,
     required String projectId,
-  }) {
-    final Map<String, Object?> json = _marshaler.withCString(
-      dbPath,
-      (dbPtr) => _marshaler.withCString(
-        projectId,
-        (idPtr) => _marshaler.decodeRustJson(
-          _bindings.storageDeleteProjectJson(dbPtr, idPtr),
-        ),
-      ),
-    );
-    return StorageDeleteProjectResult.fromJson(json);
-  }
+  }) =>
+      StorageDeleteProjectResult.fromJson(
+        _callStr2(dbPath, projectId, _bindings.storageDeleteProjectJson),
+      );
 
   /// Persists a validated JSON setting in SQLite WAL `app_settings`.
   StorageSetSettingResult setSetting({
@@ -336,31 +276,20 @@ class CapStudioNativeBridge {
     required String key,
     required String valueJson,
     int? updatedAtMs,
-  }) {
-    final Map<String, Object?> req = <String, Object?>{
-      'db_path': dbPath,
-      'key': key,
-      'value_json': valueJson,
-      'updated_at_ms': ?updatedAtMs,
-    };
-    return StorageSetSettingResult.fromJson(
-      _callJsonSpec(req, _bindings.storageSetSettingJson),
-    );
-  }
+  }) =>
+      StorageSetSettingResult.fromJson(_callJsonSpec(<String, Object?>{
+        'db_path': dbPath,
+        'key': key,
+        'value_json': valueJson,
+        'updated_at_ms': ?updatedAtMs,
+      }, _bindings.storageSetSettingJson));
 
   /// Reads a single setting when [key] is set, or all persisted settings when omitted.
-  StorageGetSettingResult getSetting({
-    required String dbPath,
-    String? key,
-  }) {
-    final Map<String, Object?> req = <String, Object?>{
-      'db_path': dbPath,
-      'key': ?key,
-    };
-    return StorageGetSettingResult.fromJson(
-      _callJsonSpec(req, _bindings.storageGetSettingJson),
-    );
-  }
+  StorageGetSettingResult getSetting({required String dbPath, String? key}) =>
+      StorageGetSettingResult.fromJson(_callJsonSpec(<String, Object?>{
+        'db_path': dbPath,
+        'key': ?key,
+      }, _bindings.storageGetSettingJson));
 
   /// Exports timed words or cues into `.srt`, `.vtt`, or `.ass` format.
   SubtitleExportResult exportSubtitles({
@@ -375,13 +304,11 @@ class CapStudioNativeBridge {
         format,
         (fmtPtr) => outputPath == null
             ? _marshaler.decodeRustJson(
-                _bindings.subtitlesExportJson(wordsPtr, fmtPtr, nullptr),
-              )
+                _bindings.subtitlesExportJson(wordsPtr, fmtPtr, nullptr))
             : _marshaler.withCString(
                 outputPath,
                 (outPtr) => _marshaler.decodeRustJson(
-                  _bindings.subtitlesExportJson(wordsPtr, fmtPtr, outPtr),
-                ),
+                  _bindings.subtitlesExportJson(wordsPtr, fmtPtr, outPtr)),
               ),
       ),
     );
@@ -392,18 +319,10 @@ class CapStudioNativeBridge {
   SubtitleImportResult importSubtitles({
     required String subtitleText,
     required String format,
-  }) {
-    final Map<String, Object?> json = _marshaler.withCString(
-      subtitleText,
-      (textPtr) => _marshaler.withCString(
-        format,
-        (fmtPtr) => _marshaler.decodeRustJson(
-          _bindings.subtitlesImportJson(textPtr, fmtPtr),
-        ),
-      ),
-    );
-    return SubtitleImportResult.fromJson(json);
-  }
+  }) =>
+      SubtitleImportResult.fromJson(
+        _callStr2(subtitleText, format, _bindings.subtitlesImportJson),
+      );
 
   /// Registers a Flutter external GPU texture surface handle.
   SurfaceLifecycleStatus registerSurface({
@@ -411,29 +330,21 @@ class CapStudioNativeBridge {
     required int width,
     required int height,
     SurfacePixelFormat pixelFormat = SurfacePixelFormat.rgba8UnormSrgb,
-  }) {
-    final Map<String, Object?> json = _marshaler.decodeRustJson(
-      _bindings.surfaceRegister(
-        flutterTextureId,
-        width,
-        height,
-        pixelFormat.ffiCode,
-      ),
-    );
-    return SurfaceLifecycleStatus.fromJson(json);
-  }
+  }) =>
+      SurfaceLifecycleStatus.fromJson(_marshaler.decodeRustJson(
+        _bindings.surfaceRegister(
+          flutterTextureId, width, height, pixelFormat.ffiCode),
+      ));
 
   /// Resizes an active external GPU texture surface by [surfaceId].
   SurfaceLifecycleStatus resizeSurface({
     required int surfaceId,
     required int width,
     required int height,
-  }) {
-    final Map<String, Object?> json = _marshaler.decodeRustJson(
-      _bindings.surfaceResize(surfaceId, width, height),
-    );
-    return SurfaceLifecycleStatus.fromJson(json);
-  }
+  }) =>
+      SurfaceLifecycleStatus.fromJson(_marshaler.decodeRustJson(
+        _bindings.surfaceResize(surfaceId, width, height),
+      ));
 
   /// Presents an RGBA8 pixel buffer onto an active external GPU texture surface.
   SurfaceLifecycleStatus presentSurfaceRgba({
@@ -442,11 +353,9 @@ class CapStudioNativeBridge {
     int timestampMs = 0,
   }) {
     if (rgbaBytes.isEmpty) {
-      return SurfaceLifecycleStatus.fromJson(
-        _marshaler.decodeRustJson(
-          _bindings.surfacePresentRgba(surfaceId, nullptr, 0, timestampMs),
-        ),
-      );
+      return SurfaceLifecycleStatus.fromJson(_marshaler.decodeRustJson(
+        _bindings.surfacePresentRgba(surfaceId, nullptr, 0, timestampMs),
+      ));
     }
     final int len = rgbaBytes.length;
     final Pointer<Uint8> ptr = _bindings.bytesAlloc(len);
@@ -455,11 +364,9 @@ class CapStudioNativeBridge {
     }
     try {
       ptr.asTypedList(len).setAll(0, rgbaBytes);
-      return SurfaceLifecycleStatus.fromJson(
-        _marshaler.decodeRustJson(
-          _bindings.surfacePresentRgba(surfaceId, ptr, len, timestampMs),
-        ),
-      );
+      return SurfaceLifecycleStatus.fromJson(_marshaler.decodeRustJson(
+        _bindings.surfacePresentRgba(surfaceId, ptr, len, timestampMs),
+      ));
     } finally {
       _bindings.bytesFree(ptr, len);
     }
@@ -471,9 +378,12 @@ class CapStudioNativeBridge {
         _marshaler.decodeRustJson(_bindings.surfaceRelease(surfaceId)),
       );
 
-  /// Dispatches one of the 6 M15.6 on-device AI C-ABI JSON functions.
-  Map<String, Object?> callAiOfflineSymbol(String op, Map<String, Object?> spec) {
-    final Pointer<Uint8> Function(Pointer<Uint8>) fn = switch (op) {
+  /// Dispatches one of the M15.6 / M16 / M17.5 JSON C-ABI functions.
+  Map<String, Object?> callAiOfflineSymbol(
+    String op,
+    Map<String, Object?> spec,
+  ) {
+    final CapStudioJsonFn fn = switch (op) {
       'whisper_plan_decode' => _bindings.whisperPlanDecodeJson,
       'dtw_align' => _bindings.dtwAlignJson,
       'neural_vad' => _bindings.neuralVadJson,
@@ -485,11 +395,29 @@ class CapStudioNativeBridge {
       'hdr_pipeline_probe' => _bindings.hdrPipelineProbeJson,
       'collab_review_branch' => _bindings.collabReviewBranchJson,
       'mcp_telemetry' => _bindings.mcpTelemetryJson,
-      _ => throw ArgumentError.value(op, 'op', 'Unknown AI offline FFI op'),
+      'compute_video_scopes' => _bindings.computeVideoScopesJson,
+      'detect_beats' => _bindings.detectBeatsJson,
+      'multicam_autodirect' => _bindings.multicamAutodirectJson,
+      _ => throw ArgumentError.value(op, 'op', 'Unknown FFI JSON op'),
     };
     return _callJsonSpec(spec, fn);
   }
 
-  Map<String, Object?> _callJsonSpec(Map<String, Object?> spec, Pointer<Uint8> Function(Pointer<Uint8>) fn) =>
-      _marshaler.withCString(jsonEncode(spec), (ptr) => _marshaler.decodeRustJson(fn(ptr)));
+  Map<String, Object?> _callStr1(String a, CapStudioJsonFn fn) =>
+      _marshaler.withCString(a, (p) => _marshaler.decodeRustJson(fn(p)));
+
+  Map<String, Object?> _callStr2(String a, String b, CapStudioJson2Fn fn) =>
+      _marshaler.withCString(
+        a,
+        (pa) => _marshaler.withCString(
+          b,
+          (pb) => _marshaler.decodeRustJson(fn(pa, pb)),
+        ),
+      );
+
+  Map<String, Object?> _callJsonSpec(
+    Map<String, Object?> spec,
+    CapStudioJsonFn fn,
+  ) =>
+      _callStr1(jsonEncode(spec), fn);
 }

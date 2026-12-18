@@ -8,6 +8,7 @@
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+pub mod chroma_key;
 pub mod cube_lut;
 pub mod depth_compositor;
 pub mod error;
@@ -16,6 +17,12 @@ pub mod registry;
 pub mod transitions;
 pub mod uniforms;
 
+pub use chroma_key::{
+    CHROMA_KEY_WGSL, ChromaKeyUniforms, MAX_DESPILL_STRENGTH, MAX_EDGE_GAMMA,
+    MAX_LIGHT_WRAP_STRENGTH, MAX_SIMILARITY, MAX_SMOOTHNESS, MIN_DESPILL_STRENGTH, MIN_EDGE_GAMMA,
+    MIN_LIGHT_WRAP_STRENGTH, MIN_SIMILARITY, MIN_SMOOTHNESS, apply_chroma_key_rgba8,
+    validate_chroma_key_wgsl,
+};
 pub use cube_lut::{
     CUBE_LUT_3D_WGSL, CubeLut3D, CubeLutUniforms, MAX_LUT_3D_SIZE, MIN_LUT_3D_SIZE,
     MOBILE_33_VRAM_BUDGET_BYTES, RGBA16F_BYTES_PER_TEXEL, validate_cube_lut_wgsl,
@@ -37,8 +44,8 @@ pub use transitions::{
     TransitionKind, TransitionUniforms, eval_transition_rgba8, validate_all_transition_wgsl,
 };
 pub use uniforms::{
-    ChromaKeyUniforms, OklabColorMatchUniforms, VirtualRelightingUniforms,
-    compute_oklab_mkl_uniforms, linear_srgb_to_oklab, oklab_to_linear_srgb,
+    OklabColorMatchUniforms, VirtualRelightingUniforms, compute_oklab_mkl_uniforms,
+    linear_srgb_to_oklab, oklab_to_linear_srgb,
 };
 
 #[cfg(test)]

@@ -19,6 +19,7 @@ pub mod ffi_settings;
 pub mod ffi_stem_mixer;
 pub mod ffi_collab_mcp;
 pub mod ffi_hdr_pipeline;
+pub mod ffi_m17_pro;
 pub mod ffi_studio_pro;
 pub mod ffi_storage;
 pub mod ffi_subtitles;
@@ -32,6 +33,10 @@ pub use ffi_asr_router::capstudio_asr_route_json;
 pub use ffi_stem_mixer::capstudio_stem_mixer_probe_json;
 pub use ffi_collab_mcp::{capstudio_collab_review_branch_json, capstudio_mcp_telemetry_json};
 pub use ffi_hdr_pipeline::capstudio_hdr_pipeline_probe_json;
+pub use ffi_m17_pro::{
+    capstudio_compute_video_scopes_json, capstudio_detect_beats_json,
+    capstudio_multicam_autodirect_json,
+};
 pub use ffi_denoise_depth::*;
 pub use ffi_settings::{
     capstudio_storage_get_setting_json, capstudio_storage_set_setting_json,

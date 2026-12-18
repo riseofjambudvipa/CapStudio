@@ -6,6 +6,7 @@
 //! - Sidechain RMS BGM auto-ducking with proportional vocal-band biquad carving
 //! - J-cut / L-cut equal-power cosine crossfades
 //! - Beat/transient onset detection & plosive-safe zero-crossing cut snapping
+//! - Spectral-flux onset, BPM beat-grid estimation & montage auto-cut snap planning
 //! - Captiono-style live sound-synced kinetic caption SFX scheduling
 //! - Offline broadcast voice enhancement & spectral Wiener denoising
 //! - Zero-GPL neural dereverb/separation model registry (`MossFormer2`, `DeepFilterNet3`, `GTCRN`) & LUFS-locked stem mixer
@@ -13,6 +14,7 @@
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+pub mod beat_sync;
 pub mod caption_sfx;
 pub mod crossfade;
 pub mod error;
@@ -25,6 +27,10 @@ pub mod snap;
 pub mod viseme_mfcc;
 pub mod voice_enhance;
 
+pub use beat_sync::{
+    BeatDetectConfig, BeatGridReport, BeatMarker, CutSnapConfig, SnappedCut, detect_beat_grid,
+    plan_beat_synced_cuts,
+};
 pub use caption_sfx::{
     CaptionSfxConfig, CaptionSfxPreset, CaptionTokenTiming, CaptionTriggerMode, ScheduledSfxEvent,
     schedule_caption_sfx,

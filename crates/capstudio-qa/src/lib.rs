@@ -4,12 +4,14 @@
 //! - Perceptual visual regression (`ssimulacra2` + `image-compare` `rgba_hybrid_compare`)
 //! - Synthetic 5-pulse flash + 1 kHz Hann-windowed beep ITU-R BT.1359 A/V sync (`< ±15 ms`)
 //!   and 10-second drift (`<= ±2.0 ms`) verification
+//! - Deterministic CPU micro-benchmark suite (`bench_suite`)
 //! - Feature-gated `dhat` heap-leak CI assertions (`--features dhat-heap`)
 
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
 pub mod av_sync;
+pub mod bench_suite;
 pub mod error;
 pub mod visual;
 
@@ -19,6 +21,10 @@ pub use dhat;
 pub use av_sync::{
     AvPulseMeasurement, AvSyncReport, AvSyncTestSpec, DEFAULT_BEEP_FREQ_HZ, ITU_BT1359_MAX_SKEW_MS,
     MAX_TEN_SECOND_DRIFT_MS, SyntheticAvSignal, analyze_av_sync, generate_flash_beep_signal,
+};
+pub use bench_suite::{
+    BENCHMARK_SCHEMA_VERSION, BenchMetric, BenchmarkSuiteReport, MAX_BENCH_ITERATIONS,
+    MIN_BENCH_ITERATIONS, convert_rgba8_to_bt709_luma, run_benchmark_suite,
 };
 pub use error::{QaError, QaResult};
 pub use visual::{

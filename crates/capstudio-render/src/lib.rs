@@ -18,6 +18,7 @@ pub mod gpu_wgpu;
 pub mod graph;
 pub mod hdr_pipeline;
 pub mod oracle;
+pub mod scopes;
 
 pub use budget::{GpuBudgetPolicy, RenderSurfaceTier, bytes_per_pixel};
 pub use caption_vector_pass::{CaptionStripInput, CaptionVectorPass};
@@ -56,6 +57,12 @@ pub use oracle::{
     ParityReport, Rgba8Frame, YuvParityReport, render_cpu_reference_frame,
     render_textured_cpu_reference_frame, sample_rgba_texture, verify_preview_export_parity,
     verify_yuv420p_parity,
+};
+pub use scopes::{
+    GamutStats, MAX_HISTOGRAM_BINS, MAX_SCOPE_COLUMNS, MAX_SCOPE_DIMENSION, MAX_VECTORSCOPE_SIZE,
+    MIN_HISTOGRAM_BINS, MIN_SCOPE_COLUMNS, MIN_VECTORSCOPE_SIZE, ParadeColumn, RgbParade,
+    ScopeColorSpace, ScopeConfig, ScopeHistogram, Vectorscope, VideoScopesReport, WaveformColumn,
+    compute_scopes_rgba8, compute_scopes_rgba32f,
 };
 
 #[cfg(test)]

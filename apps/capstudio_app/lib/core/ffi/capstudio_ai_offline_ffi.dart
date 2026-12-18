@@ -3,9 +3,7 @@
 
 import 'capstudio_native_bridge.dart';
 
-/// Typed Dart helpers for the 6 Milestone 15.6 on-device AI C-ABI exports
-/// (`whisper_onnx`, `dtw_align`, `neural_vad`, `stt_diarization`,
-/// `tts_g2p_lipsync`, and `semantic_emoji`).
+/// Typed Dart helpers for Milestone 15.6, 16, and 17.5 C-ABI JSON exports.
 extension CapStudioAiOfflineBridge on CapStudioNativeBridge {
   /// Plans Whisper tier/threads and decodes Whisper timestamp tokens into cues.
   Map<String, Object?> whisperPlanDecode(Map<String, Object?> request) =>
@@ -50,4 +48,16 @@ extension CapStudioAiOfflineBridge on CapStudioNativeBridge {
   /// Probes stateless MCP 2026-07-28 server/discover, ETag tools/list, and tasks telemetry.
   Map<String, Object?> mcpTelemetry(Map<String, Object?> request) =>
       callAiOfflineSymbol('mcp_telemetry', request);
+
+  /// Computes broadcast video scopes (waveform, RGB parade, histogram, vectorscope, gamut).
+  Map<String, Object?> computeVideoScopes(Map<String, Object?> request) =>
+      callAiOfflineSymbol('compute_video_scopes', request);
+
+  /// Detects spectral-flux onsets, BPM beat grid, and optional beat-synced montage cuts.
+  Map<String, Object?> detectBeats(Map<String, Object?> request) =>
+      callAiOfflineSymbol('detect_beats', request);
+
+  /// Plans contiguous multi-camera auto-director cuts from speaker activity segments.
+  Map<String, Object?> multicamAutodirect(Map<String, Object?> request) =>
+      callAiOfflineSymbol('multicam_autodirect', request);
 }
