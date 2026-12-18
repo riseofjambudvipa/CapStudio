@@ -18,7 +18,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
 import 'pro_m7_ffi_adapter.dart';
+import 'beat_sync_montage_card.dart';
+import 'multicam_director_card.dart';
 import 'pro_m7_hdr_card.dart';
+import 'video_scopes_card.dart';
 import 'pro_m7_painters.dart';
 import 'retention_voice_panel.dart';
 
@@ -301,6 +304,8 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
         _ffiLine(const ValueKey<String>('m7_lutfx_ffi_status'), _lutFxTelemetry.statusLabel, _lutFxTelemetry.usedNativeFfi),
         const SizedBox(height: 10),
         ProM7HdrCard(engineService: widget.engineService),
+        const SizedBox(height: 10),
+        VideoScopesCard(engineService: widget.engineService),
       ],
     );
   }
@@ -366,6 +371,8 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
         _slider('Sidechain Ducking', '${_duckingDb.toStringAsFixed(0)} dB', const ValueKey<String>('m7_ducking_depth_slider'),
           _duckingDb, -24.0, 0.0, (double v) => setState(() { _duckingDb = v; _syncAudio(); })),
         _ffiLine(const ValueKey<String>('m7_audio_ffi_status'), _audioTelemetry.statusLabel, _audioTelemetry.usedNativeFfi),
+        const SizedBox(height: 10),
+        BeatSyncMontageCard(engineService: widget.engineService),
       ],
     );
   }
@@ -391,6 +398,8 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
         ),
         const SizedBox(height: 6),
         _ffiLine(const ValueKey<String>('m7_reframe_ffi_status'), _reframeTelemetry.statusLabel, _reframeTelemetry.usedNativeFfi),
+        const SizedBox(height: 10),
+        MulticamDirectorCard(engineService: widget.engineService),
       ],
     );
   }

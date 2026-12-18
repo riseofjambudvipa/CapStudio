@@ -2,6 +2,8 @@
 
 ## [0.1.0-milestone10-12] - 2026-12-16
 ### Added
+- **Milestone 17.6 — Flutter Liquid Glass Video Scopes HUD, Beat-Sync Montage & Multicam Auto-Director UI (`+132 Done / -3 Remaining`):**
+  - **`M17.6` Live `52/52` FFI Studio Cards (`apps/capstudio_app/lib/features/studio/video_scopes_card.dart`, `video_scopes_painter.dart`, `beat_sync_montage_card.dart`, `multicam_director_card.dart`, `pro_m7_inspector.dart`, `+8` Flutter E2E):** Wired live Rust `capstudio_compute_video_scopes_json` (4-mode Waveform/RGB Parade/CbCr Vectorscope with `123°` I-line/Histogram + Rec.709/BT.2020), `capstudio_detect_beats_json` (BPM presets, downbeat preference, sensitivity, snapped cuts), and `capstudio_multicam_autodirect_json` (overlap/silence wide-shot toggles, min-shot slider, proportional timeline bar) into `ProM7Inspector` with graceful offline fallback and `120x240`–`4K` zero-overflow QA.
 - **Milestone 17 Wave 1–2 — Broadcast Video Scopes, Spectral-Flux Beat-Sync, Multicam Auto-Director, Broadcast Chroma Key WGSL, `capstudio-cli bench` & `52/52` C-ABI FFI (`+131 Done / -4 Remaining`):**
   - **`M17.1` Broadcast Video Scopes (`crates/capstudio-render/src/scopes.rs`, `+5` E2E):** Added pure-Rust Rec.709/BT.2020 Luma Waveform, RGB Parade, 256-bin Histogram, CbCr Vectorscope (`123°` skin-tone I-line), and broadcast-safe gamut checker for `RGBA8` SDR and `RGBA32F` HDR frames.
   - **`M17.2` Spectral-Flux Beat-Sync & Auto-Cut Snap Planner (`crates/capstudio-audio/src/beat_sync.rs`, `+5` E2E):** Added Hann-windowed FFT spectral-flux onset detector, autocorrelation BPM estimator, downbeat grid builder, and monotonic `min_clip_ms` cut snapping.
