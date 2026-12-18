@@ -10,7 +10,7 @@ import 'capstudio_native_bridge.dart';
 ///
 /// Loads the native `capstudio-bridge` library once, tracks [isNativeLoaded],
 /// manages the active [CapStudioEngineSession], and exposes ergonomic methods
-/// for all 52 centralized C-ABI symbols.
+/// for all 53 centralized C-ABI symbols.
 class CapStudioEngineService extends ChangeNotifier {
   CapStudioEngineService([this._bridge]);
 
@@ -407,6 +407,10 @@ class CapStudioEngineService extends ChangeNotifier {
   /// Plans contiguous multi-camera auto-director cuts from speaker activity segments.
   Map<String, Object?> multicamAutodirect(Map<String, Object?> req) =>
       _requireBridge().multicamAutodirect(req);
+
+  /// Runs Chroma Key + despill + light-wrap preview and WGSL validation via Rust FFI.
+  Map<String, Object?> chromaKeyPreview(Map<String, Object?> req) =>
+      _requireBridge().chromaKeyPreview(req);
 
   CapStudioNativeBridge _requireBridge() {
     final CapStudioNativeBridge? bridge = _bridge;

@@ -13,7 +13,7 @@ import 'capstudio_ffi_types.dart';
 export 'capstudio_ffi_models.dart';
 export 'capstudio_ffi_types.dart';
 
-/// Native C-ABI bridge to all 52 exported symbols in `capstudio-bridge`.
+/// Native C-ABI bridge to all 53 exported symbols in `capstudio-bridge`.
 ///
 /// Uses pure `dart:ffi` with zero third-party FFI packages, supporting Linux,
 /// macOS, Windows, Android, and iOS via `DynamicLibrary`. Every returned
@@ -25,7 +25,7 @@ class CapStudioNativeBridge {
     _marshaler = CapStudioFfiMarshaler(_bindings);
   }
 
-  /// Complete ordered list of all 52 C-ABI symbols bound by this bridge.
+  /// Complete ordered list of all 53 C-ABI symbols bound by this bridge.
   static const List<String> boundSymbolNames = CapStudioFfiBindings.symbolNames;
 
   static const int _maxSurfaceWidth = 7680;
@@ -378,7 +378,7 @@ class CapStudioNativeBridge {
         _marshaler.decodeRustJson(_bindings.surfaceRelease(surfaceId)),
       );
 
-  /// Dispatches one of the M15.6 / M16 / M17.5 JSON C-ABI functions.
+  /// Dispatches one of the M15.6 / M16 / M17 JSON C-ABI functions.
   Map<String, Object?> callAiOfflineSymbol(
     String op,
     Map<String, Object?> spec,
@@ -398,6 +398,7 @@ class CapStudioNativeBridge {
       'compute_video_scopes' => _bindings.computeVideoScopesJson,
       'detect_beats' => _bindings.detectBeatsJson,
       'multicam_autodirect' => _bindings.multicamAutodirectJson,
+      'chroma_key_preview' => _bindings.chromaKeyPreviewJson,
       _ => throw ArgumentError.value(op, 'op', 'Unknown FFI JSON op'),
     };
     return _callJsonSpec(spec, fn);

@@ -46,10 +46,10 @@ void main() {
     service.dispose();
   });
 
-  test('Centralizes all 52/52 capstudio-bridge C-ABI symbols', () {
-    expect(service.engineInfo.boundSymbolCount, 52);
-    expect(service.engineInfo.totalExportedSymbols, 52);
-    expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 52);
+  test('Centralizes all 53/53 capstudio-bridge C-ABI symbols', () {
+    expect(service.engineInfo.boundSymbolCount, 53);
+    expect(service.engineInfo.totalExportedSymbols, 53);
+    expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 53);
     expect(
       CapStudioNativeBridge.boundSymbolNames,
       containsAll(<String>[

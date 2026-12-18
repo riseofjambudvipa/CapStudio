@@ -6,7 +6,7 @@ import 'dart:ffi';
 typedef CapStudioJsonFn = Pointer<Uint8> Function(Pointer<Uint8>);
 typedef CapStudioJson2Fn = Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>);
 
-/// Low-level C-ABI symbol lookup table for all 52 exported `capstudio-bridge`
+/// Low-level C-ABI symbol lookup table for all 53 exported `capstudio-bridge`
 /// functions across `ffi_abi`, `ffi_media`, `ffi_preview`, `ffi_export_jobs`,
 /// `ffi_pro_nle`, `surface_lifecycle`, `ffi_studio_pro`, `ffi_storage`,
 /// `ffi_settings`, `ffi_subtitles`, `ffi_denoise_depth`, `ffi_ai_offline`,
@@ -189,6 +189,9 @@ class CapStudioFfiBindings {
     computeVideoScopesJson = _jsonFn(lib, 'capstudio_compute_video_scopes_json');
     detectBeatsJson = _jsonFn(lib, 'capstudio_detect_beats_json');
     multicamAutodirectJson = _jsonFn(lib, 'capstudio_multicam_autodirect_json');
+
+    // 53: M17.8 Chroma Key GPU/CPU despill + light-wrap preview (ffi_m17_chroma.rs)
+    chromaKeyPreviewJson = _jsonFn(lib, 'capstudio_chroma_key_preview_json');
   }
 
   static CapStudioJsonFn _jsonFn(DynamicLibrary lib, String name) =>
@@ -197,7 +200,7 @@ class CapStudioFfiBindings {
   static CapStudioJson2Fn _json2Fn(DynamicLibrary lib, String name) =>
       lib.lookup<NativeFunction<CapStudioJson2Fn>>(name).asFunction();
 
-  /// Complete ordered list of all 52 C-ABI symbols bound by this table.
+  /// Complete ordered list of all 53 C-ABI symbols bound by this table.
   static const List<String> symbolNames = <String>[
     'capstudio_engine_new',
     'capstudio_engine_free',
@@ -251,6 +254,7 @@ class CapStudioFfiBindings {
     'capstudio_compute_video_scopes_json',
     'capstudio_detect_beats_json',
     'capstudio_multicam_autodirect_json',
+    'capstudio_chroma_key_preview_json',
   ];
 
   late final Pointer<Void> Function() engineNew;
@@ -322,4 +326,5 @@ class CapStudioFfiBindings {
   late final CapStudioJsonFn computeVideoScopesJson;
   late final CapStudioJsonFn detectBeatsJson;
   late final CapStudioJsonFn multicamAutodirectJson;
+  late final CapStudioJsonFn chromaKeyPreviewJson;
 }

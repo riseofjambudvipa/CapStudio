@@ -94,9 +94,9 @@ void main() {
     bridge = CapStudioNativeBridge.open(libraryPath: libPath);
   });
 
-  test('Binds all 52 exported C-ABI symbols and validates engine + providers + redaction', () {
-    expect(bridge.boundSymbolCount, 52);
-    expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 52);
+  test('Binds all 53 exported C-ABI symbols and validates engine + providers + redaction', () {
+    expect(bridge.boundSymbolCount, 53);
+    expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 53);
 
     final CapStudioEngineSession session = bridge.createSession();
     expect(session.isDisposed, isFalse);
@@ -365,7 +365,7 @@ void main() {
     expect(service.isNativeLoaded, isFalse);
     expect(service.initialize(libraryPath: libPath), isTrue);
     expect(service.isNativeLoaded, isTrue);
-    expect(service.engineInfo.boundSymbolCount, 52);
+    expect(service.engineInfo.boundSymbolCount, 53);
     expect(service.engineInfo.providerCount, greaterThanOrEqualTo(2));
 
     final CapStudioEngineSession project = service.createProject(

@@ -3,7 +3,7 @@
 
 import 'capstudio_native_bridge.dart';
 
-/// Typed Dart helpers for Milestone 15.6, 16, and 17.5 C-ABI JSON exports.
+/// Typed Dart helpers for Milestone 15.6, 16, and 17 C-ABI JSON exports.
 extension CapStudioAiOfflineBridge on CapStudioNativeBridge {
   /// Plans Whisper tier/threads and decodes Whisper timestamp tokens into cues.
   Map<String, Object?> whisperPlanDecode(Map<String, Object?> request) =>
@@ -60,4 +60,8 @@ extension CapStudioAiOfflineBridge on CapStudioNativeBridge {
   /// Plans contiguous multi-camera auto-director cuts from speaker activity segments.
   Map<String, Object?> multicamAutodirect(Map<String, Object?> request) =>
       callAiOfflineSymbol('multicam_autodirect', request);
+
+  /// Runs Chroma Key + despill + light-wrap preview and WGSL validation.
+  Map<String, Object?> chromaKeyPreview(Map<String, Object?> request) =>
+      callAiOfflineSymbol('chroma_key_preview', request);
 }
