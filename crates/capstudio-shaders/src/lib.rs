@@ -9,6 +9,7 @@
 #![deny(missing_docs)]
 
 pub mod chroma_key;
+pub mod color_match;
 pub mod cube_lut;
 pub mod depth_compositor;
 pub mod error;
@@ -22,6 +23,14 @@ pub use chroma_key::{
     MAX_LIGHT_WRAP_STRENGTH, MAX_SIMILARITY, MAX_SMOOTHNESS, MIN_DESPILL_STRENGTH, MIN_EDGE_GAMMA,
     MIN_LIGHT_WRAP_STRENGTH, MIN_SIMILARITY, MIN_SMOOTHNESS, apply_chroma_key_rgba8,
     validate_chroma_key_wgsl,
+};
+pub use color_match::{
+    COLOR_MATCH_OKLAB_WGSL, ContinuityColorMatchConfig, ContinuityColorMatchReport,
+    ContinuityColorMatchUniforms, MAX_LUMA_WEIGHT, MAX_MATCH_STRENGTH, MAX_SCALE_CLAMP,
+    MAX_SKIN_HUE_TOLERANCE, MAX_SKIN_PROTECTION, MIN_LUMA_WEIGHT, MIN_MATCH_STRENGTH,
+    MIN_SCALE_CLAMP, MIN_SKIN_HUE_TOLERANCE, MIN_SKIN_PROTECTION, OKLAB_SKIN_I_LINE_RAD,
+    OklabMomentStats, apply_continuity_color_match_rgba8, compute_continuity_uniforms,
+    compute_oklab_stats_rgba8, evaluate_skin_i_line_mask, validate_color_match_oklab_wgsl,
 };
 pub use cube_lut::{
     CUBE_LUT_3D_WGSL, CubeLut3D, CubeLutUniforms, MAX_LUT_3D_SIZE, MIN_LUT_3D_SIZE,

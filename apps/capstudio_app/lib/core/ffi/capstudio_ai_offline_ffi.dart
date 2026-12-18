@@ -64,4 +64,8 @@ extension CapStudioAiOfflineBridge on CapStudioNativeBridge {
   /// Runs Chroma Key + despill + light-wrap preview and WGSL validation.
   Map<String, Object?> chromaKeyPreview(Map<String, Object?> request) =>
       callAiOfflineSymbol('chroma_key_preview', request);
+
+  /// Runs Oklab continuity color match with I-line skin-tone protection.
+  Map<String, Object?> colorMatchOklab(Map<String, Object?> request) =>
+      callAiOfflineSymbol('color_match_oklab', request);
 }

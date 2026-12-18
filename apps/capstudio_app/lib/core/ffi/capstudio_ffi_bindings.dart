@@ -6,12 +6,12 @@ import 'dart:ffi';
 typedef CapStudioJsonFn = Pointer<Uint8> Function(Pointer<Uint8>);
 typedef CapStudioJson2Fn = Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>);
 
-/// Low-level C-ABI symbol lookup table for all 53 exported `capstudio-bridge`
+/// Low-level C-ABI symbol lookup table for all 54 exported `capstudio-bridge`
 /// functions across `ffi_abi`, `ffi_media`, `ffi_preview`, `ffi_export_jobs`,
 /// `ffi_pro_nle`, `surface_lifecycle`, `ffi_studio_pro`, `ffi_storage`,
 /// `ffi_settings`, `ffi_subtitles`, `ffi_denoise_depth`, `ffi_ai_offline`,
 /// `ffi_asr_router`, `ffi_stem_mixer`, `ffi_hdr_pipeline`, `ffi_collab_mcp`,
-/// and `ffi_m17_pro`.
+/// `ffi_m17_pro`, `ffi_m17_chroma`, and `ffi_m17_color_match`.
 class CapStudioFfiBindings {
   CapStudioFfiBindings(DynamicLibrary lib) {
     // 1-9: Core engine, providers, redaction, memory lifecycle (ffi_abi.rs)
@@ -190,8 +190,9 @@ class CapStudioFfiBindings {
     detectBeatsJson = _jsonFn(lib, 'capstudio_detect_beats_json');
     multicamAutodirectJson = _jsonFn(lib, 'capstudio_multicam_autodirect_json');
 
-    // 53: M17.8 Chroma Key GPU/CPU despill + light-wrap preview (ffi_m17_chroma.rs)
+    // 53-54: M17.8 Chroma Key & M17.9 Oklab Continuity Color Match
     chromaKeyPreviewJson = _jsonFn(lib, 'capstudio_chroma_key_preview_json');
+    colorMatchOklabJson = _jsonFn(lib, 'capstudio_color_match_oklab_json');
   }
 
   static CapStudioJsonFn _jsonFn(DynamicLibrary lib, String name) =>
@@ -200,7 +201,7 @@ class CapStudioFfiBindings {
   static CapStudioJson2Fn _json2Fn(DynamicLibrary lib, String name) =>
       lib.lookup<NativeFunction<CapStudioJson2Fn>>(name).asFunction();
 
-  /// Complete ordered list of all 53 C-ABI symbols bound by this table.
+  /// Complete ordered list of all 54 C-ABI symbols bound by this table.
   static const List<String> symbolNames = <String>[
     'capstudio_engine_new',
     'capstudio_engine_free',
@@ -255,6 +256,7 @@ class CapStudioFfiBindings {
     'capstudio_detect_beats_json',
     'capstudio_multicam_autodirect_json',
     'capstudio_chroma_key_preview_json',
+    'capstudio_color_match_oklab_json',
   ];
 
   late final Pointer<Void> Function() engineNew;
@@ -327,4 +329,5 @@ class CapStudioFfiBindings {
   late final CapStudioJsonFn detectBeatsJson;
   late final CapStudioJsonFn multicamAutodirectJson;
   late final CapStudioJsonFn chromaKeyPreviewJson;
+  late final CapStudioJsonFn colorMatchOklabJson;
 }

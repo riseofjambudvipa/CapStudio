@@ -22,6 +22,7 @@ import 'beat_sync_montage_card.dart';
 import 'multicam_director_card.dart';
 import 'pro_m7_hdr_card.dart';
 import 'chroma_key_card.dart';
+import 'color_match_card.dart';
 import 'video_scopes_card.dart';
 import 'pro_m7_painters.dart';
 import 'retention_voice_panel.dart';
@@ -309,6 +310,8 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
         VideoScopesCard(engineService: widget.engineService),
         const SizedBox(height: 10),
         ChromaKeyCard(engineService: widget.engineService),
+        const SizedBox(height: 10),
+        ColorMatchCard(engineService: widget.engineService),
       ],
     );
   }

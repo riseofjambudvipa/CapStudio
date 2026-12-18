@@ -13,7 +13,7 @@ import 'capstudio_ffi_types.dart';
 export 'capstudio_ffi_models.dart';
 export 'capstudio_ffi_types.dart';
 
-/// Native C-ABI bridge to all 53 exported symbols in `capstudio-bridge`.
+/// Native C-ABI bridge to all 54 exported symbols in `capstudio-bridge`.
 ///
 /// Uses pure `dart:ffi` with zero third-party FFI packages, supporting Linux,
 /// macOS, Windows, Android, and iOS via `DynamicLibrary`. Every returned
@@ -25,7 +25,7 @@ class CapStudioNativeBridge {
     _marshaler = CapStudioFfiMarshaler(_bindings);
   }
 
-  /// Complete ordered list of all 53 C-ABI symbols bound by this bridge.
+  /// Complete ordered list of all 54 C-ABI symbols bound by this bridge.
   static const List<String> boundSymbolNames = CapStudioFfiBindings.symbolNames;
 
   static const int _maxSurfaceWidth = 7680;
@@ -399,6 +399,7 @@ class CapStudioNativeBridge {
       'detect_beats' => _bindings.detectBeatsJson,
       'multicam_autodirect' => _bindings.multicamAutodirectJson,
       'chroma_key_preview' => _bindings.chromaKeyPreviewJson,
+      'color_match_oklab' => _bindings.colorMatchOklabJson,
       _ => throw ArgumentError.value(op, 'op', 'Unknown FFI JSON op'),
     };
     return _callJsonSpec(spec, fn);
