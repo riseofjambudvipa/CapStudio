@@ -22,6 +22,7 @@ import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/ffi/capstudio_native_bridge.dart';
 import '../../core/theme/studio_glass.dart';
 import '../editor/editor_studio_controller.dart';
+import 'pro_studio_timeline_painters.dart';
 
 /// Curved macOS Liquid Glass multi-track NLE timeline dock.
 class ProStudioTimelineDock extends StatefulWidget {
@@ -193,7 +194,7 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
               final double baseW = (c.maxWidth - (showLabels ? _labelWidth : 0)).clamp(60, 4000);
               final double zoomedW = baseW * _zoom;
               return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-                if (showLabels) _buildTrackLabelsColumn(),
+                if (showLabels) const TimelineTrackLabelsColumn(labelWidth: _labelWidth),
                 Expanded(
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
@@ -263,39 +264,6 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
     });
   }
 
-  Widget _buildTrackLabelsColumn() {
-    const List<({String name, Color dot})> lanes = <({String name, Color dot})>[
-      (name: 'V1 Video', dot: StudioTokens.accentIndigo),
-      (name: 'T1 Captions', dot: StudioTokens.accentCyan),
-      (name: 'B1 B-Roll', dot: StudioTokens.accentViolet),
-      (name: 'A1 Audio', dot: StudioTokens.accentMint),
-    ];
-    return SizedBox(
-      width: _labelWidth,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-        const SizedBox(height: 18),
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: lanes.map((({String name, Color dot}) lane) => SizedBox(
-              height: 20,
-              child: Row(children: <Widget>[
-                Container(width: 5, height: 5, decoration: BoxDecoration(color: lane.dot, shape: BoxShape.circle)),
-                const SizedBox(width: 5),
-                Expanded(
-                  child: Text(
-                    lane.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: StudioTokens.textMuted, fontSize: 9.5, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ]),
-            )).toList(growable: false),
-          ),
-        ),
-      ]),
-    );
-  }
-
   Widget _buildTrackCanvas({required double trackWidth, required int maxMs, required double playheadRatio}) {
     final double playheadX = (trackWidth * playheadRatio).clamp(0.0, trackWidth - 2);
     return Stack(children: <Widget>[
@@ -305,7 +273,7 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
           behavior: HitTestBehavior.opaque,
           onTapDown: (TapDownDetails d) => _scrubFromLocalDx(d.localPosition.dx, trackWidth, maxMs),
           onHorizontalDragUpdate: (DragUpdateDetails d) => _scrubFromLocalDx(d.localPosition.dx, trackWidth, maxMs),
-          child: SizedBox(height: 18, child: CustomPaint(painter: _TimecodeRulerPainter(maxMs: maxMs, zoom: _zoom))),
+          child: SizedBox(height: 18, child: CustomPaint(painter: TimelineTimecodeRulerPainter(maxMs: maxMs, zoom: _zoom))),
         ),
         Expanded(
           child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: <Widget>[
@@ -374,31 +342,15 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
   }
 
   Widget _buildStaticTrack(String trackId, Color color, List<String> segments) {
-    return SizedBox(
-      height: 20,
-      child: Row(
-        children: segments.asMap().entries.map((MapEntry<int, String> e) {
-          final String clipKey = '${trackId}_${e.key}';
-          final bool selected = _selectedTrackClip == clipKey;
-          return Expanded(
-            child: GestureDetector(
-              onTap: () => setState(() { _selectedTrackClip = clipKey; _selectedWordId = null; }),
-              child: Container(
-                margin: const EdgeInsets.only(right: 4), padding: const EdgeInsets.symmetric(horizontal: 7),
-                alignment: Alignment.centerLeft,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: selected ? 0.28 : 0.14), borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: color.withValues(alpha: selected ? 0.9 : 0.42), width: selected ? 1.15 : 0.75),
-                ),
-                child: Text(
-                  e.value, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 9.5, fontWeight: FontWeight.w500),
-                ),
-              ),
-            ),
-          );
-        }).toList(growable: false),
-      ),
+    return TimelineStaticTrackRow(
+      trackId: trackId,
+      color: color,
+      segments: segments,
+      selectedTrackClip: _selectedTrackClip,
+      onSelectClip: (String clipKey) => setState(() {
+        _selectedTrackClip = clipKey;
+        _selectedWordId = null;
+      }),
     );
   }
 
@@ -418,73 +370,10 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
           borderRadius: BorderRadius.circular(5.5),
           child: CustomPaint(
             key: ValueKey<String>(hasLivePeaks ? 'timeline_audio_waveform_live' : 'timeline_audio_waveform_fallback'),
-            painter: _AudioWaveformPainter(playheadRatio: playheadRatio, peaks: peaks),
+            painter: TimelineAudioWaveformPainter(playheadRatio: playheadRatio, peaks: peaks),
           ),
         ),
       ),
     );
   }
-}
-
-class _TimecodeRulerPainter extends CustomPainter {
-  const _TimecodeRulerPainter({required this.maxMs, required this.zoom});
-  final int maxMs;
-  final double zoom;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final int ticks = (6 * zoom).round().clamp(4, 24);
-    final Paint majorP = Paint()..color = StudioTokens.borderSpecular..strokeWidth = 0.8;
-    final Paint minorP = Paint()..color = StudioTokens.borderGlass..strokeWidth = 0.6;
-    for (int i = 0; i <= ticks; i++) {
-      final double x = (i / ticks) * size.width;
-      final bool major = i % 2 == 0;
-      canvas.drawLine(Offset(x, major ? 6 : 11), Offset(x, size.height - 1), major ? majorP : minorP);
-      if (major && i < ticks) {
-        final double sec = ((i / ticks) * maxMs) / 1000.0;
-        final TextPainter tp = TextPainter(
-          text: TextSpan(
-            text: '${sec.toStringAsFixed(1)}s',
-            style: const TextStyle(color: StudioTokens.textMuted, fontSize: 8.5, fontWeight: FontWeight.w500),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        tp.paint(canvas, Offset(x + 3, 1));
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _TimecodeRulerPainter old) => old.maxMs != maxMs || old.zoom != zoom;
-}
-
-class _AudioWaveformPainter extends CustomPainter {
-  const _AudioWaveformPainter({required this.playheadRatio, this.peaks});
-  final double playheadRatio;
-  final List<double>? peaks;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final int bars = (size.width / 4.2).floor().clamp(16, 180);
-    final double step = size.width / bars;
-    final double midY = size.height / 2;
-    final List<double>? live = peaks;
-    final bool useLive = live != null && live.isNotEmpty;
-    for (int i = 0; i < bars; i++) {
-      final double env = useLive
-          ? live[((i / bars) * live.length).floor().clamp(0, live.length - 1)].clamp(0.08, 1.0)
-          : (math.sin(i * 0.68).abs() * 0.65) + (math.cos(i * 1.37).abs() * 0.35);
-      final double barH = (size.height * 0.78 * env).clamp(3.0, size.height - 4);
-      final Paint p = Paint()
-        ..color = (i / bars) <= playheadRatio ? StudioTokens.accentMint : StudioTokens.accentMint.withValues(alpha: 0.42)
-        ..strokeWidth = 2.0
-        ..strokeCap = StrokeCap.round;
-      final double x = i * step + step * 0.5;
-      canvas.drawLine(Offset(x, midY - barH / 2), Offset(x, midY + barH / 2), p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _AudioWaveformPainter old) =>
-      (old.playheadRatio - playheadRatio).abs() > 0.004 || !identical(old.peaks, peaks);
 }

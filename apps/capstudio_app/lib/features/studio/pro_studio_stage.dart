@@ -24,6 +24,7 @@ import '../../core/ffi/capstudio_native_bridge.dart';
 import '../../core/theme/studio_glass.dart';
 import '../editor/editor_studio_controller.dart';
 import 'caption_style_cards.dart';
+import 'pro_studio_stage_overlay.dart';
 import 'safe_zone_overlay.dart';
 import 'studio_split_pane.dart';
 
@@ -283,7 +284,14 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
     return StudioGlassPanel(
       radius: 20, padding: const EdgeInsets.all(14), color: StudioTokens.bgStage, borderColor: StudioTokens.borderGlass,
       child: Column(children: <Widget>[
-        _buildStageHeader(),
+        ProStageHeaderBar(
+          selectedPreset: widget.selectedPreset,
+          aspectRatio: widget.aspectRatio,
+          activeSafeZone: _activeSafeZone,
+          onSelectAspectRatio: widget.onSelectAspectRatio,
+          onToggleSafeZone: widget.onToggleSafeZone,
+          onSelectSafeZonePlatform: widget.onSelectSafeZonePlatform,
+        ),
         const SizedBox(height: 10),
         Expanded(
           child: Center(
@@ -314,43 +322,6 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
     );
   }
 
-  Widget _buildStageHeader() {
-    return LayoutBuilder(builder: (BuildContext _, BoxConstraints c) {
-      final bool tight = c.maxWidth < 460;
-      final Widget segmented = StudioSegmentedControl<StudioAspectRatio>(
-        compact: true, selected: widget.aspectRatio, onChanged: widget.onSelectAspectRatio,
-        items: StudioAspectRatio.values
-            .map((StudioAspectRatio r) => StudioSegmentItem<StudioAspectRatio>(value: r, label: r.label))
-            .toList(growable: false),
-      );
-      if (c.maxWidth < 340) {
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-            StudioBadgePill(label: widget.selectedPreset.name, accent: StudioTokens.accentCyan, icon: Icons.subtitles_outlined),
-            const SizedBox(width: 6),
-            segmented,
-          ]),
-        );
-      }
-      return Row(children: <Widget>[
-        Flexible(child: StudioBadgePill(label: widget.selectedPreset.name, accent: StudioTokens.accentCyan, icon: Icons.subtitles_outlined)),
-        if (!tight && widget.selectedPreset.hasSfx) ...<Widget>[
-          const SizedBox(width: 6),
-          const StudioBadgePill(label: 'Auto-SFX', accent: StudioTokens.accentViolet, icon: Icons.graphic_eq_rounded),
-        ],
-        const Spacer(),
-        segmented,
-        if (!tight) ...<Widget>[
-          const SizedBox(width: 6),
-          SafeZoneSelectorButton(
-            activeZone: _activeSafeZone, onSelectPlatform: widget.onSelectSafeZonePlatform, onToggleFallback: widget.onToggleSafeZone,
-          ),
-        ],
-      ]);
-    });
-  }
-
   Widget _buildCanvasFrame({
     required double progress, required List<CaptionWord> phrase, required String activeEmoji,
     required int activePhraseIdx, required double emojiScale, required double emojiLift,
@@ -374,18 +345,20 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
           final double overlayTop = (_captionY * h - 42).clamp(16.0, math.max(16.0, h - 78.0));
           final double horizShift = (_captionX - 0.5) * w * 0.65;
           final Widget modePill = _isDraggingCaption
-              ? _canvasHudPill('X ${(_captionX * 100).round()}% · Y ${(_captionY * 100).round()}%${(_snappedX || _snappedY) ? ' · SNAP' : ''}')
-              : _canvasHudPill(
-                  isLiveRust ? 'Rust GPU' : 'Fallback',
+              ? StageHudPill(
+                  label: 'X ${(_captionX * 100).round()}% · Y ${(_captionY * 100).round()}%${(_snappedX || _snappedY) ? ' · SNAP' : ''}',
+                )
+              : StageHudPill(
                   key: const ValueKey<String>('stage_render_mode_badge'),
+                  label: isLiveRust ? 'Rust GPU' : 'Fallback',
                   dotColor: isLiveRust ? StudioTokens.accentMint : StudioTokens.accentAmber,
                 );
           return Stack(fit: StackFit.expand, children: <Widget>[
             if (isLiveRust)
               RawImage(key: const ValueKey<String>('stage_rust_preview_image'), image: _rustFrameImage, fit: BoxFit.cover, filterQuality: FilterQuality.medium)
             else ...<Widget>[
-              _ambientOrb(top: -40, right: -30, size: 170, color: StudioTokens.accentIndigo.withValues(alpha: 0.26)),
-              _ambientOrb(bottom: -50, left: -30, size: 190, color: StudioTokens.accentCyan.withValues(alpha: 0.18)),
+              StageAmbientOrb(top: -40, right: -30, size: 170, color: StudioTokens.accentIndigo.withValues(alpha: 0.26)),
+              StageAmbientOrb(bottom: -50, left: -30, size: 190, color: StudioTokens.accentCyan.withValues(alpha: 0.18)),
             ],
             Positioned(
               top: 0, left: 0, right: 0,
@@ -404,17 +377,26 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
               child: w < 230
                   ? SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
-                      child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[_canvasHudPill(widget.aspectRatio.resolution), const SizedBox(width: 4), modePill]),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[StageHudPill(label: widget.aspectRatio.resolution), const SizedBox(width: 4), modePill]),
                     )
-                  : Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: <Widget>[_canvasHudPill(widget.aspectRatio.resolution), modePill]),
+                  : Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: <Widget>[StageHudPill(label: widget.aspectRatio.resolution), modePill]),
             ),
             Positioned(
               left: 10, right: 10, top: overlayTop,
               child: Transform.translate(
                 offset: Offset(horizShift, 0),
-                child: _buildCaptionDragOverlay(
-                  canvasSize: Size(w, h), displayWords: displayWords, activeEmoji: activeEmoji,
-                  activePhraseIdx: activePhraseIdx, emojiScale: emojiScale, emojiLift: emojiLift,
+                child: ProStageCaptionOverlay(
+                  selectedPreset: widget.selectedPreset,
+                  displayWords: displayWords,
+                  activeEmoji: activeEmoji,
+                  activePhraseIdx: activePhraseIdx,
+                  emojiScale: emojiScale,
+                  emojiLift: emojiLift,
+                  isDragging: _isDraggingCaption,
+                  onPanStart: (_) => _startCaptionDrag(),
+                  onPanUpdate: (DragUpdateDetails d) => _handleCaptionDrag(d, Size(w, h)),
+                  onPanEnd: (_) => _endCaptionDrag(),
+                  onPanCancel: _endCaptionDrag,
                 ),
               ),
             ),
@@ -423,75 +405,4 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
       ),
     );
   }
-
-  Widget _buildCaptionDragOverlay({
-    required Size canvasSize, required List<String> displayWords, required String activeEmoji,
-    required int activePhraseIdx, required double emojiScale, required double emojiLift,
-  }) {
-    return GestureDetector(
-      key: const ValueKey<String>('stage_caption_drag_target'),
-      behavior: HitTestBehavior.opaque,
-      onPanStart: (_) => _startCaptionDrag(),
-      onPanUpdate: (DragUpdateDetails d) => _handleCaptionDrag(d, canvasSize),
-      onPanEnd: (_) => _endCaptionDrag(),
-      onPanCancel: _endCaptionDrag,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        decoration: BoxDecoration(
-          color: _isDraggingCaption ? Colors.white.withValues(alpha: 0.08) : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: _isDraggingCaption ? StudioTokens.accentCyan.withValues(alpha: 0.7) : Colors.transparent, width: 0.9,
-          ),
-        ),
-        child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
-          Transform.translate(
-            offset: Offset(0, emojiLift),
-            child: Transform.scale(
-              scale: emojiScale,
-              child: activeEmoji.isNotEmpty
-                  ? Text(activeEmoji, key: const ValueKey<String>('stage_active_emoji'), style: const TextStyle(fontSize: 22))
-                  : Container(
-                      padding: const EdgeInsets.all(5),
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1), shape: BoxShape.circle),
-                      child: const Icon(Icons.auto_awesome_rounded, size: 13, color: StudioTokens.accentAmber),
-                    ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          LiveStyledCaptionText(preset: widget.selectedPreset, words: displayWords, activeIndex: activePhraseIdx, fontSize: 16),
-        ]),
-      ),
-    );
-  }
-
-  Widget _ambientOrb({double? top, double? right, double? bottom, double? left, required double size, required Color color}) =>
-      Positioned(
-        top: top, right: right, bottom: bottom, left: left,
-        child: Container(
-          width: size, height: size,
-          decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: <Color>[color, Colors.transparent])),
-        ),
-      );
-
-  Widget _canvasHudPill(String label, {Key? key, Color? dotColor}) => Container(
-        key: key,
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.52),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: StudioTokens.borderGlass, width: 0.7),
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-          if (dotColor != null) ...<Widget>[
-            Container(width: 5, height: 5, decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle)),
-            const SizedBox(width: 4),
-          ],
-          Text(
-            label, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 9.5, fontWeight: FontWeight.w600, letterSpacing: 0.3),
-          ),
-        ]),
-      );
 }
