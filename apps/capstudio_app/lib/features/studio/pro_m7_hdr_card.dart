@@ -278,20 +278,24 @@ class _ProM7HdrCardState extends State<ProM7HdrCard> {
                 ),
               ),
               const SizedBox(width: 4),
-              Container(
-                key: const ValueKey<String>('m16_hdr_ffi_badge'),
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: badgeColor.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: badgeColor),
-                ),
-                child: Text(
-                  _telemetry.usedNativeFfi ? 'Rust FFI' : 'Offline',
-                  style: TextStyle(
-                    color: badgeColor,
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
+              Flexible(
+                child: Container(
+                  key: const ValueKey<String>('m16_hdr_ffi_badge'),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: badgeColor.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: badgeColor),
+                  ),
+                  child: Text(
+                    _telemetry.usedNativeFfi ? 'Rust FFI' : 'Offline',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: badgeColor,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),

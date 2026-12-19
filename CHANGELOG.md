@@ -2,6 +2,8 @@
 
 ## [0.1.0-milestone10-12] - 2026-12-16
 ### Added
+- **Milestone 18.7 — Flutter Liquid Glass UI Panels for Speed Ramp, HSL Power Window, 5-Band EQ/De-Esser & 2D Motion Tracker (`+141 Done / -3 Remaining`):**
+  - **`M18.7` Live `62/62` FFI Pro Inspector Cards (`apps/capstudio_app/lib/features/studio/{time_remap_card,hsl_power_window_card,parametric_eq_deesser_card,motion_tracker_card}.dart`, `pro_m7_inspector.dart`, `test/m18_pro_ui_cards_ffi_test.dart`):** Wired responsive Liquid Glass `TimeRemapCard` (4 presets, Nearest/FrameBlend/OpticalFlowHint, speed curve painter, pitch toggle), `HslPowerWindowCard` (4 SDF window shapes, Hue/Width/Feather/Sat/Mix sliders, Invert/Matte View, `naga` WGSL check), `ParametricEqDeesserCard` (4 voice presets, HPF/3 kHz Presence/De-Esser Threshold/Max Cut sliders, Room-Tone match), and `MotionTrackerCard` (1-Point & 2-Point Planar Similarity, Patch/Search/Occlusion sliders) into `ProM7Inspector` with live Rust FFI, fail-closed offline fallback, and `120x240`–`4K` zero-overflow E2E QA.
 - **Milestone 18 Wave 1–2 — Speed Ramping, HSL Power Windows, 5-Band EQ/De-Esser, 2D Motion Tracker, `62/62` C-ABI FFI & CLI QA Hardening (`+140 Done / -4 Remaining`):**
   - **`M18.1` Speed Ramping & Time Remapping (`crates/capstudio-timeline/src/time_remap.rs`, `+21` tests):** Added piecewise-monotone `SpeedRampCurve`, `OpticalFlowBlendMode`, and `plan_speed_ramp_frames` with fail-closed validation.
   - **`M18.2` HSL Secondary Qualifier & Power-Window Mask (`crates/capstudio-shaders/src/hsl_power_window.rs`, `wgsl/hsl_power_window.wgsl`, `+34` tests):** Added `naga`-validated `8x8` WGSL compute shader + CPU parity oracle for cylindrical HSL selection and elliptical/linear/rounded-rect feathered power windows.

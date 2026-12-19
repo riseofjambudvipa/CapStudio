@@ -312,12 +312,16 @@ class _ChromaKeyCardState extends State<ChromaKeyCard> {
                             decoration: BoxDecoration(color: p.swatch, shape: BoxShape.circle),
                           ),
                           const SizedBox(width: 5),
-                          Text(
-                            micro ? p.id.toUpperCase() : p.label,
-                            style: const TextStyle(
-                              color: StudioTokens.textPrimary,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w600,
+                          Flexible(
+                            child: Text(
+                              micro ? p.id.toUpperCase() : p.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: StudioTokens.textPrimary,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ],

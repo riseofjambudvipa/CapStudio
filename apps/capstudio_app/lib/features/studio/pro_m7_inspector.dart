@@ -1,17 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-// =============================================================================
-// CapStudio — Milestone 7 Apple Liquid Glass Pro NLE & On-Device AI Inspector
-// Module:      apps/capstudio_app/lib/features/studio/pro_m7_inspector.dart
-// Purpose:     Tabbed Liquid Glass inspector for Keyframe Curves (Bézier /
-//              Analytical Spring), 3D .cube LUTs & WGSL Transitions, EBU R128
-//              Loudness + Sidechain Ducking, 9:16 Smart Auto-Reframe, and
-//              Viral Retention Coach & Broadcast Voice Enhance.
-// Platforms:   Windows, macOS, Linux, Android, iOS, Web
-// Invariants:  package:material_ui/material_ui.dart only; strictly <500 LOC.
-// License:     SPDX-License-Identifier: Apache-2.0
-// =============================================================================
+// CapStudio — Apple Liquid Glass Pro NLE & On-Device AI Inspector (M7–M18).
 
 import 'package:material_ui/material_ui.dart';
 
@@ -26,6 +16,10 @@ import 'color_match_card.dart';
 import 'video_scopes_card.dart';
 import 'pro_m7_painters.dart';
 import 'retention_voice_panel.dart';
+import 'hsl_power_window_card.dart';
+import 'motion_tracker_card.dart';
+import 'parametric_eq_deesser_card.dart';
+import 'time_remap_card.dart';
 
 /// Five Pro NLE & AI inspector sections including Voice & Coach.
 enum ProM7Tab {
@@ -166,6 +160,7 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
                       engineService: widget.engineService,
                     )
                   : SingleChildScrollView(
+                      key: ValueKey<ProM7Tab>(_tab),
                       padding: EdgeInsets.only(bottom: micro ? 4 : 8),
                       child: switch (_tab) {
                         ProM7Tab.curves => _buildCurves(micro),
@@ -206,6 +201,8 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
         _slider(p.isSpring ? 'Spring Stiffness' : 'Curve Tension', '${(_curveTension * 100).round()}%', const ValueKey<String>('m7_curve_tension_slider'),
           _curveTension, 0.1, 1.0, (double v) => setState(() { _curveTension = v; _syncCurve(); })),
         _ffiLine(const ValueKey<String>('m7_curves_ffi_status'), _curveTelemetry.statusLabel, _curveTelemetry.usedNativeFfi),
+        const SizedBox(height: 10),
+        TimeRemapCard(engineService: widget.engineService),
       ],
     );
   }
@@ -312,6 +309,8 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
         ChromaKeyCard(engineService: widget.engineService),
         const SizedBox(height: 10),
         ColorMatchCard(engineService: widget.engineService),
+        const SizedBox(height: 10),
+        HslPowerWindowCard(engineService: widget.engineService),
       ],
     );
   }
@@ -379,6 +378,8 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
         _ffiLine(const ValueKey<String>('m7_audio_ffi_status'), _audioTelemetry.statusLabel, _audioTelemetry.usedNativeFfi),
         const SizedBox(height: 10),
         BeatSyncMontageCard(engineService: widget.engineService),
+        const SizedBox(height: 10),
+        ParametricEqDeesserCard(engineService: widget.engineService),
       ],
     );
   }
@@ -406,6 +407,8 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
         _ffiLine(const ValueKey<String>('m7_reframe_ffi_status'), _reframeTelemetry.statusLabel, _reframeTelemetry.usedNativeFfi),
         const SizedBox(height: 10),
         MulticamDirectorCard(engineService: widget.engineService),
+        const SizedBox(height: 10),
+        MotionTrackerCard(engineService: widget.engineService),
       ],
     );
   }
