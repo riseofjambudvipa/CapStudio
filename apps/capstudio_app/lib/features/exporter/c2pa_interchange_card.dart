@@ -3,20 +3,26 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
 import '../../core/theme/studio_glass_theme.dart';
+import 'c2pa_interchange_ffi_bridge.dart';
 import 'c2pa_interchange_model.dart';
 
 /// State controller for C2PA 2.5 Content Credentials and Pro NLE Interchange export.
 class C2paInterchangeController extends ChangeNotifier {
-  C2paInterchangeController({C2paInterchangeConfig? initialConfig})
+  C2paInterchangeController({C2paInterchangeConfig? initialConfig, this.engineService})
       : _config = initialConfig ?? const C2paInterchangeConfig();
 
   C2paInterchangeConfig _config;
+  final CapStudioEngineService? engineService;
   C2paInterchangeArtifact? _lastPreview;
+  C2paInterchangeFfiSnapshot? _lastFfiSnapshot;
 
   C2paInterchangeConfig get config => _config;
   C2paInterchangeArtifact? get lastPreview => _lastPreview;
+  C2paInterchangeFfiSnapshot? get lastFfiSnapshot => _lastFfiSnapshot;
+  bool get isNativeFfiLive => engineService?.isNativeLoaded == true;
   C2paValidationResult get validation => C2paInterchangeGenerator.validate(_config);
 
   void setC2paEnabled(bool value) {
@@ -89,13 +95,12 @@ class C2paInterchangeController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Generates and caches a validated OTIO/FCPXML + C2PA 2.5 preview artifact.
+  /// Generates and caches a validated OTIO/FCPXML + C2PA 2.5 preview artifact
+  /// backed by live Rust C-ABI FFI when available.
   C2paInterchangeArtifact previewAndValidate({String? timebaseIdOverride}) {
-    final C2paInterchangeArtifact artifact = C2paInterchangeGenerator.generateArtifact(
-      _config,
-      timebaseIdOverride: timebaseIdOverride,
-    );
+    final C2paInterchangeArtifact artifact = C2paInterchangeGenerator.generateArtifact(_config, timebaseIdOverride: timebaseIdOverride);
     _lastPreview = artifact;
+    _lastFfiSnapshot = artifact.isValid ? probeC2paAndInterchangeFfi(engineService: engineService, config: _config) : null;
     notifyListeners();
     return artifact;
   }
@@ -103,6 +108,7 @@ class C2paInterchangeController extends ChangeNotifier {
   void _refreshPreviewIfActive() {
     if (_lastPreview != null) {
       _lastPreview = C2paInterchangeGenerator.generateArtifact(_config);
+      _lastFfiSnapshot = _lastPreview!.isValid ? probeC2paAndInterchangeFfi(engineService: engineService, config: _config) : null;
     }
   }
 }
@@ -110,16 +116,10 @@ class C2paInterchangeController extends ChangeNotifier {
 /// Responsive Liquid Glass card for C2PA 2.5 Content Credentials and Pro NLE Interchange
 /// (`.otio` & `.fcpxml 1.11`), safe from `120x240` micro viewports up to `3840x2160`.
 class C2paInterchangeCard extends StatefulWidget {
-  const C2paInterchangeCard({
-    super.key,
-    this.controller,
-    this.projectTitle,
-    this.durationSeconds,
-    this.width,
-    this.height,
-  });
+  const C2paInterchangeCard({super.key, this.controller, this.engineService, this.projectTitle, this.durationSeconds, this.width, this.height});
 
   final C2paInterchangeController? controller;
+  final CapStudioEngineService? engineService;
   final String? projectTitle;
   final double? durationSeconds;
   final int? width;
@@ -138,7 +138,7 @@ class _C2paInterchangeCardState extends State<C2paInterchangeCard> {
   void initState() {
     super.initState();
     _ownsController = widget.controller == null;
-    _controller = widget.controller ?? C2paInterchangeController();
+    _controller = widget.controller ?? C2paInterchangeController(engineService: widget.engineService);
     _syncFromWidgetProps();
     _creatorCtrl = TextEditingController(text: _controller.config.creatorName);
   }
@@ -471,19 +471,13 @@ class _C2paInterchangeCardState extends State<C2paInterchangeCard> {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
+          if (_controller.lastFfiSnapshot != null) ...<Widget>[
+            const SizedBox(height: 3),
+            Text(_controller.lastFfiSnapshot!.statusLine, key: const Key('c2pa_ffi_status_text'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: _controller.lastFfiSnapshot!.usedNativeFfi ? StudioTokens.accentMint : glass.textMuted, fontSize: isMicro ? 8.5 : 10, fontWeight: FontWeight.w600)),
+          ],
           if (snippet.isNotEmpty) ...<Widget>[
             const SizedBox(height: 4),
-            Text(
-              snippet,
-              key: const Key('nle_preview_snippet'),
-              style: TextStyle(
-                color: glass.textSecondary,
-                fontFamily: 'monospace',
-                fontSize: isMicro ? 8.5 : 10.5,
-              ),
-              maxLines: isMicro ? 2 : 4,
-              overflow: TextOverflow.ellipsis,
-            ),
+            Text(snippet, key: const Key('nle_preview_snippet'), style: TextStyle(color: glass.textSecondary, fontFamily: 'monospace', fontSize: isMicro ? 8.5 : 10.5), maxLines: isMicro ? 2 : 4, overflow: TextOverflow.ellipsis),
           ],
         ],
       ),

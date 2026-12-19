@@ -438,11 +438,11 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       case ProInspectorTab.aiTools:
         return const ProAiWorkspaceHub();
       case ProInspectorTab.export:
-        return const ExportStudioScreen();
+        return ExportStudioScreen(engineService: _engineService);
       case ProInspectorTab.proNle:
         return ProM7Inspector(engineService: _engineService);
       case ProInspectorTab.packs:
-        return const StudioManagerScreen();
+        return StudioManagerScreen(engineService: _engineService);
     }
   }
 }

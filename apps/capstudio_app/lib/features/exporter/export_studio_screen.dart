@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ffi/capstudio_engine_service.dart';
 import 'c2pa_interchange_card.dart';
 import 'export_studio_cards.dart';
 import 'export_studio_controller.dart';
@@ -19,14 +20,13 @@ class ExportStudioScreen extends StatefulWidget {
     super.key,
     this.controller,
     this.webOpfsController,
-    this.c2paController,
-    this.onBack,
-    this.exportDirectoryPath,
+    this.c2paController, this.engineService, this.onBack, this.exportDirectoryPath,
   });
 
   final ExportStudioController? controller;
   final WebOpfsExportController? webOpfsController;
   final C2paInterchangeController? c2paController;
+  final CapStudioEngineService? engineService;
   final VoidCallback? onBack;
   final String? exportDirectoryPath;
 
@@ -50,7 +50,7 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
     _ownsWebOpfsController = widget.webOpfsController == null;
     _webOpfsController = widget.webOpfsController ?? WebOpfsExportController();
     _ownsC2paController = widget.c2paController == null;
-    _c2paController = widget.c2paController ?? C2paInterchangeController();
+    _c2paController = widget.c2paController ?? C2paInterchangeController(engineService: widget.engineService);
   }
 
   @override

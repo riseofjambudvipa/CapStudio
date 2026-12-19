@@ -3,15 +3,17 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ffi/capstudio_engine_service.dart';
 import 'wasm_plugin_models.dart';
 
 /// Responsive zero-overflow `.vskill` WebAssembly Plugin Manager screen displaying
 /// SHA-256 verification status, deny-by-default capability badges, and deterministic
 /// fuel/memory telemetry meters across `120x240` through `3840x2160`.
 class WasmPluginManagerScreen extends StatefulWidget {
-  const WasmPluginManagerScreen({super.key, this.controller});
+  const WasmPluginManagerScreen({super.key, this.controller, this.engineService});
 
   final WasmPluginManagerController? controller;
+  final CapStudioEngineService? engineService;
 
   @override
   State<WasmPluginManagerScreen> createState() =>
@@ -26,7 +28,7 @@ class _WasmPluginManagerScreenState extends State<WasmPluginManagerScreen> {
   void initState() {
     super.initState();
     _ownsController = widget.controller == null;
-    _controller = widget.controller ?? WasmPluginManagerController();
+    _controller = widget.controller ?? WasmPluginManagerController(engineService: widget.engineService);
   }
 
   @override
@@ -128,6 +130,12 @@ class _WasmPluginManagerScreenState extends State<WasmPluginManagerScreen> {
         _MetricPill(
           label: 'Active ${_controller.activeCount}',
           color: scheme.secondary,
+          isMicro: isMicro,
+        ),
+        _MetricPill(
+          key: const Key('wasm_plugin_ffi_badge'),
+          label: _controller.isNativeWasmLive ? 'Rust wasmi FFI' : 'Offline Sandbox',
+          color: _controller.isNativeWasmLive ? Colors.green.shade600 : scheme.outline,
           isMicro: isMicro,
         ),
         if (!isMicro)
@@ -356,6 +364,7 @@ class _TelemetryMeter extends StatelessWidget {
 
 class _MetricPill extends StatelessWidget {
   const _MetricPill({
+    super.key,
     required this.label,
     required this.color,
     required this.isMicro,

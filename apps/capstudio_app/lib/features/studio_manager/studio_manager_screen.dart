@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ffi/capstudio_engine_service.dart';
 import '../plugins/wasm_plugin_manager_screen.dart';
 import 'brand_kit_proxy_fonts_panel.dart';
 import 'studio_manager_controller.dart';
@@ -32,10 +33,12 @@ class StudioManagerScreen extends StatefulWidget {
   const StudioManagerScreen({
     super.key,
     this.controller,
+    this.engineService,
     this.initialTab = StudioManagerTab.onboarding,
   });
 
   final StudioManagerController? controller;
+  final CapStudioEngineService? engineService;
   final StudioManagerTab initialTab;
 
   @override
@@ -87,8 +90,9 @@ class _StudioManagerScreenState extends State<StudioManagerScreen> {
       ),
       StudioManagerTab.wasmPlugins => SizedBox(
         height: wasmHeight,
-        child: const WasmPluginManagerScreen(
-          key: Key('studio_manager_wasm_plugin_screen'),
+        child: WasmPluginManagerScreen(
+          key: const Key('studio_manager_wasm_plugin_screen'),
+          engineService: widget.engineService,
         ),
       ),
     };

@@ -3,6 +3,9 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ffi/capstudio_engine_service.dart';
+import 'wasm_plugin_ffi_bridge.dart';
+
 /// Cryptographic SHA-256 verification status for a `.vskill` WebAssembly plugin.
 enum WasmVerificationStatus {
   verified('SHA-256 Verified'),
@@ -141,8 +144,10 @@ class WasmPluginEntry {
 /// State controller for `WasmPluginManagerScreen` enforcing fail-closed SHA-256
 /// and zero-network/zero-FS capability gates.
 class WasmPluginManagerController extends ChangeNotifier {
-  WasmPluginManagerController({List<WasmPluginEntry>? initialPlugins})
-    : _plugins = List<WasmPluginEntry>.of(initialPlugins ?? _defaultPlugins);
+  WasmPluginManagerController({
+    List<WasmPluginEntry>? initialPlugins,
+    this.engineService,
+  }) : _plugins = List<WasmPluginEntry>.of(initialPlugins ?? _defaultPlugins);
 
   static const int kDefaultMemoryCapBytes = 64 * 1024 * 1024;
   static const int kDefaultFuelBudget = 10000000;
@@ -249,6 +254,8 @@ class WasmPluginManagerController extends ChangeNotifier {
   ];
 
   final List<WasmPluginEntry> _plugins;
+  final CapStudioEngineService? engineService;
+  WasmDryRunFfiSnapshot? _lastFfiSnapshot;
   String _searchQuery = '';
   bool _onlyVerified = false;
   String _statusMessage = 'All active .vskill plugins passed SHA-256 verification.';
@@ -257,6 +264,8 @@ class WasmPluginManagerController extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   bool get onlyVerified => _onlyVerified;
   String get statusMessage => _statusMessage;
+  bool get isNativeWasmLive => engineService?.isNativeLoaded == true;
+  WasmDryRunFfiSnapshot? get lastFfiSnapshot => _lastFfiSnapshot;
 
   int get verifiedCount => _plugins
       .where((WasmPluginEntry p) =>
@@ -312,21 +321,27 @@ class WasmPluginManagerController extends ChangeNotifier {
     return true;
   }
 
-  /// Executes a deterministic sandbox dry-run updating fuel and memory telemetry.
+  /// Executes a deterministic sandbox dry-run via live Rust `wasmi` FFI (or offline fallback).
   bool runSandboxDryRun(String pluginId) {
     final int idx = _plugins.indexWhere((WasmPluginEntry p) => p.id == pluginId);
     if (idx < 0) {
       return false;
     }
     final WasmPluginEntry entry = _plugins[idx];
-    if (!entry.canRunSafely) {
-      _statusMessage =
-          'Sandbox denied ${entry.name}: SHA-256 verification failed before instantiation.';
+    final WasmDryRunFfiSnapshot snap = executeWasmPluginDryRunFfi(
+      engineService: engineService,
+      entry: entry,
+    );
+    _lastFfiSnapshot = snap;
+    if (!snap.ok) {
+      _statusMessage = snap.statusLine;
       notifyListeners();
       return false;
     }
-    final int nextFuel = (entry.telemetry.fuelConsumed + 42500)
-        .clamp(0, entry.telemetry.fuelBudget);
+    final int nextFuel = snap.usedNativeFfi
+        ? (entry.telemetry.fuelConsumed + snap.fuelConsumed)
+            .clamp(0, entry.telemetry.fuelBudget)
+        : snap.fuelConsumed;
     final int nextMem = (entry.telemetry.memoryUsedBytes + (512 * 1024))
         .clamp(0, entry.telemetry.memoryCapBytes);
     _plugins[idx] = entry.copyWith(
@@ -334,12 +349,11 @@ class WasmPluginManagerController extends ChangeNotifier {
         fuelConsumed: nextFuel,
         memoryUsedBytes: nextMem,
         metricsLogged: entry.telemetry.metricsLogged + 1,
-        lastReturnCode: 0,
-        lastRunDurationMs: 1.8,
+        lastReturnCode: snap.returnValue,
+        lastRunDurationMs: snap.usedNativeFfi ? 0.6 : 1.8,
       ),
     );
-    _statusMessage =
-        'Executed ${entry.name}: status=0, fuel=$nextFuel/${entry.telemetry.fuelBudget}.';
+    _statusMessage = snap.statusLine;
     notifyListeners();
     return true;
   }

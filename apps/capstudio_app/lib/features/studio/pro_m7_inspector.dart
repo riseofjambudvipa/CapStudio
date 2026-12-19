@@ -20,6 +20,7 @@ import 'hsl_power_window_card.dart';
 import 'motion_tracker_card.dart';
 import 'parametric_eq_deesser_card.dart';
 import 'time_remap_card.dart';
+import 'vfx_stabilizer_card.dart';
 
 /// Five Pro NLE & AI inspector sections including Voice & Coach.
 enum ProM7Tab {
@@ -409,6 +410,8 @@ class _ProM7InspectorState extends State<ProM7Inspector> {
         MulticamDirectorCard(engineService: widget.engineService),
         const SizedBox(height: 10),
         MotionTrackerCard(engineService: widget.engineService),
+        const SizedBox(height: 10),
+        VfxStabilizerCard(engineService: widget.engineService),
       ],
     );
   }
