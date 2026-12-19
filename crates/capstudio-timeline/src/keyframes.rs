@@ -361,7 +361,7 @@ impl KeyframeTrack {
 
 /// Evaluates `y(x)` on the unit Cubic Bézier `(0,0) -> (x1,y1) -> (x2,y2) -> (1,1)`
 /// using `kurbo::CubicBez` and safeguarded Newton-Raphson + bisection inversion `t(x)`.
-fn evaluate_cubic_bezier(x: f64, x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
+pub(crate) fn evaluate_cubic_bezier(x: f64, x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
     if x <= 0.0 {
         return 0.0;
     }
@@ -414,7 +414,7 @@ fn evaluate_cubic_bezier(x: f64, x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
 ///
 /// Solves `m * y'' + c * y' + k * y = 0` for displacement `y(t) = v(t) - v_target`
 /// with `y(0) = v0 - v1` and `y'(0) = initial_velocity`.
-fn evaluate_spring(
+pub(crate) fn evaluate_spring(
     v0: f64,
     v1: f64,
     dt: f64,

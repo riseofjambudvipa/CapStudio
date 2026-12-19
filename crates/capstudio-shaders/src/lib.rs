@@ -14,6 +14,7 @@ pub mod cube_lut;
 pub mod depth_compositor;
 pub mod error;
 pub mod hdr_tonemap;
+pub mod hsl_power_window;
 pub mod registry;
 pub mod transitions;
 pub mod uniforms;
@@ -47,6 +48,11 @@ pub use hdr_tonemap::{
     MAX_SATURATION, MAX_TARGET_SDR_NITS, MIN_EXPOSURE_EV, MIN_PEAK_NITS, MIN_SATURATION,
     MIN_TARGET_SDR_NITS, ToneMapOperator, bt2020_to_bt709, hlg_eotf, pq_eotf,
     tonemap_hdr_to_sdr_rgba8, validate_hdr_tonemap_wgsl,
+};
+pub use hsl_power_window::{
+    HSL_POWER_WINDOW_WGSL, HslPowerWindowGrade, HslQualifierUniforms, HslWindowReport,
+    MAX_HSL_WINDOW_DIM, PowerWindowShape, PowerWindowUniforms, apply_hsl_power_window_rgba8,
+    validate_hsl_power_window_wgsl,
 };
 pub use registry::{ShaderDescriptor, ShaderId, ShaderRegistry, validate_wgsl_source};
 pub use transitions::{

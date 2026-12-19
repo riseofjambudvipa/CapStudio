@@ -4,10 +4,15 @@
 //! pipeline for CapStudio.
 
 pub mod error;
+pub mod motion_tracker;
 pub mod scene_nodes;
 pub mod stabilizer;
 
 pub use error::{VfxError, VfxResult};
+pub use motion_tracker::{
+    track_single_point_luma, track_two_point_similarity_luma, MotionTrackResult, TrackPoint2D,
+    TrackedFrameTransform, TrackerConfig,
+};
 pub use scene_nodes::{
     CutawayPlane, RoundfolkPose, RoundfolkRig, Transform3D, Vec3, VfxNodeKind, VfxSceneGraph,
     VfxSceneNode,

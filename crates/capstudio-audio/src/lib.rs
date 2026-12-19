@@ -10,6 +10,7 @@
 //! - Captiono-style live sound-synced kinetic caption SFX scheduling
 //! - Offline broadcast voice enhancement & spectral Wiener denoising
 //! - Zero-GPL neural dereverb/separation model registry (`MossFormer2`, `DeepFilterNet3`, `GTCRN`) & LUFS-locked stem mixer
+//! - 5-band RBJ parametric EQ, dynamic split-band de-esser & 20 ms room-tone noise floor matcher
 
 #![deny(clippy::all)]
 #![deny(missing_docs)]
@@ -23,6 +24,7 @@ pub mod mastering;
 mod mastering_ducking;
 pub mod media_decode;
 pub mod mossformer_stem_mixer;
+pub mod parametric_eq_deesser;
 pub mod snap;
 pub mod viseme_mfcc;
 pub mod voice_enhance;
@@ -53,6 +55,11 @@ pub use media_decode::{
 pub use mossformer_stem_mixer::{
     AudioModelDescriptor, LufsLockedStemMixer, NeuralAudioModelKind, PermissiveAudioModelRegistry,
     StemMixConfig, StemMixReport,
+};
+pub use parametric_eq_deesser::{
+    DeEsserConfig, EqBandKind, EqDeEsserReport, ParametricEq5Config, ParametricEqBand,
+    RoomToneProfile, compute_room_tone_match_gain_db, measure_room_tone,
+    process_parametric_eq_and_deesser,
 };
 pub use snap::{OnsetSnapConfig, SnapOutcome, detect_energy_onsets, snap_cut_point};
 pub use viseme_mfcc::{

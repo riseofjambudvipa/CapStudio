@@ -22,6 +22,8 @@ pub mod ffi_hdr_pipeline;
 pub mod ffi_m17_chroma;
 pub mod ffi_m17_color_match;
 pub mod ffi_m17_pro;
+pub mod ffi_m18_engines;
+pub mod ffi_m18_pro_wire;
 pub mod ffi_studio_pro;
 pub mod ffi_storage;
 pub mod ffi_subtitles;
@@ -40,6 +42,14 @@ pub use ffi_m17_color_match::capstudio_color_match_oklab_json;
 pub use ffi_m17_pro::{
     capstudio_compute_video_scopes_json, capstudio_detect_beats_json,
     capstudio_multicam_autodirect_json,
+};
+pub use ffi_m18_engines::{
+    capstudio_audio_eq_deesser_json, capstudio_hsl_power_window_json,
+    capstudio_motion_track_2d_json, capstudio_time_remap_plan_json,
+};
+pub use ffi_m18_pro_wire::{
+    capstudio_c2pa_sign_verify_json, capstudio_interchange_conform_json,
+    capstudio_vfx_stabilize_track_json, capstudio_wasm_execute_dry_run_json,
 };
 pub use ffi_denoise_depth::*;
 pub use ffi_settings::{

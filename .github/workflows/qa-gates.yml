@@ -42,6 +42,9 @@ jobs:
       - name: Run Perceptual Visual Regression & ITU-R BT.1359 A/V Sync Gates
         run: cargo test -p capstudio-qa --test qa_gates_e2e -- --nocapture
 
+      - name: Run Deterministic QA Benchmark Suite Gate
+        run: cargo test -p capstudio-qa --test bench_suite_e2e -- --nocapture
+
       - name: Run dhat Heap-Leak Gate (curr_blocks == 0)
         run: cargo test -p capstudio-qa --features dhat-heap --test heap_leak_dhat -- --nocapture
 

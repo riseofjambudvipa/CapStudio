@@ -11,6 +11,7 @@
 
 mod bench_cmd;
 mod interchange_cmd;
+mod qa_cmd;
 
 use std::env;
 use std::fmt::Display;
@@ -36,6 +37,7 @@ use serde_json::json;
 
 use bench_cmd::run_bench;
 use interchange_cmd::{run_interchange_export, run_interchange_verify};
+use qa_cmd::run_qa_audit;
 
 const CLI_VERSION: &str = env!("CARGO_PKG_VERSION");
 const SAMPLE_VIDEO_WIDTH: u16 = 320;
@@ -79,7 +81,8 @@ fn main() -> ExitCode {
                    c2pa-verify <in.mp4>                         Verify embedded C2PA 2.5 Content Credentials on an MP4\n\
                    interchange-export <otio|fcpxml> <out_path>  Export a deterministic multi-track OTIO or FCPXML 1.11 timeline\n\
                    interchange-verify <otio|fcpxml> <in_path>   Parse and validate an OTIO or FCPXML 1.11 interchange file\n\
-                   bench [--iterations <N>]                     Run deterministic CLI performance benchmarks (default: 3, range: 1..=50)\n\
+                   bench [--iterations <N>]                     Run deterministic capstudio-qa CPU benchmarks (default: 3, range: 1..=500)\n\
+                   qa-audit [--json] [--iterations <N>]         Run deterministic QA/budget verification via capstudio-qa\n\
                    --version                                    Print CLI version\n\
                    --help                                       Print this help message"
             );
@@ -153,9 +156,10 @@ fn main() -> ExitCode {
             }
         },
         "bench" => run_bench(&args[1..]),
+        "qa-audit" => run_qa_audit(&args[1..]),
         other => {
             eprintln!(
-                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | --help | --version"
+                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | --help | --version"
             );
             ExitCode::FAILURE
         }

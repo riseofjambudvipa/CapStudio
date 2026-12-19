@@ -28,6 +28,8 @@
 pub mod keyframes;
 /// Multi-camera audio envelope sync and podcast auto-director planning.
 pub mod multicam;
+/// Speed ramping, Gauss-Legendre time remapping, and audio rate segment planning.
+pub mod time_remap;
 
 use std::collections::BTreeMap;
 
@@ -42,6 +44,7 @@ pub use multicam::{
     CameraAngle, MulticamCutDecision, MulticamDirectorConfig, MulticamError, MulticamPlan,
     SpeakerActivitySegment,
 };
+pub use time_remap::{AudioRateSegment, SourceTimeSample, SpeedRampCurve, SpeedRampPoint, TimeRemapMode, TimeRemapPlan};
 
 /// Immutable snapshot of all tracks, clips, and keyframe animation curves at a given revision.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

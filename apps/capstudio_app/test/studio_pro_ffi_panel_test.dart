@@ -223,8 +223,8 @@ void main() {
     });
   });
 
-  test('CapStudioNativeBridge exposes 54 bound symbols including Studio Pro FFI', () {
-    expect(CapStudioNativeBridge.boundSymbolNames.length, equals(54));
+  test('CapStudioNativeBridge exposes 62 bound symbols including Studio Pro FFI', () {
+    expect(CapStudioNativeBridge.boundSymbolNames.length, equals(62));
     expect(
       CapStudioNativeBridge.boundSymbolNames,
       containsAll(<String>[

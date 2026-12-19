@@ -6,11 +6,13 @@ import 'package:flutter/foundation.dart';
 import 'capstudio_ai_offline_ffi.dart';
 import 'capstudio_native_bridge.dart';
 
+export 'capstudio_engine_m18_mixin.dart';
+
 /// High-level Flutter [ChangeNotifier] facade over [CapStudioNativeBridge].
 ///
 /// Loads the native `capstudio-bridge` library once, tracks [isNativeLoaded],
 /// manages the active [CapStudioEngineSession], and exposes ergonomic methods
-/// for all 54 centralized C-ABI symbols.
+/// for all 62 centralized C-ABI symbols.
 class CapStudioEngineService extends ChangeNotifier {
   CapStudioEngineService([this._bridge]);
 
@@ -415,6 +417,13 @@ class CapStudioEngineService extends ChangeNotifier {
   /// Runs Oklab continuity color match with I-line skin-tone protection via Rust FFI.
   Map<String, Object?> colorMatchOklab(Map<String, Object?> req) =>
       _requireBridge().colorMatchOklab(req);
+
+  /// Dispatches one of the Milestone 18.5 C-ABI JSON ops via Rust FFI.
+  Map<String, Object?> dispatchM18Json(
+    String op,
+    Map<String, Object?> req,
+  ) =>
+      _requireBridge().callAiOfflineSymbol(op, req);
 
   CapStudioNativeBridge _requireBridge() {
     final CapStudioNativeBridge? bridge = _bridge;

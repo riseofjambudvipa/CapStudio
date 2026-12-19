@@ -10,10 +10,11 @@ import 'capstudio_ffi_bindings.dart';
 import 'capstudio_ffi_models.dart';
 import 'capstudio_ffi_types.dart';
 
+export 'capstudio_ffi_m18_models.dart';
 export 'capstudio_ffi_models.dart';
 export 'capstudio_ffi_types.dart';
 
-/// Native C-ABI bridge to all 54 exported symbols in `capstudio-bridge`.
+/// Native C-ABI bridge to all 62 exported symbols in `capstudio-bridge`.
 ///
 /// Uses pure `dart:ffi` with zero third-party FFI packages, supporting Linux,
 /// macOS, Windows, Android, and iOS via `DynamicLibrary`. Every returned
@@ -25,7 +26,7 @@ class CapStudioNativeBridge {
     _marshaler = CapStudioFfiMarshaler(_bindings);
   }
 
-  /// Complete ordered list of all 54 C-ABI symbols bound by this bridge.
+  /// Complete ordered list of all 62 C-ABI symbols bound by this bridge.
   static const List<String> boundSymbolNames = CapStudioFfiBindings.symbolNames;
 
   static const int _maxSurfaceWidth = 7680;
@@ -400,6 +401,14 @@ class CapStudioNativeBridge {
       'multicam_autodirect' => _bindings.multicamAutodirectJson,
       'chroma_key_preview' => _bindings.chromaKeyPreviewJson,
       'color_match_oklab' => _bindings.colorMatchOklabJson,
+      'time_remap_plan' => _bindings.timeRemapPlanJson,
+      'hsl_power_window' => _bindings.hslPowerWindowJson,
+      'audio_eq_deesser' => _bindings.audioEqDeEsserJson,
+      'motion_track_2d' => _bindings.motionTrack2dJson,
+      'vfx_stabilize_track' => _bindings.vfxStabilizeTrackJson,
+      'c2pa_sign_verify' => _bindings.c2paSignVerifyJson,
+      'interchange_conform' => _bindings.interchangeConformJson,
+      'wasm_execute_dry_run' => _bindings.wasmExecuteDryRunJson,
       _ => throw ArgumentError.value(op, 'op', 'Unknown FFI JSON op'),
     };
     return _callJsonSpec(spec, fn);

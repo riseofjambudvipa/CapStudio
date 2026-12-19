@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-//! Comprehensive 44/44 C-ABI Symbol Parity & Fail-Closed Security Audit Suite.
+//! Comprehensive 62/62 C-ABI Symbol Parity & Fail-Closed Security Audit Suite.
 //!
-//! Verifies all 44 `extern "C"` exports in `capstudio-bridge` compile, link,
+//! Verifies all 62 `extern "C"` exports in `capstudio-bridge` compile, link,
 //! fail closed on null / invalid UTF-8 / malformed JSON without panicking, and
 //! pass end-to-end positive smoke roundtrips using only `std::env::temp_dir()`.
 
@@ -21,15 +21,20 @@ use capstudio_api::{TimelineCommand, Track, TrackKind};
 use capstudio_bridge::ffi_abi::*;
 use capstudio_bridge::ffi_ai_offline::*;
 use capstudio_bridge::ffi_asr_router::*;
+use capstudio_bridge::ffi_collab_mcp::*;
 use capstudio_bridge::ffi_denoise_depth::*;
 use capstudio_bridge::ffi_export_jobs::*;
+use capstudio_bridge::ffi_hdr_pipeline::*;
+use capstudio_bridge::ffi_m17_chroma::*;
+use capstudio_bridge::ffi_m17_color_match::*;
+use capstudio_bridge::ffi_m17_pro::*;
+use capstudio_bridge::ffi_m18_engines::*;
+use capstudio_bridge::ffi_m18_pro_wire::*;
 use capstudio_bridge::ffi_media::*;
 use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
 use capstudio_bridge::ffi_settings::*;
 use capstudio_bridge::ffi_stem_mixer::*;
-use capstudio_bridge::ffi_collab_mcp::*;
-use capstudio_bridge::ffi_hdr_pipeline::*;
 use capstudio_bridge::ffi_storage::*;
 use capstudio_bridge::ffi_studio_pro::*;
 use capstudio_bridge::ffi_subtitles::*;
@@ -39,7 +44,7 @@ use capstudio_bridge::surface_lifecycle::{
 };
 use serde_json::{Value, json};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 49;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 62;
 static AUDIT_DIR_SEQ: AtomicU64 = AtomicU64::new(1);
 
 struct TempAuditDir(PathBuf);
@@ -158,8 +163,8 @@ fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
     }
     unsafe { capstudio_engine_free(handle) };
 
-    // 3. All 18 single-argument JSON/text exports (null, invalid UTF-8, malformed payload).
-    let single_json_exports: [(&str, unsafe extern "C" fn(*const c_char) -> *mut c_char); 20] = [
+    // 3. All 36 single-argument JSON/text exports (null, invalid UTF-8, malformed payload).
+    let single_json_exports: [(&str, unsafe extern "C" fn(*const c_char) -> *mut c_char); 36] = [
         ("capstudio_whisper_plan_decode_json", capstudio_whisper_plan_decode_json),
         ("capstudio_dtw_align_json", capstudio_dtw_align_json),
         ("capstudio_neural_vad_json", capstudio_neural_vad_json),
@@ -168,6 +173,9 @@ fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
         ("capstudio_semantic_emoji_json", capstudio_semantic_emoji_json),
         ("capstudio_asr_route_json", capstudio_asr_route_json),
         ("capstudio_stem_mixer_probe_json", capstudio_stem_mixer_probe_json),
+        ("capstudio_hdr_pipeline_probe_json", capstudio_hdr_pipeline_probe_json),
+        ("capstudio_collab_review_branch_json", capstudio_collab_review_branch_json),
+        ("capstudio_mcp_telemetry_json", capstudio_mcp_telemetry_json),
         ("capstudio_denoise_matting_probe_json", capstudio_denoise_matting_probe_json),
         ("capstudio_depth_behind_subject_probe_json", capstudio_depth_behind_subject_probe_json),
         ("capstudio_export_job_start", capstudio_export_job_start),
@@ -180,6 +188,19 @@ fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
         ("capstudio_enhance_voice_preview_json", capstudio_enhance_voice_preview_json),
         ("capstudio_analyze_retention_json", capstudio_analyze_retention_json),
         ("capstudio_frame_cache_probe_json", capstudio_frame_cache_probe_json),
+        ("capstudio_compute_video_scopes_json", capstudio_compute_video_scopes_json),
+        ("capstudio_detect_beats_json", capstudio_detect_beats_json),
+        ("capstudio_multicam_autodirect_json", capstudio_multicam_autodirect_json),
+        ("capstudio_chroma_key_preview_json", capstudio_chroma_key_preview_json),
+        ("capstudio_color_match_oklab_json", capstudio_color_match_oklab_json),
+        ("capstudio_time_remap_plan_json", capstudio_time_remap_plan_json),
+        ("capstudio_hsl_power_window_json", capstudio_hsl_power_window_json),
+        ("capstudio_audio_eq_deesser_json", capstudio_audio_eq_deesser_json),
+        ("capstudio_motion_track_2d_json", capstudio_motion_track_2d_json),
+        ("capstudio_vfx_stabilize_track_json", capstudio_vfx_stabilize_track_json),
+        ("capstudio_c2pa_sign_verify_json", capstudio_c2pa_sign_verify_json),
+        ("capstudio_interchange_conform_json", capstudio_interchange_conform_json),
+        ("capstudio_wasm_execute_dry_run_json", capstudio_wasm_execute_dry_run_json),
     ];
     for (name, func) in single_json_exports {
         for (case, arg) in [("null", ptr::null()), ("bad_utf8", bad_utf8_ptr), ("malformed", bad_json.as_ptr())] {
@@ -291,6 +312,19 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_surface_release", capstudio_surface_release as *const ()),
         ("capstudio_collab_review_branch_json", capstudio_collab_review_branch_json as *const ()),
         ("capstudio_mcp_telemetry_json", capstudio_mcp_telemetry_json as *const ()),
+        ("capstudio_compute_video_scopes_json", capstudio_compute_video_scopes_json as *const ()),
+        ("capstudio_detect_beats_json", capstudio_detect_beats_json as *const ()),
+        ("capstudio_multicam_autodirect_json", capstudio_multicam_autodirect_json as *const ()),
+        ("capstudio_chroma_key_preview_json", capstudio_chroma_key_preview_json as *const ()),
+        ("capstudio_color_match_oklab_json", capstudio_color_match_oklab_json as *const ()),
+        ("capstudio_time_remap_plan_json", capstudio_time_remap_plan_json as *const ()),
+        ("capstudio_hsl_power_window_json", capstudio_hsl_power_window_json as *const ()),
+        ("capstudio_audio_eq_deesser_json", capstudio_audio_eq_deesser_json as *const ()),
+        ("capstudio_motion_track_2d_json", capstudio_motion_track_2d_json as *const ()),
+        ("capstudio_vfx_stabilize_track_json", capstudio_vfx_stabilize_track_json as *const ()),
+        ("capstudio_c2pa_sign_verify_json", capstudio_c2pa_sign_verify_json as *const ()),
+        ("capstudio_interchange_conform_json", capstudio_interchange_conform_json as *const ()),
+        ("capstudio_wasm_execute_dry_run_json", capstudio_wasm_execute_dry_run_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);
@@ -438,4 +472,24 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
     assert_eq!(take_json(unsafe { capstudio_collab_review_branch_json(collab.as_ptr()) }, "collab_review")["ok"], true);
     let mcp = cstr(&json!({"max_active_tasks": 8, "tasks": [{"tool_name": "timeline.transcribe", "target_state": "completed"}]}).to_string());
     assert_eq!(take_json(unsafe { capstudio_mcp_telemetry_json(mcp.as_ptr()) }, "mcp_telemetry")["ok"], true);
+
+    // 8. M18.5 Wave 1 Core Engines & Pro Pipeline Wiring (8 new exports).
+    let tr = cstr(&json!({"curve": {"points": [{"output_time": {"num": 0, "den": 1}, "speed_multiplier": 1.0, "easing": "Linear"}, {"output_time": {"num": 2, "den": 1}, "speed_multiplier": 2.0, "easing": "Linear"}], "mode": "FrameBlend", "preserve_audio_pitch": true, "allow_reverse": false}, "fps": 30.0, "source_duration_s": 5.0, "sample_count": 5}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_time_remap_plan_json(tr.as_ptr()) }, "time_remap")["ok"], true);
+    let hsl = cstr(&json!({"width": 8, "height": 8, "use_test_pattern": true}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_hsl_power_window_json(hsl.as_ptr()) }, "hsl_window")["ok"], true);
+    let eq = cstr(&json!({"samples": pcm_voice}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_audio_eq_deesser_json(eq.as_ptr()) }, "eq_deesser")["ok"], true);
+    let luma: Vec<u8> = (0..256).map(|i| ((i * 37) % 255) as u8).collect();
+    let mt = cstr(&json!({"width": 16, "height": 16, "frames_luma": [luma, luma], "anchor_a": {"x": 8.0, "y": 8.0}, "config": {"patch_radius_px": 2, "search_radius_px": 4, "min_confidence": 0.5, "smoothing_alpha": 1.0}}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_motion_track_2d_json(mt.as_ptr()) }, "motion_track")["ok"], true);
+    let stab = cstr(&json!({"samples": [{"frame_index": 0, "dx_px": 0.0, "dy_px": 0.0, "d_theta_rad": 0.0}, {"frame_index": 1, "dx_px": 4.0, "dy_px": -2.0, "d_theta_rad": 0.0}, {"frame_index": 2, "dx_px": -3.0, "dy_px": 2.0, "d_theta_rad": 0.0}]}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_vfx_stabilize_track_json(stab.as_ptr()) }, "stabilize")["ok"], true);
+    let c2pa = cstr(&json!({"use_sample_mp4": true, "ai_training_opt_out": true}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_c2pa_sign_verify_json(c2pa.as_ptr()) }, "c2pa")["data"]["verification"]["valid"], true);
+    let conf = cstr(&json!({"format": "otio", "roundtrip_verify": true, "clip": {"name": "A1", "duration_frames": 60, "fps": 30.0, "effects": [{"LinearTimeWarp": {"time_scalar": 2.0}}], "audio_role": {"Dialogue": {"lane": -1}}, "nested_children": []}}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_interchange_conform_json(conf.as_ptr()) }, "conform")["data"]["roundtrip_clip_name"], "A1");
+    let wasm: Vec<u8> = vec![0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x01, 0x05, 0x01, 0x60, 0x00, 0x01, 0x7f, 0x03, 0x02, 0x01, 0x00, 0x07, 0x07, 0x01, 0x03, 0x72, 0x75, 0x6e, 0x00, 0x00, 0x0a, 0x06, 0x01, 0x04, 0x00, 0x41, 0x2a, 0x0b];
+    let wreq = cstr(&json!({"manifest": {"id": "com.capstudio.audit", "name": "Audit", "version": "1.0.0", "wasm_sha256": "00", "entry_export": "run"}, "wasm_bytes": wasm, "auto_fill_sha256": true}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_wasm_execute_dry_run_json(wreq.as_ptr()) }, "wasm")["data"]["return_value"], 42);
 }

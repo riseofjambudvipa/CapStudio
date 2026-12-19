@@ -6,13 +6,17 @@ import 'dart:ffi';
 typedef CapStudioJsonFn = Pointer<Uint8> Function(Pointer<Uint8>);
 typedef CapStudioJson2Fn = Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>);
 
-/// Low-level C-ABI symbol lookup table for all 54 exported `capstudio-bridge`
+/// Low-level C-ABI symbol lookup table for all 62 exported `capstudio-bridge`
 /// functions across `ffi_abi`, `ffi_media`, `ffi_preview`, `ffi_export_jobs`,
 /// `ffi_pro_nle`, `surface_lifecycle`, `ffi_studio_pro`, `ffi_storage`,
 /// `ffi_settings`, `ffi_subtitles`, `ffi_denoise_depth`, `ffi_ai_offline`,
 /// `ffi_asr_router`, `ffi_stem_mixer`, `ffi_hdr_pipeline`, `ffi_collab_mcp`,
-/// `ffi_m17_pro`, `ffi_m17_chroma`, and `ffi_m17_color_match`.
+/// `ffi_m17_pro`, `ffi_m17_chroma`, `ffi_m17_color_match`, `ffi_m18_engines`,
+/// and `ffi_m18_pro_wire`.
 class CapStudioFfiBindings {
+  /// Total exported C-ABI symbols bound by this table.
+  static const int totalSymbolCount = 62;
+
   CapStudioFfiBindings(DynamicLibrary lib) {
     // 1-9: Core engine, providers, redaction, memory lifecycle (ffi_abi.rs)
     engineNew = lib
@@ -193,6 +197,16 @@ class CapStudioFfiBindings {
     // 53-54: M17.8 Chroma Key & M17.9 Oklab Continuity Color Match
     chromaKeyPreviewJson = _jsonFn(lib, 'capstudio_chroma_key_preview_json');
     colorMatchOklabJson = _jsonFn(lib, 'capstudio_color_match_oklab_json');
+
+    // 55-62: M18.5 Wave 1 Core Engines & Pro Pipeline Wiring
+    timeRemapPlanJson = _jsonFn(lib, 'capstudio_time_remap_plan_json');
+    hslPowerWindowJson = _jsonFn(lib, 'capstudio_hsl_power_window_json');
+    audioEqDeEsserJson = _jsonFn(lib, 'capstudio_audio_eq_deesser_json');
+    motionTrack2dJson = _jsonFn(lib, 'capstudio_motion_track_2d_json');
+    vfxStabilizeTrackJson = _jsonFn(lib, 'capstudio_vfx_stabilize_track_json');
+    c2paSignVerifyJson = _jsonFn(lib, 'capstudio_c2pa_sign_verify_json');
+    interchangeConformJson = _jsonFn(lib, 'capstudio_interchange_conform_json');
+    wasmExecuteDryRunJson = _jsonFn(lib, 'capstudio_wasm_execute_dry_run_json');
   }
 
   static CapStudioJsonFn _jsonFn(DynamicLibrary lib, String name) =>
@@ -201,7 +215,7 @@ class CapStudioFfiBindings {
   static CapStudioJson2Fn _json2Fn(DynamicLibrary lib, String name) =>
       lib.lookup<NativeFunction<CapStudioJson2Fn>>(name).asFunction();
 
-  /// Complete ordered list of all 54 C-ABI symbols bound by this table.
+  /// Complete ordered list of all 62 C-ABI symbols bound by this table.
   static const List<String> symbolNames = <String>[
     'capstudio_engine_new',
     'capstudio_engine_free',
@@ -257,6 +271,14 @@ class CapStudioFfiBindings {
     'capstudio_multicam_autodirect_json',
     'capstudio_chroma_key_preview_json',
     'capstudio_color_match_oklab_json',
+    'capstudio_time_remap_plan_json',
+    'capstudio_hsl_power_window_json',
+    'capstudio_audio_eq_deesser_json',
+    'capstudio_motion_track_2d_json',
+    'capstudio_vfx_stabilize_track_json',
+    'capstudio_c2pa_sign_verify_json',
+    'capstudio_interchange_conform_json',
+    'capstudio_wasm_execute_dry_run_json',
   ];
 
   late final Pointer<Void> Function() engineNew;
@@ -330,4 +352,12 @@ class CapStudioFfiBindings {
   late final CapStudioJsonFn multicamAutodirectJson;
   late final CapStudioJsonFn chromaKeyPreviewJson;
   late final CapStudioJsonFn colorMatchOklabJson;
+  late final CapStudioJsonFn timeRemapPlanJson;
+  late final CapStudioJsonFn hslPowerWindowJson;
+  late final CapStudioJsonFn audioEqDeEsserJson;
+  late final CapStudioJsonFn motionTrack2dJson;
+  late final CapStudioJsonFn vfxStabilizeTrackJson;
+  late final CapStudioJsonFn c2paSignVerifyJson;
+  late final CapStudioJsonFn interchangeConformJson;
+  late final CapStudioJsonFn wasmExecuteDryRunJson;
 }

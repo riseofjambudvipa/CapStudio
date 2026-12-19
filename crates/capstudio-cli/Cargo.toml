@@ -14,4 +14,5 @@ capstudio-ai-provider.workspace = true
 capstudio-container = { path = "../capstudio-container" }
 capstudio-c2pa = { path = "../capstudio-c2pa" }
 capstudio-interchange = { path = "../capstudio-interchange" }
+capstudio-qa = { path = "../capstudio-qa" }
 serde_json.workspace = true

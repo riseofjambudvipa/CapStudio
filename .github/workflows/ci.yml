@@ -23,6 +23,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run CapStudio Architecture Guard
         run: python3 tools/capstudio-arch-guard.py
+      - name: Run Python tooling unit tests
+        run: python3 -m unittest discover -s tools -p "test_*.py" -v
       - name: Validate Release Compliance Configs
         run: |
           python3 -c 'import json; [json.load(open(p)) for p in (".github/release/web/coop-coep-headers.json", ".github/release/android/store-compliance.json")]'
