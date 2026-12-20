@@ -288,10 +288,13 @@ fn select_angle(
             ),
         },
         1 => {
-            let (&spk, _) = active.iter().next().unwrap();
-            match speaker_map.get(spk) {
-                Some(a) => (a.angle_id.clone(), format!("active_speaker:{spk}")),
-                None => (fallback.angle_id.clone(), format!("unmapped_speaker_fallback:{spk}")),
+            if let Some((&spk, _)) = active.iter().next() {
+                match speaker_map.get(spk) {
+                    Some(a) => (a.angle_id.clone(), format!("active_speaker:{spk}")),
+                    None => (fallback.angle_id.clone(), format!("unmapped_speaker_fallback:{spk}")),
+                }
+            } else {
+                (fallback.angle_id.clone(), "silence_fallback".to_owned())
             }
         }
         _ => match (cfg.wide_shot_on_overlap, wide) {

@@ -53,7 +53,19 @@ REQUIRED_DOCS = [
 
 SOURCE_EXTS = {".rs", ".dart", ".wgsl"}
 TOOL_SCRIPT_EXTS = {".py", ".sh"}
-IGNORE_DIRS = {"target", ".dart_tool", "build", ".git", "linux", "macos", "windows", "android", "ios", "web"}
+IGNORE_DIRS = {
+    "target",
+    ".dart_tool",
+    "build",
+    ".git",
+    "linux",
+    "macos",
+    "windows",
+    "android",
+    "ios",
+    "web",
+    "capstudio-backups",
+}
 STUB_PATTERN = re.compile(r"\b(?:todo!|unimplemented!)|\bUnimplementedError\b")
 FORBIDDEN_BRAND_PATTERN = re.compile(r"\bCapStudio[\s_-]?v\d+\b", re.IGNORECASE)
 NOOB_FILENAME_PATTERN = re.compile(r"(^|[_-])(wave|batch|lane|team|schedule|w_\d+|run_\d+)([_.-]|$)", re.IGNORECASE)
@@ -69,10 +81,18 @@ BANNED_CARGO_CRATES = (
     "espeak-ng",
     "piper-tts",
     "loqui",
+    "evalexpr",
+    "vst3-sys",
+    "zenquant",
+    "imagequant",
+    "ttf-parser",
+    "smartstring",
 )
 OPENH264_SOURCE_PATTERN = re.compile(
-    r'openh264\s*=\s*\{[^\n}]*features\s*=\s*\[[^\n\]]*"source"',
-    re.IGNORECASE,
+    r'openh264/source'
+    r'|openh264\s*=\s*\{[^}]*features\s*=\s*\[[^\]]*["\']source["\']'
+    r'|\[[^\]]*\.openh264\][^\[]*features\s*=\s*\[[^\]]*["\']source["\']',
+    re.IGNORECASE | re.DOTALL,
 )
 
 FORBIDDEN_IMPORTS = {

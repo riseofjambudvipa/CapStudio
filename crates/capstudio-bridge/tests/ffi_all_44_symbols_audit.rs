@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-//! Comprehensive 62/62 C-ABI Symbol Parity & Fail-Closed Security Audit Suite.
+//! Comprehensive 66/66 C-ABI Symbol Parity & Fail-Closed Security Audit Suite.
 //!
-//! Verifies all 62 `extern "C"` exports in `capstudio-bridge` compile, link,
+//! Verifies all 66 `extern "C"` exports in `capstudio-bridge` compile, link,
 //! fail closed on null / invalid UTF-8 / malformed JSON without panicking, and
 //! pass end-to-end positive smoke roundtrips using only `std::env::temp_dir()`.
 
@@ -27,6 +27,7 @@ use capstudio_bridge::ffi_m17_color_match::*;
 use capstudio_bridge::ffi_m17_pro::*;
 use capstudio_bridge::ffi_m18_engines::*;
 use capstudio_bridge::ffi_m18_pro_wire::*;
+use capstudio_bridge::ffi_m19_pro::*;
 use capstudio_bridge::ffi_media::*;
 use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
@@ -45,7 +46,7 @@ mod ffi_audit_helpers;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 62;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 66;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -118,6 +119,10 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_c2pa_sign_verify_json", capstudio_c2pa_sign_verify_json as *const ()),
         ("capstudio_interchange_conform_json", capstudio_interchange_conform_json as *const ()),
         ("capstudio_wasm_execute_dry_run_json", capstudio_wasm_execute_dry_run_json as *const ()),
+        ("capstudio_film_emulation_preview_json", capstudio_film_emulation_preview_json as *const ()),
+        ("capstudio_render_assist_overlay_json", capstudio_render_assist_overlay_json as *const ()),
+        ("capstudio_audio_multiband_dynamics_json", capstudio_audio_multiband_dynamics_json as *const ()),
+        ("capstudio_smart_cache_plan_json", capstudio_smart_cache_plan_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);
@@ -285,4 +290,14 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
     let wasm: Vec<u8> = vec![0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x01, 0x05, 0x01, 0x60, 0x00, 0x01, 0x7f, 0x03, 0x02, 0x01, 0x00, 0x07, 0x07, 0x01, 0x03, 0x72, 0x75, 0x6e, 0x00, 0x00, 0x0a, 0x06, 0x01, 0x04, 0x00, 0x41, 0x2a, 0x0b];
     let wreq = cstr(&json!({"manifest": {"id": "com.capstudio.audit", "name": "Audit", "version": "1.0.0", "wasm_sha256": "00", "entry_export": "run"}, "wasm_bytes": wasm, "auto_fill_sha256": true}).to_string());
     assert_eq!(take_json(unsafe { capstudio_wasm_execute_dry_run_json(wreq.as_ptr()) }, "wasm")["data"]["return_value"], 42);
+
+    // 9. M19.5 Pro Engines (4 new exports).
+    let film = cstr(&json!({"width": 8, "height": 8, "use_test_pattern": true}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_film_emulation_preview_json(film.as_ptr()) }, "film")["ok"], true);
+    let assist = cstr(&json!({"width": 8, "height": 8, "use_test_pattern": true, "mode": "false_color"}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_render_assist_overlay_json(assist.as_ptr()) }, "assist")["ok"], true);
+    let mb = cstr(&json!({"samples": pcm_voice}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_audio_multiband_dynamics_json(mb.as_ptr()) }, "multiband")["ok"], true);
+    let cache = cstr(&json!({"existing": [], "desired": [{"segment_id": "s1", "start_frame": 0, "end_frame": 30, "content_fingerprint": "h1", "estimated_bytes": 100, "priority": 1}], "max_budget_bytes": 1024}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_smart_cache_plan_json(cache.as_ptr()) }, "smart_cache")["ok"], true);
 }

@@ -54,6 +54,8 @@ pub struct BenchMetric {
     pub min_ms: f64,
     /// Slowest single-iteration duration in milliseconds.
     pub max_ms: f64,
+    /// 95th-percentile single-iteration duration in milliseconds.
+    pub p95_ms: f64,
     /// Sustained throughput in completed iterations per second.
     pub throughput_ops_per_sec: f64,
     /// Mean-duration performance budget in milliseconds.
@@ -93,13 +95,14 @@ impl BenchmarkSuiteReport {
             let _ = write!(
                 out,
                 "\",\"iterations\":{},\"total_ms\":{:.6},\"mean_ms\":{:.6},\
-                 \"min_ms\":{:.6},\"max_ms\":{:.6},\"throughput_ops_per_sec\":{:.6},\
+                 \"min_ms\":{:.6},\"max_ms\":{:.6},\"p95_ms\":{:.6},\"throughput_ops_per_sec\":{:.6},\
                  \"budget_ms\":{:.6},\"passed\":{}}}",
                 m.iterations,
                 m.total_ms,
                 m.mean_ms,
                 m.min_ms,
                 m.max_ms,
+                m.p95_ms,
                 m.throughput_ops_per_sec,
                 m.budget_ms,
                 m.passed
@@ -161,14 +164,19 @@ fn run_timed_bench<F>(
 where
     F: FnMut(u32) -> QaResult<()>,
 {
+    // Execute one unmeasured warmup iteration to stabilize caches before timing.
+    workload(0)?;
+
     let mut total_ms = 0.0_f64;
     let mut min_ms = f64::INFINITY;
     let mut max_ms = 0.0_f64;
+    let mut samples_ms = Vec::with_capacity(iterations as usize);
 
     for iter in 0..iterations {
         let start = Instant::now();
         workload(iter)?;
         let elapsed_ms = start.elapsed().as_secs_f64() * 1_000.0;
+        samples_ms.push(elapsed_ms);
         total_ms += elapsed_ms;
         if elapsed_ms < min_ms {
             min_ms = elapsed_ms;
@@ -177,6 +185,12 @@ where
             max_ms = elapsed_ms;
         }
     }
+
+    samples_ms.sort_by(f64::total_cmp);
+    let p95_idx = ((samples_ms.len() as f64 * 0.95).ceil() as usize)
+        .saturating_sub(1)
+        .min(samples_ms.len().saturating_sub(1));
+    let p95_ms = samples_ms.get(p95_idx).copied().unwrap_or(0.0);
 
     let iters_f64 = f64::from(iterations);
     let mean_ms = total_ms / iters_f64;
@@ -193,6 +207,7 @@ where
         mean_ms,
         min_ms,
         max_ms,
+        p95_ms,
         throughput_ops_per_sec,
         budget_ms,
         passed: mean_ms <= budget_ms,

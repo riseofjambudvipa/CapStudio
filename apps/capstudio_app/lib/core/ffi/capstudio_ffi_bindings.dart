@@ -6,16 +6,16 @@ import 'dart:ffi';
 typedef CapStudioJsonFn = Pointer<Uint8> Function(Pointer<Uint8>);
 typedef CapStudioJson2Fn = Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>);
 
-/// Low-level C-ABI symbol lookup table for all 62 exported `capstudio-bridge`
+/// Low-level C-ABI symbol lookup table for all 66 exported `capstudio-bridge`
 /// functions across `ffi_abi`, `ffi_media`, `ffi_preview`, `ffi_export_jobs`,
 /// `ffi_pro_nle`, `surface_lifecycle`, `ffi_studio_pro`, `ffi_storage`,
 /// `ffi_settings`, `ffi_subtitles`, `ffi_denoise_depth`, `ffi_ai_offline`,
 /// `ffi_asr_router`, `ffi_stem_mixer`, `ffi_hdr_pipeline`, `ffi_collab_mcp`,
 /// `ffi_m17_pro`, `ffi_m17_chroma`, `ffi_m17_color_match`, `ffi_m18_engines`,
-/// and `ffi_m18_pro_wire`.
+/// `ffi_m18_pro_wire`, and `ffi_m19_pro`.
 class CapStudioFfiBindings {
   /// Total exported C-ABI symbols bound by this table.
-  static const int totalSymbolCount = 62;
+  static const int totalSymbolCount = 66;
 
   CapStudioFfiBindings(DynamicLibrary lib) {
     // 1-9: Core engine, providers, redaction, memory lifecycle (ffi_abi.rs)
@@ -207,6 +207,15 @@ class CapStudioFfiBindings {
     c2paSignVerifyJson = _jsonFn(lib, 'capstudio_c2pa_sign_verify_json');
     interchangeConformJson = _jsonFn(lib, 'capstudio_interchange_conform_json');
     wasmExecuteDryRunJson = _jsonFn(lib, 'capstudio_wasm_execute_dry_run_json');
+
+    // 63-66: M19.5 Pro Engines (ffi_m19_pro.rs)
+    filmEmulationPreviewJson =
+        _jsonFn(lib, 'capstudio_film_emulation_preview_json');
+    renderAssistOverlayJson =
+        _jsonFn(lib, 'capstudio_render_assist_overlay_json');
+    audioMultibandDynamicsJson =
+        _jsonFn(lib, 'capstudio_audio_multiband_dynamics_json');
+    smartCachePlanJson = _jsonFn(lib, 'capstudio_smart_cache_plan_json');
   }
 
   static CapStudioJsonFn _jsonFn(DynamicLibrary lib, String name) =>
@@ -215,7 +224,7 @@ class CapStudioFfiBindings {
   static CapStudioJson2Fn _json2Fn(DynamicLibrary lib, String name) =>
       lib.lookup<NativeFunction<CapStudioJson2Fn>>(name).asFunction();
 
-  /// Complete ordered list of all 62 C-ABI symbols bound by this table.
+  /// Complete ordered list of all 66 C-ABI symbols bound by this table.
   static const List<String> symbolNames = <String>[
     'capstudio_engine_new',
     'capstudio_engine_free',
@@ -279,6 +288,10 @@ class CapStudioFfiBindings {
     'capstudio_c2pa_sign_verify_json',
     'capstudio_interchange_conform_json',
     'capstudio_wasm_execute_dry_run_json',
+    'capstudio_film_emulation_preview_json',
+    'capstudio_render_assist_overlay_json',
+    'capstudio_audio_multiband_dynamics_json',
+    'capstudio_smart_cache_plan_json',
   ];
 
   late final Pointer<Void> Function() engineNew;
@@ -360,4 +373,8 @@ class CapStudioFfiBindings {
   late final CapStudioJsonFn c2paSignVerifyJson;
   late final CapStudioJsonFn interchangeConformJson;
   late final CapStudioJsonFn wasmExecuteDryRunJson;
+  late final CapStudioJsonFn filmEmulationPreviewJson;
+  late final CapStudioJsonFn renderAssistOverlayJson;
+  late final CapStudioJsonFn audioMultibandDynamicsJson;
+  late final CapStudioJsonFn smartCachePlanJson;
 }

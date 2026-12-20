@@ -19,6 +19,7 @@ jobs:
   arch-guard:
     name: Architecture & Governance Guard
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Run CapStudio Architecture Guard
@@ -38,6 +39,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Install Rust stable toolchain
@@ -54,19 +56,21 @@ jobs:
     name: Zero-GPL Cargo Deny Firewall
     needs: arch-guard
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Run cargo-deny (Zero-GPL + Bans + Sources)
+      - name: Run cargo-deny (Zero-GPL + Advisories + Bans + Sources)
         uses: EmbarkStudios/cargo-deny-action@v2
         with:
           rust-version: stable
-          command: check licenses bans sources
+          command: check advisories licenses bans sources
           arguments: ""
 
   flutter-quality:
     name: Flutter 3.50.3 Analyze, FFI Bridge & Responsive Tests
     needs: arch-guard
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Install Rust stable toolchain

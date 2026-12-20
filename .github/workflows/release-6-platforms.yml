@@ -35,14 +35,14 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Install Rust CLI tools via prebuilt binaries (cargo-binstall + cargo-deny)
+      - name: Install Rust CLI tools via prebuilt binaries (cargo-deny)
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-binstall,cargo-deny
+          tool: cargo-deny
       - name: Fail-fast Zero-GPL, openh264/source & Arch Guard Preflight
         run: |
           python3 tools/capstudio-arch-guard.py
-          cargo deny check licenses
+          cargo deny check advisories licenses bans sources
           python3 - << 'EOF'
           import json, pathlib, re, xml.etree.ElementTree as ET
 
@@ -567,6 +567,13 @@ jobs:
           python3 -c 'import json; h = json.load(open(".github/release/web/coop-coep-headers.json"))["headers"]; assert h["Cross-Origin-Opener-Policy"] == "same-origin" and h["Cross-Origin-Embedder-Policy"] == "require-corp"'
           grep -q "Cross-Origin-Opener-Policy: same-origin" apps/capstudio_app/build/web/_headers
           grep -q "Cross-Origin-Embedder-Policy: require-corp" apps/capstudio_app/build/web/_headers
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium
+          restore-keys: |
+            playwright-${{ runner.os }}-
       - name: Capture Real Web Screenshots via Playwright Chromium (1440x900 & 390x844)
         run: |
           mkdir -p screenshots/web

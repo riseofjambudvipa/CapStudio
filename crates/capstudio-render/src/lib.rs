@@ -7,6 +7,7 @@
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+pub mod assist_overlays;
 pub mod budget;
 pub mod caption_vector_pass;
 pub mod compositor;
@@ -19,6 +20,10 @@ pub mod graph;
 pub mod hdr_pipeline;
 pub mod oracle;
 pub mod scopes;
+pub mod smart_cache_planner;
+
+pub use assist_overlays::{AssistOverlayMode, AssistOverlayStats, FocusPeakingConfig, ZebraConfig, render_assist_overlay_rgba8};
+pub use smart_cache_planner::{CacheSegmentSpec, SmartCachePlan, plan_smart_render_cache};
 
 pub use budget::{GpuBudgetPolicy, RenderSurfaceTier, bytes_per_pixel};
 pub use caption_vector_pass::{CaptionStripInput, CaptionVectorPass};

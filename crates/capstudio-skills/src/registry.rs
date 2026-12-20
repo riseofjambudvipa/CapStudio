@@ -113,7 +113,9 @@ impl SandboxedSkillRegistry {
             motion_doc,
         };
         self.installed.insert(skill_id.clone(), entry);
-        Ok(self.installed.get(&skill_id).expect("just inserted"))
+        self.installed
+            .get(&skill_id)
+            .ok_or(SkillsError::SkillNotFound { skill_id })
     }
 
     /// Builds a Code-to-Video prompt context for an installed skill that holds `EmitCode2VideoScene`.

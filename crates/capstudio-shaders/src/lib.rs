@@ -13,6 +13,7 @@ pub mod color_match;
 pub mod cube_lut;
 pub mod depth_compositor;
 pub mod error;
+pub mod film_emulation;
 pub mod hdr_tonemap;
 pub mod hsl_power_window;
 pub mod registry;
@@ -43,6 +44,14 @@ pub use depth_compositor::{
     validate_depth_compositor_wgsl,
 };
 pub use error::{ShaderError, ShaderResult};
+pub use film_emulation::{
+    FILM_EMULATION_WGSL, FilmEmulationUniforms, MAX_CHROMATIC_ABERRATION_PX, MAX_GRAIN_AMOUNT,
+    MAX_GRAIN_SIZE, MAX_HALATION_INTENSITY, MAX_HALATION_RADIUS_PX, MAX_HALATION_THRESHOLD,
+    MAX_VIGNETTE_FEATHER, MAX_VIGNETTE_ROUNDNESS, MAX_VIGNETTE_STRENGTH,
+    MIN_CHROMATIC_ABERRATION_PX, MIN_GRAIN_AMOUNT, MIN_GRAIN_SIZE, MIN_HALATION_INTENSITY,
+    MIN_HALATION_RADIUS_PX, MIN_HALATION_THRESHOLD, MIN_VIGNETTE_FEATHER, MIN_VIGNETTE_ROUNDNESS,
+    MIN_VIGNETTE_STRENGTH, apply_film_emulation_rgba8, validate_film_emulation_wgsl,
+};
 pub use hdr_tonemap::{
     HDR_TONEMAP_WGSL, HdrToneMapUniforms, HdrTransferFunction, MAX_EXPOSURE_EV, MAX_PEAK_NITS,
     MAX_SATURATION, MAX_TARGET_SDR_NITS, MIN_EXPOSURE_EV, MIN_PEAK_NITS, MIN_SATURATION,
@@ -70,12 +79,13 @@ mod tests {
     #[test]
     fn built_in_wgsl_shaders_parse_and_validate_cleanly_in_naga() {
         let registry = ShaderRegistry::build_and_validate().expect("validate built-in shaders");
-        assert_eq!(registry.all().len(), 3);
+        assert_eq!(registry.all().len(), 4);
 
         for id in [
             ShaderId::ChromaKeyDespill,
             ShaderId::OklabColorMatch,
             ShaderId::VirtualRelighting25d,
+            ShaderId::FilmEmulation,
         ] {
             let desc = registry.get(id).expect("shader present");
             assert_eq!(desc.entry_point, "main");

@@ -21,11 +21,11 @@ void main() {
     service.dispose();
   });
 
-  group('M17.8 Chroma Key 62/62 C-ABI FFI live E2E', () {
-    test('62/62 FFI symbol parity includes capstudio_chroma_key_preview_json', () {
+  group('M17.8 Chroma Key 66/66 C-ABI FFI live E2E', () {
+    test('66/66 FFI symbol parity includes capstudio_chroma_key_preview_json', () {
       expect(service.isNativeLoaded, isTrue);
-      expect(service.engineInfo.boundSymbolCount, 62);
-      expect(service.engineInfo.totalExportedSymbols, 62);
+      expect(service.engineInfo.boundSymbolCount, 66);
+      expect(service.engineInfo.totalExportedSymbols, 66);
       expect(
         CapStudioNativeBridge.boundSymbolNames,
         contains('capstudio_chroma_key_preview_json'),

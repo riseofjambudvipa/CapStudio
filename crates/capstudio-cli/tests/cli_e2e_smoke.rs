@@ -198,9 +198,24 @@ fn cli_c2pa_sign_and_verify_roundtrip_and_tamper_detection_succeed() {
         "tampered MP4 must fail c2pa-verify"
     );
 
+    // Verify dev-key fallback emits warning to stderr while keeping stdout JSON clean.
+    let dev_signed_path = env::temp_dir().join(format!("capstudio_cli_c2pa_dev_{pid}.mp4"));
+    let dev_signed_str = dev_signed_path.to_str().expect("temp path UTF-8");
+    let dev_sign_out = run_cli(&["c2pa-sign", raw_str, dev_signed_str]);
+    assert!(dev_sign_out.status.success());
+    let dev_stderr = String::from_utf8_lossy(&dev_sign_out.stderr);
+    assert!(
+        dev_stderr.contains("WARNING: using static development C2PA key"),
+        "expected dev-key warning on stderr, got: {dev_stderr}"
+    );
+    let dev_sign_json: Value =
+        serde_json::from_slice(&dev_sign_out.stdout).expect("dev c2pa-sign must emit valid JSON");
+    assert_eq!(dev_sign_json["ephemeral_dev_key"], true);
+
     let _ = fs::remove_file(&raw_path);
     let _ = fs::remove_file(&signed_path);
     let _ = fs::remove_file(&tampered_path);
+    let _ = fs::remove_file(&dev_signed_path);
 }
 
 #[test]

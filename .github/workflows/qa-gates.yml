@@ -24,6 +24,7 @@ jobs:
   perceptual-avsync-and-heap-gates:
     name: Perceptual Visual (SSIMULACRA2), ITU-R BT.1359 A/V Sync & dhat Heap Gate
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -50,3 +51,13 @@ jobs:
 
       - name: Enforce Clippy Zero Warnings on capstudio-qa
         run: cargo clippy -p capstudio-qa --all-targets --all-features -- -D warnings
+
+      - name: Run CLI QA Audit Report
+        run: cargo run -p capstudio-cli -- qa-audit --json > qa-audit-report.json
+
+      - name: Upload QA Audit Report Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-audit-report
+          if-no-files-found: error
+          path: qa-audit-report.json

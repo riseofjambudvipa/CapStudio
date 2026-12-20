@@ -35,9 +35,9 @@ void main() {
     bridge = CapStudioNativeBridge.open(libraryPath: libPath);
   });
 
-  test('62/62 FFI symbol parity includes all 3 Milestone 17.5 symbols', () {
-    expect(bridge.boundSymbolCount, 62);
-    expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 62);
+  test('66/66 FFI symbol parity includes all 3 Milestone 17.5 symbols', () {
+    expect(bridge.boundSymbolCount, 66);
+    expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 66);
     expect(
       CapStudioNativeBridge.boundSymbolNames,
       containsAll(<String>[
@@ -157,12 +157,12 @@ void main() {
     expect(emptyAngles['ok'], isFalse);
   });
 
-  test('CapStudioEngineService exposes all 3 M17.5 methods with 62/62 parity', () {
+  test('CapStudioEngineService exposes all 3 M17.5 methods with 66/66 parity', () {
     final CapStudioEngineService service = CapStudioEngineService();
     addTearDown(service.dispose);
     expect(service.initialize(libraryPath: libPath), isTrue);
-    expect(service.engineInfo.boundSymbolCount, 62);
-    expect(service.engineInfo.totalExportedSymbols, 62);
+    expect(service.engineInfo.boundSymbolCount, 66);
+    expect(service.engineInfo.totalExportedSymbols, 66);
 
     final Map<String, Object?> scopes = service.computeVideoScopes(
       <String, Object?>{

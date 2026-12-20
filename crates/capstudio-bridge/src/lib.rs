@@ -24,6 +24,7 @@ pub mod ffi_m17_color_match;
 pub mod ffi_m17_pro;
 pub mod ffi_m18_engines;
 pub mod ffi_m18_pro_wire;
+pub mod ffi_m19_pro;
 pub mod ffi_studio_pro;
 pub mod ffi_storage;
 pub mod ffi_subtitles;
@@ -50,6 +51,10 @@ pub use ffi_m18_engines::{
 pub use ffi_m18_pro_wire::{
     capstudio_c2pa_sign_verify_json, capstudio_interchange_conform_json,
     capstudio_vfx_stabilize_track_json, capstudio_wasm_execute_dry_run_json,
+};
+pub use ffi_m19_pro::{
+    capstudio_audio_multiband_dynamics_json, capstudio_film_emulation_preview_json,
+    capstudio_render_assist_overlay_json, capstudio_smart_cache_plan_json,
 };
 pub use ffi_denoise_depth::*;
 pub use ffi_settings::{

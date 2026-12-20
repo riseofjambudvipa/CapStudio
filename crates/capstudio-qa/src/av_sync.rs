@@ -348,8 +348,13 @@ pub fn analyze_av_sync(
         .map(|m| m.skew_ms.abs())
         .fold(0.0_f64, f64::max);
 
-    let first = measurements.first().expect("pulse_count >= 2");
-    let last = measurements.last().expect("pulse_count >= 2");
+    let (Some(first), Some(last)) = (measurements.first(), measurements.last()) else {
+        return Err(QaError::PulseCountMismatch {
+            expected: spec.pulse_count,
+            video_found: video_times.len(),
+            audio_found: measurements.len(),
+        });
+    };
     let span_ms = (last.video_time_ms - first.video_time_ms).max(1.0);
     let drift_10s_ms = (last.skew_ms - first.skew_ms) * (10_000.0 / span_ms);
 

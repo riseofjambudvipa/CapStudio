@@ -3,6 +3,8 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/ffi/capstudio_engine_service.dart';
+
 /// Maximum safe pre-filled GitHub Issue URL length matching `capstudio-diagnostics`.
 const int kMaxGitHubIssueUrlLength = 7500;
 
@@ -94,6 +96,7 @@ class DiagnosticsController extends ChangeNotifier {
     this.gpuBackend = 'wgpu-vulkan',
     this.viewportBucket = '1920x1080',
     this.defaultRepoSlug = 'capstudio/capstudio',
+    this.engineService,
   });
 
   final String appVersion;
@@ -101,9 +104,11 @@ class DiagnosticsController extends ChangeNotifier {
   final String gpuBackend;
   final String viewportBucket;
   final String defaultRepoSlug;
+  final CapStudioEngineService? engineService;
 
   BugReportDraft? _draft;
   bool _hasReviewedAndConsented = false;
+  bool _lastUsedNativeRedactor = false;
   String? _errorMessage;
   String? _statusMessage;
   Uri? _lastGeneratedGitHubUrl;
@@ -111,6 +116,7 @@ class DiagnosticsController extends ChangeNotifier {
 
   BugReportDraft? get draft => _draft;
   bool get hasReviewedAndConsented => _hasReviewedAndConsented;
+  bool get lastUsedNativeRedactor => _lastUsedNativeRedactor;
   String? get errorMessage => _errorMessage;
   String? get statusMessage => _statusMessage;
   Uri? get lastGeneratedGitHubUrl => _lastGeneratedGitHubUrl;
@@ -120,6 +126,32 @@ class DiagnosticsController extends ChangeNotifier {
   static final RegExp _validSlugPattern = RegExp(
     r'^[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+$',
   );
+
+  int _redactedMarkerCount(String text) => '[REDACTED'.allMatches(text).length;
+
+  DiagnosticRedactionResult _redactWithEngineOrFallback(
+    String input,
+    DiagnosticRedactor fallback,
+  ) {
+    final CapStudioEngineService? engine = engineService;
+    if (engine != null && engine.isNativeLoaded) {
+      try {
+        final String scrubbed = engine.redactText(input);
+        final int delta = _redactedMarkerCount(scrubbed) - _redactedMarkerCount(input);
+        final int nativeCount = delta > 0 ? delta : (scrubbed != input ? 1 : 0);
+        final DiagnosticRedactionResult post = fallback.redact(scrubbed);
+        _lastUsedNativeRedactor = true;
+        return DiagnosticRedactionResult(
+          redactedText: post.redactedText,
+          redactionCount: nativeCount + post.redactionCount,
+        );
+      } catch (_) {
+        // Fall back cleanly to pure-Dart redactor if native bridge throws.
+      }
+    }
+    _lastUsedNativeRedactor = false;
+    return fallback.redact(input);
+  }
 
   /// Generates a redacted preview locally without any network activity.
   bool buildPreview({
@@ -141,8 +173,10 @@ class DiagnosticsController extends ChangeNotifier {
           ? const <String>[]
           : <String>[projectTitle.trim()],
     );
-    final DiagnosticRedactionResult titleAudit = redactor.redact(cleanTitle);
-    final DiagnosticRedactionResult logAudit = redactor.redact(cleanLogs);
+    final DiagnosticRedactionResult titleAudit =
+        _redactWithEngineOrFallback(cleanTitle, redactor);
+    final DiagnosticRedactionResult logAudit =
+        _redactWithEngineOrFallback(cleanLogs, redactor);
 
     _draft = BugReportDraft(
       title: titleAudit.redactedText,

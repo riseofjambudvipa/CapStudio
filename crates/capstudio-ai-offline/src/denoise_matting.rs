@@ -234,7 +234,9 @@ impl DenoiseMattingRegistry {
             });
         }
         self.active_model_id = Some(model_id.to_string());
-        Ok(self.models.get(model_id).expect("verified present"))
+        self.models
+            .get(model_id)
+            .ok_or_else(|| OfflineAiError::ModelNotRegistered(model_id.to_string()))
     }
 
     /// Returns the currently active sequential model ID, if any.

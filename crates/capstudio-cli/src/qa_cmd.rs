@@ -107,18 +107,47 @@ fn parse_options(args: &[String]) -> Result<QaAuditOptions, String> {
 
 fn execute_qa_audit(iterations: u32) -> Result<Value, String> {
     // 1. Perceptual visual golden-frame gate (SSIMULACRA2 + RGBA hybrid).
+    // Compare a deterministic non-identical candidate (1-LSB rounding perturbation)
+    // against the reference frame, then verify a tampered negative frame fails the
+    // strict golden threshold (confirming genuine gate sensitivity).
     let ref_frame = generate_gradient_rgba8(VISUAL_FRAME_DIM, VISUAL_FRAME_DIM, 17)
         .map_err(|e| format!("visual frame generation error: {e}"))?;
+    let mut cand_frame = ref_frame.clone();
+    for (idx, px) in cand_frame.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+        if idx % 3 == 0 {
+            px[0] = px[0].saturating_add(1);
+        }
+    }
+    let candidate_differs_from_ref = cand_frame != ref_frame;
+
+    let mut tampered_frame = ref_frame.clone();
+    for px in tampered_frame.as_chunks_mut::<4>().0.iter_mut() {
+        px[0] = 255u8.saturating_sub(px[0]);
+        px[1] = 255u8.saturating_sub(px[1]);
+        px[2] = 255u8.saturating_sub(px[2]);
+    }
+
     let thresholds = VisualRegressionThresholds::strict_shader_golden();
     let visual = evaluate_golden_frame(
         "qa_audit_gradient_64x64",
         &ref_frame,
-        &ref_frame,
+        &cand_frame,
         VISUAL_FRAME_DIM,
         VISUAL_FRAME_DIM,
         thresholds,
     )
     .map_err(|e| format!("visual regression gate error: {e}"))?;
+    let tamper_visual = evaluate_golden_frame(
+        "qa_audit_gradient_64x64_tampered",
+        &ref_frame,
+        &tampered_frame,
+        VISUAL_FRAME_DIM,
+        VISUAL_FRAME_DIM,
+        thresholds,
+    )
+    .map_err(|e| format!("visual tamper gate error: {e}"))?;
+    let tamper_gate_detected = !tamper_visual.passed;
+    let visual_gate_passed = visual.passed && candidate_differs_from_ref && tamper_gate_detected;
 
     // 2. ITU-R BT.1359 A/V sync gate (5-pulse flash + 1 kHz Hann-windowed beep).
     let sync_spec = AvSyncTestSpec::default();
@@ -138,9 +167,9 @@ fn execute_qa_audit(iterations: u32) -> Result<Value, String> {
     let checks = vec![
         json!({
             "name": "visual_golden_frame_gate",
-            "passed": visual.passed,
+            "passed": visual_gate_passed,
             "summary": format!(
-                "ssimulacra2={:.2} (min {:.2}), rgba_hybrid={:.6} (min {:.4})",
+                "ssimulacra2={:.2} (min {:.2}), rgba_hybrid={:.6} (min {:.4}), tamper_detected={tamper_gate_detected}",
                 visual.ssimulacra2_score,
                 thresholds.min_ssimulacra2,
                 visual.rgba_hybrid_score,
@@ -151,6 +180,10 @@ fn execute_qa_audit(iterations: u32) -> Result<Value, String> {
                 "min_ssimulacra2": thresholds.min_ssimulacra2,
                 "rgba_hybrid_score": visual.rgba_hybrid_score,
                 "min_rgba_hybrid_score": thresholds.min_rgba_hybrid_score,
+                "candidate_differs_from_ref": candidate_differs_from_ref,
+                "tamper_gate_detected": tamper_gate_detected,
+                "tamper_ssimulacra2_score": tamper_visual.ssimulacra2_score,
+                "tamper_rgba_hybrid_score": tamper_visual.rgba_hybrid_score,
             },
         }),
         json!({
@@ -188,7 +221,7 @@ fn execute_qa_audit(iterations: u32) -> Result<Value, String> {
         }),
     ];
 
-    let all_passed = visual.passed && av_sync.passed && bench.all_passed;
+    let all_passed = visual_gate_passed && av_sync.passed && bench.all_passed;
     let bench_json = serde_json::to_value(&bench)
         .map_err(|e| format!("benchmark report conversion error: {e}"))?;
 

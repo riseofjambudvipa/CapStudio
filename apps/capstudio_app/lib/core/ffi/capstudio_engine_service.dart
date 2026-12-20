@@ -4,16 +4,18 @@
 import 'package:flutter/foundation.dart';
 
 import 'capstudio_ai_offline_ffi.dart';
+import 'capstudio_engine_m19_mixin.dart';
 import 'capstudio_native_bridge.dart';
 
 export 'capstudio_engine_m18_mixin.dart';
+export 'capstudio_engine_m19_mixin.dart';
 
 /// High-level Flutter [ChangeNotifier] facade over [CapStudioNativeBridge].
 ///
 /// Loads the native `capstudio-bridge` library once, tracks [isNativeLoaded],
 /// manages the active [CapStudioEngineSession], and exposes ergonomic methods
-/// for all 62 centralized C-ABI symbols.
-class CapStudioEngineService extends ChangeNotifier {
+/// for all 66 centralized C-ABI symbols.
+class CapStudioEngineService extends ChangeNotifier with CapStudioEngineM19Mixin {
   CapStudioEngineService([this._bridge]);
 
   CapStudioNativeBridge? _bridge;
@@ -23,6 +25,7 @@ class CapStudioEngineService extends ChangeNotifier {
   String? _activeLutTitle;
   int? _activeSurfaceId;
 
+  @override
   bool get isNativeLoaded => _bridge != null;
   String? get lastError => _lastError;
   CapStudioEngineSession? get activeSession => _activeSession;
@@ -30,6 +33,7 @@ class CapStudioEngineService extends ChangeNotifier {
   int? get activeSurfaceId => _activeSurfaceId;
 
   /// Diagnostic snapshot of the current native engine state.
+  @override
   CapStudioEngineInfo get engineInfo => CapStudioEngineInfo(
         isNativeLoaded: isNativeLoaded,
         boundSymbolCount: _bridge?.boundSymbolCount ?? 0,

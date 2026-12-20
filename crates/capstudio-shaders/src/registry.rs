@@ -12,6 +12,7 @@ use crate::error::{ShaderError, ShaderResult};
 const CHROMA_KEY_DESPILL_WGSL: &str = include_str!("wgsl/chroma_key_despill.wgsl");
 const OKLAB_COLOR_MATCH_WGSL: &str = include_str!("wgsl/oklab_color_match.wgsl");
 const VIRTUAL_RELIGHTING_25D_WGSL: &str = include_str!("wgsl/virtual_relighting_25d.wgsl");
+const FILM_EMULATION_WGSL: &str = include_str!("wgsl/film_emulation.wgsl");
 
 /// Canonical identifiers for built-in CapStudio WGSL compute passes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -23,6 +24,8 @@ pub enum ShaderId {
     OklabColorMatch,
     /// 2.5D depth-gradient virtual relighting pass.
     VirtualRelighting25d,
+    /// Film halation, procedural PCG grain, vignette, and radial chromatic aberration.
+    FilmEmulation,
 }
 
 impl ShaderId {
@@ -33,6 +36,7 @@ impl ShaderId {
             Self::ChromaKeyDespill => "chroma_key_despill",
             Self::OklabColorMatch => "oklab_color_match",
             Self::VirtualRelighting25d => "virtual_relighting_25d",
+            Self::FilmEmulation => "film_emulation",
         }
     }
 }
@@ -78,6 +82,12 @@ impl ShaderRegistry {
                 workgroup_size: [8, 8, 1],
                 wgsl_source: VIRTUAL_RELIGHTING_25D_WGSL,
             },
+            ShaderDescriptor {
+                id: ShaderId::FilmEmulation,
+                entry_point: "main",
+                workgroup_size: [8, 8, 1],
+                wgsl_source: FILM_EMULATION_WGSL,
+            },
         ];
 
         let mut descriptors = BTreeMap::new();
@@ -101,6 +111,7 @@ impl ShaderRegistry {
             "chroma_key_despill" => ShaderId::ChromaKeyDespill,
             "oklab_color_match" => ShaderId::OklabColorMatch,
             "virtual_relighting_25d" => ShaderId::VirtualRelighting25d,
+            "film_emulation" => ShaderId::FilmEmulation,
             _ => return Err(ShaderError::UnknownShader(name.to_string())),
         };
         self.descriptors

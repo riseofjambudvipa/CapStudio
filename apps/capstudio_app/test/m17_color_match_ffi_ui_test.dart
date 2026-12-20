@@ -21,11 +21,11 @@ void main() {
     service.dispose();
   });
 
-  group('M17.9 Oklab Continuity Color Match 62/62 C-ABI FFI live E2E', () {
-    test('62/62 FFI symbol parity includes capstudio_color_match_oklab_json', () {
+  group('M17.9 Oklab Continuity Color Match 66/66 C-ABI FFI live E2E', () {
+    test('66/66 FFI symbol parity includes capstudio_color_match_oklab_json', () {
       expect(service.isNativeLoaded, isTrue);
-      expect(service.engineInfo.boundSymbolCount, 62);
-      expect(service.engineInfo.totalExportedSymbols, 62);
+      expect(service.engineInfo.boundSymbolCount, 66);
+      expect(service.engineInfo.totalExportedSymbols, 66);
       expect(
         CapStudioNativeBridge.boundSymbolNames,
         contains('capstudio_color_match_oklab_json'),

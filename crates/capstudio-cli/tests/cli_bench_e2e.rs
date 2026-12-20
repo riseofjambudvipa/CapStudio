@@ -60,6 +60,10 @@ fn cli_bench_delegates_to_capstudio_qa_and_emits_valid_json() {
         assert!(
             metric["max_ms"].as_f64().unwrap_or(0.0) >= metric["min_ms"].as_f64().unwrap_or(0.0)
         );
+        assert!(metric["p95_ms"].as_f64().unwrap_or(0.0) > 0.0);
+        assert!(
+            metric["p95_ms"].as_f64().unwrap_or(0.0) >= metric["min_ms"].as_f64().unwrap_or(0.0)
+        );
         assert!(metric["throughput_ops_per_sec"].as_f64().unwrap_or(0.0) > 0.0);
         assert!(metric["budget_ms"].as_f64().unwrap_or(0.0) > 0.0);
         assert_eq!(metric["passed"], true);
@@ -111,6 +115,9 @@ fn cli_qa_audit_json_and_human_modes_succeed() {
         assert_eq!(check["passed"], true);
         assert!(check["summary"].as_str().is_some_and(|s| !s.is_empty()));
     }
+    let visual_metrics = &checks[0]["metrics"];
+    assert_eq!(visual_metrics["candidate_differs_from_ref"], true);
+    assert_eq!(visual_metrics["tamper_gate_detected"], true);
 
     let bench_metrics = report["benchmark_suite"]["metrics"]
         .as_array()

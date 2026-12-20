@@ -1,7 +1,9 @@
 # Changelog
 
-## [0.1.0-milestone10-12] - 2026-12-16
+## [0.1.0-milestone10-12] - 2026-12-20
 ### Added
+- **Milestone 19.7 — CLI Real Golden Audit, C2PA Dev-Key Warning & Docs Sync (`crates/capstudio-cli`, `docs/`, `ARCHITECTURE.md`, `CHANGELOG.md`):**
+  - **`M19.7` CLI QA & Security Hardening (`crates/capstudio-cli/src/{qa_cmd,main}.rs`, `tests/{cli_bench_e2e,cli_e2e_smoke}.rs`):** Upgraded `capstudio-cli qa-audit` from hollow self-comparison to a non-trivial perturbed-frame golden evaluation paired with a negative inverted-frame tamper sensitivity check (`candidate_differs_from_ref`, `tamper_gate_detected`), emitted a clear stderr warning when `c2pa-sign` falls back to `LOCAL_DEV_C2PA_SEED` without altering stdout JSON, asserted `p95_ms` in `bench --iterations 2`, and synced `MASTER_BUILD_PLAN.md` (MSRV `1.95`, `M17.4` `bench_suite` warmup + `p95_ms`, `M19.1`–`M19.7`), `ARCHITECTURE.md`, `docs/api/README.md` (`66/66` C-ABI target), and `CHANGELOG.md`.
 - **Milestone 18.9 — Modular Refactoring of 14 Rust & Flutter `487–498 LOC` Hotspot Files (`+143 Done / -1 Remaining`):**
   - **`M18.9` Zero-Regression Modularization (14 refactored + 14 new `< 450 LOC` modules across `crates/` & `apps/capstudio_app/`):** Split 8 Rust hotspot files (`vad_diarization.rs`, `hinglish_emoji.rs`, `asr_router.rs`, `capstudio-timeline/src/lib.rs`, `ffi_all_44_symbols_audit.rs`, `ffi_subtitles.rs`, `mossformer_stem_mixer.rs`, `http_server.rs`) and 6 Flutter/Dart hotspot files (`pro_studio_stage.dart`, `caption_style_cards.dart`, `color_match_card.dart`, `export_studio_screen.dart`, `pro_studio_timeline.dart`, `c2pa_interchange_card.dart`) into 28 cohesive `< 450 LOC` modules (`89–418 LOC`, zero files `>= 490 LOC` repo-wide), preserving all public APIs, re-exports, and `62/62` C-ABI parity with full Arch Guard, Rust test/clippy, and Flutter analyze/test verification.
 - **Milestone 18.8 — Live `62/62` Rust FFI Wiring for C2PA 2.5, OTIO/FCPXML Conform, `wasmi` WASM Sandbox & L1 Video Stabilizer (`+142 Done / -2 Remaining`):**

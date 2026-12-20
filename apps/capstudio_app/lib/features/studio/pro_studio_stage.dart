@@ -284,13 +284,18 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
     return StudioGlassPanel(
       radius: 20, padding: const EdgeInsets.all(14), color: StudioTokens.bgStage, borderColor: StudioTokens.borderGlass,
       child: Column(children: <Widget>[
-        ProStageHeaderBar(
-          selectedPreset: widget.selectedPreset,
-          aspectRatio: widget.aspectRatio,
-          activeSafeZone: _activeSafeZone,
-          onSelectAspectRatio: widget.onSelectAspectRatio,
-          onToggleSafeZone: widget.onToggleSafeZone,
-          onSelectSafeZonePlatform: widget.onSelectSafeZonePlatform,
+        Semantics(
+          container: true,
+          explicitChildNodes: true,
+          label: 'Preview stage header',
+          child: ProStageHeaderBar(
+            selectedPreset: widget.selectedPreset,
+            aspectRatio: widget.aspectRatio,
+            activeSafeZone: _activeSafeZone,
+            onSelectAspectRatio: widget.onSelectAspectRatio,
+            onToggleSafeZone: widget.onToggleSafeZone,
+            onSelectSafeZonePlatform: widget.onSelectSafeZonePlatform,
+          ),
         ),
         const SizedBox(height: 10),
         Expanded(
@@ -307,12 +312,17 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
         ),
         const SizedBox(height: 10),
         LayoutBuilder(builder: (BuildContext _, BoxConstraints c) {
-          final Widget bar = StudioStageTransportBar(
-            isPlaying: widget.isPlaying, shuttleRate: widget.shuttleRate, curMs: curMs, maxMs: maxMs,
-            timecodeText: '${_formatTimecode(curMs)} / ${_formatTimecode(maxMs)}',
-            canUndo: widget.controller.canUndo, canRedo: widget.controller.canRedo,
-            onTogglePlay: widget.onTogglePlay, onScrubMs: widget.controller.setPlayheadMs,
-            onUndo: widget.controller.undo, onRedo: widget.controller.redo,
+          final Widget bar = Semantics(
+            container: true,
+            explicitChildNodes: true,
+            label: widget.isPlaying ? 'Playback transport controls (Playing)' : 'Playback transport controls (Paused)',
+            child: StudioStageTransportBar(
+              isPlaying: widget.isPlaying, shuttleRate: widget.shuttleRate, curMs: curMs, maxMs: maxMs,
+              timecodeText: '${_formatTimecode(curMs)} / ${_formatTimecode(maxMs)}',
+              canUndo: widget.controller.canUndo, canRedo: widget.controller.canRedo,
+              onTogglePlay: widget.onTogglePlay, onScrubMs: widget.controller.setPlayheadMs,
+              onUndo: widget.controller.undo, onRedo: widget.controller.redo,
+            ),
           );
           return c.maxWidth < 360
               ? SingleChildScrollView(scrollDirection: Axis.horizontal, child: SizedBox(width: 360, child: bar))
@@ -345,13 +355,21 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
           final double overlayTop = (_captionY * h - 42).clamp(16.0, math.max(16.0, h - 78.0));
           final double horizShift = (_captionX - 0.5) * w * 0.65;
           final Widget modePill = _isDraggingCaption
-              ? StageHudPill(
-                  label: 'X ${(_captionX * 100).round()}% · Y ${(_captionY * 100).round()}%${(_snappedX || _snappedY) ? ' · SNAP' : ''}',
+              ? Semantics(
+                  excludeSemantics: true,
+                  label: 'Caption position X ${(_captionX * 100).round()}% Y ${(_captionY * 100).round()}%',
+                  child: StageHudPill(
+                    label: 'X ${(_captionX * 100).round()}% · Y ${(_captionY * 100).round()}%${(_snappedX || _snappedY) ? ' · SNAP' : ''}',
+                  ),
                 )
-              : StageHudPill(
-                  key: const ValueKey<String>('stage_render_mode_badge'),
-                  label: isLiveRust ? 'Rust GPU' : 'Fallback',
-                  dotColor: isLiveRust ? StudioTokens.accentMint : StudioTokens.accentAmber,
+              : Semantics(
+                  excludeSemantics: true,
+                  label: 'Renderer mode: ${isLiveRust ? 'Rust GPU' : 'Fallback'}',
+                  child: StageHudPill(
+                    key: const ValueKey<String>('stage_render_mode_badge'),
+                    label: isLiveRust ? 'Rust GPU' : 'Fallback',
+                    dotColor: isLiveRust ? StudioTokens.accentMint : StudioTokens.accentAmber,
+                  ),
                 );
           return Stack(fit: StackFit.expand, children: <Widget>[
             if (isLiveRust)
@@ -362,9 +380,12 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
             ],
             Positioned(
               top: 0, left: 0, right: 0,
-              child: LinearProgressIndicator(
-                value: progress, minHeight: 2.5, backgroundColor: Colors.white12,
-                valueColor: const AlwaysStoppedAnimation<Color>(StudioTokens.accentCyan),
+              child: Semantics(
+                label: 'Playback progress',
+                child: LinearProgressIndicator(
+                  value: progress, minHeight: 2.5, backgroundColor: Colors.white12,
+                  valueColor: const AlwaysStoppedAnimation<Color>(StudioTokens.accentCyan),
+                ),
               ),
             ),
             SafeZoneOverlay(platform: _activeSafeZone),

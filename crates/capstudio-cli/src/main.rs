@@ -254,6 +254,11 @@ fn run_c2pa_sign(raw_in: &str, raw_out: &str) -> Result<serde_json::Value, Strin
     let mp4_bytes =
         fs::read(&in_path).map_err(|e| format!("failed to read {}: {e}", in_path.display()))?;
     let (seed, ephemeral_dev_key) = parse_c2pa_seed_from_env()?;
+    if ephemeral_dev_key {
+        eprintln!(
+            "[capstudio-cli] WARNING: using static development C2PA key; set CAPSTUDIO_C2PA_SEED_HEX for production signing."
+        );
+    }
     let signer = Ed25519C2paSigner::from_seed(seed);
     let generator = format!("CapStudio {CLI_VERSION}");
 

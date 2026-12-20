@@ -94,9 +94,9 @@ void main() {
     bridge = CapStudioNativeBridge.open(libraryPath: libPath);
   });
 
-  test('Binds all 62 exported C-ABI symbols and validates engine + providers + redaction', () {
-    expect(bridge.boundSymbolCount, 62);
-    expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 62);
+  test('Binds all 66 exported C-ABI symbols and validates engine + providers + redaction', () {
+    expect(bridge.boundSymbolCount, 66);
+    expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 66);
 
     final CapStudioEngineSession session = bridge.createSession();
     expect(session.isDisposed, isFalse);
@@ -365,7 +365,7 @@ void main() {
     expect(service.isNativeLoaded, isFalse);
     expect(service.initialize(libraryPath: libPath), isTrue);
     expect(service.isNativeLoaded, isTrue);
-    expect(service.engineInfo.boundSymbolCount, 62);
+    expect(service.engineInfo.boundSymbolCount, 66);
     expect(service.engineInfo.providerCount, greaterThanOrEqualTo(2));
 
     final CapStudioEngineSession project = service.createProject(
@@ -397,6 +397,37 @@ void main() {
     expect(service.releaseSurface(surf.surfaceId).ok, isTrue);
     expect(service.activeSurfaceId, isNull);
     expect(notifications, greaterThanOrEqualTo(4));
+
+    // M19.5 Pro Engines (4 new symbols).
+    final FilmEmulationPreviewResult film = service.previewFilmEmulation(
+      const <String, Object?>{'width': 8, 'height': 8, 'use_test_pattern': true},
+    );
+    expect(film.ok, isTrue, reason: film.error);
+    expect(film.wgslValidated, isTrue);
+    expect(film.outputRgbaLen, 8 * 8 * 4);
+
+    final AssistOverlayResult assist = service.renderAssistOverlay(
+      const <String, Object?>{'width': 8, 'height': 8, 'use_test_pattern': true, 'mode': 'false_color'},
+    );
+    expect(assist.ok, isTrue, reason: assist.error);
+    expect(assist.mode, 'false_color');
+    expect(assist.outputRgbaLen, 8 * 8 * 4);
+
+    final List<double> pcm = List<double>.generate(256, (int i) => 0.3 * math.sin(2.0 * math.pi * 440.0 * i / 48000.0));
+    final MultibandDynamicsResult mb = service.processMultibandDynamics(<String, Object?>{'samples': pcm});
+    expect(mb.ok, isTrue, reason: mb.error);
+    expect(mb.frames, 256);
+    expect(mb.processedSampleCount, 256);
+
+    final SmartCachePlanResult cache = service.planSmartRenderCache(const <String, Object?>{
+      'existing': <Map<String, Object?>>[],
+      'desired': <Map<String, Object?>>[
+        <String, Object?>{'segment_id': 's1', 'start_frame': 0, 'end_frame': 30, 'content_fingerprint': 'h1', 'estimated_bytes': 100, 'priority': 1},
+      ],
+      'max_budget_bytes': 1024,
+    });
+    expect(cache.ok, isTrue, reason: cache.error);
+    expect(cache.dirtySegments, <String>['s1']);
   });
 
   test('Negative and error-handling cases fail closed without crashing or leaking', () {

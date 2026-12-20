@@ -215,41 +215,44 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       onToggleShortcutsOverlay: () => setState(() => _showShortcutsOverlay = !_showShortcutsOverlay),
       onDismissShortcutsOverlay: () => setState(() => _showShortcutsOverlay = false),
       isShortcutsOverlayOpen: _showShortcutsOverlay,
-      child: Stack(
-        fit: StackFit.expand,
-        children: <Widget>[
-          AnimatedBuilder(
-            animation: _controller,
-            builder: (BuildContext _, Widget? _) {
-              return LayoutBuilder(
-                builder: (BuildContext _, BoxConstraints constraints) {
-                  final bool isDesktop = constraints.maxWidth >= 860 && constraints.maxHeight >= 460;
-                  if (!isDesktop) {
-                    return ProStudioCompactView(
-                      isMicro: constraints.maxWidth < 260,
-                      activeTab: _activeTab,
-                      selectedPreset: _selectedPreset,
-                      aspectRatio: _aspectRatio,
-                      projectTitle: _resolvedProjectTitle,
-                      isPlaying: _isPlaying,
-                      mobileShowStage: _mobileShowStage,
-                      importedMedia: _importedMedia,
-                      onSelectTab: _selectTab,
-                      onTogglePlay: _togglePlayPause,
-                      onMobileShowStageChanged: (bool stage) => setState(() => _mobileShowStage = stage),
-                      onImportMedia: _handleImportMedia,
-                      previewStage: _buildPreviewStage(),
-                      inspectorBody: _buildInspectorBody(),
-                    );
-                  }
-                  return _buildDesktopThreePaneStudio(constraints.maxWidth, constraints.maxHeight);
-                },
-              );
-            },
-          ),
-          if (_showShortcutsOverlay)
-            StudioShortcutsOverlay(onClose: () => setState(() => _showShortcutsOverlay = false)),
-        ],
+      child: FocusTraversalGroup(
+        policy: OrderedTraversalPolicy(),
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (BuildContext _, Widget? _) {
+                return LayoutBuilder(
+                  builder: (BuildContext _, BoxConstraints constraints) {
+                    final bool isDesktop = constraints.maxWidth >= 860 && constraints.maxHeight >= 460;
+                    if (!isDesktop) {
+                      return ProStudioCompactView(
+                        isMicro: constraints.maxWidth < 260,
+                        activeTab: _activeTab,
+                        selectedPreset: _selectedPreset,
+                        aspectRatio: _aspectRatio,
+                        projectTitle: _resolvedProjectTitle,
+                        isPlaying: _isPlaying,
+                        mobileShowStage: _mobileShowStage,
+                        importedMedia: _importedMedia,
+                        onSelectTab: _selectTab,
+                        onTogglePlay: _togglePlayPause,
+                        onMobileShowStageChanged: (bool stage) => setState(() => _mobileShowStage = stage),
+                        onImportMedia: _handleImportMedia,
+                        previewStage: _buildPreviewStage(),
+                        inspectorBody: _buildInspectorBody(),
+                      );
+                    }
+                    return _buildDesktopThreePaneStudio(constraints.maxWidth, constraints.maxHeight);
+                  },
+                );
+              },
+            ),
+            if (_showShortcutsOverlay)
+              StudioShortcutsOverlay(onClose: () => setState(() => _showShortcutsOverlay = false)),
+          ],
+        ),
       ),
     );
   }
@@ -265,34 +268,41 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       child: Column(
         children: <Widget>[
-          _buildStudioToolbar(width),
+          Semantics(container: true, explicitChildNodes: true, label: 'Studio toolbar', child: _buildStudioToolbar(width)),
           const SizedBox(height: 10),
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                StudioIconRail<ProInspectorTab>(
-                  selected: _activeTab,
-                  onSelect: _selectTab,
-                  items: ProInspectorTab.values
-                      .map((ProInspectorTab t) => StudioRailItem<ProInspectorTab>(
-                            value: t,
-                            icon: t.icon,
-                            label: t.label,
-                            tooltip: t.title,
-                          ))
-                      .toList(growable: false),
+                Semantics(
+                  container: true,
+                  explicitChildNodes: true,
+                  label: 'Studio inspector navigation',
+                  child: StudioIconRail<ProInspectorTab>(
+                    selected: _activeTab,
+                    onSelect: _selectTab,
+                    items: ProInspectorTab.values
+                        .map((ProInspectorTab t) => StudioRailItem<ProInspectorTab>(
+                              value: t, icon: t.icon, label: t.label, tooltip: t.title,
+                            ))
+                        .toList(growable: false),
+                  ),
                 ),
                 const SizedBox(width: 10),
-                SizedBox(
-                  key: const ValueKey<String>('studio_inspector_pane'),
-                  width: inspectorW,
-                  child: StudioGlassPanel(
-                    radius: 20,
-                    padding: const EdgeInsets.all(14),
-                    color: StudioTokens.bgWindow,
-                    borderColor: StudioTokens.borderSpecular,
-                    child: _buildInspectorBody(),
+                Semantics(
+                  container: true,
+                  explicitChildNodes: true,
+                  label: 'Studio inspector panel',
+                  child: SizedBox(
+                    key: const ValueKey<String>('studio_inspector_pane'),
+                    width: inspectorW,
+                    child: StudioGlassPanel(
+                      radius: 20,
+                      padding: const EdgeInsets.all(14),
+                      color: StudioTokens.bgWindow,
+                      borderColor: StudioTokens.borderSpecular,
+                      child: _buildInspectorBody(),
+                    ),
                   ),
                 ),
                 StudioSplitDivider(
@@ -302,7 +312,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
                       setState(() => _inspectorWidth = (inspectorW + dx).clamp(240.0, maxInspectorW)),
                   onDoubleTap: () => setState(() => _inspectorWidth = defaultW),
                 ),
-                Expanded(child: _buildPreviewStage()),
+                Expanded(child: Semantics(container: true, explicitChildNodes: true, label: 'Studio preview stage', child: _buildPreviewStage())),
               ],
             ),
           ),
@@ -314,14 +324,19 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
             ),
             onDoubleTap: () => setState(() => _timelineTrackHeight = 112.0),
           ),
-          ProStudioTimelineDock(
-            key: const ValueKey<String>('studio_timeline_dock'),
-            controller: _controller,
-            engineService: _engineService,
-            onScrub: _controller.setPlayheadMs,
-            trackAreaHeight: timelineTrackH,
-            zoom: _timelineZoom,
-            onZoomChanged: (double z) => setState(() => _timelineZoom = z),
+          Semantics(
+            container: true,
+            explicitChildNodes: true,
+            label: 'Studio timeline dock',
+            child: ProStudioTimelineDock(
+              key: const ValueKey<String>('studio_timeline_dock'),
+              controller: _controller,
+              engineService: _engineService,
+              onScrub: _controller.setPlayheadMs,
+              trackAreaHeight: timelineTrackH,
+              zoom: _timelineZoom,
+              onZoomChanged: (double z) => setState(() => _timelineZoom = z),
+            ),
           ),
         ],
       ),

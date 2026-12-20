@@ -11,6 +11,7 @@
 //! - Offline broadcast voice enhancement & spectral Wiener denoising
 //! - Zero-GPL neural dereverb/separation model registry (`MossFormer2`, `DeepFilterNet3`, `GTCRN`) & LUFS-locked stem mixer
 //! - 5-band RBJ parametric EQ, dynamic split-band de-esser & 20 ms room-tone noise floor matcher
+//! - 3-band Linkwitz-Riley 4th-order (LR4) multiband dynamics processor
 
 #![deny(clippy::all)]
 #![deny(missing_docs)]
@@ -24,6 +25,7 @@ pub mod mastering;
 mod mastering_ducking;
 pub mod media_decode;
 pub mod mossformer_stem_mixer;
+pub mod multiband_dynamics;
 pub mod parametric_eq_deesser;
 pub mod snap;
 pub mod viseme_mfcc;
@@ -55,6 +57,9 @@ pub use media_decode::{
 pub use mossformer_stem_mixer::{
     AudioModelDescriptor, LufsLockedStemMixer, NeuralAudioModelKind, PermissiveAudioModelRegistry,
     StemMixConfig, StemMixReport,
+};
+pub use multiband_dynamics::{
+    BandDynamicsConfig, MultibandDynamicsConfig, MultibandReport, process_multiband_dynamics_mono,
 };
 pub use parametric_eq_deesser::{
     DeEsserConfig, EqBandKind, EqDeEsserReport, ParametricEq5Config, ParametricEqBand,
