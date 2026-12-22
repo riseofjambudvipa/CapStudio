@@ -30,6 +30,7 @@ pub mod ffi_m18_pro_wire;
 pub mod ffi_m19_pro;
 pub mod ffi_m20_pro;
 pub mod ffi_m21_pro;
+pub mod ffi_m22_pro;
 pub mod ffi_studio_pro;
 pub mod ffi_storage;
 pub mod ffi_subtitles;
@@ -71,6 +72,10 @@ pub use ffi_m21_pro::{
     capstudio_audio_loudness_compliance_json, capstudio_audio_reactive_fft_json,
     capstudio_optical_flow_warp_json, capstudio_proxy_plan_relink_json,
     capstudio_timeline_trim_op_json,
+};
+pub use ffi_m22_pro::{
+    capstudio_ambisonics_foa_json, capstudio_asc_cdl_rgc_json, capstudio_edl_hdr10plus_json,
+    capstudio_planar_homography_json, capstudio_script_to_timeline_json,
 };
 pub use ffi_denoise_depth::*;
 pub use ffi_settings::{

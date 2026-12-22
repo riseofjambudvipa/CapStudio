@@ -31,6 +31,8 @@ mod keyframe_math;
 pub mod keyframes;
 /// Multi-camera audio envelope sync and podcast auto-director planning.
 pub mod multicam;
+/// Script-to-timeline auto-assembly aligner using Smith–Waterman local DP.
+pub mod script_align;
 /// Speed ramping, Gauss-Legendre time remapping, and audio rate segment planning.
 pub mod time_remap;
 /// Exact rational-time Ripple, Roll, Slip, and Slide trim operations.
@@ -53,6 +55,11 @@ pub use multicam::{
     build_multicam_timeline_commands, estimate_audio_sync_offset_ms, plan_multicam_cuts,
     CameraAngle, MulticamCutDecision, MulticamDirectorConfig, MulticamError, MulticamPlan,
     SpeakerActivitySegment,
+};
+pub use script_align::{
+    align_script_to_timeline, tokenize_script_text, AlignedTakeSegment, ScriptAlignConfig,
+    ScriptAlignError, ScriptAssemblyPlan, ScriptLine, TakeTranscript, TranscriptToken,
+    MAX_DP_MATRIX_CELLS,
 };
 pub use time_remap::{AudioRateSegment, SourceTimeSample, SpeedRampCurve, SpeedRampPoint, TimeRemapMode, TimeRemapPlan};
 pub use trim_engine::{

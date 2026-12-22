@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
 import 'c2pa_interchange_card.dart';
+import 'edl_hdr10plus_card.dart';
 import 'export_studio_cards.dart';
 import 'export_studio_controller.dart';
 import 'export_studio_sections.dart';
@@ -191,6 +192,11 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
                             durationSeconds: _controller.durationSeconds,
                             width: _controller.resolvedDimensions.$1,
                             height: _controller.resolvedDimensions.$2,
+                          ),
+                          SizedBox(height: gap),
+                          EdlHdr10PlusCard(
+                            engineService: widget.engineService,
+                            projectTitle: _controller.projectName,
                           ),
                           SizedBox(height: gap),
                           ExportDryRunSummaryCard(controller: _controller, isMicro: isMicro),

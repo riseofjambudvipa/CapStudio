@@ -8,6 +8,7 @@
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+pub mod asc_cdl_rgc;
 pub mod camera_idt_lut;
 pub mod chroma_key;
 pub mod color_match;
@@ -24,6 +25,11 @@ pub mod registry;
 pub mod transitions;
 pub mod uniforms;
 
+pub use asc_cdl_rgc::{
+    ASC_CDL_RGC_WGSL, AcesRgcParams, AscCdlParams, AscCdlRgcConfig, AscCdlRgcReport,
+    MAX_ASC_CDL_RGC_DIM, RgcDirection, apply_aces_rgc_rgb_f32, apply_asc_cdl_rgb_f32,
+    apply_asc_cdl_rgc_rgba8, validate_asc_cdl_rgc_wgsl,
+};
 pub use chroma_key::{
     CHROMA_KEY_WGSL, ChromaKeyUniforms, MAX_DESPILL_STRENGTH, MAX_EDGE_GAMMA,
     MAX_LIGHT_WRAP_STRENGTH, MAX_SIMILARITY, MAX_SMOOTHNESS, MIN_DESPILL_STRENGTH, MIN_EDGE_GAMMA,

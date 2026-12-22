@@ -38,6 +38,25 @@ use capstudio_timeline::TimelineEngine;
 use capstudio_timeline::trim_engine::{
     TrimClip, TrimConfig, TrimEdge, TrimOperation, apply_trim_operation,
 };
+use capstudio_audio::ambisonics_foa::{
+    FoaRotationDeg, FoaSourceConfig, decode_foa_to_stereo_binaural, encode_mono_to_foa_ambix,
+    rotate_foa_so3,
+};
+use capstudio_container::hdr10plus_meta::Hdr10PlusMetadata;
+use capstudio_interchange::cmx3600_edl::{
+    Cmx3600Edl, EdlEvent, EdlTransition, edl_to_fcpxml_114_metadata_note, emit_cmx3600_edl,
+    parse_cmx3600_edl,
+};
+use capstudio_interchange::timecode::Timebase;
+use capstudio_shaders::asc_cdl_rgc::{
+    AcesRgcParams, AscCdlParams, AscCdlRgcConfig, RgcDirection, apply_asc_cdl_rgc_rgba8,
+};
+use capstudio_timeline::script_align::{
+    ScriptAlignConfig, ScriptLine, TakeTranscript, TranscriptToken, align_script_to_timeline,
+};
+use capstudio_vfx::planar_homography::{
+    PlanarHomographyConfig, Point2D, PointCorrespondence, estimate_planar_homography_ransac,
+};
 use capstudio_vfx::{SceneCutConfig, detect_scene_cuts_luma_rgba8};
 
 #[global_allocator]
@@ -251,6 +270,89 @@ fn run_engine_cycle() {
     })
     .expect("relink score");
     assert_eq!(relink_rep.matched_count, 1);
+
+    // 6. M22.1–M22.5 ASC CDL+RGC, planar homography, FOA, script align, and EDL/HDR10+ cycle
+    let (_cdl_out, _cdl_rep) = apply_asc_cdl_rgc_rgba8(
+        &grad,
+        16,
+        16,
+        &AscCdlRgcConfig {
+            cdl: AscCdlParams::default(),
+            rgc: AcesRgcParams {
+                enabled: true,
+                direction: RgcDirection::Forward,
+                ..AcesRgcParams::default()
+            },
+        },
+    )
+    .expect("asc cdl rgc");
+
+    let corrs: Vec<PointCorrespondence> = [(0.0, 0.0), (100.0, 0.0), (100.0, 80.0), (0.0, 80.0), (50.0, 40.0)]
+        .iter()
+        .map(|&(x, y)| PointCorrespondence {
+            src: Point2D { x, y },
+            dst: Point2D { x: x * 1.1 + 5.0, y: y * 0.95 + 3.0 },
+        })
+        .collect();
+    let hom = estimate_planar_homography_ransac(&corrs, &PlanarHomographyConfig::default())
+        .expect("planar homography");
+    assert_eq!(hom.inlier_count, 5);
+
+    let foa = encode_mono_to_foa_ambix(
+        &mono[..256],
+        &FoaSourceConfig { azimuth_deg: 30.0, elevation_deg: 0.0, distance_m: 1.5, sample_rate: 48_000 },
+    )
+    .expect("foa encode");
+    let foa_rot = rotate_foa_so3(
+        &foa,
+        &FoaRotationDeg { yaw_deg: 45.0, pitch_deg: 0.0, roll_deg: 0.0 },
+    )
+    .expect("foa rotate");
+    let foa_stereo = decode_foa_to_stereo_binaural(&foa_rot).expect("foa decode");
+    assert_eq!(foa_stereo.left.len() + foa_stereo.right.len(), 512);
+
+    let lines = vec![ScriptLine { line_id: "l1".into(), text: "Hello world".into() }];
+    let takes = vec![TakeTranscript {
+        take_id: "t1".into(),
+        tokens: vec![
+            TranscriptToken { text: "Hello".into(), start_ms: 100, end_ms: 300 },
+            TranscriptToken { text: "world".into(), start_ms: 320, end_ms: 600 },
+        ],
+    }];
+    let align = align_script_to_timeline(&lines, &takes, &ScriptAlignConfig::default()).expect("script align");
+    assert_eq!(align.segments.len(), 1);
+
+    let edl = Cmx3600Edl {
+        title: "DHAT_M22".into(),
+        drop_frame: false,
+        timebase: Timebase::FPS_24,
+        events: vec![EdlEvent {
+            event_number: 1,
+            reel: "A001".into(),
+            track: "V".into(),
+            transition: EdlTransition::Cut,
+            src_in: "01:00:00:00".into(),
+            src_out: "01:00:02:00".into(),
+            rec_in: "01:00:00:00".into(),
+            rec_out: "01:00:02:00".into(),
+            clip_name: Some("S1".into()),
+            asc_cdl: None,
+            m2_speed: None,
+        }],
+    };
+    let edl_str = emit_cmx3600_edl(&edl).expect("emit edl");
+    let edl_back = parse_cmx3600_edl(&edl_str, Timebase::FPS_24).expect("parse edl");
+    let _fcpxml = edl_to_fcpxml_114_metadata_note(&edl_back).expect("fcpxml 1.14");
+    let meta = Hdr10PlusMetadata {
+        target_display_max_luminance_nits: 1_000.0,
+        max_rgb_nits: [900.0, 850.0, 800.0],
+        percentile_values_nits: vec![10.0, 100.0, 500.0],
+        knee_point_x: 1_024,
+        knee_point_y: 1_536,
+        bezier_curve_anchors: vec![512, 1_024, 2_048, 3_072],
+    };
+    let t35 = meta.to_t35_bytes().expect("t35 encode");
+    let _hdr_back = Hdr10PlusMetadata::from_t35_bytes(&t35).expect("t35 decode");
 }
 
 #[test]

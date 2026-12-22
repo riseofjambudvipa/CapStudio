@@ -5,6 +5,7 @@
 
 pub mod error;
 pub mod motion_tracker;
+pub mod planar_homography;
 pub mod scene_cut_detector;
 pub mod scene_nodes;
 pub mod stabilizer;
@@ -13,6 +14,10 @@ pub use error::{VfxError, VfxResult};
 pub use motion_tracker::{
     track_single_point_luma, track_two_point_similarity_luma, MotionTrackResult, TrackPoint2D,
     TrackedFrameTransform, TrackerConfig,
+};
+pub use planar_homography::{
+    estimate_planar_homography_ransac, warp_corner_pin_rgba8, Homography3x3, HomographyReport,
+    PlanarHomographyConfig, Point2D, PointCorrespondence, MAX_RANSAC_ITERATIONS,
 };
 pub use scene_cut_detector::{
     detect_scene_cuts_luma_rgba8, SceneCutConfig, SceneCutEvent, SceneCutKind,

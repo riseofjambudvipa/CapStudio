@@ -7,6 +7,7 @@ import 'compound_clips_card.dart';
 import 'frame_cache_telemetry_card.dart';
 import 'magnetic_trim_engine_card.dart';
 import 'playhead_painter.dart';
+import 'script_to_timeline_card.dart';
 import 'smart_cache_plan_card.dart';
 import 'timeline_controller.dart';
 
@@ -90,6 +91,8 @@ class _TimelineStudioScreenState extends State<TimelineStudioScreen> {
                       CompoundClipsCard(engineService: widget.engineService),
                       SizedBox(height: isMicro ? 6 : 12),
                       MagneticTrimEngineCard(engineService: widget.engineService),
+                      SizedBox(height: isMicro ? 6 : 12),
+                      ScriptToTimelineCard(engineService: widget.engineService),
                     ],
                   ),
                 );

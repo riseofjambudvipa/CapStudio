@@ -519,6 +519,7 @@ dependencies = [
  "capstudio-api",
  "capstudio-audio",
  "capstudio-container",
+ "capstudio-interchange",
  "capstudio-render",
  "capstudio-shaders",
  "capstudio-timeline",

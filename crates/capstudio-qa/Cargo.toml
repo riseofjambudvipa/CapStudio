@@ -21,6 +21,7 @@ thiserror = { workspace = true }
 capstudio-api = { path = "../capstudio-api" }
 capstudio-audio = { path = "../capstudio-audio" }
 capstudio-container = { path = "../capstudio-container" }
+capstudio-interchange = { path = "../capstudio-interchange" }
 capstudio-render = { path = "../capstudio-render" }
 capstudio-timeline = { path = "../capstudio-timeline" }
 capstudio-vfx = { path = "../capstudio-vfx" }

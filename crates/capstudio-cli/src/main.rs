@@ -13,6 +13,7 @@ mod bench_cmd;
 mod interchange_cmd;
 mod m20_cmd;
 mod m21_cmd;
+mod m22_cmd;
 mod qa_cmd;
 
 use std::env;
@@ -44,6 +45,7 @@ use m21_cmd::{
     run_audio_fft, run_loudness_audit, run_m21_probe, run_optical_flow, run_proxy_plan,
     run_trim_preview,
 };
+use m22_cmd::{run_edl_export, run_edl_verify, run_m22_probe};
 use qa_cmd::run_qa_audit;
 
 const CLI_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -95,6 +97,8 @@ fn main() -> ExitCode {
                    m20-probe [--json]                           Run deterministic M20 parity probe (IDT+LUT, compound, binaural, scene-cut, 2.5D)\n\
                    m21-probe [--json]                           Run deterministic M21 parity probe (flow, loudness, FFT, trim, proxy)\n\
                    optical-flow|loudness-audit|audio-fft|trim-preview|proxy-plan [--json]\n\
+                   m22-probe [--json]                           Run deterministic M22 parity probe (CDL+RGC, homography, FOA, script, EDL/HDR10+)\n\
+                   edl-export <out.edl> | edl-verify <in.edl>   Export or verify CMX 3600 EDL with ASC CDL / M2 speed metadata\n\
                    --version                                    Print CLI version\n\
                    --help                                       Print this help message"
             );
@@ -190,9 +194,18 @@ fn main() -> ExitCode {
         "trim-preview" => run_trim_preview(&args[1..]),
         "proxy-plan" => run_proxy_plan(&args[1..]),
         "m21-probe" => run_m21_probe(&args[1..]),
+        "m22-probe" => run_m22_probe(&args[1..]),
+        "edl-export" => match args.get(1) {
+            Some(p) => emit_result("edl-export", run_edl_export(p)),
+            None => { eprintln!("edl-export requires an output .edl path"); ExitCode::FAILURE }
+        },
+        "edl-verify" => match args.get(1) {
+            Some(p) => emit_result("edl-verify", run_edl_verify(p)),
+            None => { eprintln!("edl-verify requires an input .edl path"); ExitCode::FAILURE }
+        },
         other => {
             eprintln!(
-                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | optical-flow | loudness-audit | audio-fft | trim-preview | proxy-plan | m21-probe | --help | --version"
+                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | optical-flow | loudness-audit | audio-fft | trim-preview | proxy-plan | m21-probe | m22-probe | edl-export | edl-verify | --help | --version"
             );
             ExitCode::FAILURE
         }

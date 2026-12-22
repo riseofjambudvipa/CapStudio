@@ -8,6 +8,7 @@
 
 pub mod checkpoint;
 pub mod error;
+pub mod hdr10plus_meta;
 pub mod hdr_boxes;
 pub mod hdr_negotiator;
 pub mod hw_codec;
@@ -25,6 +26,11 @@ pub use checkpoint::{
     CHECKPOINT_SCHEMA_VERSION, CheckpointState, ChunkRecord, ChunkedExportSession, ExportJobConfig,
 };
 pub use error::{ContainerError, ContainerResult};
+pub use hdr10plus_meta::{
+    HDR10PLUS_APP_ID, HDR10PLUS_APP_VERSION, HDR10PLUS_COUNTRY_CODE, HDR10PLUS_PROVIDER_CODE,
+    HDR10PLUS_PROVIDER_ORIENTED_CODE, Hdr10PlusMetadata, MAX_HDR10PLUS_BEZIER_ANCHORS,
+    MAX_HDR10PLUS_NITS,
+};
 pub use hdr_boxes::{
     CLLI_BOX_SIZE, COLR_NCLX_BOX_SIZE, COLOR_PRIMARIES_BT2020, COLOR_PRIMARIES_BT709,
     ColrNclxBox, ContentLightLevelInfoBox, Hdr10EncoderNegotiator, Hdr10NegotiatedProfile,

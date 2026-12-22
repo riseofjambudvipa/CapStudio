@@ -80,9 +80,9 @@ void main() {
     bridge = CapStudioNativeBridge.open(libraryPath: libPath);
   });
 
-  test('Binds all 76 exported C-ABI symbols and validates engine + providers + redaction', () {
-    expect(bridge.boundSymbolCount, 76);
-    expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 76);
+  test('Binds all 81 exported C-ABI symbols and validates engine + providers + redaction', () {
+    expect(bridge.boundSymbolCount, 81);
+    expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 81);
 
     final CapStudioEngineSession session = bridge.createSession();
     expect(session.isDisposed, isFalse);

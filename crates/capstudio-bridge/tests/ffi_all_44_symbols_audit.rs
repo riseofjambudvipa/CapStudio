@@ -30,6 +30,7 @@ use capstudio_bridge::ffi_m18_pro_wire::*;
 use capstudio_bridge::ffi_m19_pro::*;
 use capstudio_bridge::ffi_m20_pro::*;
 use capstudio_bridge::ffi_m21_pro::*;
+use capstudio_bridge::ffi_m22_pro::*;
 use capstudio_bridge::ffi_media::*;
 use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
@@ -48,7 +49,7 @@ mod ffi_audit_helpers;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 76;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 81;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -135,6 +136,11 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_audio_reactive_fft_json", capstudio_audio_reactive_fft_json as *const ()),
         ("capstudio_timeline_trim_op_json", capstudio_timeline_trim_op_json as *const ()),
         ("capstudio_proxy_plan_relink_json", capstudio_proxy_plan_relink_json as *const ()),
+        ("capstudio_asc_cdl_rgc_json", capstudio_asc_cdl_rgc_json as *const ()),
+        ("capstudio_planar_homography_json", capstudio_planar_homography_json as *const ()),
+        ("capstudio_ambisonics_foa_json", capstudio_ambisonics_foa_json as *const ()),
+        ("capstudio_script_to_timeline_json", capstudio_script_to_timeline_json as *const ()),
+        ("capstudio_edl_hdr10plus_json", capstudio_edl_hdr10plus_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);
@@ -338,4 +344,16 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
     assert_eq!(take_json(unsafe { capstudio_timeline_trim_op_json(trim.as_ptr()) }, "trim")["ok"], true);
     let proxy = cstr(&json!({"source_width": 1080, "source_height": 1920, "fps": 30.0, "target_tier": "proxy540p", "relink_path": "clips/a.mp4"}).to_string());
     assert_eq!(take_json(unsafe { capstudio_proxy_plan_relink_json(proxy.as_ptr()) }, "proxy")["ok"], true);
+
+    // 12. M22.6 Pro Engines (5 new exports, 81/81 total).
+    let cdl = cstr(&json!({"width": 8, "height": 8, "rgc_enabled": true, "rgc_direction": "forward"}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_asc_cdl_rgc_json(cdl.as_ptr()) }, "asc_cdl_rgc")["ok"], true);
+    let homog = cstr(&json!({"max_iterations": 128, "inlier_threshold_px": 2.0, "seed": 42}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_planar_homography_json(homog.as_ptr()) }, "planar_homography")["ok"], true);
+    let foa = cstr(&json!({"azimuth_deg": 45.0, "yaw_deg": 30.0, "frames": 256}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_ambisonics_foa_json(foa.as_ptr()) }, "ambisonics_foa")["ok"], true);
+    let script = cstr(&json!({"pre_roll_ms": 100, "post_roll_ms": 150}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_script_to_timeline_json(script.as_ptr()) }, "script_to_timeline")["ok"], true);
+    let edl_hdr = cstr(&json!({"title": "CAPSTUDIO_M22", "drop_frame": false, "target_nits": 1000.0}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_edl_hdr10plus_json(edl_hdr.as_ptr()) }, "edl_hdr10plus")["ok"], true);
 }

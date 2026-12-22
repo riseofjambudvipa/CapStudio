@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
+import 'asc_cdl_rgc_card.dart';
 import 'assist_overlay_card.dart';
 import 'camera_idt_lut_card.dart';
 import 'chroma_key_card.dart';
@@ -13,6 +14,7 @@ import 'film_emulation_card.dart';
 import 'hsl_power_window_card.dart';
 import 'optical_flow_slowmo_card.dart';
 import 'parallax_25d_card.dart';
+import 'planar_homography_card.dart';
 import 'pro_m7_ffi_adapter.dart';
 import 'pro_m7_hdr_card.dart';
 import 'pro_m7_inspector_helpers.dart';
@@ -199,6 +201,10 @@ Widget buildProM7LutFxTab(
       Parallax25DCard(engineService: engineService),
       const SizedBox(height: 10),
       OpticalFlowSlowMoCard(engineService: engineService),
+      const SizedBox(height: 10),
+      AscCdlRgcCard(engineService: engineService),
+      const SizedBox(height: 10),
+      PlanarHomographyCard(engineService: engineService),
     ],
   );
 }

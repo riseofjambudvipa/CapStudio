@@ -19,6 +19,7 @@
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+pub mod ambisonics_foa;
 pub mod audio_reactive_fft;
 pub mod beat_sync;
 pub mod caption_sfx;
@@ -37,6 +38,10 @@ pub mod spatial_binaural;
 pub mod viseme_mfcc;
 pub mod voice_enhance;
 
+pub use ambisonics_foa::{
+    FOA_CHANNEL_COUNT, FoaBuffer, FoaRotationDeg, FoaSourceConfig, FoaStereoOutput, MAX_FOA_FRAMES,
+    decode_foa_to_stereo_binaural, encode_mono_to_foa_ambix, rotate_foa_so3,
+};
 pub use audio_reactive_fft::{
     AudioReactiveFftConfig, AudioReactiveFrame, AudioReactiveSpectrumReport, DEFAULT_ATTACK_MS,
     DEFAULT_DB_CEILING, DEFAULT_DB_FLOOR, DEFAULT_MAX_FREQ_HZ, DEFAULT_MIN_FREQ_HZ,

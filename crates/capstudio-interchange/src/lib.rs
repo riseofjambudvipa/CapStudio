@@ -3,6 +3,7 @@
 //! CapStudio Interchange — Zero-GPL SMPTE ST 12-1 timecode, OpenTimelineIO (`.otio`),
 //! and FCPXML 1.11-1.13 / DaVinci Resolve conform interchange.
 
+pub mod cmx3600_edl;
 pub mod conform_effects;
 mod conform_fcpxml;
 pub mod error;
@@ -13,6 +14,10 @@ pub mod otio;
 mod otio_types;
 pub mod timecode;
 
+pub use cmx3600_edl::{
+    Cmx3600Edl, EdlAscCdl, EdlEvent, EdlM2Speed, EdlTransition, edl_to_fcpxml_114_metadata_note,
+    emit_cmx3600_edl, parse_cmx3600_edl,
+};
 pub use conform_effects::{
     AudioRoleLane, ConformClip, ConformDiagnostic, ConformReport, ConformSeverity,
     OTIO_SCHEMA_CLIP, OTIO_SCHEMA_FREEZE_FRAME, OTIO_SCHEMA_LINEAR_TIME_WARP, OTIO_SCHEMA_STACK,
