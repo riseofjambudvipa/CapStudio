@@ -14,10 +14,12 @@
 //! - 3-band Linkwitz-Riley 4th-order (LR4) multiband dynamics processor
 //! - Woodworth spherical-head binaural panning & stereo field correlation analyzer
 //! - Broadcast loudness compliance auditing (ITU-R BS.1770-5, EBU R 128 v5.0 / Tech 3341–3342, ATSC A/85:2026-07)
+//! - Audio-reactive motion graphics FFT spectrum visualizer (Hann radix-2 FFT, log bands, pink tilt & ballistics)
 
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+pub mod audio_reactive_fft;
 pub mod beat_sync;
 pub mod caption_sfx;
 pub mod crossfade;
@@ -35,6 +37,13 @@ pub mod spatial_binaural;
 pub mod viseme_mfcc;
 pub mod voice_enhance;
 
+pub use audio_reactive_fft::{
+    AudioReactiveFftConfig, AudioReactiveFrame, AudioReactiveSpectrumReport, DEFAULT_ATTACK_MS,
+    DEFAULT_DB_CEILING, DEFAULT_DB_FLOOR, DEFAULT_MAX_FREQ_HZ, DEFAULT_MIN_FREQ_HZ,
+    DEFAULT_PINK_TILT_DB_PER_OCTAVE, DEFAULT_RELEASE_MS, MAX_FFT_SIZE, MAX_SPECTRUM_BANDS,
+    MAX_SPECTRUM_FRAMES, MIN_FFT_SIZE, MIN_SPECTRUM_BANDS, SpectrumBandInfo,
+    analyze_audio_reactive_fft,
+};
 pub use beat_sync::{
     BeatDetectConfig, BeatGridReport, BeatMarker, CutSnapConfig, SnappedCut, detect_beat_grid,
     plan_beat_synced_cuts,
