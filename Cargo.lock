@@ -374,11 +374,15 @@ version = "0.1.0"
 dependencies = [
  "capstudio-ai-provider",
  "capstudio-api",
+ "capstudio-audio",
  "capstudio-c2pa",
  "capstudio-container",
  "capstudio-interchange",
  "capstudio-qa",
+ "capstudio-render",
+ "capstudio-shaders",
  "capstudio-timeline",
+ "capstudio-vfx",
  "serde_json",
 ]
 
@@ -513,8 +517,11 @@ name = "capstudio-qa"
 version = "0.1.0"
 dependencies = [
  "capstudio-api",
+ "capstudio-audio",
+ "capstudio-render",
  "capstudio-shaders",
  "capstudio-timeline",
+ "capstudio-vfx",
  "dhat",
  "image",
  "image-compare",
