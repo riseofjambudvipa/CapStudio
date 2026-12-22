@@ -14,6 +14,7 @@ mod interchange_cmd;
 mod m20_cmd;
 mod m21_cmd;
 mod m22_cmd;
+mod m23_cmd;
 mod qa_cmd;
 
 use std::env;
@@ -46,6 +47,7 @@ use m21_cmd::{
     run_trim_preview,
 };
 use m22_cmd::{run_edl_export, run_edl_verify, run_m22_probe};
+use m23_cmd::{run_caption_audit, run_lut_verify, run_m23_probe};
 use qa_cmd::run_qa_audit;
 
 const CLI_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -99,43 +101,28 @@ fn main() -> ExitCode {
                    optical-flow|loudness-audit|audio-fft|trim-preview|proxy-plan [--json]\n\
                    m22-probe [--json]                           Run deterministic M22 parity probe (CDL+RGC, homography, FOA, script, EDL/HDR10+)\n\
                    edl-export <out.edl> | edl-verify <in.edl>   Export or verify CMX 3600 EDL with ASC CDL / M2 speed metadata\n\
+                   m23-probe [--json]                           Run deterministic M23 parity probe (sync, LUT+CIE, gyro, dynEQ, captions)\n\
+                   lut-verify [--json] [--file <path>]          Parse/verify .cube LUT, WGSL tetrahedral shader, and CIE gamut histogram\n\
+                   caption-audit [--json] [--standard <std>]    Audit/auto-fix captions (cea608|cea708|ebu_tt_d|netflix_timed_text)\n\
                    --version                                    Print CLI version\n\
                    --help                                       Print this help message"
             );
             ExitCode::SUCCESS
         }
-        "-V" | "--version" | "version" => {
-            println!("capstudio-cli {CLI_VERSION}");
-            ExitCode::SUCCESS
-        }
+        "-V" | "--version" | "version" => { println!("capstudio-cli {CLI_VERSION}"); ExitCode::SUCCESS }
         "info" => {
-            let out = json!({
-                "name": "CapStudio",
-                "version": CLI_VERSION,
-                "license": "Apache-2.0",
-                "api_schema_version": API_SCHEMA_VERSION,
-            });
-            println!("{out}");
+            println!("{}", json!({ "name": "CapStudio", "version": CLI_VERSION, "license": "Apache-2.0", "api_schema_version": API_SCHEMA_VERSION }));
             ExitCode::SUCCESS
         }
-        "providers" => {
-            let registry = ProviderRegistry::with_defaults();
-            emit_result("serialization error", serde_json::to_string_pretty(&registry.list()))
-        }
+        "providers" => emit_result("serialization error", serde_json::to_string_pretty(&ProviderRegistry::with_defaults().list())),
         "demo-tx" => emit_result("demo-tx", run_demo_tx()),
         "export-sample" => match args.get(1) {
             Some(raw_path) => emit_result("export-sample", run_export_sample(raw_path)),
-            None => {
-                eprintln!("export-sample requires an output .mp4 path");
-                ExitCode::FAILURE
-            }
+            None => { eprintln!("export-sample requires an output .mp4 path"); ExitCode::FAILURE }
         },
         "probe" => match args.get(1) {
             Some(raw_path) => emit_result("probe", run_probe(raw_path)),
-            None => {
-                eprintln!("probe requires an input .mp4 path");
-                ExitCode::FAILURE
-            }
+            None => { eprintln!("probe requires an input .mp4 path"); ExitCode::FAILURE }
         },
         "c2pa-sign" => {
             let mut require_prod_key = env::var(C2PA_REQUIRE_PROD_KEY_ENV_VAR)
@@ -161,28 +148,15 @@ fn main() -> ExitCode {
         }
         "c2pa-verify" => match args.get(1) {
             Some(raw_in) => emit_result("c2pa-verify", run_c2pa_verify(raw_in)),
-            None => {
-                eprintln!("c2pa-verify requires an input .mp4 path");
-                ExitCode::FAILURE
-            }
+            None => { eprintln!("c2pa-verify requires an input .mp4 path"); ExitCode::FAILURE }
         },
         "interchange-export" => match (args.get(1), args.get(2)) {
-            (Some(raw_fmt), Some(raw_out)) => {
-                emit_result("interchange-export", run_interchange_export(raw_fmt, raw_out))
-            }
-            _ => {
-                eprintln!("interchange-export requires <otio|fcpxml> <out_path>");
-                ExitCode::FAILURE
-            }
+            (Some(raw_fmt), Some(raw_out)) => emit_result("interchange-export", run_interchange_export(raw_fmt, raw_out)),
+            _ => { eprintln!("interchange-export requires <otio|fcpxml> <out_path>"); ExitCode::FAILURE }
         },
         "interchange-verify" => match (args.get(1), args.get(2)) {
-            (Some(raw_fmt), Some(raw_in)) => {
-                emit_result("interchange-verify", run_interchange_verify(raw_fmt, raw_in))
-            }
-            _ => {
-                eprintln!("interchange-verify requires <otio|fcpxml> <in_path>");
-                ExitCode::FAILURE
-            }
+            (Some(raw_fmt), Some(raw_in)) => emit_result("interchange-verify", run_interchange_verify(raw_fmt, raw_in)),
+            _ => { eprintln!("interchange-verify requires <otio|fcpxml> <in_path>"); ExitCode::FAILURE }
         },
         "bench" => run_bench(&args[1..]),
         "qa-audit" => run_qa_audit(&args[1..]),
@@ -195,6 +169,9 @@ fn main() -> ExitCode {
         "proxy-plan" => run_proxy_plan(&args[1..]),
         "m21-probe" => run_m21_probe(&args[1..]),
         "m22-probe" => run_m22_probe(&args[1..]),
+        "m23-probe" => run_m23_probe(&args[1..]),
+        "lut-verify" => run_lut_verify(&args[1..]),
+        "caption-audit" => run_caption_audit(&args[1..]),
         "edl-export" => match args.get(1) {
             Some(p) => emit_result("edl-export", run_edl_export(p)),
             None => { eprintln!("edl-export requires an output .edl path"); ExitCode::FAILURE }
@@ -205,7 +182,7 @@ fn main() -> ExitCode {
         },
         other => {
             eprintln!(
-                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | optical-flow | loudness-audit | audio-fft | trim-preview | proxy-plan | m21-probe | m22-probe | edl-export | edl-verify | --help | --version"
+                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | optical-flow | loudness-audit | audio-fft | trim-preview | proxy-plan | m21-probe | m22-probe | edl-export | edl-verify | m23-probe | lut-verify | caption-audit | --help | --version"
             );
             ExitCode::FAILURE
         }

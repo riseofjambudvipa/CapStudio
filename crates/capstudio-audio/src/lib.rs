@@ -15,6 +15,8 @@
 //! - Woodworth spherical-head binaural panning & stereo field correlation analyzer
 //! - Broadcast loudness compliance auditing (ITU-R BS.1770-5, EBU R 128 v5.0 / Tech 3341–3342, ATSC A/85:2026-07)
 //! - Audio-reactive motion graphics FFT spectrum visualizer (Hann radix-2 FFT, log bands, pink tilt & ballistics)
+//! - M23.1 multi-cam audio sync via FFT GCC-PHAT & OLS/MAD clock-drift estimator
+//! - M23.4 dynamic EQ, split-band sibilance-ratio de-esser & STFT Berouti dialogue isolation
 
 #![deny(clippy::all)]
 #![deny(missing_docs)]
@@ -24,14 +26,18 @@ pub mod audio_reactive_fft;
 pub mod beat_sync;
 pub mod caption_sfx;
 pub mod crossfade;
+pub mod dynamic_eq_isolate;
 pub mod error;
+mod json_mini;
 pub mod loudness;
 pub mod loudness_compliance;
+mod m23_dsp;
 pub mod mastering;
 mod mastering_ducking;
 pub mod media_decode;
 pub mod mossformer_stem_mixer;
 pub mod multiband_dynamics;
+pub mod multicam_sync;
 pub mod parametric_eq_deesser;
 pub mod snap;
 pub mod spatial_binaural;
@@ -60,6 +66,11 @@ pub use caption_sfx::{
 pub use crossfade::{
     AudioCutWindow, CrossfadeCurve, CutTransitionKind, compute_jl_cut_window, render_crossfade_f32,
 };
+pub use dynamic_eq_isolate::{
+    DENORMAL_FLUSH_THRESHOLD, DialogueIsolateConfig, DynamicEqBandConfig, DynamicEqIsolateReport,
+    DynamicEqIsolateRequest, ISOLATE_FFT_SIZE, ISOLATE_HOP_SIZE, MIN_SPECTRAL_FLOOR_BETA,
+    SplitDeEsserConfig, process_dynamic_eq_isolate, process_dynamic_eq_isolate_json,
+};
 pub use error::{AudioError, AudioResult};
 pub use loudness::{
     LoudnessMeasurement, LoudnessTarget, apply_gain_db_in_place, measure_loudness_f32,
@@ -83,6 +94,11 @@ pub use mossformer_stem_mixer::{
 };
 pub use multiband_dynamics::{
     BandDynamicsConfig, MultibandDynamicsConfig, MultibandReport, process_multiband_dynamics_mono,
+};
+pub use multicam_sync::{
+    DEFAULT_BANDPASS_HIGH_HZ, DEFAULT_BANDPASS_LOW_HZ, DEFAULT_MIN_PSR, MulticamSyncConfig,
+    MulticamSyncReport, MulticamSyncRequest, MulticamSyncStatus, WindowLagEstimate,
+    sync_multicam_audio, sync_multicam_audio_json,
 };
 pub use parametric_eq_deesser::{
     DeEsserConfig, EqBandKind, EqDeEsserReport, ParametricEq5Config, ParametricEqBand,

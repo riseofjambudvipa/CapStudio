@@ -6,16 +6,17 @@ import 'dart:ffi';
 typedef CapStudioJsonFn = Pointer<Uint8> Function(Pointer<Uint8>);
 typedef CapStudioJson2Fn = Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>);
 
-/// Low-level C-ABI symbol lookup table for all 81 exported `capstudio-bridge`
+/// Low-level C-ABI symbol lookup table for all 86 exported `capstudio-bridge`
 /// functions across `ffi_abi`, `ffi_media`, `ffi_preview`, `ffi_export_jobs`,
 /// `ffi_pro_nle`, `surface_lifecycle`, `ffi_studio_pro`, `ffi_storage`,
 /// `ffi_settings`, `ffi_subtitles`, `ffi_denoise_depth`, `ffi_ai_offline`,
 /// `ffi_asr_router`, `ffi_stem_mixer`, `ffi_hdr_pipeline`, `ffi_collab_mcp`,
 /// `ffi_m17_pro`, `ffi_m17_chroma`, `ffi_m17_color_match`, `ffi_m18_engines`,
-/// `ffi_m18_pro_wire`, `ffi_m19_pro`, `ffi_m20_pro`, `ffi_m21_pro`, and `ffi_m22_pro`.
+/// `ffi_m18_pro_wire`, `ffi_m19_pro`, `ffi_m20_pro`, `ffi_m21_pro`,
+/// `ffi_m22_pro`, and `ffi_m23_pro`.
 class CapStudioFfiBindings {
   /// Total exported C-ABI symbols bound by this table.
-  static const int totalSymbolCount = 81;
+  static const int totalSymbolCount = 86;
 
   CapStudioFfiBindings(DynamicLibrary lib) {
     // 1-9: Core engine, providers, redaction, memory lifecycle (ffi_abi.rs)
@@ -240,6 +241,13 @@ class CapStudioFfiBindings {
     ambisonicsFoaJson = _jsonFn(lib, 'capstudio_ambisonics_foa_json');
     scriptToTimelineJson = _jsonFn(lib, 'capstudio_script_to_timeline_json');
     edlHdr10PlusJson = _jsonFn(lib, 'capstudio_edl_hdr10plus_json');
+
+    // 82-86: M23.6 Pro Engines (ffi_m23_pro.rs)
+    multicamSyncJson = _jsonFn(lib, 'capstudio_multicam_sync_json');
+    lutCubeCieJson = _jsonFn(lib, 'capstudio_lut_cube_cie_json');
+    gyroStabilizeJson = _jsonFn(lib, 'capstudio_gyro_stabilize_json');
+    dynamicEqIsolateJson = _jsonFn(lib, 'capstudio_dynamic_eq_isolate_json');
+    captionComplianceJson = _jsonFn(lib, 'capstudio_caption_compliance_json');
   }
 
   static CapStudioJsonFn _jsonFn(DynamicLibrary lib, String name) =>
@@ -248,7 +256,7 @@ class CapStudioFfiBindings {
   static CapStudioJson2Fn _json2Fn(DynamicLibrary lib, String name) =>
       lib.lookup<NativeFunction<CapStudioJson2Fn>>(name).asFunction();
 
-  /// Complete ordered list of all 81 C-ABI symbols bound by this table.
+  /// Complete ordered list of all 86 C-ABI symbols bound by this table.
   static const List<String> symbolNames = <String>[
     'capstudio_engine_new',
     'capstudio_engine_free',
@@ -331,6 +339,11 @@ class CapStudioFfiBindings {
     'capstudio_ambisonics_foa_json',
     'capstudio_script_to_timeline_json',
     'capstudio_edl_hdr10plus_json',
+    'capstudio_multicam_sync_json',
+    'capstudio_lut_cube_cie_json',
+    'capstudio_gyro_stabilize_json',
+    'capstudio_dynamic_eq_isolate_json',
+    'capstudio_caption_compliance_json',
   ];
 
   late final Pointer<Void> Function() engineNew;
@@ -431,4 +444,9 @@ class CapStudioFfiBindings {
   late final CapStudioJsonFn ambisonicsFoaJson;
   late final CapStudioJsonFn scriptToTimelineJson;
   late final CapStudioJsonFn edlHdr10PlusJson;
+  late final CapStudioJsonFn multicamSyncJson;
+  late final CapStudioJsonFn lutCubeCieJson;
+  late final CapStudioJsonFn gyroStabilizeJson;
+  late final CapStudioJsonFn dynamicEqIsolateJson;
+  late final CapStudioJsonFn captionComplianceJson;
 }

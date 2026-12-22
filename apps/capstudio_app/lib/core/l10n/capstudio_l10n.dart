@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import 'capstudio_l10n_m21_strings.dart';
 import 'capstudio_l10n_m22_strings.dart';
+import 'capstudio_l10n_m23_strings.dart';
 import 'capstudio_l10n_strings.dart';
 
 /// Metadata for a supported CapStudio UI locale.
@@ -209,6 +210,7 @@ class CapStudioL10n {
             ...entry.value,
             ...?kCapStudioL10nM21Strings[entry.key],
             ...?kCapStudioL10nM22Strings[entry.key],
+            ...?kCapStudioL10nM23Strings[entry.key],
           },
       };
 

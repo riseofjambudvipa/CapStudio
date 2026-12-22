@@ -58,6 +58,11 @@ use capstudio_vfx::planar_homography::{
     PlanarHomographyConfig, Point2D, PointCorrespondence, estimate_planar_homography_ransac,
 };
 use capstudio_vfx::{SceneCutConfig, detect_scene_cuts_luma_rgba8};
+use capstudio_audio::dynamic_eq_isolate::{DialogueIsolateConfig, DynamicEqBandConfig, DynamicEqIsolateRequest, SplitDeEsserConfig, process_dynamic_eq_isolate};
+use capstudio_audio::multicam_sync::{MulticamSyncConfig, MulticamSyncRequest, sync_multicam_audio};
+use capstudio_interchange::caption_compliance::{CaptionComplianceRequest, CaptionCue, CaptionStandard, validate_and_fix_captions};
+use capstudio_shaders::lut_cube_cie::{LutCubeCieRequest, run_lut_cube_cie};
+use capstudio_vfx::gyro_stabilize::{GyroSample, GyroSmootherKind, GyroStabilizeConfig, run_gyro_stabilize};
 
 #[global_allocator]
 static ALLOC: dhat::Alloc = dhat::Alloc;
@@ -353,6 +358,33 @@ fn run_engine_cycle() {
     };
     let t35 = meta.to_t35_bytes().expect("t35 encode");
     let _hdr_back = Hdr10PlusMetadata::from_t35_bytes(&t35).expect("t35 decode");
+
+    // 7. M23.1–M23.5 multicam sync, .cube LUT+CIE, gyro stabilize, dynEQ/isolate, and captions
+    let sync_sig: Vec<f32> = (0..1_024_usize).map(|i| (std::f32::consts::TAU * 800.0 * i as f32 / 48_000.0).sin()).collect();
+    let _sync = sync_multicam_audio(&MulticamSyncRequest {
+        reference: sync_sig.clone(), target: sync_sig, config: MulticamSyncConfig::default(),
+    }).expect("multicam sync");
+    let cube = "LUT_1D_SIZE 2\n0.0 0.0 0.0\n1.0 1.0 1.0\n";
+    let _lut = run_lut_cube_cie(&LutCubeCieRequest {
+        cube_text: cube.into(), samples: vec![[0.25, 0.5, 0.75], [1.0, 0.0, 0.0]], input_is_srgb: false,
+    }).expect("lut cube cie");
+    let gyro: Vec<GyroSample> = (0..16_usize)
+        .map(|i| GyroSample { wx: 0.1 * (i as f64 * 0.5).sin(), wy: 0.05, wz: 0.02, dt_sec: 1.0 / 30.0 })
+        .collect();
+    let _gyro_rep = run_gyro_stabilize(&gyro, &GyroStabilizeConfig { smoother: GyroSmootherKind::SavitzkyGolay2, ..GyroStabilizeConfig::default() })
+        .expect("gyro stabilize");
+    let _dyn = process_dynamic_eq_isolate(&DynamicEqIsolateRequest {
+        samples: vec![0.2_f32; 2_048], sample_rate: 48_000, eq_bands: vec![DynamicEqBandConfig::default()],
+        deesser: SplitDeEsserConfig::default(), isolate: DialogueIsolateConfig::default(),
+    }).expect("dynamic eq isolate");
+    let _cap = validate_and_fix_captions(&CaptionComplianceRequest {
+        standard: CaptionStandard::NetflixTimedText, fps: 24.0, shot_changes_ms: vec![],
+        cps_latin_override: None, cps_cjk_indic_override: None, auto_fix: true,
+        cues: vec![
+            CaptionCue { index: 1, start_ms: 0.0, end_ms: 400.0, text: "क्षत्रिय ज्ञान".into() },
+            CaptionCue { index: 2, start_ms: 1_200.0, end_ms: 2_800.0, text: "مرحبا CapStudio 2026".into() },
+        ],
+    }).expect("caption compliance");
 }
 
 #[test]

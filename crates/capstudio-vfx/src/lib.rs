@@ -4,6 +4,8 @@
 //! pipeline for CapStudio.
 
 pub mod error;
+pub mod gyro_stabilize;
+mod gyro_quat;
 pub mod motion_tracker;
 pub mod planar_homography;
 pub mod scene_cut_detector;
@@ -11,6 +13,12 @@ pub mod scene_nodes;
 pub mod stabilizer;
 
 pub use error::{VfxError, VfxResult};
+pub use gyro_stabilize::{
+    compute_min_auto_zoom, gyro_stabilize_report_to_json, integrate_gyro_quaternions,
+    run_gyro_stabilize, smooth_irls_tripod_lock, smooth_savitzky_golay, GyroFrameOutput,
+    GyroSample, GyroSmootherKind, GyroStabilizeConfig, GyroStabilizeReport, ScanlineDeskew,
+    UnitQuat,
+};
 pub use motion_tracker::{
     track_single_point_luma, track_two_point_similarity_luma, MotionTrackResult, TrackPoint2D,
     TrackedFrameTransform, TrackerConfig,

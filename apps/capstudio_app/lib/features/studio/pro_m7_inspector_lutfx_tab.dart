@@ -12,6 +12,7 @@ import 'chroma_key_card.dart';
 import 'color_match_card.dart';
 import 'film_emulation_card.dart';
 import 'hsl_power_window_card.dart';
+import 'lut_cube_cie_card.dart';
 import 'optical_flow_slowmo_card.dart';
 import 'parallax_25d_card.dart';
 import 'planar_homography_card.dart';
@@ -205,6 +206,8 @@ Widget buildProM7LutFxTab(
       AscCdlRgcCard(engineService: engineService),
       const SizedBox(height: 10),
       PlanarHomographyCard(engineService: engineService),
+      const SizedBox(height: 10),
+      LutCubeCieCard(engineService: engineService),
     ],
   );
 }

@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
+import 'gyro_stabilize_card.dart';
 import 'motion_tracker_card.dart';
 import 'multicam_director_card.dart';
+import 'multicam_sync_card.dart';
 import 'pro_m7_ffi_adapter.dart';
 import 'pro_m7_inspector_helpers.dart';
 import 'pro_m7_painters.dart';
@@ -166,6 +168,10 @@ Widget buildProM7ReframeTab(
       VfxStabilizerCard(engineService: engineService),
       const SizedBox(height: 10),
       SceneCutDetectorCard(engineService: engineService),
+      const SizedBox(height: 10),
+      MulticamSyncCard(engineService: engineService),
+      const SizedBox(height: 10),
+      GyroStabilizeCard(engineService: engineService),
     ],
   );
 }

@@ -19,6 +19,8 @@ pub mod film_emulation;
 pub mod hdr_tonemap;
 pub mod hsl_power_window;
 mod hsl_power_window_math;
+pub mod lut_cube_cie;
+mod lut_cube_cie_colorimetry;
 pub mod optical_flow;
 mod optical_flow_solver;
 pub mod registry;
@@ -72,6 +74,14 @@ pub use hsl_power_window::{
     HSL_POWER_WINDOW_WGSL, HslPowerWindowGrade, HslQualifierUniforms, HslWindowReport,
     MAX_HSL_WINDOW_DIM, PowerWindowShape, PowerWindowUniforms, apply_hsl_power_window_rgba8,
     validate_hsl_power_window_wgsl,
+};
+pub use lut_cube_cie::{
+    CIE_HIST_DIM, CieHistogramReport, CubeLutDocument, CubeLutKind, GamutSpace,
+    LUT_TETRAHEDRAL_CIE_WGSL, LutCubeCieReport, LutCubeCieRequest, MAX_LUT_1D_SIZE,
+    MAX_LUT_3D_SIZE_EXT, MIN_LUT_1D_SIZE, MIN_LUT_3D_SIZE_EXT, compute_cie_histogram,
+    is_xyz_out_of_gamut, linear_rec709_to_xyz, lut_cube_cie_report_to_json, run_lut_cube_cie,
+    srgb_to_linear_ch, validate_lut_tetrahedral_cie_wgsl, xyz_to_cie_uv_prime, xyz_to_cie_xy,
+    xyz_to_linear_gamut,
 };
 pub use optical_flow::{
     MAX_FLOW_MAGNITUDE_PX, MAX_OPTICAL_FLOW_ALPHA, MAX_OPTICAL_FLOW_DIM,

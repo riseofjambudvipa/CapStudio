@@ -8,6 +8,8 @@ import '../../core/theme/studio_glass.dart';
 import 'ambisonics_foa_card.dart';
 import 'audio_reactive_fft_card.dart';
 import 'beat_sync_montage_card.dart';
+import 'caption_compliance_card.dart';
+import 'dynamic_eq_isolate_card.dart';
 import 'loudness_compliance_card.dart';
 import 'multiband_dynamics_card.dart';
 import 'parametric_eq_deesser_card.dart';
@@ -127,6 +129,10 @@ Widget buildProM7AudioTab(
       AudioReactiveFftCard(engineService: engineService),
       const SizedBox(height: 10),
       AmbisonicsFoaCard(engineService: engineService),
+      const SizedBox(height: 10),
+      DynamicEqIsolateCard(engineService: engineService),
+      const SizedBox(height: 10),
+      CaptionComplianceCard(engineService: engineService),
     ],
   );
 }

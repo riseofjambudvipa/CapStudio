@@ -15,11 +15,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  group('M21.6 C-ABI 81/81 Symbol Table & Offline Fallback', () {
-    test('binds 81 unique C-ABI symbols including all 5 M21.6 exports', () {
-      expect(CapStudioFfiBindings.totalSymbolCount, 81);
-      expect(CapStudioNativeBridge.boundSymbolNames.length, 81);
-      expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 81);
+  group('M21.6 C-ABI 86/86 Symbol Table & Offline Fallback', () {
+    test('binds 86 unique C-ABI symbols including all 5 M21.6 exports', () {
+      expect(CapStudioFfiBindings.totalSymbolCount, 86);
+      expect(CapStudioNativeBridge.boundSymbolNames.length, 86);
+      expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 86);
       expect(
         CapStudioNativeBridge.boundSymbolNames,
         containsAll(<String>[

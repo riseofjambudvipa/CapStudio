@@ -31,6 +31,7 @@ use capstudio_bridge::ffi_m19_pro::*;
 use capstudio_bridge::ffi_m20_pro::*;
 use capstudio_bridge::ffi_m21_pro::*;
 use capstudio_bridge::ffi_m22_pro::*;
+use capstudio_bridge::ffi_m23_pro::*;
 use capstudio_bridge::ffi_media::*;
 use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
@@ -49,7 +50,7 @@ mod ffi_audit_helpers;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 81;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 86;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -141,6 +142,11 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_ambisonics_foa_json", capstudio_ambisonics_foa_json as *const ()),
         ("capstudio_script_to_timeline_json", capstudio_script_to_timeline_json as *const ()),
         ("capstudio_edl_hdr10plus_json", capstudio_edl_hdr10plus_json as *const ()),
+        ("capstudio_multicam_sync_json", capstudio_multicam_sync_json as *const ()),
+        ("capstudio_lut_cube_cie_json", capstudio_lut_cube_cie_json as *const ()),
+        ("capstudio_gyro_stabilize_json", capstudio_gyro_stabilize_json as *const ()),
+        ("capstudio_dynamic_eq_isolate_json", capstudio_dynamic_eq_isolate_json as *const ()),
+        ("capstudio_caption_compliance_json", capstudio_caption_compliance_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);
@@ -356,4 +362,12 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
     assert_eq!(take_json(unsafe { capstudio_script_to_timeline_json(script.as_ptr()) }, "script_to_timeline")["ok"], true);
     let edl_hdr = cstr(&json!({"title": "CAPSTUDIO_M22", "drop_frame": false, "target_nits": 1000.0}).to_string());
     assert_eq!(take_json(unsafe { capstudio_edl_hdr10plus_json(edl_hdr.as_ptr()) }, "edl_hdr10plus")["ok"], true);
+
+    // 13. M23.6 Pro Engines (5 new exports, 86/86 total).
+    let empty_obj = cstr("{}");
+    assert_eq!(take_json(unsafe { capstudio_multicam_sync_json(empty_obj.as_ptr()) }, "multicam_sync")["ok"], true);
+    assert_eq!(take_json(unsafe { capstudio_lut_cube_cie_json(empty_obj.as_ptr()) }, "lut_cube_cie")["ok"], true);
+    assert_eq!(take_json(unsafe { capstudio_gyro_stabilize_json(empty_obj.as_ptr()) }, "gyro_stabilize")["ok"], true);
+    assert_eq!(take_json(unsafe { capstudio_dynamic_eq_isolate_json(empty_obj.as_ptr()) }, "dynamic_eq_isolate")["ok"], true);
+    assert_eq!(take_json(unsafe { capstudio_caption_compliance_json(empty_obj.as_ptr()) }, "caption_compliance")["ok"], true);
 }
