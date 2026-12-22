@@ -19,6 +19,8 @@ pub mod film_emulation;
 pub mod hdr_tonemap;
 pub mod hsl_power_window;
 mod hsl_power_window_math;
+pub mod lens_distortion;
+mod lens_distortion_math;
 pub mod lut_cube_cie;
 mod lut_cube_cie_colorimetry;
 pub mod optical_flow;
@@ -74,6 +76,15 @@ pub use hsl_power_window::{
     HSL_POWER_WINDOW_WGSL, HslPowerWindowGrade, HslQualifierUniforms, HslWindowReport,
     MAX_HSL_WINDOW_DIM, PowerWindowShape, PowerWindowUniforms, apply_hsl_power_window_rgba8,
     validate_hsl_power_window_wgsl,
+};
+pub use lens_distortion::{
+    LENS_DISTORTION_WGSL, LensBorderMode, LensDistortionMode, LensDistortionParams,
+    LensDistortionReport, LensDistortionWgslUniforms, MAX_FOCAL_SCALE, MAX_LENS_DISTORTION_DIM,
+    MAX_LENS_ZOOM, MAX_PRINCIPAL_POINT, MAX_RADIAL_COEFF, MAX_TANGENTIAL_COEFF,
+    MAX_UNDISTORT_ITERATIONS, MIN_FOCAL_SCALE, MIN_LENS_ZOOM, MIN_PRINCIPAL_POINT,
+    UNDISTORT_CONVERGENCE_TOL, apply_lens_distortion_rgba8,
+    apply_lens_distortion_wgsl_parity_rgba8, brown_conrady_distort_norm,
+    brown_conrady_undistort_norm, solve_auto_crop_zoom, validate_lens_distortion_wgsl,
 };
 pub use lut_cube_cie::{
     CIE_HIST_DIM, CieHistogramReport, CubeLutDocument, CubeLutKind, GamutSpace,
