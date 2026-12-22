@@ -1,7 +1,9 @@
 # Changelog
 
-## [Unreleased] — 0.1.0 (Milestone 20 Complete & Milestone 21 Blueprint, 2026-12-22)
+## [Unreleased] — 0.1.0 (Milestone 21 In Progress, 2026-12-22)
 ### Added
+- **Milestone 21 — Broadcast Pro Studio & Release Polish (`docs/RESEARCH_M21_BROADCAST_PRO_STUDIO.md`, `+160 Done / -7 Remaining`):**
+  - **`M21.1` Clean-Room Horn–Schunck Optical Flow & Frame-Blended Slow-Motion (`crates/capstudio-shaders/src/optical_flow.rs`, `src/optical_flow_solver.rs`, `src/wgsl/optical_flow.wgsl`, `tests/optical_flow_e2e.rs`):** Added multi-level Gaussian pyramid (`1..=3` levels) Horn–Schunck Jacobi optical flow (`alpha ∈ [1.0, 50.0]`, `1..=64` iterations), bidirectional bilinear backward warp `(1-t)*A(p - t*v) + t*B(p + (1-t)*v)` with photometric occlusion and hard scene-cut fallback to linear `FrameBlend`, `naga`-validated WGSL compute shader, and `6/6` E2E tests.
 - **Milestone 20 Wave 1–2 — Camera IDT/Tetrahedral LUT, Compound Clips, Spatial Binaural Audio, Scene-Cut Detection, 2.5D Parallax, `71/71` C-ABI FFI Target, Pro UI & Security Hardening (`docs/RESEARCH_M20_NEXTGEN_PRO_STUDIO.md`, `+159 Done / -8 Remaining`):**
   - **`M20.1` Camera Log-to-Linear IDT & 1D Shaper / Tetrahedral 3D `.cube` LUT (`crates/capstudio-shaders/src/camera_idt_lut.rs`, `src/wgsl/camera_idt_tetrahedral_lut.wgsl`, `tests/camera_idt_lut_e2e.rs`):** Added `CameraLogProfile` (`Linear`, `Sony S-Log3`, `ARRI LogC4`, `Panasonic V-Log`), `CubeLut1D` shaper (`2..=4096`), 6-simplex `sample_tetrahedral_3d`, and `naga`-validated WGSL compute shader + CPU parity oracle.
   - **`M20.2` Compound / Nested Timeline Clips (`crates/capstudio-timeline/src/compound_clips.rs`, `tests/compound_clips_e2e.rs`):** Added `CompoundRegistry`, 3-color DFS cycle detection (`validate_acyclic`), `MAX_NEST_DEPTH = 8`, and exact `RationalTime` duration/flattening.

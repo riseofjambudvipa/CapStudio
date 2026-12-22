@@ -17,6 +17,8 @@ pub mod error;
 pub mod film_emulation;
 pub mod hdr_tonemap;
 pub mod hsl_power_window;
+pub mod optical_flow;
+mod optical_flow_solver;
 pub mod registry;
 pub mod transitions;
 pub mod uniforms;
@@ -63,6 +65,14 @@ pub use hsl_power_window::{
     HSL_POWER_WINDOW_WGSL, HslPowerWindowGrade, HslQualifierUniforms, HslWindowReport,
     MAX_HSL_WINDOW_DIM, PowerWindowShape, PowerWindowUniforms, apply_hsl_power_window_rgba8,
     validate_hsl_power_window_wgsl,
+};
+pub use optical_flow::{
+    MAX_FLOW_MAGNITUDE_PX, MAX_OPTICAL_FLOW_ALPHA, MAX_OPTICAL_FLOW_DIM,
+    MAX_OPTICAL_FLOW_FFI_DIM, MAX_OPTICAL_FLOW_ITERATIONS, MAX_PYRAMID_LEVELS,
+    MIN_OPTICAL_FLOW_ALPHA, MIN_OPTICAL_FLOW_ITERATIONS, MIN_PYRAMID_LEVELS, OPTICAL_FLOW_WGSL,
+    OpticalFlowConfig, OpticalFlowMode, OpticalFlowOutput, OpticalFlowReport,
+    estimate_optical_flow_rgba8, interpolate_optical_flow_rgba8, validate_optical_flow_wgsl,
+    warp_bidirectional_rgba8,
 };
 pub use registry::{ShaderDescriptor, ShaderId, ShaderRegistry, validate_wgsl_source};
 pub use transitions::{
