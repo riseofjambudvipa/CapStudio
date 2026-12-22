@@ -31,6 +31,7 @@ pub mod ffi_storage;
 pub mod ffi_subtitles;
 pub mod frame_cache_bridge;
 pub mod platform_adapter;
+pub mod surface_ffi;
 pub mod surface_lifecycle;
 
 pub use error::{BridgeError, BridgeResult};

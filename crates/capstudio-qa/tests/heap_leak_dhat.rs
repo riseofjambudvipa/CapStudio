@@ -8,11 +8,25 @@
 #![cfg(feature = "dhat-heap")]
 
 use capstudio_api::{Clip, CommandBus, RationalTime, TimelineCommand, Track, TrackKind};
-use capstudio_qa::{
-    AvSyncTestSpec, analyze_av_sync, generate_flash_beep_signal, render_transition_golden_rgba8,
+use capstudio_audio::{
+    BinauralPanConfig, MultibandDynamicsConfig, analyze_stereo_field,
+    apply_binaural_pan_mono_to_stereo, process_multiband_dynamics_mono,
 };
-use capstudio_shaders::TransitionKind;
+use capstudio_qa::{
+    AvSyncTestSpec, analyze_av_sync, generate_flash_beep_signal, generate_gradient_rgba8,
+    render_transition_golden_rgba8,
+};
+use capstudio_render::{
+    AssistOverlayMode, CacheSegmentSpec, FocusPeakingConfig, ParallaxCamera25D, ParallaxLayerSpec,
+    ZebraConfig, composite_parallax_25d_rgba8, plan_smart_render_cache,
+    render_assist_overlay_rgba8,
+};
+use capstudio_shaders::camera_idt_lut::{CameraLogProfile, apply_camera_idt_lut_rgba8};
+use capstudio_shaders::{
+    CubeLut3D, FilmEmulationUniforms, TransitionKind, apply_film_emulation_rgba8,
+};
 use capstudio_timeline::TimelineEngine;
+use capstudio_vfx::{SceneCutConfig, detect_scene_cuts_luma_rgba8};
 
 #[global_allocator]
 static ALLOC: dhat::Alloc = dhat::Alloc;
@@ -64,6 +78,64 @@ fn run_engine_cycle() {
     let report = analyze_av_sync(spec, &sig.video_luma_frames, &sig.audio_mono_pcm)
         .expect("analyze sync");
     assert!(report.passed);
+
+    // 4. M19/M20 shader, render, audio, and VFX allocation cycle
+    let grad = generate_gradient_rgba8(16, 16, 11).expect("grad");
+    let film = apply_film_emulation_rgba8(16, 16, &grad, &FilmEmulationUniforms::default())
+        .expect("film emulation");
+    assert_eq!(film.len(), grad.len());
+
+    let mut idt_buf = grad.clone();
+    let lut = CubeLut3D::identity(5).expect("identity LUT");
+    apply_camera_idt_lut_rgba8(&mut idt_buf, CameraLogProfile::SonySLog3, None, Some(&lut), 0.0, 1.0)
+        .expect("camera IDT+LUT");
+
+    let (overlay, _) = render_assist_overlay_rgba8(
+        16,
+        16,
+        &grad,
+        AssistOverlayMode::Zebra,
+        &ZebraConfig::default(),
+        &FocusPeakingConfig::default(),
+    )
+    .expect("assist overlay");
+    assert_eq!(overlay.len(), grad.len());
+
+    let seg = CacheSegmentSpec {
+        segment_id: "s1".into(),
+        start_frame: 0,
+        end_frame: 30,
+        content_fingerprint: "fp1".into(),
+        estimated_bytes: 512,
+        priority: 5,
+    };
+    let plan = plan_smart_render_cache(&[seg.clone()], &[seg], 1024).expect("cache plan");
+    assert_eq!(plan.cache_hits.len(), 1);
+
+    let mono = vec![0.25_f32; 1_024];
+    let (dyn_out, _) =
+        process_multiband_dynamics_mono(&mono, &MultibandDynamicsConfig::default())
+            .expect("multiband dynamics");
+    assert_eq!(dyn_out.len(), mono.len());
+
+    let stereo = apply_binaural_pan_mono_to_stereo(&mono, &BinauralPanConfig::default())
+        .expect("binaural pan");
+    let _field = analyze_stereo_field(&stereo, 48_000).expect("stereo field");
+
+    let _cuts = detect_scene_cuts_luma_rgba8(&[&grad, &film], 16, 16, &SceneCutConfig::default())
+        .expect("scene cut");
+
+    let layer = ParallaxLayerSpec {
+        layer_id: "l1".into(),
+        z_depth: 2.0,
+        opacity: 1.0,
+        width: 16,
+        height: 16,
+    };
+    let (parallax_out, _) =
+        composite_parallax_25d_rgba8(&[(&layer, &grad)], 16, 16, &ParallaxCamera25D::default())
+            .expect("parallax 2.5D");
+    assert_eq!(parallax_out.len(), grad.len());
 }
 
 #[test]

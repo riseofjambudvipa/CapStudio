@@ -10,6 +10,7 @@ import 'multicam_director_card.dart';
 import 'pro_m7_ffi_adapter.dart';
 import 'pro_m7_inspector_helpers.dart';
 import 'pro_m7_painters.dart';
+import 'scene_cut_detector_card.dart';
 import 'time_remap_card.dart';
 import 'vfx_stabilizer_card.dart';
 
@@ -163,6 +164,8 @@ Widget buildProM7ReframeTab(
       MotionTrackerCard(engineService: engineService),
       const SizedBox(height: 10),
       VfxStabilizerCard(engineService: engineService),
+      const SizedBox(height: 10),
+      SceneCutDetectorCard(engineService: engineService),
     ],
   );
 }

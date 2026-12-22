@@ -10,6 +10,7 @@ import 'multiband_dynamics_card.dart';
 import 'parametric_eq_deesser_card.dart';
 import 'pro_m7_ffi_adapter.dart';
 import 'pro_m7_inspector_helpers.dart';
+import 'spatial_binaural_card.dart';
 
 /// Builds the Audio tab content including the M19 `MultibandDynamicsCard`.
 Widget buildProM7AudioTab(
@@ -115,6 +116,8 @@ Widget buildProM7AudioTab(
       ParametricEqDeesserCard(engineService: engineService),
       const SizedBox(height: 10),
       MultibandDynamicsCard(engineService: engineService),
+      const SizedBox(height: 10),
+      SpatialBinauralCard(engineService: engineService),
     ],
   );
 }

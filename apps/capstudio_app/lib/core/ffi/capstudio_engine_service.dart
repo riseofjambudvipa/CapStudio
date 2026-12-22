@@ -5,17 +5,20 @@ import 'package:flutter/foundation.dart';
 
 import 'capstudio_ai_offline_ffi.dart';
 import 'capstudio_engine_m19_mixin.dart';
+import 'capstudio_engine_m20_mixin.dart';
 import 'capstudio_native_bridge.dart';
 
 export 'capstudio_engine_m18_mixin.dart';
 export 'capstudio_engine_m19_mixin.dart';
+export 'capstudio_engine_m20_mixin.dart';
 
 /// High-level Flutter [ChangeNotifier] facade over [CapStudioNativeBridge].
 ///
 /// Loads the native `capstudio-bridge` library once, tracks [isNativeLoaded],
 /// manages the active [CapStudioEngineSession], and exposes ergonomic methods
-/// for all 66 centralized C-ABI symbols.
-class CapStudioEngineService extends ChangeNotifier with CapStudioEngineM19Mixin {
+/// for all 71 centralized C-ABI symbols.
+class CapStudioEngineService extends ChangeNotifier
+    with CapStudioEngineM19Mixin, CapStudioEngineM20Mixin {
   CapStudioEngineService([this._bridge]);
 
   CapStudioNativeBridge? _bridge;

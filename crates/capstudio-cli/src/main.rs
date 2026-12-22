@@ -11,6 +11,7 @@
 
 mod bench_cmd;
 mod interchange_cmd;
+mod m20_cmd;
 mod qa_cmd;
 
 use std::env;
@@ -37,6 +38,7 @@ use serde_json::json;
 
 use bench_cmd::run_bench;
 use interchange_cmd::{run_interchange_export, run_interchange_verify};
+use m20_cmd::{run_m19_probe, run_m20_probe};
 use qa_cmd::run_qa_audit;
 
 const CLI_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -84,6 +86,8 @@ fn main() -> ExitCode {
                    interchange-verify <otio|fcpxml> <in_path>   Parse and validate an OTIO or FCPXML 1.11 interchange file\n\
                    bench [--iterations <N>]                     Run deterministic capstudio-qa CPU benchmarks (default: 3, range: 1..=500)\n\
                    qa-audit [--json] [--iterations <N>]         Run deterministic QA/budget verification via capstudio-qa\n\
+                   m19-probe [--json]                           Run deterministic M19 parity probe (film, assist overlay, smart cache, multiband)\n\
+                   m20-probe [--json]                           Run deterministic M20 parity probe (IDT+LUT, compound, binaural, scene-cut, 2.5D)\n\
                    --version                                    Print CLI version\n\
                    --help                                       Print this help message"
             );
@@ -171,9 +175,11 @@ fn main() -> ExitCode {
         },
         "bench" => run_bench(&args[1..]),
         "qa-audit" => run_qa_audit(&args[1..]),
+        "m19-probe" => run_m19_probe(&args[1..]),
+        "m20-probe" => run_m20_probe(&args[1..]),
         other => {
             eprintln!(
-                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | --help | --version"
+                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | --help | --version"
             );
             ExitCode::FAILURE
         }

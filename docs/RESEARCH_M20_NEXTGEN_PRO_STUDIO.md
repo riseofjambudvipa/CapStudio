@@ -1,7 +1,7 @@
 # CapStudio — Milestone 20 Blueprint: Next-Gen Pro Studio Engines, `71/71` C-ABI FFI, Modular UI & Security Hardening
 
 - **Date:** `2026-12-22`
-- **Status:** In Progress (`M20.1`–`M20.7` Complete, `M20.8`–`M20.9` Planned)
+- **Status:** Complete (`M20.1`–`M20.9` Complete; see `docs/RESEARCH_M21_BROADCAST_PRO_STUDIO.md` for M21)
 - **Compliance Policy:** Strictly **Zero-GPL** (`Apache-2.0` / `MIT` / `BSD-2-Clause` / `BSD-3-Clause`), zero new workspace crates (`34/34`), zero new external dependencies, `< 500 LOC`/file modular ceiling, version locked at `0.1.0` (`0.1.0+1`), zero hardcoded OS paths, 6-platform parity (`Linux`, `Windows`, `macOS`, `Android`, `iOS`, `Web/WASM`).
 
 ---

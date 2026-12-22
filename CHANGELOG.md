@@ -1,8 +1,8 @@
 # Changelog
 
-## [Unreleased] — 0.1.0 (Milestone 20 Wave 1–2, 2026-12-22)
+## [Unreleased] — 0.1.0 (Milestone 20 Complete & Milestone 21 Blueprint, 2026-12-22)
 ### Added
-- **Milestone 20 Wave 1–2 — Camera IDT/Tetrahedral LUT, Compound Clips, Spatial Binaural Audio, Scene-Cut Detection, 2.5D Parallax, `71/71` C-ABI FFI Target, Pro UI & Security Hardening (`docs/RESEARCH_M20_NEXTGEN_PRO_STUDIO.md`, `+157 Done / -3 Remaining`):**
+- **Milestone 20 Wave 1–2 — Camera IDT/Tetrahedral LUT, Compound Clips, Spatial Binaural Audio, Scene-Cut Detection, 2.5D Parallax, `71/71` C-ABI FFI Target, Pro UI & Security Hardening (`docs/RESEARCH_M20_NEXTGEN_PRO_STUDIO.md`, `+159 Done / -8 Remaining`):**
   - **`M20.1` Camera Log-to-Linear IDT & 1D Shaper / Tetrahedral 3D `.cube` LUT (`crates/capstudio-shaders/src/camera_idt_lut.rs`, `src/wgsl/camera_idt_tetrahedral_lut.wgsl`, `tests/camera_idt_lut_e2e.rs`):** Added `CameraLogProfile` (`Linear`, `Sony S-Log3`, `ARRI LogC4`, `Panasonic V-Log`), `CubeLut1D` shaper (`2..=4096`), 6-simplex `sample_tetrahedral_3d`, and `naga`-validated WGSL compute shader + CPU parity oracle.
   - **`M20.2` Compound / Nested Timeline Clips (`crates/capstudio-timeline/src/compound_clips.rs`, `tests/compound_clips_e2e.rs`):** Added `CompoundRegistry`, 3-color DFS cycle detection (`validate_acyclic`), `MAX_NEST_DEPTH = 8`, and exact `RationalTime` duration/flattening.
   - **`M20.3` Spatial / Binaural Panning & Mid/Side Stereo Phase Analyzer (`crates/capstudio-audio/src/spatial_binaural.rs`, `tests/spatial_binaural_e2e.rs`):** Added Woodworth spherical-head ITD/ILD mono-to-stereo panning (`apply_binaural_pan_mono_to_stereo`) and Mid/Side stereo field phase correlation reporting (`analyze_stereo_field`).
@@ -10,6 +10,9 @@
   - **`M20.5` 2.5D Parallax Camera & Multi-Plane CoC Layer Projection (`crates/capstudio-render/src/parallax_25d.rs`, `src/wgsl/parallax_25d_camera.wgsl`, `tests/parallax_25d_e2e.rs`):** Added `ParallaxCamera25D`, `ParallaxLayerSpec`, near-plane culling (`0.05`), bounded CoC blur (`12.0 px`), and `naga`-validated WGSL shader + CPU parity oracle.
   - **`M20.6` `71/71` C-ABI FFI Target, Lifecycle Bounds, `deny.toml` Zero-GPL Sync & CLI `--require-prod-key` (`crates/capstudio-bridge`, `crates/capstudio-cli`, `deny.toml`):** Targeted `71/71` panic-safe C-ABI exports (`ffi_m20_pro.rs`, `#67–#71`), `surface_lifecycle.rs` slice bounds guard, full 71-symbol boundary matrix (`>4 MiB` DoS, extreme floats), `deny.toml` (`yanked = "deny"` + 8 banned media/TTS crates: `ffmpeg-next`, `ffmpeg-sys`, `ffmpeg-sys-next`, `x264`, `x265`, `espeak-ng`, `piper-tts`, `loqui`), and `capstudio-cli c2pa-sign --require-prod-key`.
   - **`M20.7` Flutter `ProM7Inspector` Modularization & 4 Live-FFI M19 Pro UI Cards (`apps/capstudio_app/lib/features/{studio,timeline}/`, `test/m20_m19_cards_live_ffi_4vp_test.dart`):** Modularized `pro_m7_inspector.dart` (`485 -> 207 LOC`) into 5 cohesive `< 210 LOC` files and added live-FFI `FilmEmulationCard`, `AssistOverlayCard`, `MultibandDynamicsCard`, and `SmartCachePlanCard` with `Semantics` and 4-viewport tests.
+  - **`M20.8` Flutter `71/71` Dart FFI Parity & 5 Live M20 Pro UI Cards (`apps/capstudio_app`):** Bound `#67–#71` in Dart (`capstudio_ffi_models_m20.dart`, `capstudio_engine_m20_mixin.dart`), wired `CameraIdtLutCard`, `Parallax25DCard`, `SpatialBinauralCard`, `SceneCutDetectorCard`, and `CompoundClipsCard` with `Semantics` and 4-viewport tests (`test/m20_pro_ffi_ui_4vp_test.dart`).
+  - **`M20.9` CLI M19/M20 Parity, Golden/`dhat` Expansion & Rust Hotspot Splits (`crates/capstudio-{cli,qa,render,bridge}`):** Added `capstudio-cli m19-probe`/`m20-probe`, `m20_golden_gates_e2e.rs`, expanded `heap_leak_dhat.rs` (`0` leaks), and split `capstudio-render/src/lib.rs`, `hdr_pipeline.rs`, and `capstudio-bridge/src/surface_lifecycle.rs` below `450 LOC`.
+  - **Milestone 21 Research Blueprint (`docs/RESEARCH_M21_BROADCAST_PRO_STUDIO.md`, `+159 Done / -8 Remaining`):** Authored 7-task Zero-GPL Broadcast Pro Studio roadmap (`M21.1`–`M21.7`, targeting `76/76` C-ABI FFI).
 
 ## [0.1.0-milestone10-12] - 2026-12-20
 ### Added

@@ -6,10 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
 import 'assist_overlay_card.dart';
+import 'camera_idt_lut_card.dart';
 import 'chroma_key_card.dart';
 import 'color_match_card.dart';
 import 'film_emulation_card.dart';
 import 'hsl_power_window_card.dart';
+import 'parallax_25d_card.dart';
 import 'pro_m7_ffi_adapter.dart';
 import 'pro_m7_hdr_card.dart';
 import 'pro_m7_inspector_helpers.dart';
@@ -190,6 +192,10 @@ Widget buildProM7LutFxTab(
       ColorMatchCard(engineService: engineService),
       const SizedBox(height: 10),
       HslPowerWindowCard(engineService: engineService),
+      const SizedBox(height: 10),
+      CameraIdtLutCard(engineService: engineService),
+      const SizedBox(height: 10),
+      Parallax25DCard(engineService: engineService),
     ],
   );
 }

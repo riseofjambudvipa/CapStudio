@@ -15,4 +15,8 @@ capstudio-container = { path = "../capstudio-container" }
 capstudio-c2pa = { path = "../capstudio-c2pa" }
 capstudio-interchange = { path = "../capstudio-interchange" }
 capstudio-qa = { path = "../capstudio-qa" }
+capstudio-shaders = { path = "../capstudio-shaders" }
+capstudio-render = { path = "../capstudio-render" }
+capstudio-audio = { path = "../capstudio-audio" }
+capstudio-vfx = { path = "../capstudio-vfx" }
 serde_json.workspace = true
