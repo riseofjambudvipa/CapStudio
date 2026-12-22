@@ -32,6 +32,9 @@ pub mod keyframes;
 pub mod multicam;
 /// Speed ramping, Gauss-Legendre time remapping, and audio rate segment planning.
 pub mod time_remap;
+/// Exact rational-time Ripple, Roll, Slip, and Slide trim operations.
+pub mod trim_engine;
+mod trim_ops;
 
 use std::collections::BTreeMap;
 
@@ -51,6 +54,10 @@ pub use multicam::{
     SpeakerActivitySegment,
 };
 pub use time_remap::{AudioRateSegment, SourceTimeSample, SpeedRampCurve, SpeedRampPoint, TimeRemapMode, TimeRemapPlan};
+pub use trim_engine::{
+    apply_trim_operation, AudioMicroFadeHint, TrimClip, TrimConfig, TrimEdge, TrimError,
+    TrimOperation, TrimResult, DEFAULT_AUDIO_XFADE_MS, MAX_AUDIO_XFADE_MS,
+};
 
 /// Immutable snapshot of all tracks, clips, and keyframe animation curves at a given revision.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
