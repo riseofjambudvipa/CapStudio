@@ -13,6 +13,7 @@
 //! - 5-band RBJ parametric EQ, dynamic split-band de-esser & 20 ms room-tone noise floor matcher
 //! - 3-band Linkwitz-Riley 4th-order (LR4) multiband dynamics processor
 //! - Woodworth spherical-head binaural panning & stereo field correlation analyzer
+//! - Broadcast loudness compliance auditing (ITU-R BS.1770-5, EBU R 128 v5.0 / Tech 3341–3342, ATSC A/85:2026-07)
 
 #![deny(clippy::all)]
 #![deny(missing_docs)]
@@ -22,6 +23,7 @@ pub mod caption_sfx;
 pub mod crossfade;
 pub mod error;
 pub mod loudness;
+pub mod loudness_compliance;
 pub mod mastering;
 mod mastering_ducking;
 pub mod media_decode;
@@ -47,6 +49,11 @@ pub use crossfade::{
 pub use error::{AudioError, AudioResult};
 pub use loudness::{
     LoudnessMeasurement, LoudnessTarget, apply_gain_db_in_place, measure_loudness_f32,
+};
+pub use loudness_compliance::{
+    BroadcastLoudnessProfile, BroadcastProfileSpec, DialogueSpanMs, LoudnessComplianceConfig,
+    LoudnessComplianceReport, LoudnessViolation, LoudnessViolationKind, MAX_DIALOGUE_SPANS,
+    MIN_STABLE_LRA_DURATION_MS, SILENCE_LUFS_SENTINEL, audit_broadcast_loudness,
 };
 pub use mastering::{
     DuckingConfig, MasteringReport, apply_lookahead_true_peak_limiter, apply_sidechain_ducking,
