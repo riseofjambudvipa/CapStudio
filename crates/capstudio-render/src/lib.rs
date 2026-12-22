@@ -13,6 +13,7 @@ pub mod caption_vector_pass;
 pub mod compositor;
 pub mod error;
 pub mod external_texture;
+pub mod external_texture_types;
 pub mod frame_cache;
 pub mod frame_cache_types;
 pub mod gpu_wgpu;

@@ -6,6 +6,9 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ffi/capstudio_engine_service.dart';
+import 'smart_proxy_relink_card.dart';
+
 /// Strict `#RRGGBB` hex color validator.
 bool isValidHexColor(String value) => RegExp(r'^#[0-9A-Fa-f]{6}$').hasMatch(value.trim());
 
@@ -312,9 +315,15 @@ class Cc0DemoClipsLauncher extends StatelessWidget {
 /// Unified responsive panel combining Brand Kit CRUD, 540p Proxy/Relink,
 /// Custom Font Importer, and CC0 Demo Clips Launcher (zero overflow 120x240..4K).
 class BrandKitProxyFontsPanel extends StatefulWidget {
-  const BrandKitProxyFontsPanel({super.key, this.fontImporter, this.onDemoClipLaunched});
+  const BrandKitProxyFontsPanel({
+    super.key,
+    this.fontImporter,
+    this.onDemoClipLaunched,
+    this.engineService,
+  });
   final CustomFontImporter? fontImporter;
   final ValueChanged<Cc0DemoClip>? onDemoClipLaunched;
+  final CapStudioEngineService? engineService;
 
   @override
   State<BrandKitProxyFontsPanel> createState() => _BrandKitProxyFontsPanelState();
@@ -389,6 +398,8 @@ class _BrandKitProxyFontsPanelState extends State<BrandKitProxyFontsPanel> {
                 onRelink: _relinkMedia,
                 isMicro: isMicro,
               ),
+              const SizedBox(height: 6),
+              SmartProxyRelinkCard(engineService: widget.engineService),
               const SizedBox(height: 6),
               _sectionCard(const Key('custom_font_section'), isMicro, <Widget>[
                 Text('Custom Fonts (${_importer.registeredFonts.length})', key: const Key('custom_font_count'), style: TextStyle(fontSize: fs + 2, fontWeight: FontWeight.w700)),

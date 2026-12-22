@@ -8,9 +8,17 @@
 #![cfg(feature = "dhat-heap")]
 
 use capstudio_api::{Clip, CommandBus, RationalTime, TimelineCommand, Track, TrackKind};
+use capstudio_audio::audio_reactive_fft::{AudioReactiveFftConfig, analyze_audio_reactive_fft};
+use capstudio_audio::loudness_compliance::{
+    BroadcastLoudnessProfile, LoudnessComplianceConfig, audit_broadcast_loudness,
+};
 use capstudio_audio::{
     BinauralPanConfig, MultibandDynamicsConfig, analyze_stereo_field,
     apply_binaural_pan_mono_to_stereo, process_multiband_dynamics_mono,
+};
+use capstudio_container::proxy_pipeline::{
+    ProxyPlanRequest, ProxyTier, RelinkCandidate, RelinkOriginalMedia, RelinkRequest,
+    plan_smart_proxy, score_deterministic_relink,
 };
 use capstudio_qa::{
     AvSyncTestSpec, analyze_av_sync, generate_flash_beep_signal, generate_gradient_rgba8,
@@ -22,10 +30,14 @@ use capstudio_render::{
     render_assist_overlay_rgba8,
 };
 use capstudio_shaders::camera_idt_lut::{CameraLogProfile, apply_camera_idt_lut_rgba8};
+use capstudio_shaders::optical_flow::{OpticalFlowConfig, interpolate_optical_flow_rgba8};
 use capstudio_shaders::{
     CubeLut3D, FilmEmulationUniforms, TransitionKind, apply_film_emulation_rgba8,
 };
 use capstudio_timeline::TimelineEngine;
+use capstudio_timeline::trim_engine::{
+    TrimClip, TrimConfig, TrimEdge, TrimOperation, apply_trim_operation,
+};
 use capstudio_vfx::{SceneCutConfig, detect_scene_cuts_luma_rgba8};
 
 #[global_allocator]
@@ -136,6 +148,109 @@ fn run_engine_cycle() {
         composite_parallax_25d_rgba8(&[(&layer, &grad)], 16, 16, &ParallaxCamera25D::default())
             .expect("parallax 2.5D");
     assert_eq!(parallax_out.len(), grad.len());
+
+    // 5. M21.1–M21.5 optical flow, loudness, FFT, trim, and proxy/relink allocation cycle
+    let flow_out = interpolate_optical_flow_rgba8(
+        &grad,
+        &film,
+        16,
+        16,
+        OpticalFlowConfig::default(),
+    )
+    .expect("optical flow");
+    assert_eq!(flow_out.rgba8.len(), grad.len());
+
+    let stereo_pcm: Vec<f32> = (0..24_000_usize)
+        .flat_map(|i| {
+            let s = 0.1 * (std::f32::consts::TAU * 1_000.0 * (i as f32) / 48_000.0).sin();
+            [s, s]
+        })
+        .collect();
+    let loud_rep = audit_broadcast_loudness(
+        &stereo_pcm,
+        2,
+        48_000,
+        &LoudnessComplianceConfig {
+            profile: BroadcastLoudnessProfile::EbuR128Broadcast,
+            dialogue_spans_ms: Vec::new(),
+        },
+    )
+    .expect("loudness compliance");
+    assert!(!loud_rep.is_silent);
+
+    let fft_rep = analyze_audio_reactive_fft(&stereo_pcm, 2, 48_000, AudioReactiveFftConfig::default())
+        .expect("audio reactive fft");
+    assert!(!fft_rep.frames.is_empty());
+
+    let ntsc = |f: i64| RationalTime::from_frames(f, 30_000, 1_001).expect("ntsc");
+    let trim_clips = vec![
+        TrimClip {
+            id: "c1".into(),
+            track_id: "v1".into(),
+            start: ntsc(0),
+            source_in: ntsc(15),
+            duration: ntsc(60),
+            media_duration: ntsc(120),
+            has_audio: true,
+            sync_locked: true,
+        },
+        TrimClip {
+            id: "c2".into(),
+            track_id: "v1".into(),
+            start: ntsc(60),
+            source_in: ntsc(0),
+            duration: ntsc(60),
+            media_duration: ntsc(120),
+            has_audio: true,
+            sync_locked: true,
+        },
+    ];
+    let trim_res = apply_trim_operation(
+        &trim_clips,
+        &TrimOperation::Ripple {
+            clip_id: "c1".into(),
+            edge: TrimEdge::Out,
+            delta: ntsc(-5),
+            sync_lock: true,
+        },
+        &TrimConfig {
+            min_clip_duration: ntsc(1),
+            clamp_to_handles: true,
+            default_audio_xfade_ms: 5.0,
+        },
+    )
+    .expect("trim op");
+    assert!(trim_res.no_overlap);
+
+    let proxy_rep = plan_smart_proxy(&ProxyPlanRequest {
+        source_width: 1_080,
+        source_height: 1_920,
+        fps: 30.0,
+        target_tier: ProxyTier::Proxy540p,
+        mobile_ram_budget_mib: 128,
+        codec_label: "av1".into(),
+    })
+    .expect("proxy plan");
+    assert!(proxy_rep.within_ram_budget);
+
+    let relink_rep = score_deterministic_relink(&RelinkRequest {
+        originals: vec![RelinkOriginalMedia {
+            media_id: "m1".into(),
+            relative_path: "footage/a.mp4".into(),
+            sha256_hex: "bbbb".into(),
+            duration_ms: 4_000,
+            file_size_bytes: 1_000,
+        }],
+        candidates: vec![RelinkCandidate {
+            relative_path: "backup/a.mp4".into(),
+            sha256_hex: "bbbb".into(),
+            duration_ms: 4_000,
+            file_size_bytes: 1_000,
+        }],
+        duration_tolerance_ms: 500,
+    })
+    .expect("relink score");
+    assert_eq!(relink_rep.matched_count, 1);
 }
 
 #[test]

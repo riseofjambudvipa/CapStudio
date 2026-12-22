@@ -9,12 +9,17 @@
 pub mod checkpoint;
 pub mod error;
 pub mod hdr_boxes;
+pub mod hdr_negotiator;
 pub mod hw_codec;
 pub mod mp4_init;
 pub mod mp4_pipeline;
 pub mod probe;
+pub mod proxy_pipeline;
 pub mod streaming_mp4;
+pub mod streaming_mp4_reader;
 pub mod web_streaming_export;
+
+pub use proxy_pipeline::*;
 
 pub use checkpoint::{
     CHECKPOINT_SCHEMA_VERSION, CheckpointState, ChunkRecord, ChunkedExportSession, ExportJobConfig,

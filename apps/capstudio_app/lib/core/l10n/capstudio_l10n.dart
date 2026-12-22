@@ -3,6 +3,7 @@
 
 import 'package:flutter/widgets.dart';
 
+import 'capstudio_l10n_m21_strings.dart';
 import 'capstudio_l10n_strings.dart';
 
 /// Metadata for a supported CapStudio UI locale.
@@ -199,7 +200,17 @@ class CapStudioL10n {
   }
 
   /// Complete 12-language translation tables with strict 100% key parity.
-  static const Map<String, Map<String, String>> translations =
+  static final Map<String, Map<String, String>> translations =
+      <String, Map<String, String>>{
+        for (final MapEntry<String, Map<String, String>> entry
+            in _baseTranslations.entries)
+          entry.key: <String, String>{
+            ...entry.value,
+            ...?kCapStudioL10nM21Strings[entry.key],
+          },
+      };
+
+  static const Map<String, Map<String, String>> _baseTranslations =
       <String, Map<String, String>>{
         'en': <String, String>{
           'app_title': 'CapStudio',

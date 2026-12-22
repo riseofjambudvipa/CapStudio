@@ -11,6 +11,7 @@ import 'chroma_key_card.dart';
 import 'color_match_card.dart';
 import 'film_emulation_card.dart';
 import 'hsl_power_window_card.dart';
+import 'optical_flow_slowmo_card.dart';
 import 'parallax_25d_card.dart';
 import 'pro_m7_ffi_adapter.dart';
 import 'pro_m7_hdr_card.dart';
@@ -196,6 +197,8 @@ Widget buildProM7LutFxTab(
       CameraIdtLutCard(engineService: engineService),
       const SizedBox(height: 10),
       Parallax25DCard(engineService: engineService),
+      const SizedBox(height: 10),
+      OpticalFlowSlowMoCard(engineService: engineService),
     ],
   );
 }

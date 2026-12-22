@@ -14,7 +14,7 @@ export 'capstudio_ffi_m18_models.dart';
 export 'capstudio_ffi_models.dart';
 export 'capstudio_ffi_types.dart';
 
-/// Native C-ABI bridge to all 71 exported symbols in `capstudio-bridge`.
+/// Native C-ABI bridge to all 76 exported symbols in `capstudio-bridge`.
 ///
 /// Uses pure `dart:ffi` with zero third-party FFI packages, supporting Linux,
 /// macOS, Windows, Android, and iOS via `DynamicLibrary`. Every returned
@@ -26,7 +26,7 @@ class CapStudioNativeBridge {
     _marshaler = CapStudioFfiMarshaler(_bindings);
   }
 
-  /// Complete ordered list of all 71 C-ABI symbols bound by this bridge.
+  /// Complete ordered list of all 76 C-ABI symbols bound by this bridge.
   static const List<String> boundSymbolNames = CapStudioFfiBindings.symbolNames;
 
   static const int _maxSurfaceWidth = 7680;

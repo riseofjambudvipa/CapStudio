@@ -17,6 +17,7 @@ pub mod error;
 pub mod film_emulation;
 pub mod hdr_tonemap;
 pub mod hsl_power_window;
+mod hsl_power_window_math;
 pub mod optical_flow;
 mod optical_flow_solver;
 pub mod registry;

@@ -4,15 +4,18 @@
 //! and 6-platform OS adapter traits for CapStudio.
 
 pub mod desktop_zero_copy;
+pub mod desktop_zero_copy_descriptors;
 pub mod error;
 pub mod mobile_web_zero_copy;
 pub mod ffi_abi;
 pub mod ffi_ai_offline;
+pub mod ffi_ai_offline_media;
 pub mod ffi_asr_router;
 pub mod ffi_contract;
 pub mod ffi_denoise_depth;
 pub mod ffi_export_jobs;
 pub mod ffi_media;
+pub mod ffi_media_params;
 pub mod ffi_preview;
 pub mod ffi_pro_nle;
 pub mod ffi_settings;
@@ -26,6 +29,7 @@ pub mod ffi_m18_engines;
 pub mod ffi_m18_pro_wire;
 pub mod ffi_m19_pro;
 pub mod ffi_m20_pro;
+pub mod ffi_m21_pro;
 pub mod ffi_studio_pro;
 pub mod ffi_storage;
 pub mod ffi_subtitles;
@@ -62,6 +66,11 @@ pub use ffi_m20_pro::{
     capstudio_audio_spatial_binaural_json, capstudio_camera_idt_lut_preview_json,
     capstudio_compound_clip_eval_json, capstudio_render_parallax_25d_json,
     capstudio_vfx_scene_cut_detect_json,
+};
+pub use ffi_m21_pro::{
+    capstudio_audio_loudness_compliance_json, capstudio_audio_reactive_fft_json,
+    capstudio_optical_flow_warp_json, capstudio_proxy_plan_relink_json,
+    capstudio_timeline_trim_op_json,
 };
 pub use ffi_denoise_depth::*;
 pub use ffi_settings::{

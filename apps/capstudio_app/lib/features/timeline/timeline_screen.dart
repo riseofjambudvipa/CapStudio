@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import 'compound_clips_card.dart';
 import 'frame_cache_telemetry_card.dart';
+import 'magnetic_trim_engine_card.dart';
 import 'playhead_painter.dart';
 import 'smart_cache_plan_card.dart';
 import 'timeline_controller.dart';
@@ -87,6 +88,8 @@ class _TimelineStudioScreenState extends State<TimelineStudioScreen> {
                       SmartCachePlanCard(engineService: widget.engineService),
                       SizedBox(height: isMicro ? 6 : 12),
                       CompoundClipsCard(engineService: widget.engineService),
+                      SizedBox(height: isMicro ? 6 : 12),
+                      MagneticTrimEngineCard(engineService: widget.engineService),
                     ],
                   ),
                 );

@@ -12,6 +12,7 @@
 mod bench_cmd;
 mod interchange_cmd;
 mod m20_cmd;
+mod m21_cmd;
 mod qa_cmd;
 
 use std::env;
@@ -39,6 +40,10 @@ use serde_json::json;
 use bench_cmd::run_bench;
 use interchange_cmd::{run_interchange_export, run_interchange_verify};
 use m20_cmd::{run_m19_probe, run_m20_probe};
+use m21_cmd::{
+    run_audio_fft, run_loudness_audit, run_m21_probe, run_optical_flow, run_proxy_plan,
+    run_trim_preview,
+};
 use qa_cmd::run_qa_audit;
 
 const CLI_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -88,6 +93,8 @@ fn main() -> ExitCode {
                    qa-audit [--json] [--iterations <N>]         Run deterministic QA/budget verification via capstudio-qa\n\
                    m19-probe [--json]                           Run deterministic M19 parity probe (film, assist overlay, smart cache, multiband)\n\
                    m20-probe [--json]                           Run deterministic M20 parity probe (IDT+LUT, compound, binaural, scene-cut, 2.5D)\n\
+                   m21-probe [--json]                           Run deterministic M21 parity probe (flow, loudness, FFT, trim, proxy)\n\
+                   optical-flow|loudness-audit|audio-fft|trim-preview|proxy-plan [--json]\n\
                    --version                                    Print CLI version\n\
                    --help                                       Print this help message"
             );
@@ -177,9 +184,15 @@ fn main() -> ExitCode {
         "qa-audit" => run_qa_audit(&args[1..]),
         "m19-probe" => run_m19_probe(&args[1..]),
         "m20-probe" => run_m20_probe(&args[1..]),
+        "optical-flow" => run_optical_flow(&args[1..]),
+        "loudness-audit" => run_loudness_audit(&args[1..]),
+        "audio-fft" => run_audio_fft(&args[1..]),
+        "trim-preview" => run_trim_preview(&args[1..]),
+        "proxy-plan" => run_proxy_plan(&args[1..]),
+        "m21-probe" => run_m21_probe(&args[1..]),
         other => {
             eprintln!(
-                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | --help | --version"
+                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | optical-flow | loudness-audit | audio-fft | trim-preview | proxy-plan | m21-probe | --help | --version"
             );
             ExitCode::FAILURE
         }

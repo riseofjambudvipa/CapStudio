@@ -518,6 +518,7 @@ version = "0.1.0"
 dependencies = [
  "capstudio-api",
  "capstudio-audio",
+ "capstudio-container",
  "capstudio-render",
  "capstudio-shaders",
  "capstudio-timeline",

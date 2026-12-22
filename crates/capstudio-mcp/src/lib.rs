@@ -11,6 +11,7 @@ pub mod dry_run;
 pub mod error;
 pub mod http_server;
 pub mod protocol_2026;
+pub mod protocol_2026_tasks;
 pub mod security;
 pub mod vskill;
 

@@ -29,6 +29,7 @@ use capstudio_bridge::ffi_m18_engines::*;
 use capstudio_bridge::ffi_m18_pro_wire::*;
 use capstudio_bridge::ffi_m19_pro::*;
 use capstudio_bridge::ffi_m20_pro::*;
+use capstudio_bridge::ffi_m21_pro::*;
 use capstudio_bridge::ffi_media::*;
 use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
@@ -47,7 +48,7 @@ mod ffi_audit_helpers;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 71;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 76;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -129,6 +130,11 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_audio_spatial_binaural_json", capstudio_audio_spatial_binaural_json as *const ()),
         ("capstudio_vfx_scene_cut_detect_json", capstudio_vfx_scene_cut_detect_json as *const ()),
         ("capstudio_render_parallax_25d_json", capstudio_render_parallax_25d_json as *const ()),
+        ("capstudio_optical_flow_warp_json", capstudio_optical_flow_warp_json as *const ()),
+        ("capstudio_audio_loudness_compliance_json", capstudio_audio_loudness_compliance_json as *const ()),
+        ("capstudio_audio_reactive_fft_json", capstudio_audio_reactive_fft_json as *const ()),
+        ("capstudio_timeline_trim_op_json", capstudio_timeline_trim_op_json as *const ()),
+        ("capstudio_proxy_plan_relink_json", capstudio_proxy_plan_relink_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);
@@ -320,4 +326,16 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
     assert_eq!(take_json(unsafe { capstudio_vfx_scene_cut_detect_json(sc.as_ptr()) }, "scene_cut")["ok"], true);
     let par = cstr(&json!({"out_width": 8, "out_height": 8, "layers": [{"spec": {"layer_id": "bg", "z_depth": 2.0, "opacity": 1.0, "width": 8, "height": 8}, "use_test_pattern": true}]}).to_string());
     assert_eq!(take_json(unsafe { capstudio_render_parallax_25d_json(par.as_ptr()) }, "parallax")["ok"], true);
+
+    // 11. M21.6 Pro Engines (5 new exports, 76/76 total).
+    let flow = cstr(&json!({"width": 16, "height": 16, "mode": "optical_flow"}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_optical_flow_warp_json(flow.as_ptr()) }, "optical_flow")["ok"], true);
+    let loud = cstr(&json!({"profile": "ebu_r128_broadcast", "duration_ms": 500}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_audio_loudness_compliance_json(loud.as_ptr()) }, "loudness")["ok"], true);
+    let fft = cstr(&json!({"fft_size": 512, "num_bands": 16, "fps": 30.0}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_audio_reactive_fft_json(fft.as_ptr()) }, "fft")["ok"], true);
+    let trim = cstr(&json!({"operation": "roll", "delta_frames": 5}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_timeline_trim_op_json(trim.as_ptr()) }, "trim")["ok"], true);
+    let proxy = cstr(&json!({"source_width": 1080, "source_height": 1920, "fps": 30.0, "target_tier": "proxy540p", "relink_path": "clips/a.mp4"}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_proxy_plan_relink_json(proxy.as_ptr()) }, "proxy")["ok"], true);
 }

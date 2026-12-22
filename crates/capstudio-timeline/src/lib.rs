@@ -26,6 +26,7 @@
 
 /// Compound (nested) timeline clip definitions, DAG validation, and flattening.
 pub mod compound_clips;
+mod keyframe_math;
 /// Multi-track keyframe animation curves (Cubic Bézier + Analytical Spring Physics).
 pub mod keyframes;
 /// Multi-camera audio envelope sync and podcast auto-director planning.

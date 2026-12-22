@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
+import 'audio_reactive_fft_card.dart';
 import 'beat_sync_montage_card.dart';
+import 'loudness_compliance_card.dart';
 import 'multiband_dynamics_card.dart';
 import 'parametric_eq_deesser_card.dart';
 import 'pro_m7_ffi_adapter.dart';
@@ -118,6 +120,10 @@ Widget buildProM7AudioTab(
       MultibandDynamicsCard(engineService: engineService),
       const SizedBox(height: 10),
       SpatialBinauralCard(engineService: engineService),
+      const SizedBox(height: 10),
+      LoudnessComplianceCard(engineService: engineService),
+      const SizedBox(height: 10),
+      AudioReactiveFftCard(engineService: engineService),
     ],
   );
 }

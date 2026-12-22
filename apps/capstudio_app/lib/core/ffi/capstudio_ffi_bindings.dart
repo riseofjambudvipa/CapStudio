@@ -6,16 +6,16 @@ import 'dart:ffi';
 typedef CapStudioJsonFn = Pointer<Uint8> Function(Pointer<Uint8>);
 typedef CapStudioJson2Fn = Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>);
 
-/// Low-level C-ABI symbol lookup table for all 71 exported `capstudio-bridge`
+/// Low-level C-ABI symbol lookup table for all 76 exported `capstudio-bridge`
 /// functions across `ffi_abi`, `ffi_media`, `ffi_preview`, `ffi_export_jobs`,
 /// `ffi_pro_nle`, `surface_lifecycle`, `ffi_studio_pro`, `ffi_storage`,
 /// `ffi_settings`, `ffi_subtitles`, `ffi_denoise_depth`, `ffi_ai_offline`,
 /// `ffi_asr_router`, `ffi_stem_mixer`, `ffi_hdr_pipeline`, `ffi_collab_mcp`,
 /// `ffi_m17_pro`, `ffi_m17_chroma`, `ffi_m17_color_match`, `ffi_m18_engines`,
-/// `ffi_m18_pro_wire`, `ffi_m19_pro`, and `ffi_m20_pro`.
+/// `ffi_m18_pro_wire`, `ffi_m19_pro`, `ffi_m20_pro`, and `ffi_m21_pro`.
 class CapStudioFfiBindings {
   /// Total exported C-ABI symbols bound by this table.
-  static const int totalSymbolCount = 71;
+  static const int totalSymbolCount = 76;
 
   CapStudioFfiBindings(DynamicLibrary lib) {
     // 1-9: Core engine, providers, redaction, memory lifecycle (ffi_abi.rs)
@@ -225,6 +225,14 @@ class CapStudioFfiBindings {
         _jsonFn(lib, 'capstudio_audio_spatial_binaural_json');
     vfxSceneCutDetectJson = _jsonFn(lib, 'capstudio_vfx_scene_cut_detect_json');
     renderParallax25dJson = _jsonFn(lib, 'capstudio_render_parallax_25d_json');
+
+    // 72-76: M21.6 Pro Engines (ffi_m21_pro.rs)
+    opticalFlowWarpJson = _jsonFn(lib, 'capstudio_optical_flow_warp_json');
+    audioLoudnessComplianceJson =
+        _jsonFn(lib, 'capstudio_audio_loudness_compliance_json');
+    audioReactiveFftJson = _jsonFn(lib, 'capstudio_audio_reactive_fft_json');
+    timelineTrimOpJson = _jsonFn(lib, 'capstudio_timeline_trim_op_json');
+    proxyPlanRelinkJson = _jsonFn(lib, 'capstudio_proxy_plan_relink_json');
   }
 
   static CapStudioJsonFn _jsonFn(DynamicLibrary lib, String name) =>
@@ -233,7 +241,7 @@ class CapStudioFfiBindings {
   static CapStudioJson2Fn _json2Fn(DynamicLibrary lib, String name) =>
       lib.lookup<NativeFunction<CapStudioJson2Fn>>(name).asFunction();
 
-  /// Complete ordered list of all 71 C-ABI symbols bound by this table.
+  /// Complete ordered list of all 76 C-ABI symbols bound by this table.
   static const List<String> symbolNames = <String>[
     'capstudio_engine_new',
     'capstudio_engine_free',
@@ -306,6 +314,11 @@ class CapStudioFfiBindings {
     'capstudio_audio_spatial_binaural_json',
     'capstudio_vfx_scene_cut_detect_json',
     'capstudio_render_parallax_25d_json',
+    'capstudio_optical_flow_warp_json',
+    'capstudio_audio_loudness_compliance_json',
+    'capstudio_audio_reactive_fft_json',
+    'capstudio_timeline_trim_op_json',
+    'capstudio_proxy_plan_relink_json',
   ];
 
   late final Pointer<Void> Function() engineNew;
@@ -396,4 +409,9 @@ class CapStudioFfiBindings {
   late final CapStudioJsonFn audioSpatialBinauralJson;
   late final CapStudioJsonFn vfxSceneCutDetectJson;
   late final CapStudioJsonFn renderParallax25dJson;
+  late final CapStudioJsonFn opticalFlowWarpJson;
+  late final CapStudioJsonFn audioLoudnessComplianceJson;
+  late final CapStudioJsonFn audioReactiveFftJson;
+  late final CapStudioJsonFn timelineTrimOpJson;
+  late final CapStudioJsonFn proxyPlanRelinkJson;
 }
