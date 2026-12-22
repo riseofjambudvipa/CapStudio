@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import 'frame_cache_telemetry_card.dart';
 import 'playhead_painter.dart';
+import 'smart_cache_plan_card.dart';
 import 'timeline_controller.dart';
 
 /// Adaptive zero-overflow CapStudio Timeline UI (`120x240dp` to `3840x2160dp`) with
@@ -81,6 +82,8 @@ class _TimelineStudioScreenState extends State<TimelineStudioScreen> {
                           );
                         },
                       ),
+                      SizedBox(height: isMicro ? 6 : 12),
+                      SmartCachePlanCard(engineService: widget.engineService),
                     ],
                   ),
                 );

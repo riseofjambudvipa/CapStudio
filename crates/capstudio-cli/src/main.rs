@@ -45,6 +45,7 @@ const SAMPLE_VIDEO_HEIGHT: u16 = 180;
 const SAMPLE_VIDEO_FRAMES: usize = 30;
 const SAMPLE_AUDIO_PACKETS: usize = 50;
 const C2PA_SEED_ENV_VAR: &str = "CAPSTUDIO_C2PA_SEED_HEX";
+const C2PA_REQUIRE_PROD_KEY_ENV_VAR: &str = "CAPSTUDIO_C2PA_REQUIRE_PROD_KEY";
 const LOCAL_DEV_C2PA_SEED: [u8; 32] = [
     0x43, 0x61, 0x70, 0x53, 0x74, 0x75, 0x64, 0x69, 0x6F, 0x2D, 0x43, 0x32, 0x50, 0x41, 0x2D, 0x32,
     0x35, 0x2D, 0x44, 0x65, 0x76, 0x2D, 0x53, 0x65, 0x65, 0x64, 0x2D, 0x30, 0x30, 0x30, 0x30, 0x31,
@@ -77,7 +78,7 @@ fn main() -> ExitCode {
                    demo-tx                                      Run an atomic timeline transaction + Undo/Redo smoke test\n\
                    export-sample <out.mp4>                      Mux a deterministic 1s AV1+Opus sample MP4 to disk\n\
                    probe <in.mp4>                               Probe an MP4 container's boxes, tracks, and codecs\n\
-                   c2pa-sign <in.mp4> <out.mp4>                 Embed C2PA 2.5 Ed25519 Content Credentials into an MP4\n\
+                   c2pa-sign [--require-prod-key] <in.mp4> <out.mp4> Embed C2PA 2.5 Ed25519 Content Credentials into an MP4\n\
                    c2pa-verify <in.mp4>                         Verify embedded C2PA 2.5 Content Credentials on an MP4\n\
                    interchange-export <otio|fcpxml> <out_path>  Export a deterministic multi-track OTIO or FCPXML 1.11 timeline\n\
                    interchange-verify <otio|fcpxml> <in_path>   Parse and validate an OTIO or FCPXML 1.11 interchange file\n\
@@ -121,15 +122,28 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
-        "c2pa-sign" => match (args.get(1), args.get(2)) {
-            (Some(raw_in), Some(raw_out)) => {
-                emit_result("c2pa-sign", run_c2pa_sign(raw_in, raw_out))
+        "c2pa-sign" => {
+            let mut require_prod_key = env::var(C2PA_REQUIRE_PROD_KEY_ENV_VAR)
+                .map(|v| v.trim() == "1")
+                .unwrap_or(false);
+            let mut paths = Vec::new();
+            for arg in &args[1..] {
+                if arg == "--require-prod-key" {
+                    require_prod_key = true;
+                } else {
+                    paths.push(arg.as_str());
+                }
             }
-            _ => {
-                eprintln!("c2pa-sign requires <in.mp4> <out.mp4>");
-                ExitCode::FAILURE
+            match paths.as_slice() {
+                [raw_in, raw_out] => {
+                    emit_result("c2pa-sign", run_c2pa_sign(raw_in, raw_out, require_prod_key))
+                }
+                _ => {
+                    eprintln!("c2pa-sign requires [--require-prod-key] <in.mp4> <out.mp4>");
+                    ExitCode::FAILURE
+                }
             }
-        },
+        }
         "c2pa-verify" => match args.get(1) {
             Some(raw_in) => emit_result("c2pa-verify", run_c2pa_verify(raw_in)),
             None => {
@@ -193,7 +207,7 @@ fn validate_safe_path(raw: &str, require_mp4_ext: bool) -> Result<PathBuf, Strin
     Ok(path)
 }
 
-fn parse_c2pa_seed_from_env() -> Result<([u8; 32], bool), String> {
+fn parse_c2pa_seed_from_env(require_prod_key: bool) -> Result<([u8; 32], bool), String> {
     match env::var(C2PA_SEED_ENV_VAR) {
         Ok(raw_hex) => {
             let trimmed = raw_hex.trim();
@@ -212,6 +226,9 @@ fn parse_c2pa_seed_from_env() -> Result<([u8; 32], bool), String> {
             }
             Ok((seed, false))
         }
+        Err(env::VarError::NotPresent) if require_prod_key => Err(format!(
+            "{C2PA_SEED_ENV_VAR} must be set when --require-prod-key or {C2PA_REQUIRE_PROD_KEY_ENV_VAR}=1 is enabled"
+        )),
         Err(env::VarError::NotPresent) => Ok((LOCAL_DEV_C2PA_SEED, true)),
         Err(env::VarError::NotUnicode(_)) => {
             Err(format!("{C2PA_SEED_ENV_VAR} must be valid UTF-8 hex"))
@@ -244,7 +261,11 @@ fn current_utc_rfc3339() -> String {
     format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z")
 }
 
-fn run_c2pa_sign(raw_in: &str, raw_out: &str) -> Result<serde_json::Value, String> {
+fn run_c2pa_sign(
+    raw_in: &str,
+    raw_out: &str,
+    require_prod_key: bool,
+) -> Result<serde_json::Value, String> {
     let in_path = validate_safe_path(raw_in, true)?;
     let out_path = validate_safe_path(raw_out, true)?;
     if in_path == out_path {
@@ -253,7 +274,7 @@ fn run_c2pa_sign(raw_in: &str, raw_out: &str) -> Result<serde_json::Value, Strin
 
     let mp4_bytes =
         fs::read(&in_path).map_err(|e| format!("failed to read {}: {e}", in_path.display()))?;
-    let (seed, ephemeral_dev_key) = parse_c2pa_seed_from_env()?;
+    let (seed, ephemeral_dev_key) = parse_c2pa_seed_from_env(require_prod_key)?;
     if ephemeral_dev_key {
         eprintln!(
             "[capstudio-cli] WARNING: using static development C2PA key; set CAPSTUDIO_C2PA_SEED_HEX for production signing."

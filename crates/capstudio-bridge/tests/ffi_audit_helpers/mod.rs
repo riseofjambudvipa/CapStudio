@@ -14,6 +14,7 @@ use capstudio_bridge::ffi_abi::*;
 use capstudio_bridge::ffi_ai_offline::*;
 use capstudio_bridge::ffi_asr_router::*;
 use capstudio_bridge::ffi_collab_mcp::*;
+use capstudio_bridge::ffi_contract::MAX_FFI_PAYLOAD_BYTES;
 use capstudio_bridge::ffi_denoise_depth::*;
 use capstudio_bridge::ffi_export_jobs::*;
 use capstudio_bridge::ffi_hdr_pipeline::*;
@@ -22,6 +23,8 @@ use capstudio_bridge::ffi_m17_color_match::*;
 use capstudio_bridge::ffi_m17_pro::*;
 use capstudio_bridge::ffi_m18_engines::*;
 use capstudio_bridge::ffi_m18_pro_wire::*;
+use capstudio_bridge::ffi_m19_pro::*;
+use capstudio_bridge::ffi_m20_pro::*;
 use capstudio_bridge::ffi_media::*;
 use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
@@ -154,8 +157,10 @@ pub fn verify_null_and_malformed_json_fail_closed() {
     }
     unsafe { capstudio_engine_free(handle) };
 
-    // 3. All 36 single-argument JSON/text exports (null, invalid UTF-8, malformed payload).
-    let single_json_exports: [(&str, unsafe extern "C" fn(*const c_char) -> *mut c_char); 36] = [
+    // 3. All 45 single-argument JSON/text exports (null, invalid UTF-8, malformed, oversized >4MiB, extreme floats).
+    let oversized_json = cstr(&format!("{{\"pad\":\"{}\"", "A".repeat(MAX_FFI_PAYLOAD_BYTES)));
+    let extreme_float = cstr("{\"x\":1e308,\"y\":NaN,\"samples\":[1e308],\"exposure_ev\":1e308,\"azimuth_deg\":1e308}");
+    let single_json_exports: [(&str, unsafe extern "C" fn(*const c_char) -> *mut c_char); 45] = [
         ("capstudio_whisper_plan_decode_json", capstudio_whisper_plan_decode_json),
         ("capstudio_dtw_align_json", capstudio_dtw_align_json),
         ("capstudio_neural_vad_json", capstudio_neural_vad_json),
@@ -192,9 +197,24 @@ pub fn verify_null_and_malformed_json_fail_closed() {
         ("capstudio_c2pa_sign_verify_json", capstudio_c2pa_sign_verify_json),
         ("capstudio_interchange_conform_json", capstudio_interchange_conform_json),
         ("capstudio_wasm_execute_dry_run_json", capstudio_wasm_execute_dry_run_json),
+        ("capstudio_film_emulation_preview_json", capstudio_film_emulation_preview_json),
+        ("capstudio_render_assist_overlay_json", capstudio_render_assist_overlay_json),
+        ("capstudio_audio_multiband_dynamics_json", capstudio_audio_multiband_dynamics_json),
+        ("capstudio_smart_cache_plan_json", capstudio_smart_cache_plan_json),
+        ("capstudio_camera_idt_lut_preview_json", capstudio_camera_idt_lut_preview_json),
+        ("capstudio_compound_clip_eval_json", capstudio_compound_clip_eval_json),
+        ("capstudio_audio_spatial_binaural_json", capstudio_audio_spatial_binaural_json),
+        ("capstudio_vfx_scene_cut_detect_json", capstudio_vfx_scene_cut_detect_json),
+        ("capstudio_render_parallax_25d_json", capstudio_render_parallax_25d_json),
     ];
     for (name, func) in single_json_exports {
-        for (case, arg) in [("null", ptr::null()), ("bad_utf8", bad_utf8_ptr), ("malformed", bad_json.as_ptr())] {
+        for (case, arg) in [
+            ("null", ptr::null()),
+            ("bad_utf8", bad_utf8_ptr),
+            ("malformed", bad_json.as_ptr()),
+            ("oversized", oversized_json.as_ptr()),
+            ("extreme_float", extreme_float.as_ptr()),
+        ] {
             let ctx = format!("{name}:{case}");
             assert_err_envelope(&take_json(unsafe { func(arg) }, &ctx), &ctx);
         }
@@ -246,6 +266,14 @@ pub fn verify_null_and_malformed_json_fail_closed() {
     assert_err_envelope(
         &take_json(unsafe { capstudio_surface_present_rgba(u64::MAX, ptr::null(), 0, 0) }, "surf_pres"),
         "surf_pres",
+    );
+    assert_err_envelope(
+        &take_json(unsafe { capstudio_surface_present_rgba(u64::MAX, px.as_ptr(), 0, 0) }, "surf_pres_zero"),
+        "surf_pres_zero",
+    );
+    assert_err_envelope(
+        &take_json(unsafe { capstudio_surface_present_rgba(u64::MAX, px.as_ptr(), usize::MAX, 0) }, "surf_pres_huge"),
+        "surf_pres_huge",
     );
     assert_err_envelope(&take_json(capstudio_surface_release(u64::MAX), "surf_rel"), "surf_rel");
 }

@@ -8,6 +8,7 @@
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+pub mod camera_idt_lut;
 pub mod chroma_key;
 pub mod color_match;
 pub mod cube_lut;

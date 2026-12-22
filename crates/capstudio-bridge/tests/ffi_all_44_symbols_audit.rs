@@ -28,6 +28,7 @@ use capstudio_bridge::ffi_m17_pro::*;
 use capstudio_bridge::ffi_m18_engines::*;
 use capstudio_bridge::ffi_m18_pro_wire::*;
 use capstudio_bridge::ffi_m19_pro::*;
+use capstudio_bridge::ffi_m20_pro::*;
 use capstudio_bridge::ffi_media::*;
 use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
@@ -46,7 +47,7 @@ mod ffi_audit_helpers;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 66;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 71;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -123,6 +124,11 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_render_assist_overlay_json", capstudio_render_assist_overlay_json as *const ()),
         ("capstudio_audio_multiband_dynamics_json", capstudio_audio_multiband_dynamics_json as *const ()),
         ("capstudio_smart_cache_plan_json", capstudio_smart_cache_plan_json as *const ()),
+        ("capstudio_camera_idt_lut_preview_json", capstudio_camera_idt_lut_preview_json as *const ()),
+        ("capstudio_compound_clip_eval_json", capstudio_compound_clip_eval_json as *const ()),
+        ("capstudio_audio_spatial_binaural_json", capstudio_audio_spatial_binaural_json as *const ()),
+        ("capstudio_vfx_scene_cut_detect_json", capstudio_vfx_scene_cut_detect_json as *const ()),
+        ("capstudio_render_parallax_25d_json", capstudio_render_parallax_25d_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);
@@ -300,4 +306,18 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
     assert_eq!(take_json(unsafe { capstudio_audio_multiband_dynamics_json(mb.as_ptr()) }, "multiband")["ok"], true);
     let cache = cstr(&json!({"existing": [], "desired": [{"segment_id": "s1", "start_frame": 0, "end_frame": 30, "content_fingerprint": "h1", "estimated_bytes": 100, "priority": 1}], "max_budget_bytes": 1024}).to_string());
     assert_eq!(take_json(unsafe { capstudio_smart_cache_plan_json(cache.as_ptr()) }, "smart_cache")["ok"], true);
+
+    // 10. M20.6 Pro Engines (5 new exports, 71/71 total).
+    let idt = cstr(&json!({"width": 8, "height": 8, "use_test_pattern": true, "log_profile": "sony_s_log3"}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_camera_idt_lut_preview_json(idt.as_ptr()) }, "camera_idt")["ok"], true);
+    let comp = cstr(&json!({"root_id": "r", "defs": [{"id": "r", "label": "R", "internal_tracks": [], "internal_clips": [], "child_compound_refs": []}]}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_compound_clip_eval_json(comp.as_ptr()) }, "compound")["ok"], true);
+    let bin = cstr(&json!({"samples": pcm_voice}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_audio_spatial_binaural_json(bin.as_ptr()) }, "binaural")["ok"], true);
+    let f0 = vec![0_u8; 4 * 4 * 4];
+    let f1 = vec![255_u8; 4 * 4 * 4];
+    let sc = cstr(&json!({"width": 4, "height": 4, "frames_rgba": [f0, f1]}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_vfx_scene_cut_detect_json(sc.as_ptr()) }, "scene_cut")["ok"], true);
+    let par = cstr(&json!({"out_width": 8, "out_height": 8, "layers": [{"spec": {"layer_id": "bg", "z_depth": 2.0, "opacity": 1.0, "width": 8, "height": 8}, "use_test_pattern": true}]}).to_string());
+    assert_eq!(take_json(unsafe { capstudio_render_parallax_25d_json(par.as_ptr()) }, "parallax")["ok"], true);
 }

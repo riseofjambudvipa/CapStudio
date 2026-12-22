@@ -25,6 +25,8 @@ use crate::ffi_abi::{error_json, into_c_string};
 pub const MAX_SURFACE_WIDTH: u32 = 7680;
 /// Maximum supported preview/export surface height (8K UHD).
 pub const MAX_SURFACE_HEIGHT: u32 = 4320;
+/// Maximum permitted raw RGBA buffer length passed across `capstudio_surface_present_rgba` (64 MiB).
+pub const MAX_SURFACE_RGBA_BYTES: usize = 64 * 1024 * 1024;
 
 /// Pixel format negotiated between Flutter's texture registry and the Rust `wgpu` compositor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -465,7 +467,10 @@ pub unsafe extern "C" fn capstudio_surface_present_rgba(
     if rgba_ptr.is_null() {
         return error_json("null rgba_ptr pointer");
     }
-    // SAFETY: Non-null pointer validated above; caller guarantees `rgba_len` readable bytes.
+    if rgba_len == 0 || rgba_len > MAX_SURFACE_RGBA_BYTES || rgba_len > isize::MAX as usize {
+        return error_json(&format!("invalid rgba_len {rgba_len}: must be in 1..={MAX_SURFACE_RGBA_BYTES}"));
+    }
+    // SAFETY: Non-null pointer and bounded length validated above; caller guarantees readable bytes.
     let pixels = unsafe { std::slice::from_raw_parts(rgba_ptr, rgba_len) };
     run_surface_ffi("internal panic during surface frame presentation", |reg| {
         reg.present_frame_rgba(surface_id, pixels, timestamp_ms)

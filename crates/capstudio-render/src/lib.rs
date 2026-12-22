@@ -19,10 +19,12 @@ pub mod gpu_wgpu;
 pub mod graph;
 pub mod hdr_pipeline;
 pub mod oracle;
+pub mod parallax_25d;
 pub mod scopes;
 pub mod smart_cache_planner;
 
 pub use assist_overlays::{AssistOverlayMode, AssistOverlayStats, FocusPeakingConfig, ZebraConfig, render_assist_overlay_rgba8};
+pub use parallax_25d::{PARALLAX_25D_CAMERA_WGSL, ParallaxCamera25D, ParallaxCompositeReport, ParallaxLayerSpec, composite_parallax_25d_rgba8, validate_parallax_25d_wgsl};
 pub use smart_cache_planner::{CacheSegmentSpec, SmartCachePlan, plan_smart_render_cache};
 
 pub use budget::{GpuBudgetPolicy, RenderSurfaceTier, bytes_per_pixel};

@@ -6,6 +6,7 @@ all-features = false
 
 [advisories]
 version = 2
+yanked = "deny"
 ignore = []
 
 [licenses]
@@ -32,6 +33,14 @@ multiple-versions = "warn"
 wildcards = "deny"
 highlight = "all"
 deny = [
+    { name = "ffmpeg-next", reason = "Zero-GPL firewall — use symphonia/openh264/rav1e/libvpx" },
+    { name = "ffmpeg-sys", reason = "Zero-GPL firewall — use symphonia/openh264/rav1e/libvpx" },
+    { name = "ffmpeg-sys-next", reason = "Zero-GPL firewall — use symphonia/openh264/rav1e/libvpx" },
+    { name = "x264", reason = "GPL-2.0 — use openh264 (libloading) or rav1e/vpx" },
+    { name = "x265", reason = "GPL-2.0 — use rav1e/AV1 or permissive hardware encoder" },
+    { name = "espeak-ng", reason = "GPL-3.0 — use permissive offline TTS model" },
+    { name = "piper-tts", reason = "MIT/GPL phonemizer risk via espeak-ng — use permissive offline TTS" },
+    { name = "loqui", reason = "Zero-GPL firewall — use permissive offline TTS" },
     { name = "evalexpr", reason = "AGPL-3.0-only — use rhai with compact_str" },
     { name = "vst3-sys", reason = "GPL-3.0 — use clack-host / vst3 / vst3-host (MIT)" },
     { name = "zenquant", reason = "AGPL-3.0-or-later — use quantette (MIT OR Apache-2.0)" },

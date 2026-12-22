@@ -12,6 +12,7 @@
 //! - Zero-GPL neural dereverb/separation model registry (`MossFormer2`, `DeepFilterNet3`, `GTCRN`) & LUFS-locked stem mixer
 //! - 5-band RBJ parametric EQ, dynamic split-band de-esser & 20 ms room-tone noise floor matcher
 //! - 3-band Linkwitz-Riley 4th-order (LR4) multiband dynamics processor
+//! - Woodworth spherical-head binaural panning & stereo field correlation analyzer
 
 #![deny(clippy::all)]
 #![deny(missing_docs)]
@@ -28,6 +29,7 @@ pub mod mossformer_stem_mixer;
 pub mod multiband_dynamics;
 pub mod parametric_eq_deesser;
 pub mod snap;
+pub mod spatial_binaural;
 pub mod viseme_mfcc;
 pub mod voice_enhance;
 
@@ -67,6 +69,9 @@ pub use parametric_eq_deesser::{
     process_parametric_eq_and_deesser,
 };
 pub use snap::{OnsetSnapConfig, SnapOutcome, detect_energy_onsets, snap_cut_point};
+pub use spatial_binaural::{
+    BinauralPanConfig, StereoFieldReport, analyze_stereo_field, apply_binaural_pan_mono_to_stereo,
+};
 pub use viseme_mfcc::{
     ACOUSTIC_VISEME_FPS, AcousticVisemeConfig, AcousticVisemeFrame, AcousticVisemeId,
     MFCC_COEFFS, MFCC_FFT_SIZE, MFCC_MEL_BANDS, extract_acoustic_visemes_60fps,

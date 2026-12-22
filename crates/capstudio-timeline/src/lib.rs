@@ -24,6 +24,8 @@
 //! Deterministic rational-time timeline engine with atomic grouped history
 //! and multi-track keyframe animation curves.
 
+/// Compound (nested) timeline clip definitions, DAG validation, and flattening.
+pub mod compound_clips;
 /// Multi-track keyframe animation curves (Cubic Bézier + Analytical Spring Physics).
 pub mod keyframes;
 /// Multi-camera audio envelope sync and podcast auto-director planning.
@@ -38,6 +40,10 @@ use capstudio_api::{
 };
 use serde::{Deserialize, Serialize};
 
+pub use compound_clips::{
+    ChildCompoundRef, CompoundClipDef, CompoundClipError, CompoundRegistry, FlattenedClipInstance,
+    MAX_NEST_DEPTH,
+};
 pub use keyframes::{AnimatableProperty, EasingCurve, Keyframe, KeyframeCommand, KeyframeTrack};
 pub use multicam::{
     build_multicam_timeline_commands, estimate_audio_sync_offset_ms, plan_multicam_cuts,
