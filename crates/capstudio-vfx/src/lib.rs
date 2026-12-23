@@ -10,6 +10,8 @@ pub mod gyro_stabilize;
 mod gyro_quat;
 pub mod motion_tracker;
 pub mod planar_homography;
+pub mod roto_bezier_mask;
+mod roto_bezier_sdf;
 pub mod scene_cut_detector;
 pub mod scene_nodes;
 pub mod stabilizer;
@@ -33,6 +35,13 @@ pub use motion_tracker::{
 pub use planar_homography::{
     estimate_planar_homography_ransac, warp_corner_pin_rgba8, Homography3x3, HomographyReport,
     PlanarHomographyConfig, Point2D, PointCorrespondence, MAX_RANSAC_ITERATIONS,
+};
+pub use roto_bezier_mask::{
+    apply_roto_mask_to_rgba8, rasterize_roto_mask, Affine2D, RotoCombineMode, RotoFeatherFalloff,
+    RotoFillRule, RotoKeyframe, RotoMaskConfig, RotoMaskMetrics, RotoMaskResult, RotoSubpath,
+    RotoTangentMode, RotoTransform, RotoVertex, MAX_ROTO_DIM, MAX_ROTO_FEATHER_PX, MAX_ROTO_HOLES,
+    MAX_ROTO_KEYFRAMES, MAX_ROTO_PIXELS, MAX_ROTO_SUBDIVISION_DEPTH, MAX_ROTO_SUBPATHS,
+    MAX_ROTO_VERTICES,
 };
 pub use scene_cut_detector::{
     detect_scene_cuts_luma_rgba8, SceneCutConfig, SceneCutEvent, SceneCutKind,
