@@ -17,9 +17,9 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   group('M21.6 C-ABI 86/86 Symbol Table & Offline Fallback', () {
     test('binds 86 unique C-ABI symbols including all 5 M21.6 exports', () {
-      expect(CapStudioFfiBindings.totalSymbolCount, 91);
-      expect(CapStudioNativeBridge.boundSymbolNames.length, 91);
-      expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 91);
+      expect(CapStudioFfiBindings.totalSymbolCount, 96);
+      expect(CapStudioNativeBridge.boundSymbolNames.length, 96);
+      expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 96);
       expect(
         CapStudioNativeBridge.boundSymbolNames,
         containsAll(<String>[

@@ -33,7 +33,7 @@ void main() {
   test('Live dart:ffi calls all 6 M15.6 on-device AI symbols (positive & negative)', () {
     final CapStudioNativeBridge bridge =
         CapStudioNativeBridge.open(libraryPath: _resolveBridgeLib());
-    expect(bridge.boundSymbolCount, 91);
+    expect(bridge.boundSymbolCount, 96);
 
     // 1. Whisper plan + decode
     final Map<String, Object?> whisper = bridge.whisperPlanDecode(

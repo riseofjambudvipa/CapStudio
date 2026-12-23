@@ -6,7 +6,7 @@ import 'dart:ffi';
 typedef CapStudioJsonFn = Pointer<Uint8> Function(Pointer<Uint8>);
 typedef CapStudioJson2Fn = Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>);
 
-/// Low-level C-ABI symbol lookup table for all 91 exported `capstudio-bridge`
+/// Low-level C-ABI symbol lookup table for all 96 exported `capstudio-bridge`
 /// functions across `ffi_abi`, `ffi_media`, `ffi_preview`, `ffi_export_jobs`,
 /// `ffi_pro_nle`, `surface_lifecycle`, `ffi_studio_pro`, `ffi_storage`,
 /// `ffi_settings`, `ffi_subtitles`, `ffi_denoise_depth`, `ffi_ai_offline`,
@@ -16,7 +16,7 @@ typedef CapStudioJson2Fn = Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8
 /// `ffi_m22_pro`, and `ffi_m23_pro`.
 class CapStudioFfiBindings {
   /// Total exported C-ABI symbols bound by this table.
-  static const int totalSymbolCount = 91;
+  static const int totalSymbolCount = 96;
 
   CapStudioFfiBindings(DynamicLibrary lib) {
     // 1-9: Core engine, providers, redaction, memory lifecycle (ffi_abi.rs)
@@ -221,6 +221,11 @@ class CapStudioFfiBindings {
     phaseVocoderStretchJson = _jsonFn(lib, 'capstudio_phase_vocoder_stretch_json');
     reconformDiffJson = _jsonFn(lib, 'capstudio_reconform_diff_json');
     bwfIxmlMetaJson = _jsonFn(lib, 'capstudio_bwf_ixml_meta_json');
+    hueCurvesGradeJson = _jsonFn(lib, 'capstudio_hue_curves_grade_json');
+    rotoBezierMaskJson = _jsonFn(lib, 'capstudio_roto_bezier_mask_json');
+    fdnReverbJson = _jsonFn(lib, 'capstudio_fdn_reverb_json');
+    takeCompingJson = _jsonFn(lib, 'capstudio_take_comping_json');
+    aleDailiesJson = _jsonFn(lib, 'capstudio_ale_dailies_json');
   }
 
   static CapStudioJsonFn _jsonFn(DynamicLibrary lib, String name) =>
@@ -229,7 +234,7 @@ class CapStudioFfiBindings {
   static CapStudioJson2Fn _json2Fn(DynamicLibrary lib, String name) =>
       lib.lookup<NativeFunction<CapStudioJson2Fn>>(name).asFunction();
 
-  /// Complete ordered list of all 86 C-ABI symbols bound by this table.
+  /// Complete ordered list of all 96 C-ABI symbols bound by this table.
   static const List<String> symbolNames = <String>[
     'capstudio_engine_new',
     'capstudio_engine_free',
@@ -322,6 +327,11 @@ class CapStudioFfiBindings {
     'capstudio_phase_vocoder_stretch_json',
     'capstudio_reconform_diff_json',
     'capstudio_bwf_ixml_meta_json',
+    'capstudio_hue_curves_grade_json',
+    'capstudio_roto_bezier_mask_json',
+    'capstudio_fdn_reverb_json',
+    'capstudio_take_comping_json',
+    'capstudio_ale_dailies_json',
   ];
 
   late final Pointer<Void> Function() engineNew;
@@ -432,4 +442,9 @@ class CapStudioFfiBindings {
   late final CapStudioJsonFn phaseVocoderStretchJson;
   late final CapStudioJsonFn reconformDiffJson;
   late final CapStudioJsonFn bwfIxmlMetaJson;
+  late final CapStudioJsonFn hueCurvesGradeJson;
+  late final CapStudioJsonFn rotoBezierMaskJson;
+  late final CapStudioJsonFn fdnReverbJson;
+  late final CapStudioJsonFn takeCompingJson;
+  late final CapStudioJsonFn aleDailiesJson;
 }

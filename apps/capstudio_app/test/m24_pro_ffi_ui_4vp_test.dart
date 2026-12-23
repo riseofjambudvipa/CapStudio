@@ -12,11 +12,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  group('M24.6 C-ABI 91/91 Symbol Table & Typed Models', () {
-    test('binds 91 unique C-ABI symbols including all 5 M24.6 exports', () {
-      expect(CapStudioFfiBindings.totalSymbolCount, 91);
-      expect(CapStudioNativeBridge.boundSymbolNames.length, 91);
-      expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 91);
+  group('M24.6 C-ABI 96/96 Symbol Table & Typed Models', () {
+    test('binds 96 unique C-ABI symbols including all 5 M24.6 exports', () {
+      expect(CapStudioFfiBindings.totalSymbolCount, 96);
+      expect(CapStudioNativeBridge.boundSymbolNames.length, 96);
+      expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 96);
       expect(
         CapStudioNativeBridge.boundSymbolNames,
         containsAll(<String>[

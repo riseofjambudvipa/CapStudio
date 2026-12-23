@@ -183,7 +183,7 @@ void main() {
     expect(service.isNativeLoaded, isFalse);
     expect(service.initialize(libraryPath: libPath), isTrue);
     expect(service.isNativeLoaded, isTrue);
-    expect(service.engineInfo.boundSymbolCount, 91);
+    expect(service.engineInfo.boundSymbolCount, 96);
     expect(service.engineInfo.providerCount, greaterThanOrEqualTo(2));
 
     final CapStudioEngineSession project = service.createProject(

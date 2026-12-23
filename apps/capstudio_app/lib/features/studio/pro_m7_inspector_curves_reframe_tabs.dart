@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
 import 'm24_pro_cards.dart';
+import 'm25_pro_cards.dart';
 import 'm24_visual_cards.dart';
 import 'gyro_stabilize_card.dart';
 import 'motion_tracker_card.dart';
@@ -178,6 +179,8 @@ Widget buildProM7ReframeTab(
       LensDistortionCard(engineService: engineService),
       const SizedBox(height: 10),
       ReconformDiffCard(engineService: engineService),
+      const SizedBox(height: 10),
+      TakeCompingCard(engineService: engineService),
     ],
   );
 }

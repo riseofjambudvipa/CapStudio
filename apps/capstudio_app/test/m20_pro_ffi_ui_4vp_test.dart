@@ -71,11 +71,11 @@ void main() {
     liveService?.dispose();
   });
 
-  group('M20.8 C-ABI 91/91 Symbol Table & Offline Fallback', () {
+  group('M20.8 C-ABI 96/96 Symbol Table & Offline Fallback', () {
     test('binds 86 unique C-ABI symbols including all 5 M20.6 exports', () {
-      expect(CapStudioFfiBindings.totalSymbolCount, 91);
-      expect(CapStudioNativeBridge.boundSymbolNames.length, 91);
-      expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 91);
+      expect(CapStudioFfiBindings.totalSymbolCount, 96);
+      expect(CapStudioNativeBridge.boundSymbolNames.length, 96);
+      expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 96);
       expect(
         CapStudioNativeBridge.boundSymbolNames,
         containsAll(<String>[
@@ -142,7 +142,7 @@ void main() {
       final CapStudioEngineService? svc = liveService;
       if (svc == null) return;
 
-      expect(svc.engineInfo.boundSymbolCount, 91);
+      expect(svc.engineInfo.boundSymbolCount, 96);
 
       final CameraIdtLutUiSnapshot idt = probeCameraIdtLutFfi(
         engineService: svc,

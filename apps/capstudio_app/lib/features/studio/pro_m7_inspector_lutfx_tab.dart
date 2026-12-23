@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
 import 'm24_visual_cards.dart';
+import 'm25_visual_cards.dart';
 import 'asc_cdl_rgc_card.dart';
 import 'assist_overlay_card.dart';
 import 'camera_idt_lut_card.dart';
@@ -211,6 +212,10 @@ Widget buildProM7LutFxTab(
       LutCubeCieCard(engineService: engineService),
       const SizedBox(height: 10),
       GuidedMatteRefineCard(engineService: engineService),
+      const SizedBox(height: 10),
+      HueCurvesGradeCard(engineService: engineService),
+      const SizedBox(height: 10),
+      RotoBezierMaskCard(engineService: engineService),
     ],
   );
 }
