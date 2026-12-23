@@ -39,6 +39,7 @@ pub mod mossformer_stem_mixer;
 pub mod multiband_dynamics;
 pub mod multicam_sync;
 pub mod parametric_eq_deesser;
+pub mod phase_vocoder_stretch;
 pub mod snap;
 pub mod spatial_binaural;
 pub mod viseme_mfcc;
@@ -104,6 +105,12 @@ pub use parametric_eq_deesser::{
     DeEsserConfig, EqBandKind, EqDeEsserReport, ParametricEq5Config, ParametricEqBand,
     RoomToneProfile, compute_room_tone_match_gain_db, measure_room_tone,
     process_parametric_eq_and_deesser,
+};
+pub use phase_vocoder_stretch::{
+    DEFAULT_PVOC_FFT_SIZE, MAX_PITCH_SEMITONES, MAX_PVOC_FFT_SIZE, MAX_PVOC_OUTPUT_SAMPLES,
+    MAX_PVOC_SAMPLES, MAX_STRETCH_RATIO, MIN_PITCH_SEMITONES, MIN_PVOC_FFT_SIZE,
+    MIN_STRETCH_RATIO, PhaseVocoderConfig, PhaseVocoderReport, PhaseVocoderRequest,
+    process_phase_vocoder_stretch,
 };
 pub use snap::{OnsetSnapConfig, SnapOutcome, detect_energy_onsets, snap_cut_point};
 pub use spatial_binaural::{

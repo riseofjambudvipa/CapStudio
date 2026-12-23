@@ -32,6 +32,7 @@ use capstudio_bridge::ffi_m20_pro::*;
 use capstudio_bridge::ffi_m21_pro::*;
 use capstudio_bridge::ffi_m22_pro::*;
 use capstudio_bridge::ffi_m23_pro::*;
+use capstudio_bridge::ffi_m24_pro::*;
 use capstudio_bridge::ffi_media::*;
 use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
@@ -50,7 +51,7 @@ mod ffi_audit_helpers;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 86;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 91;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -147,6 +148,11 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_gyro_stabilize_json", capstudio_gyro_stabilize_json as *const ()),
         ("capstudio_dynamic_eq_isolate_json", capstudio_dynamic_eq_isolate_json as *const ()),
         ("capstudio_caption_compliance_json", capstudio_caption_compliance_json as *const ()),
+        ("capstudio_lens_distortion_json", capstudio_lens_distortion_json as *const ()),
+        ("capstudio_guided_matte_refine_json", capstudio_guided_matte_refine_json as *const ()),
+        ("capstudio_phase_vocoder_stretch_json", capstudio_phase_vocoder_stretch_json as *const ()),
+        ("capstudio_reconform_diff_json", capstudio_reconform_diff_json as *const ()),
+        ("capstudio_bwf_ixml_meta_json", capstudio_bwf_ixml_meta_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);
@@ -370,4 +376,15 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
     assert_eq!(take_json(unsafe { capstudio_gyro_stabilize_json(empty_obj.as_ptr()) }, "gyro_stabilize")["ok"], true);
     assert_eq!(take_json(unsafe { capstudio_dynamic_eq_isolate_json(empty_obj.as_ptr()) }, "dynamic_eq_isolate")["ok"], true);
     assert_eq!(take_json(unsafe { capstudio_caption_compliance_json(empty_obj.as_ptr()) }, "caption_compliance")["ok"], true);
+    // 14. M24.6 Pro Engines (5 new exports, 91/91 total).
+    for (label, f) in [
+        ("m24_lens", capstudio_lens_distortion_json as unsafe extern "C" fn(*const std::ffi::c_char) -> *mut std::ffi::c_char),
+        ("m24_matte", capstudio_guided_matte_refine_json),
+        ("m24_pvoc", capstudio_phase_vocoder_stretch_json),
+        ("m24_diff", capstudio_reconform_diff_json),
+        ("m24_bwf", capstudio_bwf_ixml_meta_json),
+    ] {
+        assert_eq!(take_json(unsafe { f(cstr("{}").as_ptr()) }, label)["ok"], serde_json::Value::Bool(true));
+    }
+
 }

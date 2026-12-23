@@ -387,10 +387,32 @@ fn run_engine_cycle() {
     }).expect("caption compliance");
 }
 
+fn run_m24_cycle() {
+    let rgba = vec![128u8; 16 * 16 * 4];
+    let p = capstudio_shaders::lens_distortion::LensDistortionParams { k1: -0.15, ..Default::default() };
+    let _ = capstudio_shaders::lens_distortion::apply_lens_distortion_rgba8(&rgba, 16, 16, &p).expect("m24.1");
+    let coarse = vec![0.5f32; 16 * 16];
+    let _ = capstudio_vfx::guided_filter_matte::refine_matte_rgba8(&rgba, &coarse, 16, 16, &Default::default()).expect("m24.2");
+    let pv = capstudio_audio::phase_vocoder_stretch::PhaseVocoderRequest {
+        samples: vec![0.25f32; 2048], sample_rate: 48_000, config: Default::default(),
+    };
+    let _ = capstudio_audio::phase_vocoder_stretch::process_phase_vocoder_stretch(&pv).expect("m24.3");
+    let c = vec![capstudio_timeline::reconform_diff::ReconformClip {
+        clip_id: "c1".into(), source_id: "S1".into(), track: "V1".into(),
+        src_in: 0, src_out: 48, timeline_in: 0, timeline_out: 48, speed_ratio: 1.0,
+    }];
+    let _ = capstudio_timeline::reconform_diff::compute_reconform_diff(&c, &c, &Default::default()).expect("m24.4");
+    let wav = capstudio_interchange::bwf_ixml_meta::emit_bwf_wav_bytes(
+        Some(&Default::default()), Some(&Default::default()), 48_000, 1, &[0, 0],
+    ).expect("m24.5 emit");
+    let _ = capstudio_interchange::bwf_ixml_meta::parse_bwf_wav_bytes(&wav).expect("m24.5 parse");
+}
+
 #[test]
 fn core_engine_cycles_have_zero_heap_leaks() {
     // Warm up one-time runtime/thread-local caches before profiling begins.
     run_engine_cycle();
+    run_m24_cycle();
 
     let report_path = std::env::temp_dir().join("capstudio-dhat-heap.json");
     let _profiler = dhat::Profiler::builder()
@@ -399,6 +421,7 @@ fn core_engine_cycles_have_zero_heap_leaks() {
         .build();
 
     run_engine_cycle();
+    run_m24_cycle();
 
     let stats = dhat::HeapStats::get();
     dhat::assert_eq!(stats.curr_blocks, 0);

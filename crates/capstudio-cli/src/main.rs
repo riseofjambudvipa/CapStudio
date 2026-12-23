@@ -15,6 +15,7 @@ mod m20_cmd;
 mod m21_cmd;
 mod m22_cmd;
 mod m23_cmd;
+mod m24_cmd;
 mod qa_cmd;
 
 use std::env;
@@ -48,6 +49,7 @@ use m21_cmd::{
 };
 use m22_cmd::{run_edl_export, run_edl_verify, run_m22_probe};
 use m23_cmd::{run_caption_audit, run_lut_verify, run_m23_probe};
+use m24_cmd::{run_bwf_inspect, run_m24_probe, run_reconform_diff};
 use qa_cmd::run_qa_audit;
 
 const CLI_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -172,6 +174,9 @@ fn main() -> ExitCode {
         "m23-probe" => run_m23_probe(&args[1..]),
         "lut-verify" => run_lut_verify(&args[1..]),
         "caption-audit" => run_caption_audit(&args[1..]),
+        "m24-probe" => run_m24_probe(&args[1..]),
+        "reconform-diff" => run_reconform_diff(&args[1..]),
+        "bwf-inspect" => run_bwf_inspect(&args[1..]),
         "edl-export" => match args.get(1) {
             Some(p) => emit_result("edl-export", run_edl_export(p)),
             None => { eprintln!("edl-export requires an output .edl path"); ExitCode::FAILURE }
@@ -182,7 +187,7 @@ fn main() -> ExitCode {
         },
         other => {
             eprintln!(
-                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | optical-flow | loudness-audit | audio-fft | trim-preview | proxy-plan | m21-probe | m22-probe | edl-export | edl-verify | m23-probe | lut-verify | caption-audit | --help | --version"
+                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | optical-flow | loudness-audit | audio-fft | trim-preview | proxy-plan | m21-probe | m22-probe | edl-export | edl-verify | m23-probe | lut-verify | caption-audit | m24-probe | reconform-diff | bwf-inspect | --help | --version"
             );
             ExitCode::FAILURE
         }

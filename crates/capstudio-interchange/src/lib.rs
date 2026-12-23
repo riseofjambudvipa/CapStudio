@@ -3,6 +3,8 @@
 //! CapStudio Interchange — Zero-GPL SMPTE ST 12-1 timecode, OpenTimelineIO (`.otio`),
 //! and FCPXML 1.11-1.13 / DaVinci Resolve conform interchange.
 
+pub mod bwf_ixml_meta;
+mod bwf_ixml_xml;
 pub mod caption_compliance;
 pub mod cmx3600_edl;
 pub mod conform_effects;
@@ -15,6 +17,11 @@ pub mod otio;
 mod otio_types;
 pub mod timecode;
 
+pub use bwf_ixml_meta::{
+    BEXT_V2_FIXED_BYTES, BextV2Metadata, BwfWavMetadata, IxmlMetadata, IxmlTrack,
+    MAX_RIFF_WAV_BYTES, decode_bext_v2, decode_ixml, emit_bwf_wav_bytes, encode_bext_v2,
+    encode_ixml, parse_bwf_wav_bytes,
+};
 pub use caption_compliance::{
     BIDI_FSI, BIDI_PDI, CaptionComplianceReport, CaptionComplianceRequest, CaptionCue,
     CaptionStandard, CaptionViolation, ViolationSeverity, capstudio_caption_compliance_json,

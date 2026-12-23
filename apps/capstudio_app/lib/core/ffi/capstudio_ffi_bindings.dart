@@ -6,7 +6,7 @@ import 'dart:ffi';
 typedef CapStudioJsonFn = Pointer<Uint8> Function(Pointer<Uint8>);
 typedef CapStudioJson2Fn = Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>);
 
-/// Low-level C-ABI symbol lookup table for all 86 exported `capstudio-bridge`
+/// Low-level C-ABI symbol lookup table for all 91 exported `capstudio-bridge`
 /// functions across `ffi_abi`, `ffi_media`, `ffi_preview`, `ffi_export_jobs`,
 /// `ffi_pro_nle`, `surface_lifecycle`, `ffi_studio_pro`, `ffi_storage`,
 /// `ffi_settings`, `ffi_subtitles`, `ffi_denoise_depth`, `ffi_ai_offline`,
@@ -16,51 +16,19 @@ typedef CapStudioJson2Fn = Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8
 /// `ffi_m22_pro`, and `ffi_m23_pro`.
 class CapStudioFfiBindings {
   /// Total exported C-ABI symbols bound by this table.
-  static const int totalSymbolCount = 86;
+  static const int totalSymbolCount = 91;
 
   CapStudioFfiBindings(DynamicLibrary lib) {
     // 1-9: Core engine, providers, redaction, memory lifecycle (ffi_abi.rs)
-    engineNew = lib
-        .lookup<NativeFunction<Pointer<Void> Function()>>('capstudio_engine_new')
-        .asFunction();
-    engineFree = lib
-        .lookup<NativeFunction<Void Function(Pointer<Void>)>>(
-          'capstudio_engine_free',
-        )
-        .asFunction();
-    executeJson = lib
-        .lookup<
-            NativeFunction<
-                Pointer<Uint8> Function(Pointer<Void>, Pointer<Uint8>)>>(
-          'capstudio_engine_execute_json',
-        )
-        .asFunction();
-    snapshotJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Void>)>>(
-          'capstudio_engine_snapshot_json',
-        )
-        .asFunction();
-    providersJson = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function()>>(
-          'capstudio_providers_json',
-        )
-        .asFunction();
+    engineNew = lib.lookup<NativeFunction<Pointer<Void> Function()>>('capstudio_engine_new').asFunction();
+    engineFree = lib.lookup<NativeFunction<Void Function(Pointer<Void>)>>('capstudio_engine_free').asFunction();
+    executeJson = lib.lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Void>, Pointer<Uint8>)>>('capstudio_engine_execute_json').asFunction();
+    snapshotJson = lib.lookup<NativeFunction<Pointer<Uint8> Function(Pointer<Void>)>>('capstudio_engine_snapshot_json').asFunction();
+    providersJson = lib.lookup<NativeFunction<Pointer<Uint8> Function()>>('capstudio_providers_json').asFunction();
     redactText = _jsonFn(lib, 'capstudio_redact_text');
-    stringFree = lib
-        .lookup<NativeFunction<Void Function(Pointer<Uint8>)>>(
-          'capstudio_string_free',
-        )
-        .asFunction();
-    bytesAlloc = lib
-        .lookup<NativeFunction<Pointer<Uint8> Function(IntPtr)>>(
-          'capstudio_bytes_alloc',
-        )
-        .asFunction();
-    bytesFree = lib
-        .lookup<NativeFunction<Void Function(Pointer<Uint8>, IntPtr)>>(
-          'capstudio_bytes_free',
-        )
-        .asFunction();
+    stringFree = lib.lookup<NativeFunction<Void Function(Pointer<Uint8>)>>('capstudio_string_free').asFunction();
+    bytesAlloc = lib.lookup<NativeFunction<Pointer<Uint8> Function(IntPtr)>>('capstudio_bytes_alloc').asFunction();
+    bytesFree = lib.lookup<NativeFunction<Void Function(Pointer<Uint8>, IntPtr)>>('capstudio_bytes_free').asFunction();
 
     // 10-11: Live media pipeline (ffi_media.rs)
     exportSampleMp4Json = _json2Fn(lib, 'capstudio_export_sample_mp4_json');
@@ -248,6 +216,11 @@ class CapStudioFfiBindings {
     gyroStabilizeJson = _jsonFn(lib, 'capstudio_gyro_stabilize_json');
     dynamicEqIsolateJson = _jsonFn(lib, 'capstudio_dynamic_eq_isolate_json');
     captionComplianceJson = _jsonFn(lib, 'capstudio_caption_compliance_json');
+    lensDistortionJson = _jsonFn(lib, 'capstudio_lens_distortion_json');
+    guidedMatteRefineJson = _jsonFn(lib, 'capstudio_guided_matte_refine_json');
+    phaseVocoderStretchJson = _jsonFn(lib, 'capstudio_phase_vocoder_stretch_json');
+    reconformDiffJson = _jsonFn(lib, 'capstudio_reconform_diff_json');
+    bwfIxmlMetaJson = _jsonFn(lib, 'capstudio_bwf_ixml_meta_json');
   }
 
   static CapStudioJsonFn _jsonFn(DynamicLibrary lib, String name) =>
@@ -344,6 +317,11 @@ class CapStudioFfiBindings {
     'capstudio_gyro_stabilize_json',
     'capstudio_dynamic_eq_isolate_json',
     'capstudio_caption_compliance_json',
+    'capstudio_lens_distortion_json',
+    'capstudio_guided_matte_refine_json',
+    'capstudio_phase_vocoder_stretch_json',
+    'capstudio_reconform_diff_json',
+    'capstudio_bwf_ixml_meta_json',
   ];
 
   late final Pointer<Void> Function() engineNew;
@@ -449,4 +427,9 @@ class CapStudioFfiBindings {
   late final CapStudioJsonFn gyroStabilizeJson;
   late final CapStudioJsonFn dynamicEqIsolateJson;
   late final CapStudioJsonFn captionComplianceJson;
+  late final CapStudioJsonFn lensDistortionJson;
+  late final CapStudioJsonFn guidedMatteRefineJson;
+  late final CapStudioJsonFn phaseVocoderStretchJson;
+  late final CapStudioJsonFn reconformDiffJson;
+  late final CapStudioJsonFn bwfIxmlMetaJson;
 }

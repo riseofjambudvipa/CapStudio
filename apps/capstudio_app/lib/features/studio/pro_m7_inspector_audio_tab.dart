@@ -9,6 +9,7 @@ import 'ambisonics_foa_card.dart';
 import 'audio_reactive_fft_card.dart';
 import 'beat_sync_montage_card.dart';
 import 'caption_compliance_card.dart';
+import 'm24_pro_cards.dart';
 import 'dynamic_eq_isolate_card.dart';
 import 'loudness_compliance_card.dart';
 import 'multiband_dynamics_card.dart';
@@ -133,6 +134,10 @@ Widget buildProM7AudioTab(
       DynamicEqIsolateCard(engineService: engineService),
       const SizedBox(height: 10),
       CaptionComplianceCard(engineService: engineService),
+      const SizedBox(height: 10),
+      PhaseVocoderStretchCard(engineService: engineService),
+      const SizedBox(height: 10),
+      BwfIxmlMetaCard(engineService: engineService),
     ],
   );
 }

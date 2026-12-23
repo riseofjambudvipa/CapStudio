@@ -31,6 +31,9 @@ mod keyframe_math;
 pub mod keyframes;
 /// Multi-camera audio envelope sync and podcast auto-director planning.
 pub mod multicam;
+/// Myers O((N+M)D) picture-lock timeline reconform diff engine.
+pub mod reconform_diff;
+mod reconform_myers;
 /// Script-to-timeline auto-assembly aligner using Smith–Waterman local DP.
 pub mod script_align;
 /// Speed ramping, Gauss-Legendre time remapping, and audio rate segment planning.
@@ -55,6 +58,11 @@ pub use multicam::{
     build_multicam_timeline_commands, estimate_audio_sync_offset_ms, plan_multicam_cuts,
     CameraAngle, MulticamCutDecision, MulticamDirectorConfig, MulticamError, MulticamPlan,
     SpeakerActivitySegment,
+};
+pub use reconform_diff::{
+    ClipFingerprint, DEFAULT_MAX_EDIT_DISTANCE, DEFAULT_MAX_EVENTS, ReconformClip,
+    ReconformConfig, ReconformDeltaKind, ReconformError, ReconformEvent, ReconformReport,
+    compute_reconform_diff,
 };
 pub use script_align::{
     align_script_to_timeline, tokenize_script_text, AlignedTakeSegment, ScriptAlignConfig,

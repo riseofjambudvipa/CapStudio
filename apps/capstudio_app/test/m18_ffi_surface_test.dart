@@ -47,12 +47,12 @@ void main() {
     service.dispose();
   });
 
-  test('Exposes 86/86 C-ABI symbol parity including all 8 M18.5 exports', () {
-    expect(CapStudioFfiBindings.totalSymbolCount, 86);
-    expect(bridge.boundSymbolCount, 86);
-    expect(service.engineInfo.boundSymbolCount, 86);
-    expect(service.engineInfo.totalExportedSymbols, 86);
-    expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 86);
+  test('Exposes 91/91 C-ABI symbol parity including all 8 M18.5 exports', () {
+    expect(CapStudioFfiBindings.totalSymbolCount, 91);
+    expect(bridge.boundSymbolCount, 91);
+    expect(service.engineInfo.boundSymbolCount, 91);
+    expect(service.engineInfo.totalExportedSymbols, 91);
+    expect(CapStudioNativeBridge.boundSymbolNames.toSet().length, 91);
     expect(
       CapStudioNativeBridge.boundSymbolNames,
       containsAll(<String>[
