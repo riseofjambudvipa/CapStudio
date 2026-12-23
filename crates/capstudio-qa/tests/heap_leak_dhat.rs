@@ -408,11 +408,41 @@ fn run_m24_cycle() {
     let _ = capstudio_interchange::bwf_ixml_meta::parse_bwf_wav_bytes(&wav).expect("m24.5 parse");
 }
 
+
+fn run_m25_cycle() {
+    use capstudio_vfx::roto_bezier_mask as rm;
+    let rgba = vec![128u8; 16 * 16 * 4];
+    let _ = capstudio_shaders::hue_curves_grade::apply_hue_curves_grade_rgba8(&rgba, 16, 16, &Default::default()).expect("m25.1");
+    let rcfg = rm::RotoMaskConfig {
+        width: 16, height: 16, time_sec: 0.0, flatness_tol_px: 0.5, max_subdivision_depth: 5, invert_output: false,
+        subpaths: vec![rm::RotoSubpath {
+            id: "r".into(), vertices: vec![rm::RotoVertex::corner(3.0, 3.0), rm::RotoVertex::corner(13.0, 3.0), rm::RotoVertex::corner(13.0, 13.0), rm::RotoVertex::corner(3.0, 13.0)],
+            holes: vec![], keyframes: vec![], transform: Default::default(), fill_rule: rm::RotoFillRule::NonZero,
+            combine_mode: rm::RotoCombineMode::Add, inner_feather_px: 1.0, outer_feather_px: 1.0,
+            feather_falloff: rm::RotoFeatherFalloff::Smoothstep, opacity: 1.0, inverted: false,
+        }],
+    };
+    let _ = rm::rasterize_roto_mask(&rcfg).expect("m25.2");
+    let fcfg = capstudio_audio::fdn_reverb::FdnReverbConfig::from_preset(capstudio_audio::fdn_reverb::FdnReverbPreset::StudioPlate, 48_000);
+    let _ = capstudio_audio::fdn_reverb::process_fdn_reverb_stereo(&vec![0.1f32; 512], &fcfg).expect("m25.3");
+    let rt = |n: i64| RationalTime::new(n * 1001, 24_000).expect("rt");
+    let slot = capstudio_timeline::take_comping::AuditionSlot::new(
+        "s", "a1", rt(0), rt(48),
+        vec![capstudio_timeline::take_comping::TakeLane { take_id: "t1".into(), source_id: "m1.mov".into(), src_in: rt(0), src_out: rt(96), sync_offset: RationalTime::ZERO, rating: 5, notes: String::new(), favorite: true }],
+        "t1",
+    ).expect("m25.4");
+    let _ = slot.flatten_to_plan().expect("m25.4 flatten");
+    let ale = "Heading\nFIELD_DELIM\tTABS\nFPS\t24\n\nColumn\nName\tTracks\tStart\tEnd\n\nData\nA1\tVA1\t01:00:00:00\t01:00:01:00\n";
+    let doc = capstudio_interchange::ale_dailies::parse_ale(ale).expect("m25.5 parse");
+    let _ = capstudio_interchange::ale_dailies::emit_ale(&doc).expect("m25.5 emit");
+}
+
 #[test]
 fn core_engine_cycles_have_zero_heap_leaks() {
     // Warm up one-time runtime/thread-local caches before profiling begins.
     run_engine_cycle();
     run_m24_cycle();
+    run_m25_cycle();
 
     let report_path = std::env::temp_dir().join("capstudio-dhat-heap.json");
     let _profiler = dhat::Profiler::builder()
@@ -422,6 +452,7 @@ fn core_engine_cycles_have_zero_heap_leaks() {
 
     run_engine_cycle();
     run_m24_cycle();
+    run_m25_cycle();
 
     let stats = dhat::HeapStats::get();
     dhat::assert_eq!(stats.curr_blocks, 0);

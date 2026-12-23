@@ -126,27 +126,13 @@ fn handle_hue_curves(request_json: &str) -> Result<String, String> {
         return Err("hue curves FFI preview width/height must be in 1..=256".to_string());
     }
     validate_hue_curves_grade_wgsl().map_err(|e| e.to_string())?;
-    let cfg = match req.config {
-        Some(c) => c,
-        None => HueCurvesGradeConfig {
-            hue_vs_hue: vec![
-                CurveKnot::new(0.0, 0.0),
-                CurveKnot::new(0.33, req.hue_shift_turns),
-                CurveKnot::new(0.67, -req.hue_shift_turns * 0.5),
-            ],
-            hue_vs_sat: vec![
-                CurveKnot::new(0.0, 1.0),
-                CurveKnot::new(0.33, req.sat_multiplier),
-                CurveKnot::new(0.67, 1.0),
-            ],
-            hue_vs_lum: vec![
-                CurveKnot::new(0.0, 0.0),
-                CurveKnot::new(0.5, req.lum_offset),
-            ],
-            mix: req.mix,
-            ..HueCurvesGradeConfig::default()
-        },
-    };
+    let cfg = req.config.unwrap_or_else(|| HueCurvesGradeConfig {
+        hue_vs_hue: vec![CurveKnot::new(0.0, 0.0), CurveKnot::new(0.33, req.hue_shift_turns), CurveKnot::new(0.67, -req.hue_shift_turns * 0.5)],
+        hue_vs_sat: vec![CurveKnot::new(0.0, 1.0), CurveKnot::new(0.33, req.sat_multiplier), CurveKnot::new(0.67, 1.0)],
+        hue_vs_lum: vec![CurveKnot::new(0.0, 0.0), CurveKnot::new(0.5, req.lum_offset)],
+        mix: req.mix,
+        ..HueCurvesGradeConfig::default()
+    });
     let cont = measure_periodic_wrap_continuity(&cfg).map_err(|e| e.to_string())?;
     let pixels = (req.width as usize) * (req.height as usize);
     let mut rgba = Vec::with_capacity(pixels * 4);
@@ -214,31 +200,16 @@ fn handle_roto_bezier(request_json: &str) -> Result<String, String> {
             let h = f64::from(req.height);
             let subpath = RotoSubpath {
                 id: "mask_main".to_string(),
-                vertices: vec![
-                    RotoVertex::corner(w * 0.20, h * 0.20),
-                    RotoVertex::corner(w * 0.80, h * 0.20),
-                    RotoVertex::corner(w * 0.80, h * 0.80),
-                    RotoVertex::corner(w * 0.20, h * 0.80),
-                ],
-                holes: vec![],
-                keyframes: vec![],
-                transform: RotoTransform::default(),
-                fill_rule,
-                combine_mode: RotoCombineMode::Add,
-                inner_feather_px: req.inner_feather_px,
-                outer_feather_px: req.outer_feather_px,
-                feather_falloff: RotoFeatherFalloff::Smoothstep,
-                opacity: req.opacity,
-                inverted: false,
+                vertices: vec![RotoVertex::corner(w * 0.20, h * 0.20), RotoVertex::corner(w * 0.80, h * 0.20), RotoVertex::corner(w * 0.80, h * 0.80), RotoVertex::corner(w * 0.20, h * 0.80)],
+                holes: vec![], keyframes: vec![], transform: RotoTransform::default(),
+                fill_rule, combine_mode: RotoCombineMode::Add,
+                inner_feather_px: req.inner_feather_px, outer_feather_px: req.outer_feather_px,
+                feather_falloff: RotoFeatherFalloff::Smoothstep, opacity: req.opacity, inverted: false,
             };
             let cfg = RotoMaskConfig {
-                width: req.width,
-                height: req.height,
-                time_sec: 0.0,
-                flatness_tol_px: 0.5,
-                max_subdivision_depth: 6,
-                invert_output: req.invert_output,
-                subpaths: vec![subpath],
+                width: req.width, height: req.height, time_sec: 0.0,
+                flatness_tol_px: 0.5, max_subdivision_depth: 6,
+                invert_output: req.invert_output, subpaths: vec![subpath],
             };
             (cfg, req.fill_rule.to_ascii_lowercase())
         }
@@ -352,15 +323,8 @@ fn handle_take_comping(request_json: &str) -> Result<String, String> {
             rating: 3, notes: "alt cadence".into(), favorite: false,
         },
     ];
-    let mut slot = AuditionSlot::new(
-        req.slot_id,
-        req.track_id,
-        slot_start,
-        slot_dur,
-        takes,
-        req.active_take,
-    )
-    .map_err(|e| e.to_string())?;
+    let mut slot = AuditionSlot::new(req.slot_id, req.track_id, slot_start, slot_dur, takes, req.active_take)
+        .map_err(|e| e.to_string())?;
     slot.set_crossfade(req.crossfade_ms, curve).map_err(|e| e.to_string())?;
     let swipe_in = rt(40)?;
     let swipe_out = rt(80)?;
@@ -392,11 +356,8 @@ fn handle_take_comping(request_json: &str) -> Result<String, String> {
 fn handle_ale_dailies(request_json: &str) -> Result<String, String> {
     let req: AleDailiesReq = parse_req(request_json, "ALE dailies")?;
     let ale_text = req.ale_text.unwrap_or_else(|| DEFAULT_ALE_SAMPLE.to_string());
-    let rep = inspect_ale(&AleDailiesRequest {
-        ale_text,
-        emit_roundtrip: req.emit_roundtrip,
-    })
-    .map_err(|e| e.to_string())?;
+    let rep = inspect_ale(&AleDailiesRequest { ale_text, emit_roundtrip: req.emit_roundtrip })
+        .map_err(|e| e.to_string())?;
     let roundtrip_ok = match &rep.emitted_ale {
         Some(emitted) => parse_ale(emitted)
             .map(|doc| doc.rows.len() == rep.row_count && doc.columns == rep.columns)

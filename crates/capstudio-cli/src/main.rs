@@ -16,6 +16,7 @@ mod m21_cmd;
 mod m22_cmd;
 mod m23_cmd;
 mod m24_cmd;
+mod m25_cmd;
 mod qa_cmd;
 
 use std::env;
@@ -50,6 +51,7 @@ use m21_cmd::{
 use m22_cmd::{run_edl_export, run_edl_verify, run_m22_probe};
 use m23_cmd::{run_caption_audit, run_lut_verify, run_m23_probe};
 use m24_cmd::{run_bwf_inspect, run_m24_probe, run_reconform_diff};
+use m25_cmd::{run_ale_inspect, run_m25_probe, run_take_comp};
 use qa_cmd::run_qa_audit;
 
 const CLI_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -106,6 +108,8 @@ fn main() -> ExitCode {
                    m23-probe [--json]                           Run deterministic M23 parity probe (sync, LUT+CIE, gyro, dynEQ, captions)\n\
                    lut-verify [--json] [--file <path>]          Parse/verify .cube LUT, WGSL tetrahedral shader, and CIE gamut histogram\n\
                    caption-audit [--json] [--standard <std>]    Audit/auto-fix captions (cea608|cea708|ebu_tt_d|netflix_timed_text)\n\
+                   m24-probe | reconform-diff | bwf-inspect     Run M24 parity probe, Myers reconform diff, or BWF/iXML inspect\n\
+                   m25-probe | ale-inspect | take-comp [--json] Run M25 parity probe, ALE dailies inspect, or take-lane comping\n\
                    --version                                    Print CLI version\n\
                    --help                                       Print this help message"
             );
@@ -177,6 +181,9 @@ fn main() -> ExitCode {
         "m24-probe" => run_m24_probe(&args[1..]),
         "reconform-diff" => run_reconform_diff(&args[1..]),
         "bwf-inspect" => run_bwf_inspect(&args[1..]),
+        "m25-probe" => run_m25_probe(&args[1..]),
+        "ale-inspect" => run_ale_inspect(&args[1..]),
+        "take-comp" => run_take_comp(&args[1..]),
         "edl-export" => match args.get(1) {
             Some(p) => emit_result("edl-export", run_edl_export(p)),
             None => { eprintln!("edl-export requires an output .edl path"); ExitCode::FAILURE }
@@ -187,7 +194,7 @@ fn main() -> ExitCode {
         },
         other => {
             eprintln!(
-                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | optical-flow | loudness-audit | audio-fft | trim-preview | proxy-plan | m21-probe | m22-probe | edl-export | edl-verify | m23-probe | lut-verify | caption-audit | m24-probe | reconform-diff | bwf-inspect | --help | --version"
+                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | optical-flow | loudness-audit | audio-fft | trim-preview | proxy-plan | m21-probe | m22-probe | edl-export | edl-verify | m23-probe | lut-verify | caption-audit | m24-probe | reconform-diff | bwf-inspect | m25-probe | ale-inspect | take-comp | --help | --version"
             );
             ExitCode::FAILURE
         }
