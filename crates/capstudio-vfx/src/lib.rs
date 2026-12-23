@@ -4,6 +4,8 @@
 //! pipeline for CapStudio.
 
 pub mod error;
+pub mod guided_filter_matte;
+mod guided_filter_ops;
 pub mod gyro_stabilize;
 mod gyro_quat;
 pub mod motion_tracker;
@@ -13,6 +15,11 @@ pub mod scene_nodes;
 pub mod stabilizer;
 
 pub use error::{VfxError, VfxResult};
+pub use guided_filter_matte::{
+    apply_refined_alpha_to_rgba8, refine_matte_luma_f32, refine_matte_rgba8, GuidedGuidanceMode,
+    GuidedMatteConfig, GuidedMatteMetrics, GuidedMatteResult, MatteMorphology, MAX_GUIDED_DIM,
+    MAX_GUIDED_PIXELS, MAX_GUIDED_RADIUS, MAX_MORPH_RADIUS,
+};
 pub use gyro_stabilize::{
     compute_min_auto_zoom, gyro_stabilize_report_to_json, integrate_gyro_quaternions,
     run_gyro_stabilize, smooth_irls_tripod_lock, smooth_savitzky_golay, GyroFrameOutput,
