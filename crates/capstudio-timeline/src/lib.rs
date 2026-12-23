@@ -36,6 +36,9 @@ pub mod reconform_diff;
 mod reconform_myers;
 /// Script-to-timeline auto-assembly aligner using Smith–Waterman local DP.
 pub mod script_align;
+/// Multi-version take-lane comping, audition switching, and atomic flattening.
+pub mod take_comping;
+mod take_comping_ops;
 /// Speed ramping, Gauss-Legendre time remapping, and audio rate segment planning.
 pub mod time_remap;
 /// Exact rational-time Ripple, Roll, Slip, and Slide trim operations.
@@ -68,6 +71,11 @@ pub use script_align::{
     align_script_to_timeline, tokenize_script_text, AlignedTakeSegment, ScriptAlignConfig,
     ScriptAlignError, ScriptAssemblyPlan, ScriptLine, TakeTranscript, TranscriptToken,
     MAX_DP_MATRIX_CELLS,
+};
+pub use take_comping::{
+    AuditionSlot, CompFlattenPlan, CompSegment, CrossfadeCurve, CrossfadeHint,
+    FlattenedTakeClip, TakeCompError, TakeLane, DEFAULT_COMP_XFADE_MS, MAX_COMP_SEGMENTS,
+    MAX_COMP_XFADE_MS, MAX_TAKES_PER_SLOT, MAX_TAKE_RATING,
 };
 pub use time_remap::{AudioRateSegment, SourceTimeSample, SpeedRampCurve, SpeedRampPoint, TimeRemapMode, TimeRemapPlan};
 pub use trim_engine::{
