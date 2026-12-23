@@ -17,6 +17,7 @@
 //! - Audio-reactive motion graphics FFT spectrum visualizer (Hann radix-2 FFT, log bands, pink tilt & ballistics)
 //! - M23.1 multi-cam audio sync via FFT GCC-PHAT & OLS/MAD clock-drift estimator
 //! - M23.4 dynamic EQ, split-band sibilance-ratio de-esser & STFT Berouti dialogue isolation
+//! - M25.3 true-stereo 8-line Householder FDN reverb & stereo tapped early reflections
 
 #![deny(clippy::all)]
 #![deny(missing_docs)]
@@ -28,6 +29,8 @@ pub mod caption_sfx;
 pub mod crossfade;
 pub mod dynamic_eq_isolate;
 pub mod error;
+pub mod fdn_filters;
+pub mod fdn_reverb;
 mod json_mini;
 pub mod loudness;
 pub mod loudness_compliance;
@@ -73,6 +76,16 @@ pub use dynamic_eq_isolate::{
     SplitDeEsserConfig, process_dynamic_eq_isolate, process_dynamic_eq_isolate_json,
 };
 pub use error::{AudioError, AudioResult};
+pub use fdn_filters::{
+    FDN_DENORMAL_THRESHOLD, FDN_LINE_COUNT, ImpulseReverbMetrics, analyze_reverb_impulse_response,
+    apply_householder_8, compute_prime_delay_lengths,
+};
+pub use fdn_reverb::{
+    FdnReverbConfig, FdnReverbPreset, FdnReverbProcessor, FdnReverbReport, MAX_FDN_FRAMES,
+    MAX_FDN_MOD_DEPTH_MS, MAX_FDN_MOD_RATE_HZ, MAX_FDN_PRE_DELAY_MS, MAX_FDN_ROOM_SIZE,
+    MAX_FDN_RT60_S, MAX_FDN_SAMPLE_RATE, MIN_FDN_ROOM_SIZE, MIN_FDN_RT60_S, MIN_FDN_SAMPLE_RATE,
+    probe_fdn_reverb_impulse, process_fdn_reverb_stereo,
+};
 pub use loudness::{
     LoudnessMeasurement, LoudnessTarget, apply_gain_db_in_place, measure_loudness_f32,
 };
