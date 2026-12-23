@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! CapStudio Interchange — Zero-GPL SMPTE ST 12-1 timecode, OpenTimelineIO (`.otio`),
-//! and FCPXML 1.11-1.13 / DaVinci Resolve conform interchange.
+//! Avid Log Exchange (`.ale`), CMX 3600 EDL, BWF/iXML, and FCPXML 1.11-1.14 conform interchange.
 
+pub mod ale_dailies;
+mod ale_dailies_parse;
 pub mod bwf_ixml_meta;
 mod bwf_ixml_xml;
 pub mod caption_compliance;
@@ -17,6 +19,11 @@ pub mod otio;
 mod otio_types;
 pub mod timecode;
 
+pub use ale_dailies::{
+    AleAscCdl, AleDailiesReport, AleDailiesRequest, AleDailiesRow, AleDocument, AleHeading,
+    MAX_ALE_BYTES, MAX_ALE_COLUMNS, MAX_ALE_ROWS, capstudio_ale_dailies_json, emit_ale,
+    format_asc_sop, inspect_ale, parse_ale, parse_asc_sat, parse_asc_sop,
+};
 pub use bwf_ixml_meta::{
     BEXT_V2_FIXED_BYTES, BextV2Metadata, BwfWavMetadata, IxmlMetadata, IxmlTrack,
     MAX_RIFF_WAV_BYTES, decode_bext_v2, decode_ixml, emit_bwf_wav_bytes, encode_bext_v2,

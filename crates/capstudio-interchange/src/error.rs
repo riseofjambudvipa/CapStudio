@@ -7,7 +7,7 @@ use thiserror::Error;
 /// Unified result alias for interchange operations.
 pub type Result<T> = std::result::Result<T, InterchangeError>;
 
-/// Errors produced by SMPTE timecode, OpenTimelineIO, and FCPXML interchange operations.
+/// Errors produced by SMPTE timecode, OpenTimelineIO, FCPXML, EDL, and ALE interchange operations.
 #[derive(Debug, Error)]
 pub enum InterchangeError {
     /// Timebase numerator or denominator is invalid (e.g., zero).
@@ -60,6 +60,10 @@ pub enum InterchangeError {
     /// Structural or semantic FCPXML 1.11 parsing error.
     #[error("FCPXML parse error: {0}")]
     FcpxmlParse(String),
+
+    /// Structural or semantic Avid Log Exchange (ALE) parsing or validation error.
+    #[error("ALE parse error: {0}")]
+    AleParse(String),
 
     /// UTF-8 decoding error while serializing XML.
     #[error("UTF-8 encoding error: {0}")]
