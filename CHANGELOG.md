@@ -1,7 +1,9 @@
 # Changelog
 
-## [Unreleased] — 0.1.0 (Milestone 24 Complete & Milestone 25 Seeded, 2026-12-23)
+## [Unreleased] — 0.1.0 (Milestone 25 In Progress, 2026-12-23)
 ### Added
+- **Milestone 25 — Hue Curves, Roto Bézier Mask, Householder FDN Reverb, Take Comping & ALE Dailies Pro Studio (In Progress, `1/7`, `docs/RESEARCH_M25_NEXTGEN_PRO_NLE.md`):**
+  - **`M25.1` Periodic Cubic Spline Hue/Sat/Lum Grading Curves WGSL + CPU Oracle (`crates/capstudio-shaders/src/hue_curves_grade.rs`, `src/hue_curves_spline.rs`, `src/wgsl/hue_curves_grade.wgsl`, `tests/hue_curves_grade_e2e.rs`):** Added periodic `C^2` Sherman–Morrison cyclic tridiagonal and clamped natural Thomas cubic spline solvers for all 6 pro curves (`HueVsHue`, `HueVsSat`, `HueVsLum`, `LumVsSat`, `SatVsSat`, `SatVsLum`), 256-sample GPU LUT baking (`64×vec4<f32>`), `naga`-validated WGSL compute shader with `<= 1` LSB CPU↔LUT parity, exact 0-LSB neutral identity bypass, achromatic protection, fail-closed NaN/bounds validation, and `7/7` E2E tests.
 - **Milestone 25 Research Blueprint Seeded (`docs/RESEARCH_M25_NEXTGEN_PRO_NLE.md`, `+187 Done / -8 Remaining`):** Authored 7-task Clean-Room Apache-2.0 roadmap (`M25.1`–`M25.7`, targeting `96/96` C-ABI FFI, zero new crates/deps) covering periodic cubic-spline Hue/Sat/Lum grading curves, roto cubic Bézier feathered mask rasterization, true-stereo 8-line Householder FDN reverb, multi-version take-lane comping, and Avid Log Exchange (ALE) dailies + ASC CDL sidecar codec.
 - **Milestone 24 — Lens Undistort, Guided Matte, Phase Vocoder, Reconform Diff & BWF/iXML Pro Studio (Complete, `7/7`, `docs/RESEARCH_M24_NEXTGEN_PRO_NLE.md`):**
   - **`M24.7` CLI M24 Parity, Golden & `dhat-heap` Zero-Leak Gates (`crates/capstudio-cli`, `crates/capstudio-qa`):** Added `m24-probe`, `reconform-diff`, and `bwf-inspect` CLI subcommands (`m24_cmd.rs`, `cli_m24_e2e.rs`), added `m24_golden_gates_e2e.rs` (`5/5` PASS), and expanded `heap_leak_dhat.rs` (`curr_blocks == 0`, `curr_bytes == 0`) with zero `>= 470 LOC` source hotspots.

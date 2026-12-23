@@ -2,8 +2,9 @@
 
 //! CapStudio WGSL shader registry, single-pass chroma key + despill + light-wrap,
 //! Oklab MKL color match, 2.5D virtual relighting, linear-light GPU transitions,
-//! zero-dependency Adobe `.cube` 1.0 3D LUT color grading passes, and HDR-to-SDR
-//! tone-mapping (PQ ST 2084 / HLG BT.2100 -> AgX / Extended Reinhard / Hable).
+//! zero-dependency Adobe `.cube` 1.0 3D LUT color grading passes, HDR-to-SDR
+//! tone-mapping (PQ ST 2084 / HLG BT.2100 -> AgX / Extended Reinhard / Hable),
+//! and periodic `C^2` cubic spline Hue/Sat/Lum secondary grading curves.
 
 #![deny(clippy::all)]
 #![deny(missing_docs)]
@@ -19,6 +20,8 @@ pub mod film_emulation;
 pub mod hdr_tonemap;
 pub mod hsl_power_window;
 mod hsl_power_window_math;
+pub mod hue_curves_grade;
+mod hue_curves_spline;
 pub mod lens_distortion;
 mod lens_distortion_math;
 pub mod lut_cube_cie;
@@ -76,6 +79,15 @@ pub use hsl_power_window::{
     HSL_POWER_WINDOW_WGSL, HslPowerWindowGrade, HslQualifierUniforms, HslWindowReport,
     MAX_HSL_WINDOW_DIM, PowerWindowShape, PowerWindowUniforms, apply_hsl_power_window_rgba8,
     validate_hsl_power_window_wgsl,
+};
+pub use hue_curves_grade::{
+    ACHROMATIC_SAT_EPS, CurveKnot, HUE_CURVES_GRADE_WGSL, HUE_CURVES_LUT_SIZE,
+    HUE_CURVES_LUT_VEC4_COUNT, HueCurvesGradeConfig, HueCurvesGradeReport, HueCurvesLutTable,
+    HueCurvesWgslUniforms, MAX_CURVE_KNOTS, MAX_HUE_CURVES_HEIGHT, MAX_HUE_CURVES_WIDTH,
+    MAX_HUE_SHIFT_TURNS, MAX_LUM_OFFSET, MAX_SAT_MULTIPLIER, MIN_CURVE_KNOTS, MIN_HUE_SHIFT_TURNS,
+    MIN_LUM_OFFSET, MIN_SAT_MULTIPLIER, PeriodicWrapContinuity, apply_hue_curves_grade_lut_rgba8,
+    apply_hue_curves_grade_rgba8, hsl_to_rgb, measure_periodic_wrap_continuity, rgb_to_hsl,
+    validate_hue_curves_grade_wgsl,
 };
 pub use lens_distortion::{
     LENS_DISTORTION_WGSL, LensBorderMode, LensDistortionMode, LensDistortionParams,
