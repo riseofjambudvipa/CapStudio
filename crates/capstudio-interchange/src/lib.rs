@@ -15,6 +15,9 @@ pub mod error;
 pub mod fcpxml;
 mod fcpxml_parser;
 mod fcpxml_writer;
+mod imf_crypto;
+pub mod imf_package;
+pub mod imf_xml;
 pub mod otio;
 mod otio_types;
 pub mod timecode;
@@ -50,6 +53,18 @@ pub use fcpxml::{
     AssetClip, AssetResource, AudioClip, AudioRole, ChapterMarker, FcpxmlDocument, FcpxmlMarker,
     FcpxmlTime, FormatResource, GapClip, MediaResource, RefClip, Resources, Sequence, SpineItem,
     TcFormat, TransitionClip,
+};
+pub use imf_package::{
+    ImfAssetEntry, ImfAssetMap, ImfCompositionPlaylist, ImfEditRate, ImfHashAlgorithm, ImfMarker,
+    ImfPackingList, ImfPklAsset, ImfProbeRequest, ImfResource, ImfSegment, ImfSequence,
+    ImfSequenceKind, ImfValidationIssue, ImfValidationReport, ImfValidationSeverity,
+    probe_imf_package_json, validate_imf_package,
+};
+pub use imf_xml::{
+    MAX_IMF_ASSETS, MAX_IMF_RESOURCES, MAX_IMF_XML_BYTES, MAX_XML_DEPTH, base64_decode,
+    base64_encode, constant_time_eq, emit_asset_map_xml, emit_cpl_xml, emit_pkl_xml,
+    parse_asset_map_xml, parse_cpl_xml, parse_pkl_xml, sha1_digest, sha256_digest,
+    validate_imf_relative_path,
 };
 pub use otio::{
     CAPSTUDIO_METADATA_KEY, Clip, Composable, ExternalReference, Gap, Marker, MediaReference,

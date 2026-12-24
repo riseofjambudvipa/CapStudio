@@ -65,6 +65,14 @@ pub enum InterchangeError {
     #[error("ALE parse error: {0}")]
     AleParse(String),
 
+    /// Structural or semantic SMPTE ST 2067 IMF package parsing error.
+    #[error("IMF parse error: {0}")]
+    ImfParse(String),
+
+    /// Security policy violation while parsing or validating an IMF package.
+    #[error("IMF security error: {0}")]
+    ImfSecurity(String),
+
     /// UTF-8 decoding error while serializing XML.
     #[error("UTF-8 encoding error: {0}")]
     Utf8(#[from] std::string::FromUtf8Error),

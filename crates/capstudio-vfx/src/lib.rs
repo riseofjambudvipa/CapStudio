@@ -15,6 +15,8 @@ mod roto_bezier_sdf;
 pub mod scene_cut_detector;
 pub mod scene_nodes;
 pub mod stabilizer;
+mod telea_fmm_ops;
+pub mod telea_inpaint;
 
 pub use error::{VfxError, VfxResult};
 pub use guided_filter_matte::{
@@ -53,6 +55,11 @@ pub use scene_nodes::{
 pub use stabilizer::{
     FrameMotionSample, FrameStabilizationCorrection, L1StabilizerConfig, L1VideoStabilizer,
     StabilizationResult,
+};
+pub use telea_inpaint::{
+    inpaint_inside_roto_mask_rgba8, inpaint_telea_rgba8, TeleaInpaintConfig, TeleaInpaintMetrics,
+    TeleaInpaintResult, MAX_EPSILON_RADIUS, MAX_INPAINT_DIM, MAX_INPAINT_ROI_PIXELS,
+    MAX_MASK_DILATE_PX,
 };
 
 #[cfg(test)]

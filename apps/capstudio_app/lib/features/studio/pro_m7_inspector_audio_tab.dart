@@ -10,6 +10,7 @@ import 'audio_reactive_fft_card.dart';
 import 'beat_sync_montage_card.dart';
 import 'caption_compliance_card.dart';
 import 'm24_pro_cards.dart';
+import '../editor/widgets/m26_pro_cards.dart';
 import 'm25_pro_cards.dart';
 import 'dynamic_eq_isolate_card.dart';
 import 'loudness_compliance_card.dart';
@@ -143,6 +144,10 @@ Widget buildProM7AudioTab(
       FdnReverbCard(engineService: engineService),
       const SizedBox(height: 10),
       AleDailiesCard(engineService: engineService),
+      const SizedBox(height: 10),
+      M26AudioRestoreCard(engineService: engineService),
+      const SizedBox(height: 10),
+      M26TempoMapCard(engineService: engineService),
     ],
   );
 }

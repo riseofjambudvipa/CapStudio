@@ -34,6 +34,7 @@ pub mod ffi_m22_pro;
 pub mod ffi_m23_pro;
 pub mod ffi_m24_pro;
 pub mod ffi_m25_pro;
+pub mod ffi_m26_pro;
 pub mod ffi_studio_pro;
 pub mod ffi_storage;
 pub mod ffi_subtitles;
@@ -88,6 +89,11 @@ pub use ffi_m24_pro::{
 pub use ffi_m25_pro::{
     capstudio_ale_dailies_json, capstudio_fdn_reverb_json, capstudio_hue_curves_grade_json,
     capstudio_roto_bezier_mask_json, capstudio_take_comping_json,
+};
+pub use ffi_m26_pro::{
+    capstudio_audio_restore_json, capstudio_color_wheels_grade_json,
+    capstudio_imf_package_validate_json, capstudio_telea_inpaint_json,
+    capstudio_tempo_map_eval_json,
 };
 pub use ffi_m23_pro::{
     capstudio_caption_compliance_json, capstudio_dynamic_eq_isolate_json,

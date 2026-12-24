@@ -24,6 +24,8 @@
 
 pub mod ambisonics_foa;
 pub mod audio_reactive_fft;
+pub mod audio_restoration;
+pub mod audio_restoration_dsp;
 pub mod beat_sync;
 pub mod caption_sfx;
 pub mod crossfade;
@@ -59,6 +61,12 @@ pub use audio_reactive_fft::{
     MAX_SPECTRUM_FRAMES, MIN_FFT_SIZE, MIN_SPECTRUM_BANDS, SpectrumBandInfo,
     analyze_audio_reactive_fft,
 };
+pub use audio_restoration::{
+    AudioRestorationConfig, AudioRestorationReport, AudioRestorationResult, DeclickConfig,
+    DeclipConfig, DehumConfig, DeplosiveConfig, MAX_AR_ORDER, MAX_DEHUM_HARMONICS,
+    MAX_RESTORED_ABS_SAMPLE, MIN_AR_ORDER, restore_audio_f32,
+};
+pub use audio_restoration_dsp::MAX_CLICK_RUN;
 pub use beat_sync::{
     BeatDetectConfig, BeatGridReport, BeatMarker, CutSnapConfig, SnappedCut, detect_beat_grid,
     plan_beat_synced_cuts,

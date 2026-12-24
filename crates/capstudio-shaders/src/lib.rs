@@ -13,6 +13,8 @@ pub mod asc_cdl_rgc;
 pub mod camera_idt_lut;
 pub mod chroma_key;
 pub mod color_match;
+pub mod color_wheels_grade;
+pub mod color_wheels_math;
 pub mod cube_lut;
 pub mod depth_compositor;
 pub mod error;
@@ -50,6 +52,18 @@ pub use color_match::{
     MIN_SCALE_CLAMP, MIN_SKIN_HUE_TOLERANCE, MIN_SKIN_PROTECTION, OKLAB_SKIN_I_LINE_RAD,
     OklabMomentStats, apply_continuity_color_match_rgba8, compute_continuity_uniforms,
     compute_oklab_stats_rgba8, evaluate_skin_i_line_mask, validate_color_match_oklab_wgsl,
+};
+pub use color_wheels_grade::{
+    COLOR_WHEELS_GRADE_WGSL, ColorWheelTriplet, ColorWheelsConfig, ColorWheelsReport,
+    ColorWheelsUniforms, ContrastMode, MAX_COLOR_WHEELS_DIM, MAX_KELVIN, MAX_PIVOT, MAX_TINT_DUV,
+    MIN_KELVIN, MIN_LOG_RANGE_GAP, MIN_PIVOT, MIN_TINT_DUV, WhiteBalanceConfig,
+    apply_color_wheels_rgba8, validate_color_wheels_wgsl,
+};
+pub use color_wheels_math::{
+    AdaptationMethod, D65_KELVIN, D65_XY, acescct_to_linear_f32, apply_color_wheels_pixel_f32,
+    apply_tint_duv_f64, cct_to_xy_f64, chromatic_adaptation_xyz_f64,
+    compute_white_balance_matrix_f64, cone_matrix_f64, linear_to_acescct_f32, linear_to_srgb_f32,
+    log_zone_weights, srgb_to_linear_f32,
 };
 pub use cube_lut::{
     CUBE_LUT_3D_WGSL, CubeLut3D, CubeLutUniforms, MAX_LUT_3D_SIZE, MIN_LUT_3D_SIZE,

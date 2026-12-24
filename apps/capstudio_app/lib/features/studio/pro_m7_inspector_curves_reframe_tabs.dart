@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
 import 'm24_pro_cards.dart';
+import '../editor/widgets/m26_pro_cards.dart';
 import 'm25_pro_cards.dart';
 import 'm24_visual_cards.dart';
 import 'gyro_stabilize_card.dart';
@@ -181,6 +182,8 @@ Widget buildProM7ReframeTab(
       ReconformDiffCard(engineService: engineService),
       const SizedBox(height: 10),
       TakeCompingCard(engineService: engineService),
+      const SizedBox(height: 10),
+      M26ImfValidateCard(engineService: engineService),
     ],
   );
 }

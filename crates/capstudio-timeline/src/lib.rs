@@ -39,6 +39,10 @@ pub mod script_align;
 /// Multi-version take-lane comping, audition switching, and atomic flattening.
 pub mod take_comping;
 mod take_comping_ops;
+/// Variable-BPM tempo map and musical grid engine (M26.4).
+pub mod tempo_map;
+/// Tempo map validation, snapping, and atomic Undo/Redo commands (M26.4).
+pub mod tempo_map_ops;
 /// Speed ramping, Gauss-Legendre time remapping, and audio rate segment planning.
 pub mod time_remap;
 /// Exact rational-time Ripple, Roll, Slip, and Slide trim operations.
@@ -77,6 +81,8 @@ pub use take_comping::{
     FlattenedTakeClip, TakeCompError, TakeLane, DEFAULT_COMP_XFADE_MS, MAX_COMP_SEGMENTS,
     MAX_COMP_XFADE_MS, MAX_TAKES_PER_SLOT, MAX_TAKE_RATING,
 };
+pub use tempo_map::{DEFAULT_BPM_MICRO, GridDivision, MAX_BPM_MICRO, MAX_TEMPO_NODES, MAX_TIME_SIGNATURES, MIN_BPM_MICRO, MusicalPos, PPQN, SnapMode, TempoCurve, TempoMap, TempoNode, TimeSignature};
+pub use tempo_map_ops::{TempoMapCommand, apply_tempo_command, execute_tempo_command, quantize_time_to_frame, snap_time_to_grid, validate_tempo_map, validate_tempo_node, validate_time_signature};
 pub use time_remap::{AudioRateSegment, SourceTimeSample, SpeedRampCurve, SpeedRampPoint, TimeRemapMode, TimeRemapPlan};
 pub use trim_engine::{
     apply_trim_operation, AudioMicroFadeHint, TrimClip, TrimConfig, TrimEdge, TrimError,
@@ -93,6 +99,9 @@ pub struct TimelineSnapshot {
     /// Deterministic ordered map of per-clip animatable property keyframe tracks.
     #[serde(default)]
     pub keyframe_tracks: BTreeMap<String, BTreeMap<AnimatableProperty, KeyframeTrack>>,
+    /// Variable-BPM tempo map and time signature table (M26.4).
+    #[serde(default)]
+    pub tempo_map: TempoMap,
 }
 
 impl TimelineSnapshot {
@@ -266,7 +275,7 @@ impl TimelineEngine {
         Ok(())
     }
 
-    fn apply_mutation(
+    pub(crate) fn apply_mutation(
         &mut self,
         label: &str,
         f: impl FnOnce(&mut TimelineSnapshot) -> ApiResult<()>,

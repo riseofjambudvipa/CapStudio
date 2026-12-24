@@ -34,6 +34,7 @@ use capstudio_bridge::ffi_m22_pro::*;
 use capstudio_bridge::ffi_m23_pro::*;
 use capstudio_bridge::ffi_m24_pro::*;
 use capstudio_bridge::ffi_m25_pro::*;
+use capstudio_bridge::ffi_m26_pro::*;
 use capstudio_bridge::ffi_media::*;
 use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
@@ -52,7 +53,7 @@ mod ffi_audit_helpers;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 96;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 101;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -159,6 +160,11 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_fdn_reverb_json", capstudio_fdn_reverb_json as *const ()),
         ("capstudio_take_comping_json", capstudio_take_comping_json as *const ()),
         ("capstudio_ale_dailies_json", capstudio_ale_dailies_json as *const ()),
+        ("capstudio_color_wheels_grade_json", capstudio_color_wheels_grade_json as *const ()),
+        ("capstudio_telea_inpaint_json", capstudio_telea_inpaint_json as *const ()),
+        ("capstudio_audio_restore_json", capstudio_audio_restore_json as *const ()),
+        ("capstudio_tempo_map_eval_json", capstudio_tempo_map_eval_json as *const ()),
+        ("capstudio_imf_package_validate_json", capstudio_imf_package_validate_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);
@@ -399,6 +405,16 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("m25_fdn", capstudio_fdn_reverb_json),
         ("m25_comp", capstudio_take_comping_json),
         ("m25_ale", capstudio_ale_dailies_json),
+    ] {
+        assert_eq!(take_json(unsafe { f(cstr("{}").as_ptr()) }, label)["ok"], serde_json::Value::Bool(true));
+    }
+    // 16. M26.6 Pro Engines (5 new exports, 101/101 total).
+    for (label, f) in [
+        ("m26_cw", capstudio_color_wheels_grade_json as unsafe extern "C" fn(*const std::ffi::c_char) -> *mut std::ffi::c_char),
+        ("m26_telea", capstudio_telea_inpaint_json),
+        ("m26_audio", capstudio_audio_restore_json),
+        ("m26_tempo", capstudio_tempo_map_eval_json),
+        ("m26_imf", capstudio_imf_package_validate_json),
     ] {
         assert_eq!(take_json(unsafe { f(cstr("{}").as_ptr()) }, label)["ok"], serde_json::Value::Bool(true));
     }
