@@ -47,6 +47,7 @@ use capstudio_bridge::ffi_settings::*;
 use capstudio_bridge::ffi_stem_mixer::*;
 use capstudio_bridge::ffi_storage::*;
 use capstudio_bridge::ffi_studio_pro::*;
+use capstudio_bridge::ffi_m31_vision_fx::*;
 use capstudio_bridge::ffi_subtitles::*;
 use capstudio_bridge::surface_lifecycle::{
     capstudio_surface_present_rgba, capstudio_surface_register, capstudio_surface_release,
@@ -58,7 +59,7 @@ mod ffi_audit_helpers;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 119;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 124;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -188,6 +189,11 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_vroll_safe_zone_layout", capstudio_vroll_safe_zone_layout as *const ()),
         ("capstudio_voice_fx_apply", capstudio_voice_fx_apply as *const ()),
         ("capstudio_sroll_foley_render", capstudio_sroll_foley_render as *const ()),
+        ("capstudio_bg_depth_fx_eval", capstudio_bg_depth_fx_eval as *const ()),
+        ("capstudio_face_retouch_apply", capstudio_face_retouch_apply as *const ()),
+        ("capstudio_one_euro_reframe_track", capstudio_one_euro_reframe_track as *const ()),
+        ("capstudio_vision_model_registry_probe", capstudio_vision_model_registry_probe as *const ()),
+        ("capstudio_magic_erase_brush_mask_eval", capstudio_magic_erase_brush_mask_eval as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);

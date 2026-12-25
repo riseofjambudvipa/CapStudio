@@ -171,16 +171,20 @@ void main() {
       'Speed-Ramp Curve Editor',
       '9:16 V-Roll Safe-Zone Designer',
       'Voice FX & S-Roll Auto-Foley',
+      'Background & Depth Bokeh FX',
+      'Guided-Filter Face Retouch',
+      'OneEuro 9:16 Smart Auto-Reframe',
+      'Interactive Magic Erase Brush',
     ];
 
     test('contains all 30 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(34));
+      expect(ContentToolsCatalog.allTools.length, equals(38));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(34),
+        equals(38),
       );
       expect(
         ContentToolsCatalog.allTools

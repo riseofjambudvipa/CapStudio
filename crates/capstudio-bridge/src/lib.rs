@@ -41,6 +41,8 @@ pub mod ffi_m29_pro;
 pub mod ffi_m29_rolls;
 pub mod ffi_m30_transitions_audio;
 pub use ffi_m30_transitions_audio::{capstudio_pro_transition_eval, capstudio_speed_ramp_eval, capstudio_sroll_foley_render, capstudio_voice_fx_apply, capstudio_vroll_safe_zone_layout};
+pub mod ffi_m31_vision_fx;
+pub use ffi_m31_vision_fx::{capstudio_bg_depth_fx_eval, capstudio_face_retouch_apply, capstudio_magic_erase_brush_mask_eval, capstudio_one_euro_reframe_track, capstudio_vision_model_registry_probe};
 pub mod ffi_studio_pro;
 pub mod ffi_storage;
 pub mod ffi_subtitles;
