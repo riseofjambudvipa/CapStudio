@@ -185,11 +185,15 @@ pub fn compile_template(req: &TemplateCompileRequest) -> TemplateResult<Compiled
             id: "kinetic-captions".to_owned(),
             role: LayerRole::KineticCaptionOverlay,
             z_index: 90,
-            rect: NormalizedRect {
-                x: 0.08,
-                y: 0.72,
-                w: 0.84,
-                h: 0.16,
+            rect: if req.height > req.width {
+                crate::vroll_safe_zone::lower_third_safe_rect()
+            } else {
+                NormalizedRect {
+                    x: 0.08,
+                    y: 0.72,
+                    w: 0.84,
+                    h: 0.16,
+                }
             },
             start_ms: 0,
             end_ms: req.duration_ms,
@@ -197,6 +201,18 @@ pub fn compile_template(req: &TemplateCompileRequest) -> TemplateResult<Compiled
         });
     }
 
+    if req.height > req.width {
+        for layer in &mut layers {
+            if !matches!(
+                layer.role,
+                LayerRole::BackgroundCanvas
+                    | LayerRole::TalkingHeadVideo
+                    | LayerRole::ForegroundSubjectMatte
+            ) {
+                layer.rect = crate::vroll_safe_zone::clamp_rect_to_vroll_safe_zone(layer.rect);
+            }
+        }
+    }
     layers.sort_by_key(|l| l.z_index);
 
     Ok(CompiledTemplateScene {

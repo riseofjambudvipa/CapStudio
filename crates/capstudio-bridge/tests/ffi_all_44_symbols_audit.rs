@@ -39,6 +39,7 @@ use capstudio_bridge::ffi_m27_pro::*;
 use capstudio_bridge::ffi_m28_pro::*;
 use capstudio_bridge::ffi_m29_pro::*;
 use capstudio_bridge::ffi_m29_rolls::*;
+use capstudio_bridge::ffi_m30_transitions_audio::*;
 use capstudio_bridge::ffi_media::*;
 use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
@@ -57,7 +58,7 @@ mod ffi_audit_helpers;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 114;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 119;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -182,6 +183,11 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_multi_roll_plan_json", capstudio_multi_roll_plan_json as *const ()),
         ("capstudio_temporal_magic_erase_json", capstudio_temporal_magic_erase_json as *const ()),
         ("capstudio_viral_fx_pack_json", capstudio_viral_fx_pack_json as *const ()),
+        ("capstudio_pro_transition_eval", capstudio_pro_transition_eval as *const ()),
+        ("capstudio_speed_ramp_eval", capstudio_speed_ramp_eval as *const ()),
+        ("capstudio_vroll_safe_zone_layout", capstudio_vroll_safe_zone_layout as *const ()),
+        ("capstudio_voice_fx_apply", capstudio_voice_fx_apply as *const ()),
+        ("capstudio_sroll_foley_render", capstudio_sroll_foley_render as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);

@@ -20,6 +20,10 @@ pub use engine::{
 pub use error::{TemplateError, TemplateResult};
 pub use slots::TemplateSlotValue;
 
+/// Milestone 30.3 — Strict 9:16 Cross-Platform Safe Zone & V-Roll Motion Overlays.
+pub mod vroll_safe_zone;
+pub use vroll_safe_zone::{VROLL_REF_HEIGHT, VROLL_REF_WIDTH, VROLL_SAFE_BOTTOM_PX, VROLL_SAFE_LEFT_PX, VROLL_SAFE_RIGHT_PX, VROLL_SAFE_TOP_PX, VROLL_SAFE_X_MAX, VROLL_SAFE_X_MIN, VROLL_SAFE_Y_MAX, VROLL_SAFE_Y_MIN, VRollOverlayMotion, VRollOverlayPresetKind, VRollOverlaySpec, VRollSafeZone, builtin_vroll_overlay, clamp_rect_to_vroll_safe_zone, is_within_vroll_safe_zone, lower_third_safe_rect, overlay_overlap_px};
+
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeMap;

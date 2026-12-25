@@ -447,5 +447,9 @@ impl CommandBus for TimelineEngine {
     }
 }
 
+/// Milestone 30.2 — Cubic Hermite speed-ramp curve engine and shutter-blur velocity coupling.
+pub mod speed_ramp;
+pub use speed_ramp::{DEFAULT_SHUTTER_ANGLE_DEG, HermiteKnot, MAX_BLUR_RADIUS_PX, MAX_RAMP_SPEED, MAX_SHUTTER_ANGLE_DEG, MIN_RAMP_SPEED, MIN_SHUTTER_ANGLE_DEG, ShutterBlurConfig, SpeedRampEngine, SpeedRampPreset, SpeedRampSample};
+
 #[cfg(test)]
 mod tests;

@@ -153,6 +153,10 @@ pub use uniforms::{
     linear_srgb_to_oklab, oklab_to_linear_srgb,
 };
 
+/// Milestone 30.1 — 8 Pro Linear-Light GPU Transitions.
+pub mod pro_transitions;
+pub use pro_transitions::{ProTransitionKind, ProTransitionUniforms, eval_pro_transition_rgba8, validate_pro_transitions_wgsl};
+
 #[cfg(test)]
 mod tests {
     use super::*;

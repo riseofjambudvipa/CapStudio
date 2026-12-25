@@ -156,6 +156,13 @@ pub use voice_enhance::{
     VoiceEnhanceConfig, VoiceEnhancePreset, VoiceEnhanceReport, enhance_voice_mono,
 };
 
+/// Milestone 30.4 — 3-Layer Procedural S-Roll Auto-Foley Engine.
+pub mod sroll_foley;
+/// Milestone 30.4 — Pure-Rust Voice FX DSP Engine.
+pub mod voice_fx;
+pub use sroll_foley::{SROLL_BED_TARGET_DB, SROLL_PEAK_CEILING_DBFS, SROLL_PHONE_LPF_HZ, SROLL_TACTILE_TARGET_DB, SROLL_TRANSITION_TARGET_DB, SRollFoleyConfig, SRollFoleyEvent, SRollFoleyEventKind, SRollFoleyReport, SRollLayerStats, apply_phone_speaker_lpf, render_sroll_foley_mono};
+pub use voice_fx::{VoiceFxConfig, VoiceFxPreset, VoiceFxReport, apply_voice_fx_mono};
+
 #[cfg(test)]
 mod tests {
     use std::f32::consts::TAU;

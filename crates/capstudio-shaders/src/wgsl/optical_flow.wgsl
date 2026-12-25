@@ -24,6 +24,41 @@ fn luma_bt709(rgb: vec3<f32>) -> f32 {
     return dot(rgb, vec3<f32>(0.2126, 0.7152, 0.0722));
 }
 
+fn srgb_to_linear_channel(c: f32) -> f32 {
+    let x = clamp(c, 0.0, 1.0);
+    if (x <= 0.04045) {
+        return x / 12.92;
+    }
+    return pow((x + 0.055) / 1.055, 2.4);
+}
+
+fn linear_to_srgb_channel(c: f32) -> f32 {
+    let x = clamp(c, 0.0, 1.0);
+    if (x <= 0.0031308) {
+        return x * 12.92;
+    }
+    return 1.055 * pow(x, 1.0 / 2.4) - 0.055;
+}
+
+fn srgb_to_linear_rgba(c: vec4<f32>) -> vec4<f32> {
+    return vec4<f32>(
+        srgb_to_linear_channel(c.r),
+        srgb_to_linear_channel(c.g),
+        srgb_to_linear_channel(c.b),
+        clamp(c.a, 0.0, 1.0),
+    );
+}
+
+fn linear_to_srgb_rgba(c: vec4<f32>) -> vec4<f32> {
+    return vec4<f32>(
+        linear_to_srgb_channel(c.r),
+        linear_to_srgb_channel(c.g),
+        linear_to_srgb_channel(c.b),
+        clamp(c.a, 0.0, 1.0),
+    );
+}
+
+
 fn clamp_coord(p: vec2<i32>, dims: vec2<u32>) -> vec2<i32> {
     let max_x = i32(dims.x) - 1;
     let max_y = i32(dims.y) - 1;
@@ -37,10 +72,10 @@ fn sample_bilinear_a(pos: vec2<f32>, dims: vec2<u32>) -> vec4<f32> {
     );
     let p0 = vec2<i32>(i32(floor(p_clamped.x)), i32(floor(p_clamped.y)));
     let frac = p_clamped - floor(p_clamped);
-    let c00 = textureLoad(frame_a, clamp_coord(p0, dims), 0);
-    let c10 = textureLoad(frame_a, clamp_coord(p0 + vec2<i32>(1, 0), dims), 0);
-    let c01 = textureLoad(frame_a, clamp_coord(p0 + vec2<i32>(0, 1), dims), 0);
-    let c11 = textureLoad(frame_a, clamp_coord(p0 + vec2<i32>(1, 1), dims), 0);
+    let c00 = srgb_to_linear_rgba(textureLoad(frame_a, clamp_coord(p0, dims), 0));
+    let c10 = srgb_to_linear_rgba(textureLoad(frame_a, clamp_coord(p0 + vec2<i32>(1, 0), dims), 0));
+    let c01 = srgb_to_linear_rgba(textureLoad(frame_a, clamp_coord(p0 + vec2<i32>(0, 1), dims), 0));
+    let c11 = srgb_to_linear_rgba(textureLoad(frame_a, clamp_coord(p0 + vec2<i32>(1, 1), dims), 0));
     let top = mix(c00, c10, frac.x);
     let bot = mix(c01, c11, frac.x);
     return mix(top, bot, frac.y);
@@ -53,10 +88,10 @@ fn sample_bilinear_b(pos: vec2<f32>, dims: vec2<u32>) -> vec4<f32> {
     );
     let p0 = vec2<i32>(i32(floor(p_clamped.x)), i32(floor(p_clamped.y)));
     let frac = p_clamped - floor(p_clamped);
-    let c00 = textureLoad(frame_b, clamp_coord(p0, dims), 0);
-    let c10 = textureLoad(frame_b, clamp_coord(p0 + vec2<i32>(1, 0), dims), 0);
-    let c01 = textureLoad(frame_b, clamp_coord(p0 + vec2<i32>(0, 1), dims), 0);
-    let c11 = textureLoad(frame_b, clamp_coord(p0 + vec2<i32>(1, 1), dims), 0);
+    let c00 = srgb_to_linear_rgba(textureLoad(frame_b, clamp_coord(p0, dims), 0));
+    let c10 = srgb_to_linear_rgba(textureLoad(frame_b, clamp_coord(p0 + vec2<i32>(1, 0), dims), 0));
+    let c01 = srgb_to_linear_rgba(textureLoad(frame_b, clamp_coord(p0 + vec2<i32>(0, 1), dims), 0));
+    let c11 = srgb_to_linear_rgba(textureLoad(frame_b, clamp_coord(p0 + vec2<i32>(1, 1), dims), 0));
     let top = mix(c00, c10, frac.x);
     let bot = mix(c01, c11, frac.x);
     return mix(top, bot, frac.y);
@@ -71,12 +106,12 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
 
     let coord = vec2<i32>(i32(gid.x), i32(gid.y));
     let t = clamp(params.blend_t, 0.0, 1.0);
-    let a_lin = textureLoad(frame_a, coord, 0);
-    let b_lin = textureLoad(frame_b, coord, 0);
+    let a_lin = srgb_to_linear_rgba(textureLoad(frame_a, coord, 0));
+    let b_lin = srgb_to_linear_rgba(textureLoad(frame_b, coord, 0));
     let blend_rgba = mix(a_lin, b_lin, t);
 
     if (params.mode == 1u || params.scene_cut_fallback != 0u) {
-        textureStore(out_tex, coord, clamp(blend_rgba, vec4<f32>(0.0), vec4<f32>(1.0)));
+        textureStore(out_tex, coord, linear_to_srgb_rgba(clamp(blend_rgba, vec4<f32>(0.0), vec4<f32>(1.0))));
         return;
     }
 
@@ -97,5 +132,5 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
         out_rgba = blend_rgba;
     }
 
-    textureStore(out_tex, coord, clamp(out_rgba, vec4<f32>(0.0), vec4<f32>(1.0)));
+    textureStore(out_tex, coord, linear_to_srgb_rgba(clamp(out_rgba, vec4<f32>(0.0), vec4<f32>(1.0))));
 }

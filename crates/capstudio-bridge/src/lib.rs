@@ -39,6 +39,8 @@ pub mod ffi_m27_pro;
 pub mod ffi_m28_pro;
 pub mod ffi_m29_pro;
 pub mod ffi_m29_rolls;
+pub mod ffi_m30_transitions_audio;
+pub use ffi_m30_transitions_audio::{capstudio_pro_transition_eval, capstudio_speed_ramp_eval, capstudio_sroll_foley_render, capstudio_voice_fx_apply, capstudio_vroll_safe_zone_layout};
 pub mod ffi_studio_pro;
 pub mod ffi_storage;
 pub mod ffi_subtitles;
@@ -403,3 +405,4 @@ mod tests {
         ));
     }
 }
+

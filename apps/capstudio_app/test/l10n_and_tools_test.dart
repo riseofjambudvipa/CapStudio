@@ -167,16 +167,20 @@ void main() {
       'V-Roll Motion & Safe-Zone HUD',
       'J/L-Cut & S-Roll Foley Designer',
       'Speed-Ramp & Pro Transitions',
+      'Pro Transitions Gallery v2',
+      'Speed-Ramp Curve Editor',
+      '9:16 V-Roll Safe-Zone Designer',
+      'Voice FX & S-Roll Auto-Foley',
     ];
 
     test('contains all 30 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(30));
+      expect(ContentToolsCatalog.allTools.length, equals(34));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(30),
+        equals(34),
       );
       expect(
         ContentToolsCatalog.allTools
