@@ -44,10 +44,10 @@ void main() {
       expect(combined.length, 111);
     });
 
-    test('exposes 24 tools (6 per category) and deterministic M28 fallbacks', () {
-      expect(ContentToolsCatalog.allTools.length, 24);
+    test('exposes 30 tools (7-8 per category) and deterministic M28 fallbacks', () {
+      expect(ContentToolsCatalog.allTools.length, 30);
       for (final ContentToolCategory cat in ContentToolCategory.values) {
-        expect(ContentToolsCatalog.filter(category: cat).length, 6);
+        expect(ContentToolsCatalog.filter(category: cat).length, greaterThanOrEqualTo(7));
       }
       final CapStudioEngineService engine = CapStudioEngineService();
       addTearDown(engine.dispose);

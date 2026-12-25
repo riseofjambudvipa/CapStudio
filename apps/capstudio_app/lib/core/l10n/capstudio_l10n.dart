@@ -11,6 +11,7 @@ import 'capstudio_l10n_m25_strings.dart';
 import 'capstudio_l10n_m26_strings.dart';
 import 'capstudio_l10n_m27_strings.dart';
 import 'capstudio_l10n_m28_strings.dart';
+import 'capstudio_l10n_m29_strings.dart';
 import 'capstudio_l10n_strings.dart';
 
 /// Metadata for a supported CapStudio UI locale.
@@ -221,6 +222,7 @@ class CapStudioL10n {
           ...?kCapStudioL10nM26Strings[entry.key],
           ...?kCapStudioL10nM27Strings[entry.key],
           ...?kCapStudioL10nM28Strings[entry.key],
+          ...?kCapStudioL10nM29Strings[entry.key],
           },
       };
 

@@ -35,6 +35,8 @@ mod optical_flow_solver;
 pub mod registry;
 pub mod transitions;
 pub mod uniforms;
+pub mod viral_fx_pack;
+pub mod viral_fx_types;
 
 pub use asc_cdl_rgc::{
     ASC_CDL_RGC_WGSL, AcesRgcParams, AscCdlParams, AscCdlRgcConfig, AscCdlRgcReport,
@@ -140,6 +142,11 @@ pub use optical_flow::{
 pub use registry::{ShaderDescriptor, ShaderId, ShaderRegistry, validate_wgsl_source};
 pub use transitions::{
     TransitionKind, TransitionUniforms, eval_transition_rgba8, validate_all_transition_wgsl,
+};
+pub use viral_fx_pack::{
+    MAX_KALEIDOSCOPE_SECTORS, MAX_PIXELATE_BLOCK_PX, MAX_POSTERIZE_LEVELS,
+    MAX_RGB_SPLIT_PX, MAX_VIRAL_FX_DIM, VIRAL_FX_PACK_WGSL, ViralFxPackConfig,
+    ViralFxPackReport, ViralFxPreset, apply_viral_fx_pack_rgba8, validate_viral_fx_pack_wgsl,
 };
 pub use uniforms::{
     OklabColorMatchUniforms, VirtualRelightingUniforms, compute_oklab_mkl_uniforms,

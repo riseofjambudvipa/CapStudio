@@ -37,6 +37,8 @@ use capstudio_bridge::ffi_m25_pro::*;
 use capstudio_bridge::ffi_m26_pro::*;
 use capstudio_bridge::ffi_m27_pro::*;
 use capstudio_bridge::ffi_m28_pro::*;
+use capstudio_bridge::ffi_m29_pro::*;
+use capstudio_bridge::ffi_m29_rolls::*;
 use capstudio_bridge::ffi_media::*;
 use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
@@ -55,7 +57,7 @@ mod ffi_audit_helpers;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 111;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 114;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -177,6 +179,9 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_seo_pack_json", capstudio_seo_pack_json as *const ()),
         ("capstudio_audiogram_recipe_json", capstudio_audiogram_recipe_json as *const ()),
         ("capstudio_source_to_video_json", capstudio_source_to_video_json as *const ()),
+        ("capstudio_multi_roll_plan_json", capstudio_multi_roll_plan_json as *const ()),
+        ("capstudio_temporal_magic_erase_json", capstudio_temporal_magic_erase_json as *const ()),
+        ("capstudio_viral_fx_pack_json", capstudio_viral_fx_pack_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);
@@ -447,6 +452,7 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("m28_seo", capstudio_seo_pack_json),
         ("m28_ag", capstudio_audiogram_recipe_json),
         ("m28_s2v", capstudio_source_to_video_json),
+        ("m29_multi_roll", capstudio_multi_roll_plan_json),
     ] {
         assert_eq!(take_json(unsafe { f(cstr("{}").as_ptr()) }, label)["ok"], serde_json::Value::Bool(true));
     }

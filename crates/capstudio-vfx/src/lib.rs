@@ -9,6 +9,8 @@ mod guided_filter_ops;
 pub mod gyro_stabilize;
 mod gyro_quat;
 pub mod kalman_math;
+pub mod magic_erase;
+pub mod magic_erase_types;
 pub mod motion_tracker;
 pub mod multi_object_tracker;
 pub mod planar_homography;
@@ -64,6 +66,12 @@ pub use scene_nodes::{
 pub use stabilizer::{
     FrameMotionSample, FrameStabilizationCorrection, L1StabilizerConfig, L1VideoStabilizer,
     StabilizationResult,
+};
+pub use magic_erase::{
+    rasterize_magic_erase_mask, run_temporal_magic_erase_rgba8, MagicEraseBox,
+    MagicEraseConfig, MagicEraseMetrics, MagicEraseResult, MagicEraseStroke,
+    TemporalNeighborFrame, MAX_MAGIC_ERASE_BOXES, MAX_MAGIC_ERASE_FEATHER_PX,
+    MAX_MAGIC_ERASE_NEIGHBORS, MAX_MAGIC_ERASE_STROKES, MAX_STROKE_POINTS,
 };
 pub use telea_inpaint::{
     inpaint_inside_roto_mask_rgba8, inpaint_telea_rgba8, TeleaInpaintConfig, TeleaInpaintMetrics,

@@ -161,16 +161,22 @@ void main() {
       '118-Lang Subtitle Translator',
       'Podcast Audiogram Studio',
       'Teleprompter & Voice Studio',
+      'Multi-Roll Director (A/B/C/V/S)',
+      'Temporal Magic Erase',
+      'Viral FX WGSL Pack (10 FX)',
+      'V-Roll Motion & Safe-Zone HUD',
+      'J/L-Cut & S-Roll Foley Designer',
+      'Speed-Ramp & Pro Transitions',
     ];
 
-    test('contains all 24 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(24));
+    test('contains all 30 tools with unique IDs and clean filtering', () {
+      expect(ContentToolsCatalog.allTools.length, equals(30));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(24),
+        equals(30),
       );
       expect(
         ContentToolsCatalog.allTools
@@ -183,7 +189,7 @@ void main() {
         final List<ContentToolDefinition> matched = ContentToolsCatalog.filter(
           category: category,
         );
-        expect(matched.length, equals(6));
+        expect(matched.length, greaterThanOrEqualTo(7));
         expect(matched.every((ContentToolDefinition t) => t.category == category), isTrue);
       }
 
@@ -202,7 +208,7 @@ void main() {
       );
     });
 
-    test('executes deterministic dry-run plans for all 24 tools', () {
+    test('executes deterministic dry-run plans for all 30 tools', () {
       for (final ContentToolDefinition tool in ContentToolsCatalog.allTools) {
         final ToolDryRunResult runA = ContentToolsCatalog.executeDryRun(
           tool,

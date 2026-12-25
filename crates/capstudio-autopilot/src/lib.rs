@@ -5,6 +5,8 @@
 
 pub mod creator_tools;
 pub mod error;
+pub mod multi_roll_director;
+pub mod multi_roll_types;
 pub mod pipeline;
 
 pub use creator_tools::{
@@ -14,6 +16,10 @@ pub use creator_tools::{
     SeoPackRequest, SourceToVideoRecipe, SourceToVideoRequest, TranscriptSegment, ZoomKeyframe,
 };
 pub use error::{AutopilotError, AutopilotResult};
+pub use multi_roll_director::{
+    plan_multi_roll, MultiRollCoverageStats, MultiRollDirectorPlan, MultiRollRequest,
+    RollCutStyle, RollKind, RollLayoutMode, RollPacingPreset, RollPlacement, RollScriptBeat,
+};
 pub use pipeline::{
     AutopilotJobRunner, AutopilotJobSpec, DeterministicDryRunExecutor, JobLifecycleState,
     PipelineStage, PipelineStageExecutor, StageCheckpoint,

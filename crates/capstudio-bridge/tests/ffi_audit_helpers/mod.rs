@@ -27,6 +27,8 @@ use capstudio_bridge::ffi_m19_pro::*;
 use capstudio_bridge::ffi_m20_pro::*;
 use capstudio_bridge::ffi_m27_pro::*;
 use capstudio_bridge::ffi_m28_pro::*;
+use capstudio_bridge::ffi_m29_pro::*;
+use capstudio_bridge::ffi_m29_rolls::*;
 use capstudio_bridge::ffi_media::*;
 use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
@@ -162,7 +164,7 @@ pub fn verify_null_and_malformed_json_fail_closed() {
     // 3. All 45 single-argument JSON/text exports (null, invalid UTF-8, malformed, oversized >4MiB, extreme floats).
     let oversized_json = cstr(&format!("{{\"pad\":\"{}\"", "A".repeat(MAX_FFI_PAYLOAD_BYTES)));
     let extreme_float = cstr("{\"x\":1e308,\"y\":NaN,\"samples\":[1e308],\"exposure_ev\":1e308,\"azimuth_deg\":1e308}");
-    let single_json_exports: [(&str, unsafe extern "C" fn(*const c_char) -> *mut c_char); 55] = [
+    let single_json_exports: [(&str, unsafe extern "C" fn(*const c_char) -> *mut c_char); 58] = [
         ("capstudio_whisper_plan_decode_json", capstudio_whisper_plan_decode_json),
         ("capstudio_dtw_align_json", capstudio_dtw_align_json),
         ("capstudio_neural_vad_json", capstudio_neural_vad_json),
@@ -218,6 +220,9 @@ pub fn verify_null_and_malformed_json_fail_closed() {
         ("capstudio_seo_pack_json", capstudio_seo_pack_json),
         ("capstudio_audiogram_recipe_json", capstudio_audiogram_recipe_json),
         ("capstudio_source_to_video_json", capstudio_source_to_video_json),
+        ("capstudio_multi_roll_plan_json", capstudio_multi_roll_plan_json),
+        ("capstudio_temporal_magic_erase_json", capstudio_temporal_magic_erase_json),
+        ("capstudio_viral_fx_pack_json", capstudio_viral_fx_pack_json),
     ];
     for (name, func) in single_json_exports {
         for (case, arg) in [
