@@ -18,6 +18,7 @@ mod m23_cmd;
 mod m24_cmd;
 mod m25_cmd;
 mod m26_cmd;
+mod m27_cmd;
 mod qa_cmd;
 
 use std::env;
@@ -202,12 +203,16 @@ fn main() -> ExitCode {
             Some(p) => emit_result("edl-verify", run_edl_verify(p)),
             None => { eprintln!("edl-verify requires an input .edl path"); ExitCode::FAILURE }
         },
-        other => {
-            eprintln!(
-                "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | optical-flow | loudness-audit | audio-fft | trim-preview | proxy-plan | m21-probe | m22-probe | edl-export | edl-verify | m23-probe | lut-verify | caption-audit | m24-probe | reconform-diff | bwf-inspect | m25-probe | ale-inspect | take-comp | color-wheels | telea-inpaint | audio-restore | tempo-map | imf-validate | --help | --version"
-            );
-            ExitCode::FAILURE
-        }
+        other => match m27_cmd::try_run_m27_command(other, &args[1..]) {
+            Some(Ok(())) => ExitCode::SUCCESS,
+            Some(Err(err)) => { eprintln!("error: {err}"); ExitCode::FAILURE }
+            None => {
+                eprintln!(
+                    "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | optical-flow | loudness-audit | audio-fft | trim-preview | proxy-plan | m21-probe | m22-probe | edl-export | edl-verify | m23-probe | lut-verify | caption-audit | m24-probe | reconform-diff | bwf-inspect | m25-probe | ale-inspect | take-comp | color-wheels | telea-inpaint | audio-restore | tempo-map | imf-validate | bloom-blur-demo | kalman-track-demo | true-peak-limit-demo | markers-chapters-demo | adm-bwf-demo | --help | --version"
+                );
+                ExitCode::FAILURE
+            }
+        },
     }
 }
 

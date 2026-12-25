@@ -8,6 +8,7 @@ import '../../core/theme/studio_glass.dart';
 import 'm24_pro_cards.dart';
 import '../editor/widgets/m26_pro_cards.dart';
 import 'm25_pro_cards.dart';
+import 'm27_pro_cards.dart';
 import 'm24_visual_cards.dart';
 import 'gyro_stabilize_card.dart';
 import 'motion_tracker_card.dart';
@@ -184,6 +185,8 @@ Widget buildProM7ReframeTab(
       TakeCompingCard(engineService: engineService),
       const SizedBox(height: 10),
       M26ImfValidateCard(engineService: engineService),
+      const SizedBox(height: 10),
+      MarkerChapterSyncCard(engineService: engineService),
     ],
   );
 }

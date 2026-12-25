@@ -10,6 +10,8 @@
 #![deny(missing_docs)]
 
 pub mod asc_cdl_rgc;
+pub mod bloom_motion_blur;
+pub mod bloom_motion_blur_math;
 pub mod camera_idt_lut;
 pub mod chroma_key;
 pub mod color_match;
@@ -38,6 +40,13 @@ pub use asc_cdl_rgc::{
     ASC_CDL_RGC_WGSL, AcesRgcParams, AscCdlParams, AscCdlRgcConfig, AscCdlRgcReport,
     MAX_ASC_CDL_RGC_DIM, RgcDirection, apply_aces_rgc_rgb_f32, apply_asc_cdl_rgb_f32,
     apply_asc_cdl_rgc_rgba8, validate_asc_cdl_rgc_wgsl,
+};
+pub use bloom_motion_blur::{
+    BLOOM_MOTION_BLUR_WGSL, BloomMotionBlurConfig, BloomMotionBlurReport,
+    BloomMotionBlurUniforms, MAX_ANAMORPHIC_RATIO, MAX_BLOOM_BLUR_DIM, MAX_BLOOM_INTENSITY,
+    MAX_BLOOM_RADIUS_PX, MAX_KNEE, MAX_SHUTTER_LENGTH_PX, MAX_SHUTTER_SAMPLES, MAX_THRESHOLD,
+    MAX_TINT_COMPONENT, MIN_ANAMORPHIC_RATIO, MIN_BLOOM_INTENSITY, MIN_KNEE, MIN_SHUTTER_SAMPLES,
+    MIN_THRESHOLD, apply_bloom_motion_blur_rgba8, validate_bloom_motion_blur_wgsl,
 };
 pub use chroma_key::{
     CHROMA_KEY_WGSL, ChromaKeyUniforms, MAX_DESPILL_STRENGTH, MAX_EDGE_GAMMA,

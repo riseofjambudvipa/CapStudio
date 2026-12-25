@@ -8,7 +8,9 @@ pub mod guided_filter_matte;
 mod guided_filter_ops;
 pub mod gyro_stabilize;
 mod gyro_quat;
+pub mod kalman_math;
 pub mod motion_tracker;
+pub mod multi_object_tracker;
 pub mod planar_homography;
 pub mod roto_bezier_mask;
 mod roto_bezier_sdf;
@@ -30,9 +32,16 @@ pub use gyro_stabilize::{
     GyroSample, GyroSmootherKind, GyroStabilizeConfig, GyroStabilizeReport, ScanlineDeskew,
     UnitQuat,
 };
+pub use kalman_math::LUMA_HIST_BINS;
 pub use motion_tracker::{
     track_single_point_luma, track_two_point_similarity_luma, MotionTrackResult, TrackPoint2D,
     TrackedFrameTransform, TrackerConfig,
+};
+pub use multi_object_tracker::{
+    apply_privacy_blur_to_rgba8, export_callout_anchors, BBox2D, CalloutAnchor, Detection,
+    MultiObjectTracker, MultiObjectTrackerConfig, PrivacyBlurConfig, PrivacyBlurMode,
+    TrackLifecycle, TrackedObjectState, MAX_DETECTIONS_PER_FRAME, MAX_PRIVACY_BLOCK_PX,
+    MAX_PRIVACY_FEATHER_PX, MAX_TRACKER_DIM, MAX_TRACKS,
 };
 pub use planar_homography::{
     estimate_planar_homography_ransac, warp_corner_pin_rgba8, Homography3x3, HomographyReport,

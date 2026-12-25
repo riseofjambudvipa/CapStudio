@@ -397,6 +397,7 @@ fn core_engine_cycles_have_zero_heap_leaks() {
     dhat_m24_m26_cycles::run_m24_cycle();
     dhat_m24_m26_cycles::run_m25_cycle();
     dhat_m24_m26_cycles::run_m26_cycle();
+    dhat_m24_m26_cycles::run_m27_cycle();
 
     let report_path = std::env::temp_dir().join("capstudio-dhat-heap.json");
     let _profiler = dhat::Profiler::builder()
@@ -408,6 +409,7 @@ fn core_engine_cycles_have_zero_heap_leaks() {
     dhat_m24_m26_cycles::run_m24_cycle();
     dhat_m24_m26_cycles::run_m25_cycle();
     dhat_m24_m26_cycles::run_m26_cycle();
+    dhat_m24_m26_cycles::run_m27_cycle();
 
     let stats = dhat::HeapStats::get();
     dhat::assert_eq!(stats.curr_blocks, 0);

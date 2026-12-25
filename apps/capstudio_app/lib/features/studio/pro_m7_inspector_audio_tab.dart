@@ -12,6 +12,7 @@ import 'caption_compliance_card.dart';
 import 'm24_pro_cards.dart';
 import '../editor/widgets/m26_pro_cards.dart';
 import 'm25_pro_cards.dart';
+import 'm27_pro_cards.dart';
 import 'dynamic_eq_isolate_card.dart';
 import 'loudness_compliance_card.dart';
 import 'multiband_dynamics_card.dart';
@@ -148,6 +149,10 @@ Widget buildProM7AudioTab(
       M26AudioRestoreCard(engineService: engineService),
       const SizedBox(height: 10),
       M26TempoMapCard(engineService: engineService),
+      const SizedBox(height: 10),
+      TruePeakLimiterCard(engineService: engineService),
+      const SizedBox(height: 10),
+      AdmBwfValidateCard(engineService: engineService),
     ],
   );
 }

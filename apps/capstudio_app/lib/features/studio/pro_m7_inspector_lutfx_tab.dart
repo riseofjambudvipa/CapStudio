@@ -8,6 +8,7 @@ import '../../core/theme/studio_glass.dart';
 import 'm24_visual_cards.dart';
 import '../editor/widgets/m26_visual_cards.dart';
 import 'm25_visual_cards.dart';
+import 'm27_visual_cards.dart';
 import 'asc_cdl_rgc_card.dart';
 import 'assist_overlay_card.dart';
 import 'camera_idt_lut_card.dart';
@@ -221,6 +222,10 @@ Widget buildProM7LutFxTab(
       M26ColorWheelsCard(engineService: engineService),
       const SizedBox(height: 10),
       M26TeleaInpaintCard(engineService: engineService),
+      const SizedBox(height: 10),
+      AnamorphicGlowBlurCard(engineService: engineService),
+      const SizedBox(height: 10),
+      KalmanBoxTrackCard(engineService: engineService),
     ],
   );
 }

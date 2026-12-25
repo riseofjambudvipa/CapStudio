@@ -25,6 +25,7 @@ use capstudio_bridge::ffi_m18_engines::*;
 use capstudio_bridge::ffi_m18_pro_wire::*;
 use capstudio_bridge::ffi_m19_pro::*;
 use capstudio_bridge::ffi_m20_pro::*;
+use capstudio_bridge::ffi_m27_pro::*;
 use capstudio_bridge::ffi_media::*;
 use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
@@ -160,7 +161,7 @@ pub fn verify_null_and_malformed_json_fail_closed() {
     // 3. All 45 single-argument JSON/text exports (null, invalid UTF-8, malformed, oversized >4MiB, extreme floats).
     let oversized_json = cstr(&format!("{{\"pad\":\"{}\"", "A".repeat(MAX_FFI_PAYLOAD_BYTES)));
     let extreme_float = cstr("{\"x\":1e308,\"y\":NaN,\"samples\":[1e308],\"exposure_ev\":1e308,\"azimuth_deg\":1e308}");
-    let single_json_exports: [(&str, unsafe extern "C" fn(*const c_char) -> *mut c_char); 45] = [
+    let single_json_exports: [(&str, unsafe extern "C" fn(*const c_char) -> *mut c_char); 50] = [
         ("capstudio_whisper_plan_decode_json", capstudio_whisper_plan_decode_json),
         ("capstudio_dtw_align_json", capstudio_dtw_align_json),
         ("capstudio_neural_vad_json", capstudio_neural_vad_json),
@@ -206,6 +207,11 @@ pub fn verify_null_and_malformed_json_fail_closed() {
         ("capstudio_audio_spatial_binaural_json", capstudio_audio_spatial_binaural_json),
         ("capstudio_vfx_scene_cut_detect_json", capstudio_vfx_scene_cut_detect_json),
         ("capstudio_render_parallax_25d_json", capstudio_render_parallax_25d_json),
+        ("capstudio_anamorphic_glow_blur_json", capstudio_anamorphic_glow_blur_json),
+        ("capstudio_kalman_box_track_json", capstudio_kalman_box_track_json),
+        ("capstudio_true_peak_limiter_json", capstudio_true_peak_limiter_json),
+        ("capstudio_marker_chapter_sync_json", capstudio_marker_chapter_sync_json),
+        ("capstudio_adm_bwf_validate_json", capstudio_adm_bwf_validate_json),
     ];
     for (name, func) in single_json_exports {
         for (case, arg) in [

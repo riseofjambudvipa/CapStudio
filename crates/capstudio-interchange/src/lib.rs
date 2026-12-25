@@ -3,6 +3,11 @@
 //! CapStudio Interchange — Zero-GPL SMPTE ST 12-1 timecode, OpenTimelineIO (`.otio`),
 //! Avid Log Exchange (`.ale`), CMX 3600 EDL, BWF/iXML, and FCPXML 1.11-1.14 conform interchange.
 
+pub mod adm_axml;
+pub mod adm_chna;
+mod adm_presets;
+pub mod adm_types;
+mod adm_validate;
 pub mod ale_dailies;
 mod ale_dailies_parse;
 pub mod bwf_ixml_meta;
@@ -22,6 +27,17 @@ pub mod otio;
 mod otio_types;
 pub mod timecode;
 
+pub use adm_axml::{
+    decode_axml, embed_adm_in_wav_bytes, encode_axml, extract_adm_from_wav_bytes, validate_adm,
+};
+pub use adm_chna::{decode_chna, encode_chna};
+pub use adm_types::{
+    AdmAudioId, AdmBlockFormat, AdmCartesianPosition, AdmChannelFormat, AdmChnaChunk, AdmContent,
+    AdmDocument, AdmObject, AdmPackFormat, AdmPolarPosition, AdmPosition, AdmProgramme,
+    AdmTrackUid, AdmTypeDefinition, AdmValidationIssue, AdmValidationReport, CHNA_AUDIO_ID_BYTES,
+    CHNA_HEADER_BYTES, MAX_ADM_XML_BYTES, MAX_ADM_XML_DEPTH, MAX_CHNA_UIDS,
+    preset_atmos_7_1_4_with_object, preset_direct_speakers_5_1, preset_hoa_ambix,
+};
 pub use ale_dailies::{
     AleAscCdl, AleDailiesReport, AleDailiesRequest, AleDailiesRow, AleDocument, AleHeading,
     MAX_ALE_BYTES, MAX_ALE_COLUMNS, MAX_ALE_ROWS, capstudio_ale_dailies_json, emit_ale,

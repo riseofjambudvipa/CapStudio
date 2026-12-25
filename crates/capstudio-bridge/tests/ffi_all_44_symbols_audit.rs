@@ -35,6 +35,7 @@ use capstudio_bridge::ffi_m23_pro::*;
 use capstudio_bridge::ffi_m24_pro::*;
 use capstudio_bridge::ffi_m25_pro::*;
 use capstudio_bridge::ffi_m26_pro::*;
+use capstudio_bridge::ffi_m27_pro::*;
 use capstudio_bridge::ffi_media::*;
 use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
@@ -53,7 +54,7 @@ mod ffi_audit_helpers;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 101;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 106;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -165,6 +166,11 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_audio_restore_json", capstudio_audio_restore_json as *const ()),
         ("capstudio_tempo_map_eval_json", capstudio_tempo_map_eval_json as *const ()),
         ("capstudio_imf_package_validate_json", capstudio_imf_package_validate_json as *const ()),
+        ("capstudio_anamorphic_glow_blur_json", capstudio_anamorphic_glow_blur_json as *const ()),
+        ("capstudio_kalman_box_track_json", capstudio_kalman_box_track_json as *const ()),
+        ("capstudio_true_peak_limiter_json", capstudio_true_peak_limiter_json as *const ()),
+        ("capstudio_marker_chapter_sync_json", capstudio_marker_chapter_sync_json as *const ()),
+        ("capstudio_adm_bwf_validate_json", capstudio_adm_bwf_validate_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);
@@ -418,5 +424,14 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
     ] {
         assert_eq!(take_json(unsafe { f(cstr("{}").as_ptr()) }, label)["ok"], serde_json::Value::Bool(true));
     }
-
+    // 17. M27.6 Pro Engines (5 new exports, 106/106 total).
+    for (label, f) in [
+        ("m27_bloom", capstudio_anamorphic_glow_blur_json as unsafe extern "C" fn(*const std::ffi::c_char) -> *mut std::ffi::c_char),
+        ("m27_track", capstudio_kalman_box_track_json),
+        ("m27_tpl", capstudio_true_peak_limiter_json),
+        ("m27_marker", capstudio_marker_chapter_sync_json),
+        ("m27_adm", capstudio_adm_bwf_validate_json),
+    ] {
+        assert_eq!(take_json(unsafe { f(cstr("{}").as_ptr()) }, label)["ok"], serde_json::Value::Bool(true));
+    }
 }

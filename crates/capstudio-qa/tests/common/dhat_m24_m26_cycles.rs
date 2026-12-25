@@ -231,3 +231,104 @@ pub fn run_m26_cycle() {
     let rep = validate_imf_package(&am2, &pkl2, &cpl2, Some(&payloads));
     assert!(rep.valid, "m26.5 dhat cycle IMF package must be valid");
 }
+
+pub fn run_m27_cycle() {
+    use capstudio_api::RationalTime;
+    use capstudio_audio::{TruePeakLimiterConfig, apply_bs1770_true_peak_limiter};
+    use capstudio_interchange::{
+        embed_adm_in_wav_bytes, encode_axml, encode_chna, extract_adm_from_wav_bytes,
+        preset_atmos_7_1_4_with_object, validate_adm,
+    };
+    use capstudio_shaders::{BloomMotionBlurConfig, apply_bloom_motion_blur_rgba8};
+    use capstudio_timeline::{
+        MarkerCategory, MarkerColor, MarkerCommand, MarkerStatus, TimelineEngine, TimelineMarker,
+        execute_marker_command, export_chapters_csv, export_markers_edl_notes, generate_chapters,
+    };
+    use capstudio_vfx::{
+        BBox2D, Detection, MultiObjectTracker, MultiObjectTrackerConfig, PrivacyBlurConfig,
+        PrivacyBlurMode, apply_privacy_blur_to_rgba8, export_callout_anchors,
+    };
+
+    // M27.1 Anamorphic bloom & shutter motion blur
+    let mut frame = vec![128_u8; 16 * 16 * 4];
+    let bcfg = BloomMotionBlurConfig {
+        threshold: 0.3,
+        bloom_radius_px: 3,
+        anamorphic_ratio: 2.0,
+        bloom_intensity: 1.0,
+        shutter_length_px: 2.0,
+        shutter_samples: 3,
+        ..BloomMotionBlurConfig::default()
+    };
+    let _ = apply_bloom_motion_blur_rgba8(&frame, 16, 16, &bcfg).expect("m27.1");
+
+    // M27.2 Kalman multi-object tracker, callout anchors, privacy blur
+    let mut tracker =
+        MultiObjectTracker::new(MultiObjectTrackerConfig::default()).expect("m27.2 new");
+    let dets = [Detection {
+        bbox: BBox2D { x: 2.0, y: 2.0, width: 8.0, height: 8.0 },
+        confidence: 0.9,
+        class_id: 1,
+    }];
+    let tracks = tracker.step(0, &dets, None).expect("m27.2 step");
+    let _ = export_callout_anchors(&tracks, 16, 16).expect("m27.2 anchors");
+    let pcfg = PrivacyBlurConfig {
+        mode: PrivacyBlurMode::Pixelate { block_size_px: 4 },
+        feather_px: 0,
+        strength: 1.0,
+    };
+    let _ = apply_privacy_blur_to_rgba8(&mut frame, 16, 16, &[dets[0].bbox], &pcfg)
+        .expect("m27.2 blur");
+
+    // M27.3 BS.1770-5 4x oversampled true-peak limiter
+    let pcm: Vec<f32> = (0..512_usize)
+        .map(|n| {
+            (std::f64::consts::SQRT_2
+                * ((n as f64) * std::f64::consts::FRAC_PI_2 + std::f64::consts::FRAC_PI_4).sin())
+                as f32
+        })
+        .collect();
+    let _ = apply_bs1770_true_peak_limiter(&pcm, 48_000, 1, &TruePeakLimiterConfig::default())
+        .expect("m27.3");
+
+    // M27.4 Ripple-linked markers & chapters
+    let mut engine = TimelineEngine::new();
+    for (id, sec) in [("c0", 0_i64), ("c1", 15), ("c2", 30)] {
+        let pos = RationalTime::new(sec, 1).expect("m27.4 time");
+        execute_marker_command(
+            &mut engine,
+            MarkerCommand::Add(TimelineMarker {
+                id: id.into(), position: pos, duration: None, label: id.into(),
+                note: String::new(), color: MarkerColor::Blue, category: MarkerCategory::Chapter,
+                status: MarkerStatus::Open, linked_track_id: None, linked_clip_id: None,
+            }),
+        )
+        .expect("m27.4 add");
+    }
+    let ch = generate_chapters(&engine.snapshot().markers);
+    let _ = export_chapters_csv(&ch);
+    let _ = export_markers_edl_notes(&engine.snapshot().markers, 30_000, 1_001);
+
+    // M27.5 ADM BWF axml/chna validate + WAV roundtrip
+    let doc = preset_atmos_7_1_4_with_object();
+    assert!(validate_adm(&doc).valid, "m27.5 preset valid");
+    let _ = encode_axml(&doc).expect("m27.5 axml");
+    let _ = encode_chna(&doc.chna).expect("m27.5 chna");
+    let mut wav = vec![0_u8; 46];
+    wav[0..4].copy_from_slice(b"RIFF");
+    wav[4..8].copy_from_slice(&38_u32.to_le_bytes());
+    wav[8..12].copy_from_slice(b"WAVE");
+    wav[12..16].copy_from_slice(b"fmt ");
+    wav[16..20].copy_from_slice(&16_u32.to_le_bytes());
+    wav[20..22].copy_from_slice(&1_u16.to_le_bytes());
+    wav[22..24].copy_from_slice(&1_u16.to_le_bytes());
+    wav[24..28].copy_from_slice(&48_000_u32.to_le_bytes());
+    wav[28..32].copy_from_slice(&96_000_u32.to_le_bytes());
+    wav[32..34].copy_from_slice(&2_u16.to_le_bytes());
+    wav[34..36].copy_from_slice(&16_u16.to_le_bytes());
+    wav[36..40].copy_from_slice(b"data");
+    wav[40..44].copy_from_slice(&2_u32.to_le_bytes());
+    let emb = embed_adm_in_wav_bytes(&wav, &doc).expect("m27.5 embed");
+    let ext = extract_adm_from_wav_bytes(&emb).expect("m27.5 extract");
+    assert!(validate_adm(&ext).valid, "m27.5 roundtrip valid");
+}

@@ -29,6 +29,10 @@ pub mod compound_clips;
 mod keyframe_math;
 /// Multi-track keyframe animation curves (Cubic Bézier + Analytical Spring Physics).
 pub mod keyframes;
+/// Ripple-linked multi-track markers, spanned regions, and chapter model (M27.4).
+pub mod markers;
+/// Marker ripple edits, Undo/Redo commands, YouTube chapters, CSV & EDL export (M27.4).
+pub mod marker_ops;
 /// Multi-camera audio envelope sync and podcast auto-director planning.
 pub mod multicam;
 /// Myers O((N+M)D) picture-lock timeline reconform diff engine.
@@ -56,38 +60,18 @@ use capstudio_api::{
 };
 use serde::{Deserialize, Serialize};
 
-pub use compound_clips::{
-    ChildCompoundRef, CompoundClipDef, CompoundClipError, CompoundRegistry, FlattenedClipInstance,
-    MAX_NEST_DEPTH,
-};
+pub use compound_clips::{ChildCompoundRef, CompoundClipDef, CompoundClipError, CompoundRegistry, FlattenedClipInstance, MAX_NEST_DEPTH};
 pub use keyframes::{AnimatableProperty, EasingCurve, Keyframe, KeyframeCommand, KeyframeTrack};
-pub use multicam::{
-    build_multicam_timeline_commands, estimate_audio_sync_offset_ms, plan_multicam_cuts,
-    CameraAngle, MulticamCutDecision, MulticamDirectorConfig, MulticamError, MulticamPlan,
-    SpeakerActivitySegment,
-};
-pub use reconform_diff::{
-    ClipFingerprint, DEFAULT_MAX_EDIT_DISTANCE, DEFAULT_MAX_EVENTS, ReconformClip,
-    ReconformConfig, ReconformDeltaKind, ReconformError, ReconformEvent, ReconformReport,
-    compute_reconform_diff,
-};
-pub use script_align::{
-    align_script_to_timeline, tokenize_script_text, AlignedTakeSegment, ScriptAlignConfig,
-    ScriptAlignError, ScriptAssemblyPlan, ScriptLine, TakeTranscript, TranscriptToken,
-    MAX_DP_MATRIX_CELLS,
-};
-pub use take_comping::{
-    AuditionSlot, CompFlattenPlan, CompSegment, CrossfadeCurve, CrossfadeHint,
-    FlattenedTakeClip, TakeCompError, TakeLane, DEFAULT_COMP_XFADE_MS, MAX_COMP_SEGMENTS,
-    MAX_COMP_XFADE_MS, MAX_TAKES_PER_SLOT, MAX_TAKE_RATING,
-};
+pub use marker_ops::{ChapterEntry, ChapterExportReport, MarkerCommand, apply_ripple_edit, execute_marker_command, export_chapters_csv, export_markers_edl_notes, generate_chapters};
+pub use markers::{MAX_MARKERS, MAX_MARKER_TEXT_BYTES, MIN_CHAPTER_SPACING_SECS, MIN_YOUTUBE_CHAPTERS, MarkerCategory, MarkerColor, MarkerStatus, MarkerTrack, RippleShiftReport, TimelineMarker};
+pub use multicam::{build_multicam_timeline_commands, estimate_audio_sync_offset_ms, plan_multicam_cuts, CameraAngle, MulticamCutDecision, MulticamDirectorConfig, MulticamError, MulticamPlan, SpeakerActivitySegment};
+pub use reconform_diff::{ClipFingerprint, DEFAULT_MAX_EDIT_DISTANCE, DEFAULT_MAX_EVENTS, ReconformClip, ReconformConfig, ReconformDeltaKind, ReconformError, ReconformEvent, ReconformReport, compute_reconform_diff};
+pub use script_align::{align_script_to_timeline, tokenize_script_text, AlignedTakeSegment, ScriptAlignConfig, ScriptAlignError, ScriptAssemblyPlan, ScriptLine, TakeTranscript, TranscriptToken, MAX_DP_MATRIX_CELLS};
+pub use take_comping::{AuditionSlot, CompFlattenPlan, CompSegment, CrossfadeCurve, CrossfadeHint, FlattenedTakeClip, TakeCompError, TakeLane, DEFAULT_COMP_XFADE_MS, MAX_COMP_SEGMENTS, MAX_COMP_XFADE_MS, MAX_TAKES_PER_SLOT, MAX_TAKE_RATING};
 pub use tempo_map::{DEFAULT_BPM_MICRO, GridDivision, MAX_BPM_MICRO, MAX_TEMPO_NODES, MAX_TIME_SIGNATURES, MIN_BPM_MICRO, MusicalPos, PPQN, SnapMode, TempoCurve, TempoMap, TempoNode, TimeSignature};
 pub use tempo_map_ops::{TempoMapCommand, apply_tempo_command, execute_tempo_command, quantize_time_to_frame, snap_time_to_grid, validate_tempo_map, validate_tempo_node, validate_time_signature};
 pub use time_remap::{AudioRateSegment, SourceTimeSample, SpeedRampCurve, SpeedRampPoint, TimeRemapMode, TimeRemapPlan};
-pub use trim_engine::{
-    apply_trim_operation, AudioMicroFadeHint, TrimClip, TrimConfig, TrimEdge, TrimError,
-    TrimOperation, TrimResult, DEFAULT_AUDIO_XFADE_MS, MAX_AUDIO_XFADE_MS,
-};
+pub use trim_engine::{apply_trim_operation, AudioMicroFadeHint, TrimClip, TrimConfig, TrimEdge, TrimError, TrimOperation, TrimResult, DEFAULT_AUDIO_XFADE_MS, MAX_AUDIO_XFADE_MS};
 
 /// Immutable snapshot of all tracks, clips, and keyframe animation curves at a given revision.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -102,6 +86,9 @@ pub struct TimelineSnapshot {
     /// Variable-BPM tempo map and time signature table (M26.4).
     #[serde(default)]
     pub tempo_map: TempoMap,
+    /// Ripple-linked multi-track markers and chapter boundaries (M27.4).
+    #[serde(default)]
+    pub markers: MarkerTrack,
 }
 
 impl TimelineSnapshot {

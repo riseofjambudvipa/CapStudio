@@ -47,6 +47,8 @@ pub mod parametric_eq_deesser;
 pub mod phase_vocoder_stretch;
 pub mod snap;
 pub mod spatial_binaural;
+pub mod true_peak_fir;
+pub mod true_peak_limiter;
 pub mod viseme_mfcc;
 pub mod voice_enhance;
 
@@ -136,6 +138,15 @@ pub use phase_vocoder_stretch::{
 pub use snap::{OnsetSnapConfig, SnapOutcome, detect_energy_onsets, snap_cut_point};
 pub use spatial_binaural::{
     BinauralPanConfig, StereoFieldReport, analyze_stereo_field, apply_binaural_pan_mono_to_stereo,
+};
+pub use true_peak_fir::{
+    TP_DENORMAL_FLUSH, TP_FIR_PHASES, TP_FIR_TAPS_PER_PHASE, TP_SILENCE_FLOOR_DBTP,
+    measure_true_peak_4x_bs1770,
+};
+pub use true_peak_limiter::{
+    DEFAULT_LOOKAHEAD_MS, MAX_CEILING_DBTP, MAX_LIMITER_SAMPLE_RATE, MAX_LIMITER_SAMPLES,
+    MAX_LOOKAHEAD_MS, MIN_CEILING_DBTP, MIN_LIMITER_SAMPLE_RATE, MIN_LOOKAHEAD_MS,
+    TruePeakLimiterConfig, TruePeakLimiterReport, apply_bs1770_true_peak_limiter,
 };
 pub use viseme_mfcc::{
     ACOUSTIC_VISEME_FPS, AcousticVisemeConfig, AcousticVisemeFrame, AcousticVisemeId,
