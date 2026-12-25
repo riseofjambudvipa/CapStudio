@@ -12,17 +12,21 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use capstudio_ai_offline::{
     ALLOWED_SPDX_LICENSES, DenoiseMattingDescriptor, DenoiseMattingRegistry, DenoiseOnnxModel,
-    DeviceTier, EnhanceMattingTask, PortraitMattingModel, SpdxModelLicenseFirewall, sha256_hex,
+    PortraitMattingModel, SpdxModelLicenseFirewall, sha256_hex,
     smooth_matte_ema,
 };
 use capstudio_shaders::{
     DEPTH_BEHIND_SUBJECT_WGSL, DepthCompositeUniforms, composite_depth_behind_subject_rgba8,
     validate_depth_compositor_wgsl,
 };
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::json;
 
 use crate::ffi_abi::{error_json, into_c_string};
+
+#[path = "ffi_denoise_depth_dto.rs"]
+mod dto;
+use dto::*;
 
 /// Maximum custom models accepted in a single FFI probe call.
 const MAX_FFI_CUSTOM_MODELS: usize = 16;
@@ -52,131 +56,6 @@ fn parse_c_json<T: for<'de> Deserialize<'de>>(
     serde_json::from_str::<T>(raw).map_err(|e| format!("invalid {label} JSON: {e}"))
 }
 
-const fn default_device_tier() -> DeviceTier {
-    DeviceTier::Mobile128Mb
-}
-
-const fn default_true() -> bool {
-    true
-}
-
-#[derive(Debug, Clone, Copy, Deserialize, Serialize)]
-#[serde(rename_all = "snake_case")]
-enum TaskKindDto {
-    SpeechDenoise,
-    PortraitMatting,
-}
-
-impl From<TaskKindDto> for EnhanceMattingTask {
-    fn from(value: TaskKindDto) -> Self {
-        match value {
-            TaskKindDto::SpeechDenoise => Self::SpeechDenoise,
-            TaskKindDto::PortraitMatting => Self::PortraitMatting,
-        }
-    }
-}
-
-impl From<EnhanceMattingTask> for TaskKindDto {
-    fn from(value: EnhanceMattingTask) -> Self {
-        match value {
-            EnhanceMattingTask::SpeechDenoise => Self::SpeechDenoise,
-            EnhanceMattingTask::PortraitMatting => Self::PortraitMatting,
-        }
-    }
-}
-
-#[derive(Debug, Deserialize)]
-struct CustomDenoiseMattingModelInput {
-    model_id: String,
-    task: TaskKindDto,
-    license_spdx: String,
-    weight_mib: f32,
-    estimated_ram_mb: u32,
-    sha256_hex: String,
-    #[serde(default)]
-    sample_rate_hz: Option<u32>,
-}
-
-#[derive(Debug, Deserialize)]
-struct MattingModeHint {
-    is_export: bool,
-    is_object_cutout: bool,
-}
-
-#[derive(Debug, Deserialize)]
-struct EmaMatteProbeInput {
-    prev_matte: Vec<u8>,
-    curr_matte: Vec<u8>,
-    alpha: f32,
-    #[serde(default)]
-    include_smoothed_matte: bool,
-}
-
-#[derive(Debug, Deserialize)]
-struct DenoiseMattingProbeRequest {
-    #[serde(default = "default_device_tier")]
-    device_tier: DeviceTier,
-    #[serde(default = "default_true")]
-    include_default_models: bool,
-    #[serde(default)]
-    custom_models: Vec<CustomDenoiseMattingModelInput>,
-    #[serde(default)]
-    activate_model_id: Option<String>,
-    #[serde(default)]
-    activate_payload_utf8: Option<String>,
-    #[serde(default)]
-    activate_payload_bytes: Option<Vec<u8>>,
-    #[serde(default)]
-    sample_rate_hz_hint: Option<u32>,
-    #[serde(default)]
-    matting_mode_hint: Option<MattingModeHint>,
-    #[serde(default)]
-    ema_probe: Option<EmaMatteProbeInput>,
-}
-
-#[derive(Debug, Clone, Copy, Deserialize, Serialize)]
-struct DepthUniformsDto {
-    matte_threshold: f32,
-    edge_feather: f32,
-    spill_suppress: f32,
-    caption_opacity: f32,
-}
-
-impl From<DepthUniformsDto> for DepthCompositeUniforms {
-    fn from(dto: DepthUniformsDto) -> Self {
-        Self {
-            matte_threshold: dto.matte_threshold,
-            edge_feather: dto.edge_feather,
-            spill_suppress: dto.spill_suppress,
-            caption_opacity: dto.caption_opacity,
-        }
-    }
-}
-
-impl From<DepthCompositeUniforms> for DepthUniformsDto {
-    fn from(u: DepthCompositeUniforms) -> Self {
-        Self {
-            matte_threshold: u.matte_threshold,
-            edge_feather: u.edge_feather,
-            spill_suppress: u.spill_suppress,
-            caption_opacity: u.caption_opacity,
-        }
-    }
-}
-
-#[derive(Debug, Deserialize)]
-struct DepthBehindSubjectProbeRequest {
-    width: u32,
-    height: u32,
-    #[serde(default)]
-    uniforms: Option<DepthUniformsDto>,
-    bg_rgba: Vec<u8>,
-    caption_rgba: Vec<u8>,
-    fg_rgba: Vec<u8>,
-    matte_r8: Vec<u8>,
-    #[serde(default)]
-    include_output_rgba: bool,
-}
 
 fn denoiser_preset_name(preset: DenoiseOnnxModel) -> &'static str {
     match preset {

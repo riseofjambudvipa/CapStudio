@@ -36,23 +36,7 @@ import 'studio_project_store.dart';
 import 'studio_shortcuts.dart';
 import 'studio_split_pane.dart';
 
-/// Docked inspector panels accessible from the left vertical rail & toolbar.
-enum ProInspectorTab {
-  styles('Styles', 'Caption Styles', Icons.auto_awesome_mosaic_outlined),
-  words('Words', 'Word Panel', Icons.notes_rounded),
-  broll('B-Roll', 'B-Roll & Color FX', Icons.layers_outlined),
-  aiTools('AI', 'Content AI Tools', Icons.auto_awesome_outlined),
-  export('Export', 'Export Studio', Icons.ios_share_rounded),
-  proNle('Pro FX', 'Pro NLE & AI', Icons.auto_fix_high_rounded),
-  packs('Packs', 'Packs & Plugins', Icons.widgets_outlined);
-
-  const ProInspectorTab(this.label, this.title, this.icon);
-
-  final String label;
-  final String title;
-  final IconData icon;
-}
-
+part 'pro_studio_shell_toolbar.dart';
 /// Minimalist macOS Liquid Glass 3-pane desktop & adaptive mobile NLE studio.
 class ProStudioWorkspace extends StatefulWidget {
   const ProStudioWorkspace({
@@ -369,74 +353,20 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
     final String statusText = proj.isNotEmpty
         ? '$proj · ${_aspectRatio.label}'
         : '${_aspectRatio.label} · ${_controller.words.length} words';
-    return StudioGlassPanel(
-      radius: 16,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      color: StudioTokens.bgWindow,
-      borderColor: StudioTokens.borderGlass,
-      blurSigma: 14,
-      child: Row(
-        children: <Widget>[
-          StudioBadgePill(label: _activeTab.title, accent: StudioTokens.accentCyan, icon: _activeTab.icon),
-          const SizedBox(width: 8),
-          Flexible(
-            flex: 3,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: StudioSegmentedControl<ProInspectorTab>(
-                key: const ValueKey<String>('studio_toolbar_tabs'),
-                compact: true,
-                selected: _activeTab,
-                onChanged: _selectTab,
-                items: const <StudioSegmentItem<ProInspectorTab>>[
-                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.styles, label: 'Styles'),
-                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.words, label: 'Words'),
-                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.broll, label: 'B-Roll'),
-                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.aiTools, label: 'AI Tools'),
-                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.export, label: 'Export'),
-                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.proNle, label: 'Pro NLE'),
-                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.packs, label: 'Studio Packs'),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: _buildMediaOrStatusBadge(
-                fallbackLabel: statusText,
-                fallbackAccent: StudioTokens.textSecondary,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          StudioGlassActionChip(
-            key: const ValueKey<String>('studio_import_media_btn'),
-            icon: Icons.video_file_outlined,
-            label: width >= 1120 ? 'Import Media' : null,
-            tooltip: 'Import Media (.mp4 / .wav)',
-            accent: StudioTokens.accentCyan,
-            active: _importedMedia != null,
-            onTap: _handleImportMedia,
-          ),
-          const SizedBox(width: 8),
-          StudioGlassActionChip(
-            key: const ValueKey<String>('studio_shortcuts_btn'),
-            icon: Icons.help_outline_rounded,
-            tooltip: 'Keyboard Shortcuts (?)',
-            active: _showShortcutsOverlay,
-            onTap: () => setState(() => _showShortcutsOverlay = !_showShortcutsOverlay),
-          ),
-          const SizedBox(width: 8),
-          StudioGlassActionChip(
-            icon: _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-            label: _isPlaying ? 'Pause' : 'Play',
-            active: _isPlaying,
-            onTap: _togglePlayPause,
-          ),
-        ],
+    return _ProStudioToolbar(
+      width: width,
+      activeTab: _activeTab,
+      statusBadge: _buildMediaOrStatusBadge(
+        fallbackLabel: statusText,
+        fallbackAccent: StudioTokens.textSecondary,
       ),
+      hasImportedMedia: _importedMedia != null,
+      showShortcutsOverlay: _showShortcutsOverlay,
+      isPlaying: _isPlaying,
+      onSelectTab: _selectTab,
+      onImportMedia: _handleImportMedia,
+      onToggleShortcuts: () => setState(() => _showShortcutsOverlay = !_showShortcutsOverlay),
+      onTogglePlay: _togglePlayPause,
     );
   }
 

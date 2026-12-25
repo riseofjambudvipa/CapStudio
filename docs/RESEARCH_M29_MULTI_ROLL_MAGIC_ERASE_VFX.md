@@ -66,5 +66,5 @@
 | Milestone | Scope | C-ABI Symbols | Creator Tools | Status |
 | :--- | :--- | :---: | :---: | :---: |
 | **M29** | Multi-Roll Director (`A/B/C/V/S` + `J/L-Cuts`), Temporal Magic Erase, Viral FX 10-FX WGSL Pack, `114/114` FFI, `30` Tools, CLI, `dhat-heap` zero-leak | `111 -> 114` (`#112–#114`) | `24 -> 30` | **Complete (`6/6`)** |
-| **M30** | 8 Pro GPU Transitions + `speed_ramp.rs` + `optical_flow` linear-light fix + V-Roll 9:16 Safe-Zone fix + `voice_fx.rs` & `sroll_foley.rs` + Flutter Transitions Gallery v2 | `114 -> 119` | `30 -> 34` | **Scheduled** |
-| **M31** | Background Color Decontamination + Light-Wrap + Depth Bokeh + Frequency-Separation Face Retouch + `OneEuroFilter` Auto-Reframe + Interactive Brush Canvas + `< 450 LOC` Watchlist Polish | `119 -> 124` | `34 -> 38` | **Scheduled** |
+| **M30** | 8 Pro GPU Transitions + `speed_ramp.rs` + `optical_flow` linear-light fix + V-Roll 9:16 Safe-Zone fix + `voice_fx.rs` & `sroll_foley.rs` + Flutter Transitions Gallery v2 | `114 -> 119` | `30 -> 34` | **Complete (`5/5`)** |
+| **M31** | Background Color Decontamination + Light-Wrap + Depth Bokeh + Frequency-Separation Face Retouch + `OneEuroFilter` Auto-Reframe + Interactive Brush Canvas + `< 450 LOC` Watchlist Polish | `119 -> 124` | `34 -> 38` | **Complete (`5/5`)** |

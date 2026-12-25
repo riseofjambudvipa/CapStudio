@@ -46,8 +46,11 @@ jobs:
       - name: Run Deterministic QA Benchmark Suite Gate
         run: cargo test -p capstudio-qa --test bench_suite_e2e -- --nocapture
 
-      - name: Run dhat Heap-Leak Gate (curr_blocks == 0)
-        run: cargo test -p capstudio-qa --features dhat-heap --test heap_leak_dhat -- --nocapture
+      - name: Run dhat Heap-Leak Gates (curr_blocks == 0)
+        run: |
+          cargo test -p capstudio-qa --features dhat-heap --test heap_leak_dhat -- --nocapture
+          cargo test -p capstudio-qa --features dhat-heap --test dhat_m28_heap_zero_leak -- --nocapture
+          cargo test -p capstudio-qa --features dhat-heap --test dhat_m30_heap_zero_leak -- --nocapture
 
       - name: Enforce Clippy Zero Warnings on capstudio-qa
         run: cargo clippy -p capstudio-qa --all-targets --all-features -- -D warnings
