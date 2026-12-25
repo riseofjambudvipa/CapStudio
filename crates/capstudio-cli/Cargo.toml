@@ -19,4 +19,6 @@ capstudio-shaders = { path = "../capstudio-shaders" }
 capstudio-render = { path = "../capstudio-render" }
 capstudio-audio = { path = "../capstudio-audio" }
 capstudio-vfx = { path = "../capstudio-vfx" }
+capstudio-skills = { path = "../capstudio-skills" }
+capstudio-autopilot = { path = "../capstudio-autopilot" }
 serde_json.workspace = true

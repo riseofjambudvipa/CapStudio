@@ -3,9 +3,16 @@
 //! End-to-end autonomous creator pipeline orchestrator (Topic -> Script -> Storyboard ->
 //! Code-to-Video -> Voice/Captions -> Render -> Thumbnail -> C2PA -> Approval Gate).
 
+pub mod creator_tools;
 pub mod error;
 pub mod pipeline;
 
+pub use creator_tools::{
+    build_audiogram_recipe, compile_source_to_video_recipe, generate_seo_pack,
+    plan_viral_auto_edit, AudiogramRecipe, AudiogramRequest, AudiogramStyle, AutoEditPlan,
+    AutoEditRequest, ChapterEntry, ContentSourceKind, CutRange, CutReason, SeoMetadataPack,
+    SeoPackRequest, SourceToVideoRecipe, SourceToVideoRequest, TranscriptSegment, ZoomKeyframe,
+};
 pub use error::{AutopilotError, AutopilotResult};
 pub use pipeline::{
     AutopilotJobRunner, AutopilotJobSpec, DeterministicDryRunExecutor, JobLifecycleState,
@@ -123,5 +130,196 @@ mod tests {
             AutopilotJobRunner::new(bad_spec),
             Err(AutopilotError::InvalidJobSpec { .. })
         ));
+    }
+
+    #[test]
+    fn viral_auto_edit_cuts_silence_fillers_retakes_and_emits_hook_zoom() {
+        let req = AutoEditRequest {
+            segments: vec![
+                TranscriptSegment {
+                    start_ms: 0,
+                    end_ms: 800,
+                    text: "...".to_owned(),
+                    rms_db: -48.0,
+                },
+                TranscriptSegment {
+                    start_ms: 800,
+                    end_ms: 1_400,
+                    text: "um, you know".to_owned(),
+                    rms_db: -18.0,
+                },
+                TranscriptSegment {
+                    start_ms: 1_400,
+                    end_ms: 3_200,
+                    text: "Today we build a fast editor".to_owned(),
+                    rms_db: -16.0,
+                },
+                TranscriptSegment {
+                    start_ms: 3_200,
+                    end_ms: 5_200,
+                    text: "Today we build a really fast editor!".to_owned(),
+                    rms_db: -15.0,
+                },
+            ],
+            silence_threshold_db: -40.0,
+            min_silence_ms: 400,
+            remove_fillers: true,
+            remove_retakes: true,
+            enable_hook_zoom: true,
+        };
+
+        let plan = plan_viral_auto_edit(&req).expect("valid plan");
+        assert_eq!(plan.original_duration_ms, 5_200);
+        assert_eq!(plan.cuts.len(), 3);
+        assert_eq!(plan.cuts[0].reason, CutReason::Silence);
+        assert_eq!(plan.cuts[1].reason, CutReason::FillerWord);
+        assert_eq!(plan.cuts[2].reason, CutReason::RetakeDuplicate);
+        assert_eq!(plan.time_saved_ms, 3_200);
+        assert_eq!(plan.edited_duration_ms, 2_000);
+        assert_eq!(plan.hook_window_ms, 3_000);
+        assert!(plan
+            .zoom_keyframes
+            .iter()
+            .any(|k| k.time_ms == 0 && (k.scale - 1.12).abs() < f32::EPSILON));
+        assert!(plan
+            .zoom_keyframes
+            .iter()
+            .all(|k| (1.00..=1.18).contains(&k.scale)));
+
+        // Negative: empty segments and inverted bounds.
+        assert!(plan_viral_auto_edit(&AutoEditRequest {
+            segments: Vec::new(),
+            ..req.clone()
+        })
+        .is_err());
+        assert!(plan_viral_auto_edit(&AutoEditRequest {
+            segments: vec![TranscriptSegment {
+                start_ms: 500,
+                end_ms: 500,
+                text: "bad".to_owned(),
+                rms_db: -12.0,
+            }],
+            ..req
+        })
+        .is_err());
+    }
+
+    #[test]
+    fn seo_pack_formats_mm_ss_chapters_and_validates_inputs() {
+        let pack = generate_seo_pack(&SeoPackRequest {
+            topic: "Rust Video Editing".to_owned(),
+            transcript_highlights: vec![
+                "Zero-copy timeline".to_owned(),
+                "Hardware encode".to_owned(),
+            ],
+            duration_ms: 180_000,
+            platform: "YouTube".to_owned(),
+        })
+        .expect("seo pack");
+
+        assert_eq!(pack.chapters.len(), 3);
+        assert_eq!(pack.chapters[0].formatted_time, "00:00");
+        assert_eq!(pack.chapters[1].formatted_time, "01:00");
+        assert_eq!(pack.chapters[2].formatted_time, "02:00");
+        assert!(pack.hashtags.iter().any(|h| h == "#capstudio"));
+        assert!(pack.description.contains("01:00 Zero-copy timeline"));
+
+        assert!(generate_seo_pack(&SeoPackRequest {
+            topic: "   ".to_owned(),
+            transcript_highlights: Vec::new(),
+            duration_ms: 60_000,
+            platform: "Shorts".to_owned(),
+        })
+        .is_err());
+        assert!(generate_seo_pack(&SeoPackRequest {
+            topic: "Valid".to_owned(),
+            transcript_highlights: Vec::new(),
+            duration_ms: 0,
+            platform: "Shorts".to_owned(),
+        })
+        .is_err());
+    }
+
+    #[test]
+    fn audiogram_recipe_validates_hex_ratio_and_duration() {
+        let recipe = build_audiogram_recipe(&AudiogramRequest {
+            title: "Creator Deep Dive".to_owned(),
+            speaker_name: "Alex Rivera".to_owned(),
+            aspect_ratio: "9:16".to_owned(),
+            style: AudiogramStyle::CircularPulse,
+            accent_hex: "#ff5500".to_owned(),
+            duration_ms: 45_000,
+        })
+        .expect("valid recipe");
+
+        assert_eq!((recipe.width, recipe.height), (1080, 1920));
+        assert_eq!(recipe.accent_hex, "#FF5500");
+        assert_eq!(recipe.bar_count, 64);
+        assert_eq!(recipe.safe_zone_margin_pct, 12);
+
+        // Negative cases: bad hex, unsupported aspect ratio, zero duration.
+        assert!(build_audiogram_recipe(&AudiogramRequest {
+            title: "Ep".to_owned(),
+            speaker_name: "Host".to_owned(),
+            aspect_ratio: "9:16".to_owned(),
+            style: AudiogramStyle::WaveformBars,
+            accent_hex: "ff5500".to_owned(),
+            duration_ms: 10_000,
+        })
+        .is_err());
+        assert!(build_audiogram_recipe(&AudiogramRequest {
+            title: "Ep".to_owned(),
+            speaker_name: "Host".to_owned(),
+            aspect_ratio: "4:3".to_owned(),
+            style: AudiogramStyle::MinimalSpectrum,
+            accent_hex: "#112233".to_owned(),
+            duration_ms: 10_000,
+        })
+        .is_err());
+    }
+
+    #[test]
+    fn source_to_video_enforces_security_and_builds_runnable_autopilot_job() {
+        let recipe = compile_source_to_video_recipe(&SourceToVideoRequest {
+            source_kind: ContentSourceKind::HttpsUrl,
+            source_payload: "https://capstudio.dev/blog/fast-edits".to_owned(),
+            target_duration_sec: 45,
+            target_platforms: vec!["YouTube Shorts".to_owned()],
+        })
+        .expect("valid https url recipe");
+
+        assert!(AutopilotJobRunner::new(recipe.autopilot_job).is_ok());
+
+        let pdf_ok = compile_source_to_video_recipe(&SourceToVideoRequest {
+            source_kind: ContentSourceKind::PdfDocumentRef,
+            source_payload: "docs/q4_report.pdf".to_owned(),
+            target_duration_sec: 60,
+            target_platforms: vec!["LinkedIn".to_owned()],
+        })
+        .expect("valid relative pdf");
+        assert_eq!(pdf_ok.template_slug, "pdf_brief_deck");
+
+        // Reject insecure http:// URL.
+        assert!(compile_source_to_video_recipe(&SourceToVideoRequest {
+            source_kind: ContentSourceKind::HttpsUrl,
+            source_payload: "http://example.com/article".to_owned(),
+            target_duration_sec: 30,
+            target_platforms: Vec::new(),
+        })
+        .is_err());
+
+        // Reject PDF path traversal and absolute paths and non-.pdf suffix.
+        for bad_pdf in ["../secret.pdf", "/etc/passwd.pdf", "\\win\\doc.pdf", "notes.txt"] {
+            assert!(
+                compile_source_to_video_recipe(&SourceToVideoRequest {
+                    source_kind: ContentSourceKind::PdfDocumentRef,
+                    source_payload: bad_pdf.to_owned(),
+                    target_duration_sec: 30,
+                    target_platforms: Vec::new(),
+                })
+                .is_err(),
+                "expected rejection for {bad_pdf}"
+            );
+        }
     }
 }

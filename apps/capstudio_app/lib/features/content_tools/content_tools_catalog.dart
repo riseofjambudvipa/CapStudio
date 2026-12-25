@@ -3,7 +3,9 @@
 
 import 'package:material_ui/material_ui.dart';
 
-/// Functional category for the 16 CapStudio Viral Creator Content Tools.
+import 'content_tools_m28_extensions.dart';
+
+/// Functional category for the 24 CapStudio Viral Creator Content Tools.
 enum ContentToolCategory {
   creation,
   editing,
@@ -348,6 +350,7 @@ class ContentToolsCatalog {
         'Export staged upload packets ready for manual creator review',
       ],
     ),
+    ...kM28ExtendedContentTools,
   ];
 
   /// Filters tools by optional search [query], [category], and [offlineOnly].

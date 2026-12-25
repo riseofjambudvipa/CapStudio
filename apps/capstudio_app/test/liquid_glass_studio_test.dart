@@ -209,7 +209,7 @@ void main() {
   });
 
   group('Home Dashboard Quick Launch & 5-Viewport Zero-Overflow Matrix', () {
-    testWidgets('StudioHomeDashboard dispatches all 6 quick-launch actions',
+    testWidgets('StudioHomeDashboard dispatches all 7 quick-launch actions',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1280, 720);
       tester.view.devicePixelRatio = 1.0;
@@ -225,6 +225,7 @@ void main() {
         ),
       );
 
+      expect(StudioHomeAction.values.length, equals(7));
       for (final StudioHomeAction action in StudioHomeAction.values) {
         final Finder tile = find.byKey(ValueKey<String>('home_action_${action.name}'));
         await tester.ensureVisible(tile);

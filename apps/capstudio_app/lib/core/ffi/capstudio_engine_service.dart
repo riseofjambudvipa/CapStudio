@@ -13,6 +13,7 @@ import 'capstudio_engine_m24_mixin.dart';
 import 'capstudio_engine_m25_mixin.dart';
 import 'capstudio_engine_m26_mixin.dart';
 import 'capstudio_engine_m27_mixin.dart';
+import 'capstudio_engine_m28_mixin.dart';
 import 'capstudio_native_bridge.dart';
 
 export 'capstudio_engine_m18_mixin.dart';
@@ -25,11 +26,12 @@ export 'capstudio_engine_m24_mixin.dart';
 export 'capstudio_engine_m25_mixin.dart';
 export 'capstudio_engine_m26_mixin.dart';
 export 'capstudio_engine_m27_mixin.dart';
+export 'capstudio_engine_m28_mixin.dart';
 
 /// High-level Flutter [ChangeNotifier] facade over [CapStudioNativeBridge]
-/// exposing all 96 core + 5 M26.6 + 5 M27.6 centralized C-ABI symbols.
+/// exposing all 96 core + 5 M26.6 + 5 M27.6 + 5 M28.4 centralized C-ABI symbols.
 class CapStudioEngineService extends ChangeNotifier
-    with CapStudioEngineM19Mixin, CapStudioEngineM20Mixin, CapStudioEngineM21Mixin, CapStudioEngineM22Mixin, CapStudioEngineM23Mixin, CapStudioEngineM24Mixin, CapStudioEngineM25Mixin, CapStudioEngineM26Mixin, CapStudioEngineM27Mixin {
+    with CapStudioEngineM19Mixin, CapStudioEngineM20Mixin, CapStudioEngineM21Mixin, CapStudioEngineM22Mixin, CapStudioEngineM23Mixin, CapStudioEngineM24Mixin, CapStudioEngineM25Mixin, CapStudioEngineM26Mixin, CapStudioEngineM27Mixin, CapStudioEngineM28Mixin {
   CapStudioEngineService([this._bridge]);
 
   CapStudioNativeBridge? _bridge;

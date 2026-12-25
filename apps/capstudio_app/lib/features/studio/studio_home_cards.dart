@@ -17,6 +17,7 @@ extension _StudioHomeCardsX on StudioHomeDashboard {
       _WorkspaceTileSpec('Word Panel', 'Transcript sync, emoji & chapters', Icons.notes_rounded, StudioTokens.accentIndigo, StudioHomeAction.openWords),
       _WorkspaceTileSpec('B-Roll & Color', 'Multi-track overlays & LUTs', Icons.layers_outlined, StudioTokens.accentViolet, StudioHomeAction.openBRollFx),
       _WorkspaceTileSpec('Content Tools', 'Hooks, scripts & viral clipper', Icons.auto_awesome_outlined, StudioTokens.accentAmber, StudioHomeAction.openAiTools),
+      _WorkspaceTileSpec('Story Skill Studio', 'Faceless horror & AI beat sheets', Icons.auto_stories_outlined, StudioTokens.accentRose, StudioHomeAction.openStoryStudio),
       _WorkspaceTileSpec('Export Studio', '4K60, Auto-Reframe & -14 LUFS', Icons.ios_share_rounded, StudioTokens.accentMint, StudioHomeAction.openExport),
       _WorkspaceTileSpec('Packs & Plugins', 'Emoji packs, Whisper & plugins', Icons.widgets_outlined, StudioTokens.accentRose, StudioHomeAction.openPacks),
     ];

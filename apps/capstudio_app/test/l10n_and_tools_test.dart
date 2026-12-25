@@ -135,7 +135,7 @@ void main() {
     });
   });
 
-  group('16 Viral Creator Content Tools Catalog & Dry-Run Executor', () {
+  group('24 Viral Creator Content Tools Catalog & Dry-Run Executor', () {
     const List<String> expectedTitles = <String>[
       'Faceless Video Creator',
       'AI Thumbnail Studio',
@@ -153,16 +153,24 @@ void main() {
       'C2PA Signer',
       'Portable Bundle Exporter',
       'Multi-Platform Cross-Poster',
+      'Horror & Faceless Story Studio',
+      'URL & PDF-to-Video',
+      '1-Click Viral Auto-Edit',
+      'Eye-Contact & Retake Cutter',
+      'SEO Title, Hashtags & Chapters',
+      '118-Lang Subtitle Translator',
+      'Podcast Audiogram Studio',
+      'Teleprompter & Voice Studio',
     ];
 
-    test('contains all 16 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(16));
+    test('contains all 24 tools with unique IDs and clean filtering', () {
+      expect(ContentToolsCatalog.allTools.length, equals(24));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(16),
+        equals(24),
       );
       expect(
         ContentToolsCatalog.allTools
@@ -175,7 +183,7 @@ void main() {
         final List<ContentToolDefinition> matched = ContentToolsCatalog.filter(
           category: category,
         );
-        expect(matched.length, equals(4));
+        expect(matched.length, equals(6));
         expect(matched.every((ContentToolDefinition t) => t.category == category), isTrue);
       }
 
@@ -194,7 +202,7 @@ void main() {
       );
     });
 
-    test('executes deterministic dry-run plans for all 16 tools', () {
+    test('executes deterministic dry-run plans for all 24 tools', () {
       for (final ContentToolDefinition tool in ContentToolsCatalog.allTools) {
         final ToolDryRunResult runA = ContentToolsCatalog.executeDryRun(
           tool,

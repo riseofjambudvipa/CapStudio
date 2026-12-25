@@ -36,6 +36,7 @@ pub mod ffi_m24_pro;
 pub mod ffi_m25_pro;
 pub mod ffi_m26_pro;
 pub mod ffi_m27_pro;
+pub mod ffi_m28_pro;
 pub mod ffi_studio_pro;
 pub mod ffi_storage;
 pub mod ffi_subtitles;
@@ -100,6 +101,10 @@ pub use ffi_m27_pro::{
     capstudio_adm_bwf_validate_json, capstudio_anamorphic_glow_blur_json,
     capstudio_kalman_box_track_json, capstudio_marker_chapter_sync_json,
     capstudio_true_peak_limiter_json,
+};
+pub use ffi_m28_pro::{
+    capstudio_audiogram_recipe_json, capstudio_seo_pack_json, capstudio_source_to_video_json,
+    capstudio_story_blueprint_json, capstudio_viral_auto_edit_json,
 };
 pub use ffi_m23_pro::{
     capstudio_caption_compliance_json, capstudio_dynamic_eq_isolate_json,

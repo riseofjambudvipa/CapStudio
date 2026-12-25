@@ -64,9 +64,11 @@ class ProStudioWorkspace extends StatefulWidget {
     this.mediaImportService,
     this.projectTitle,
     this.activeProject,
+    this.initialAiTab = ProAiHubTab.contentTools,
   });
 
   final ProInspectorTab initialTab;
+  final ProAiHubTab initialAiTab;
   final ValueChanged<ProInspectorTab> onTabChanged;
   final EditorStudioController? controller;
   final CapStudioEngineService? engineService;
@@ -451,7 +453,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       case ProInspectorTab.broll:
         return EditorPanelsScreen(engineService: _engineService);
       case ProInspectorTab.aiTools:
-        return const ProAiWorkspaceHub();
+        return ProAiWorkspaceHub(initialTab: widget.initialAiTab);
       case ProInspectorTab.export:
         return ExportStudioScreen(engineService: _engineService);
       case ProInspectorTab.proNle:

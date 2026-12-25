@@ -19,10 +19,12 @@ import '../ai_studio/ai_studio_screen.dart';
 import '../autopilot/autopilot_screen.dart';
 import '../code_studio/code_studio_screen.dart';
 import '../content_tools/content_tools_screen.dart';
+import '../content_tools/story_studio_screen.dart';
 
 /// Sub-tabs hosted inside the Pro Studio AI workspace panel.
 enum ProAiHubTab {
   contentTools('Content Tools', 'Tools', Icons.auto_awesome_outlined),
+  storyStudio('Story Studio', 'Story', Icons.auto_stories_outlined),
   aiStudio('AI Studio', 'AI', Icons.psychology_outlined),
   autopilot('Autopilot', 'Auto', Icons.rocket_launch_outlined),
   codeStudio('Code Studio', 'Code', Icons.code_rounded);
@@ -88,6 +90,7 @@ class _ProAiWorkspaceHubState extends State<ProAiWorkspaceHub> {
             Expanded(
               child: switch (_activeTab) {
                 ProAiHubTab.contentTools => const ContentToolsScreen(),
+                ProAiHubTab.storyStudio => const StoryStudioScreen(),
                 ProAiHubTab.aiStudio => const AiStudioScreen(),
                 ProAiHubTab.autopilot => const AutopilotDashboardScreen(),
                 ProAiHubTab.codeStudio => const CodeStudioScreen(),

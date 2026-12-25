@@ -25,3 +25,5 @@ capstudio-interchange = { path = "../capstudio-interchange" }
 capstudio-render = { path = "../capstudio-render" }
 capstudio-timeline = { path = "../capstudio-timeline" }
 capstudio-vfx = { path = "../capstudio-vfx" }
+capstudio-skills = { path = "../capstudio-skills" }
+capstudio-autopilot = { path = "../capstudio-autopilot" }

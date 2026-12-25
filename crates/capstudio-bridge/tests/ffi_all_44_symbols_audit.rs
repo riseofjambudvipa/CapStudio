@@ -36,6 +36,7 @@ use capstudio_bridge::ffi_m24_pro::*;
 use capstudio_bridge::ffi_m25_pro::*;
 use capstudio_bridge::ffi_m26_pro::*;
 use capstudio_bridge::ffi_m27_pro::*;
+use capstudio_bridge::ffi_m28_pro::*;
 use capstudio_bridge::ffi_media::*;
 use capstudio_bridge::ffi_preview::*;
 use capstudio_bridge::ffi_pro_nle::*;
@@ -54,7 +55,7 @@ mod ffi_audit_helpers;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 106;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 111;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -171,6 +172,11 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_true_peak_limiter_json", capstudio_true_peak_limiter_json as *const ()),
         ("capstudio_marker_chapter_sync_json", capstudio_marker_chapter_sync_json as *const ()),
         ("capstudio_adm_bwf_validate_json", capstudio_adm_bwf_validate_json as *const ()),
+        ("capstudio_story_blueprint_json", capstudio_story_blueprint_json as *const ()),
+        ("capstudio_viral_auto_edit_json", capstudio_viral_auto_edit_json as *const ()),
+        ("capstudio_seo_pack_json", capstudio_seo_pack_json as *const ()),
+        ("capstudio_audiogram_recipe_json", capstudio_audiogram_recipe_json as *const ()),
+        ("capstudio_source_to_video_json", capstudio_source_to_video_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);
@@ -431,6 +437,16 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("m27_tpl", capstudio_true_peak_limiter_json),
         ("m27_marker", capstudio_marker_chapter_sync_json),
         ("m27_adm", capstudio_adm_bwf_validate_json),
+    ] {
+        assert_eq!(take_json(unsafe { f(cstr("{}").as_ptr()) }, label)["ok"], serde_json::Value::Bool(true));
+    }
+    // 18. M28.3 Creator & Story Engines (5 new exports, 111/111 total).
+    for (label, f) in [
+        ("m28_story", capstudio_story_blueprint_json as unsafe extern "C" fn(*const std::ffi::c_char) -> *mut std::ffi::c_char),
+        ("m28_auto", capstudio_viral_auto_edit_json),
+        ("m28_seo", capstudio_seo_pack_json),
+        ("m28_ag", capstudio_audiogram_recipe_json),
+        ("m28_s2v", capstudio_source_to_video_json),
     ] {
         assert_eq!(take_json(unsafe { f(cstr("{}").as_ptr()) }, label)["ok"], serde_json::Value::Bool(true));
     }

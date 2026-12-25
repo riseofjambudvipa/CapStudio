@@ -31,3 +31,6 @@ capstudio-vfx = { path = "../capstudio-vfx" }
 capstudio-c2pa = { path = "../capstudio-c2pa" }
 capstudio-interchange = { path = "../capstudio-interchange" }
 capstudio-plugin-wasm = { path = "../capstudio-plugin-wasm" }
+capstudio-skills = { path = "../capstudio-skills" }
+capstudio-autopilot = { path = "../capstudio-autopilot" }
+capstudio-templates = { path = "../capstudio-templates" }

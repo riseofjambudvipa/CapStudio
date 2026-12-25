@@ -21,6 +21,7 @@ import 'core/theme/studio_palettes.dart';
 import 'features/diagnostics/bug_report_dialog.dart';
 import 'features/settings/settings_controller.dart';
 import 'features/settings/settings_screen.dart';
+import 'features/studio/pro_ai_workspace_hub.dart';
 import 'features/studio/pro_studio_shell.dart';
 import 'features/studio/studio_home_dashboard.dart';
 import 'features/studio/studio_project_store.dart';
@@ -190,6 +191,7 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
   late final bool _ownsSettingsController;
   bool _inEditor = false;
   ProInspectorTab _inspectorTab = ProInspectorTab.styles;
+  ProAiHubTab _initialAiTab = ProAiHubTab.contentTools;
   String _projectTitle = 'Launch_Reel_9x16.capstudio';
   StudioProjectRecord? _activeProjectRecord;
   bool _hasUnsavedChanges = true;
@@ -231,6 +233,10 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
           _inspectorTab = ProInspectorTab.broll;
         case StudioHomeAction.openAiTools:
           _inspectorTab = ProInspectorTab.aiTools;
+          _initialAiTab = ProAiHubTab.contentTools;
+        case StudioHomeAction.openStoryStudio:
+          _inspectorTab = ProInspectorTab.aiTools;
+          _initialAiTab = ProAiHubTab.storyStudio;
         case StudioHomeAction.openExport:
           _inspectorTab = ProInspectorTab.export;
         case StudioHomeAction.openPacks:
@@ -342,6 +348,7 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
                 child: _inEditor
                     ? ProStudioWorkspace(
                         initialTab: _inspectorTab,
+                        initialAiTab: _initialAiTab,
                         projectTitle: _projectTitle,
                         activeProject: _activeProjectRecord,
                         engineService: widget.engineService,

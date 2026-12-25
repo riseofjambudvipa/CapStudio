@@ -20,7 +20,7 @@ import 'studio_project_store.dart';
 part 'studio_home_cards.dart';
 
 /// Quick-launch studio action destinations from the Creator Home.
-enum StudioHomeAction { openEditor, openWords, openBRollFx, openAiTools, openExport, openPacks }
+enum StudioHomeAction { openEditor, openWords, openBRollFx, openAiTools, openStoryStudio, openExport, openPacks }
 
 /// Minimalist macOS Liquid Glass Creator Home for CapStudio.
 class StudioHomeDashboard extends StatelessWidget {
