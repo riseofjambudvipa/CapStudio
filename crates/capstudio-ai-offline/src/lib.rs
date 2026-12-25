@@ -11,6 +11,8 @@
 #![deny(missing_docs)]
 
 pub mod asr_router;
+pub mod commercial_vision_registry;
+pub mod one_euro_reframe;
 pub mod denoise_matting;
 pub mod dtw_align;
 pub mod error;
@@ -90,6 +92,8 @@ pub use stt_diarization::{
     SequentialSessionOrchestrator, SpeakerEmbeddingSegment, SpdxModelLicenseFirewall,
     WESPEAKER_EMBEDDING_DIM, cluster_speaker_embeddings_ahc,
 };
+pub use commercial_vision_registry::{BANNED_COMMERCIAL_VISION_PATTERNS, CommercialVisionModelDescriptor, CommercialVisionOnnxRegistry, CommercialVisionTask, validate_commercial_vision_model_id};
+pub use one_euro_reframe::{OneEuroFilter, OneEuroReframeReport, plan_one_euro_reframe_916};
 pub use vision_onnx::{
     AutoReframeConfig, AutoReframeTracker, CropRect, Milestone7VisionModel, SubjectBoundingBox,
     feather_portrait_alpha_matte, register_vision_models,

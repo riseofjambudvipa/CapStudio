@@ -4,6 +4,7 @@
 //! pipeline for CapStudio.
 
 pub mod error;
+pub mod face_retouch;
 pub mod guided_filter_matte;
 mod guided_filter_ops;
 pub mod gyro_stabilize;
@@ -23,6 +24,10 @@ mod telea_fmm_ops;
 pub mod telea_inpaint;
 
 pub use error::{VfxError, VfxResult};
+pub use face_retouch::{
+    apply_face_retouch_rgba8, rasterize_face_roi_mask, FaceRetouchConfig, FaceRetouchReport,
+    FaceRoiBox, MAX_FACE_RETOUCH_DIM, MIN_TEXTURE_PRESERVE_ALPHA,
+};
 pub use guided_filter_matte::{
     apply_refined_alpha_to_rgba8, refine_matte_luma_f32, refine_matte_rgba8, GuidedGuidanceMode,
     GuidedMatteConfig, GuidedMatteMetrics, GuidedMatteResult, MatteMorphology, MAX_GUIDED_DIM,

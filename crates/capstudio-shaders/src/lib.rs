@@ -153,6 +153,13 @@ pub use uniforms::{
     linear_srgb_to_oklab, oklab_to_linear_srgb,
 };
 
+/// Milestone 31.1 — Background Color Decontamination, Light-Wrap & Depth Bokeh WGSL.
+pub mod background_depth_fx;
+pub use background_depth_fx::{
+    BACKGROUND_DEPTH_FX_WGSL, BgDepthFxReport, BgDepthFxUniforms, MAX_BG_DEPTH_FX_DIM,
+    apply_background_depth_fx_rgba8, validate_background_depth_fx_wgsl,
+};
+
 /// Milestone 30.1 — 8 Pro Linear-Light GPU Transitions.
 pub mod pro_transitions;
 pub use pro_transitions::{ProTransitionKind, ProTransitionUniforms, eval_pro_transition_rgba8, validate_pro_transitions_wgsl};
