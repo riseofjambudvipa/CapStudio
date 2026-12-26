@@ -8,6 +8,7 @@ pub mod error;
 pub mod multi_roll_director;
 pub mod multi_roll_types;
 pub mod pipeline;
+pub mod viral_highlights;
 
 pub use creator_tools::{
     build_audiogram_recipe, compile_source_to_video_recipe, generate_seo_pack,
@@ -23,6 +24,10 @@ pub use multi_roll_director::{
 pub use pipeline::{
     AutopilotJobRunner, AutopilotJobSpec, DeterministicDryRunExecutor, JobLifecycleState,
     PipelineStage, PipelineStageExecutor, StageCheckpoint,
+};
+pub use viral_highlights::{
+    HighlightSpanInput, MAX_HIGHLIGHT_CANDIDATES, ScoredHighlightClip, ViralHighlightPlan,
+    ViralHighlightRequest, select_viral_highlights,
 };
 
 #[cfg(test)]

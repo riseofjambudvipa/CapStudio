@@ -23,6 +23,8 @@ mod m27_cmd;
 mod m28_cmd;
 mod m29_cmd;
 mod m30_cmd;
+mod m31_cmd;
+mod m32_cmd;
 mod qa_cmd;
 
 use std::env;
@@ -186,7 +188,9 @@ fn main() -> ExitCode {
             None => { eprintln!("edl-verify requires an input .edl path"); ExitCode::FAILURE }
         },
         other => match m27_cmd::try_run_m27_command(other, &args[1..]).or_else(|| m28_cmd::try_run_m28_command(other, &args[1..])).or_else(|| m29_cmd::try_run_m29_command(other, &args[1..]))
-                .or_else(|| m30_cmd::try_run_m30_command(other, &args[1..])) {
+                .or_else(|| m30_cmd::try_run_m30_command(other, &args[1..]))
+                .or_else(|| m31_cmd::try_run_m31_command(other, &args[1..]))
+                .or_else(|| m32_cmd::try_run_m32_command(other, &args[1..])) {
             Some(Ok(())) => ExitCode::SUCCESS,
             Some(Err(err)) => { eprintln!("error: {err}"); ExitCode::FAILURE }
             None => {

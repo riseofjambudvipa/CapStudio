@@ -164,6 +164,14 @@ pub use background_depth_fx::{
 pub mod pro_transitions;
 pub use pro_transitions::{ProTransitionKind, ProTransitionUniforms, eval_pro_transition_rgba8, validate_pro_transitions_wgsl};
 
+/// Milestone 32.1 — Dual-Kawase Blur, Angled Split-Screen A/B Wipe & Exposure Assist WGSL.
+pub mod split_wipe_kawase;
+pub use split_wipe_kawase::{
+    ExposureOverlayMode, MAX_KAWASE_OFFSET_PX, MAX_KAWASE_PASSES, MAX_SPLIT_WIPE_DIM,
+    SPLIT_WIPE_KAWASE_WGSL, SplitWipeKawaseConfig, SplitWipeKawaseReport,
+    apply_split_wipe_kawase_rgba8, validate_split_wipe_kawase_wgsl,
+};
+
 #[cfg(test)]
 mod tests {
     use super::*;

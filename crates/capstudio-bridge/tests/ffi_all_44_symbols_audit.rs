@@ -8,6 +8,11 @@
 //! pass end-to-end positive smoke roundtrips using only `std::env::temp_dir()`.
 
 use std::collections::BTreeSet;
+use capstudio_bridge::{
+    capstudio_dialogue_polish_json, capstudio_gaze_mls_warp_json,
+    capstudio_split_wipe_kawase_json, capstudio_viral_highlights_json,
+};
+
 use std::f32::consts::TAU;
 use std::ffi::CStr;
 use std::ptr;
@@ -61,7 +66,7 @@ mod m24_m29_smoke;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 124;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 128;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -196,6 +201,10 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_one_euro_reframe_track", capstudio_one_euro_reframe_track as *const ()),
         ("capstudio_vision_model_registry_probe", capstudio_vision_model_registry_probe as *const ()),
         ("capstudio_magic_erase_brush_mask_eval", capstudio_magic_erase_brush_mask_eval as *const ()),
+        ("capstudio_split_wipe_kawase_json", capstudio_split_wipe_kawase_json as *const ()),
+        ("capstudio_gaze_mls_warp_json", capstudio_gaze_mls_warp_json as *const ()),
+        ("capstudio_dialogue_polish_json", capstudio_dialogue_polish_json as *const ()),
+        ("capstudio_viral_highlights_json", capstudio_viral_highlights_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);
@@ -420,4 +429,9 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
     assert_eq!(take_json(unsafe { capstudio_dynamic_eq_isolate_json(empty_obj.as_ptr()) }, "dynamic_eq_isolate")["ok"], true);
     assert_eq!(take_json(unsafe { capstudio_caption_compliance_json(empty_obj.as_ptr()) }, "caption_compliance")["ok"], true);
     m24_m29_smoke::verify_m24_to_m29_roundtrip_smoke();
+    // 14. M32.5 Next-Gen Pro Engines (#125-#128, 128/128 total).
+    assert_eq!(take_json(capstudio_split_wipe_kawase_json(empty_obj.as_ptr()), "split_wipe")["ok"], true);
+    assert_eq!(take_json(capstudio_gaze_mls_warp_json(empty_obj.as_ptr()), "gaze_mls")["ok"], true);
+    assert_eq!(take_json(capstudio_dialogue_polish_json(empty_obj.as_ptr()), "dialogue_polish")["ok"], true);
+    assert_eq!(take_json(capstudio_viral_highlights_json(empty_obj.as_ptr()), "viral_highlights")["ok"], true);
 }

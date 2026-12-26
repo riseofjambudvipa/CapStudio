@@ -175,16 +175,20 @@ void main() {
       'Guided-Filter Face Retouch',
       'OneEuro 9:16 Smart Auto-Reframe',
       'Interactive Magic Erase Brush',
+      'A/B Split-Wipe & Exposure Assist',
+      'Offline Eye-Contact Gaze Fix',
+      '1-Click Podcast Dialogue Polish',
+      'Viral Highlight Rough-Cut AI',
     ];
 
     test('contains all 30 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(38));
+      expect(ContentToolsCatalog.allTools.length, equals(42));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(38),
+        equals(42),
       );
       expect(
         ContentToolsCatalog.allTools

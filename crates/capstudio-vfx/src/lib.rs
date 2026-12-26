@@ -5,6 +5,7 @@
 
 pub mod error;
 pub mod face_retouch;
+pub mod gaze_mls_warp;
 pub mod guided_filter_matte;
 mod guided_filter_ops;
 pub mod gyro_stabilize;
@@ -27,6 +28,10 @@ pub use error::{VfxError, VfxResult};
 pub use face_retouch::{
     apply_face_retouch_rgba8, rasterize_face_roi_mask, FaceRetouchConfig, FaceRetouchReport,
     FaceRoiBox, MAX_FACE_RETOUCH_DIM, MIN_TEXTURE_PRESERVE_ALPHA,
+};
+pub use gaze_mls_warp::{
+    EyeLandmarkRoi, GazeMlsConfig, GazeMlsReport, GazePoint2D, MAX_GAZE_WARP_DIM,
+    MAX_IRIS_SHIFT_RATIO, MIN_JACOBIAN_GUARD, apply_gaze_mls_warp_rgba8,
 };
 pub use guided_filter_matte::{
     apply_refined_alpha_to_rgba8, refine_matte_luma_f32, refine_matte_rgba8, GuidedGuidanceMode,

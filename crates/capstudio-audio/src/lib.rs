@@ -163,6 +163,18 @@ pub mod voice_fx;
 pub use sroll_foley::{SROLL_BED_TARGET_DB, SROLL_PEAK_CEILING_DBFS, SROLL_PHONE_LPF_HZ, SROLL_TACTILE_TARGET_DB, SROLL_TRANSITION_TARGET_DB, SRollFoleyConfig, SRollFoleyEvent, SRollFoleyEventKind, SRollFoleyReport, SRollLayerStats, apply_phone_speaker_lpf, render_sroll_foley_mono};
 pub use voice_fx::{VoiceFxConfig, VoiceFxPreset, VoiceFxReport, apply_voice_fx_mono};
 
+/// Milestone 32.3 — Pro Dialogue Auto-Leveler (ITU-R BS.1770-5 AGC), Click/Breath & Room-Tone.
+pub mod dialogue_polish;
+/// Milestone 32.3 — Stationary Levinson-Durbin AR(p) Room-Tone Matcher & Synthesizer.
+pub mod room_tone_ar;
+pub use dialogue_polish::{
+    DialoguePolishConfig, DialoguePolishReport, MAX_DIALOGUE_POLISH_SAMPLES, polish_dialogue_mono,
+};
+pub use room_tone_ar::{
+    MAX_PARCOR_STABILITY, MAX_ROOM_TONE_AR_ORDER, MIN_ROOM_TONE_AR_ORDER, RoomToneArModel,
+    fit_room_tone_ar_model, synthesize_room_tone_ar,
+};
+
 #[cfg(test)]
 mod tests {
     use std::f32::consts::TAU;

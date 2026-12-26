@@ -1,0 +1,127 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 CapStudio Contributors
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/ffi/capstudio_engine_service.dart';
+import '../../core/l10n/capstudio_l10n.dart';
+import '../../core/theme/studio_palettes.dart';
+import 'magic_erase_brush_canvas_card.dart';
+import 'magic_erase_fx_card.dart';
+import 'multi_roll_director_card.dart';
+import 'story_studio_screen.dart';
+import 'transitions_gallery_v2_card.dart';
+import 'voice_foley_card.dart';
+
+/// Unified M28–M32 Pro Studio Labs launcher mounting all interactive creator
+/// cards (`StoryStudioScreen`, `MultiRollDirectorCard`, `MagicEraseFxCard`,
+/// `TransitionsGalleryV2Card`, `VoiceFoleyCard`, `MagicEraseBrushCanvasCard`).
+class ProStudioLabsSheet extends StatefulWidget {
+  const ProStudioLabsSheet({
+    super.key,
+    required this.engine,
+    required this.l10n,
+    required this.palette,
+  });
+
+  final CapStudioEngineService engine;
+  final CapStudioL10n l10n;
+  final StudioPalette palette;
+
+  @override
+  State<ProStudioLabsSheet> createState() => _ProStudioLabsSheetState();
+}
+
+class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
+  int _selectedLab = 0;
+
+  static const List<String> _labLabels = <String>[
+    'Story Studio',
+    'Multi-Roll',
+    'Magic Erase FX',
+    'Transitions v2',
+    'Voice & Foley',
+    'Brush Canvas',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final StudioPalette p = widget.palette;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: p.surface,
+        border: Border.all(color: p.border),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            'Pro Studio Labs (M28–M32)',
+            style: TextStyle(
+              color: p.secondaryText,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: <Widget>[
+              for (int i = 0; i < _labLabels.length; i++)
+                ChoiceChip(
+                  label: Text(_labLabels[i], style: const TextStyle(fontSize: 11)),
+                  selected: _selectedLab == i,
+                  onSelected: (_) => setState(() => _selectedLab = i),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _buildActiveLab(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActiveLab() {
+    final String localeCode = widget.l10n.localeCode;
+    switch (_selectedLab) {
+      case 0:
+        return SizedBox(
+          height: 320,
+          child: StoryStudioScreen(
+            engineService: widget.engine,
+            initialLocale: localeCode,
+          ),
+        );
+      case 1:
+        return MultiRollDirectorCard(
+          engine: widget.engine,
+          localeCode: localeCode,
+        );
+      case 2:
+        return MagicEraseFxCard(
+          engine: widget.engine,
+          localeCode: localeCode,
+        );
+      case 3:
+        return TransitionsGalleryV2Card(
+          engine: widget.engine,
+          l10n: widget.l10n,
+        );
+      case 4:
+        return VoiceFoleyCard(
+          engine: widget.engine,
+          l10n: widget.l10n,
+        );
+      default:
+        return MagicEraseBrushCanvasCard(
+          engine: widget.engine,
+          localeCode: localeCode,
+        );
+    }
+  }
+}
