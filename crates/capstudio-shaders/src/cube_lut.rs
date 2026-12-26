@@ -115,17 +115,14 @@ impl CubeLut3D {
         let mut domain_max = [1.0_f32, 1.0, 1.0];
         let mut table: Vec<[f32; 3]> = Vec::new();
         let mut started_data = false;
-
         for (idx, raw_line) in input.lines().enumerate() {
             let line_no = idx + 1;
             let line = raw_line.trim();
             if line.is_empty() || line.starts_with('#') {
                 continue;
             }
-
             let mut parts = line.split_whitespace();
             let first = parts.next().unwrap_or_default();
-
             if first.eq_ignore_ascii_case("TITLE") {
                 if started_data {
                     return Err(lut_err(line_no, "header keyword TITLE appeared after LUT data"));
@@ -138,11 +135,9 @@ impl CubeLut3D {
                 title = Some(cleaned.to_string());
                 continue;
             }
-
             if first.eq_ignore_ascii_case("LUT_1D_SIZE") {
                 return Err(lut_err(line_no, "1D LUTs (LUT_1D_SIZE) are not supported; expected LUT_3D_SIZE"));
             }
-
             if first.eq_ignore_ascii_case("LUT_3D_SIZE") {
                 if started_data {
                     return Err(lut_err(line_no, "LUT_3D_SIZE appeared after LUT data"));
@@ -171,7 +166,6 @@ impl CubeLut3D {
                 table.reserve((parsed as usize).pow(3));
                 continue;
             }
-
             if first.eq_ignore_ascii_case("DOMAIN_MIN") {
                 if started_data {
                     return Err(lut_err(line_no, "DOMAIN_MIN appeared after LUT data"));
@@ -179,7 +173,6 @@ impl CubeLut3D {
                 domain_min = parse_rgb_triplet(parts, line_no, "DOMAIN_MIN")?;
                 continue;
             }
-
             if first.eq_ignore_ascii_case("DOMAIN_MAX") {
                 if started_data {
                     return Err(lut_err(line_no, "DOMAIN_MAX appeared after LUT data"));
@@ -187,17 +180,14 @@ impl CubeLut3D {
                 domain_max = parse_rgb_triplet(parts, line_no, "DOMAIN_MAX")?;
                 continue;
             }
-
             // Otherwise, must be an RGB data triplet.
             let rgb = parse_rgb_triplet(std::iter::once(first).chain(parts), line_no, "RGB entry")?;
             started_data = true;
             table.push(rgb);
         }
-
         let size = size.ok_or_else(|| ShaderError::InvalidCubeLut {
             reason: "missing required LUT_3D_SIZE header".to_string(),
         })?;
-
         for c in 0..3 {
             if domain_min[c] >= domain_max[c] {
                 return Err(ShaderError::InvalidCubeLut {

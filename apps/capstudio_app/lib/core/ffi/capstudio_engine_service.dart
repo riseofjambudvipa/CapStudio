@@ -18,6 +18,7 @@ import 'capstudio_engine_m29_mixin.dart';
 import 'capstudio_engine_m30_mixin.dart';
 import 'capstudio_engine_m31_mixin.dart';
 import 'capstudio_engine_m32_mixin.dart';
+import 'capstudio_engine_m33_mixin.dart';
 import 'capstudio_native_bridge.dart';
 
 export 'capstudio_engine_m18_mixin.dart';
@@ -35,6 +36,7 @@ export 'capstudio_engine_m29_mixin.dart';
 export 'capstudio_engine_m30_mixin.dart';
 export 'capstudio_engine_m31_mixin.dart';
 export 'capstudio_engine_m32_mixin.dart';
+export 'capstudio_engine_m33_mixin.dart';
 
 
 part 'capstudio_engine_service_ai.dart';
@@ -46,6 +48,7 @@ class CapStudioEngineService extends ChangeNotifier
         CapStudioEngineM30Mixin,
         CapStudioEngineM31Mixin,
         CapStudioEngineM32Mixin,
+        CapStudioEngineM33Mixin,
         _CapStudioEngineAiOpsMixin {
   CapStudioEngineService([this._bridge]);
 

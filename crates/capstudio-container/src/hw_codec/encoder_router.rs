@@ -15,13 +15,11 @@
 //!    compile/runtime ban on static `openh264/source` builds.
 
 use serde::{Deserialize, Serialize};
-
 use crate::error::{ContainerError, ContainerResult};
 use crate::hw_codec::{
     HardwareBackendKind, HardwareCodecCapabilities, HardwareVideoEncoder, VideoCodecKind,
     VideoEncoderConfig, create_video_encoder_for_backend, probe_all_backends,
 };
-
 /// SPDX identifier for Apache-2.0 / OS-native hardware encoders.
 pub const LICENSE_OS_NATIVE: &str = "OS-Native-System-API";
 /// SPDX identifier for `shiguredo_svt_av1`.
@@ -30,7 +28,6 @@ pub const LICENSE_SVT_AV1: &str = "BSD-3-Clause-Clear";
 pub const LICENSE_RAV1E: &str = "BSD-2-Clause";
 /// SPDX identifier for Cisco OpenH264 binary loaded via `libloading`.
 pub const LICENSE_OPENH264_LIBLOADING: &str = "BSD-2-Clause (Cisco-Binary-Libloading)";
-
 /// Priority tier selected by [`VideoEncoderRouter`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum EncoderTier {
@@ -41,7 +38,6 @@ pub enum EncoderTier {
     /// Tier 3: User opt-in Cisco OpenH264 runtime `libloading` backend.
     Tier3OptInCiscoOpenH264,
 }
-
 /// Concrete encoder provider across all 3 tiers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum EncoderProviderId {
@@ -62,7 +58,6 @@ pub enum EncoderProviderId {
     /// Tier-3 opt-in Cisco `openh264` loaded dynamically via `libloading`.
     CiscoOpenH264Libloading,
 }
-
 impl EncoderProviderId {
     /// Returns the tier that owns this provider.
     #[must_use]
@@ -245,9 +240,7 @@ impl VideoEncoderRouter {
     ) -> ContainerResult<EncoderRouteDecision> {
         config.validate()?;
         self.openh264_policy.validate()?;
-
         let mut attempts = Vec::new();
-
         // Tier 1: Platform hardware encoders in deterministic priority order.
         let tier1_order = [
             (
@@ -271,7 +264,6 @@ impl VideoEncoderRouter {
                 EncoderProviderId::WebCodecs,
             ),
         ];
-
         for (backend_kind, provider) in tier1_order {
             if let Some(cap) = snapshot
                 .hardware_backends
@@ -330,7 +322,6 @@ impl VideoEncoderRouter {
                 });
             }
         }
-
         // Tier 3 check takes precedence over codec downgrade ONLY for explicit H.264 opt-in.
         if config.codec == VideoCodecKind::H264 {
             if self.openh264_policy.user_opted_in {
@@ -356,7 +347,6 @@ impl VideoEncoderRouter {
                 reason: "Cisco OpenH264 opt-in disabled".to_string(),
             });
         }
-
         // Tier 2: Royalty-free Zero-GPL software AV1 (SVT-AV1 -> rav1e).
         if config.codec == VideoCodecKind::Av1 || snapshot.allow_codec_fallback_to_av1 {
             if snapshot.svt_av1_available {
@@ -380,7 +370,6 @@ impl VideoEncoderRouter {
                 accepted: false,
                 reason: "SVT-AV1 unavailable on target architecture".to_string(),
             });
-
             if snapshot.rav1e_available {
                 let provider = EncoderProviderId::Rav1e;
                 attempts.push(RouteAttempt {
@@ -403,7 +392,6 @@ impl VideoEncoderRouter {
                 reason: "rav1e unavailable".to_string(),
             });
         }
-
         Err(ContainerError::InvalidArgument(format!(
             "no Zero-GPL encoder available for {:?} (Tier-1 HW unavailable, AV1 fallback={}, OpenH264 opt-in={})",
             config.codec,

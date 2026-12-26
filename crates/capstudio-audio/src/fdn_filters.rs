@@ -9,9 +9,7 @@
 //! - ISO 3382 Schroeder `T30`-extrapolated `RT60` and stereo decorrelation analyzer
 
 use std::f64::consts::TAU;
-
 use crate::error::{AudioError, AudioResult};
-
 /// Number of parallel feedback delay lines in the Householder FDN.
 pub const FDN_LINE_COUNT: usize = 8;
 
@@ -355,7 +353,6 @@ pub fn analyze_reverb_impulse_response(
     let frames = interleaved_stereo.len() / 2;
     let (mut non_finite_count, mut denormal_count) = (0usize, 0usize);
     let mut energy = vec![0.0f64; frames];
-
     for f in 0..frames {
         let l = interleaved_stereo[f * 2];
         let r = interleaved_stereo[f * 2 + 1];
@@ -370,7 +367,6 @@ pub fn analyze_reverb_impulse_response(
         let rf = f64::from(r);
         energy[f] = lf * lf + rf * rf;
     }
-
     // Backward Schroeder integration: EDC[n] = sum_{k=n..N} energy[k].
     let mut edc = vec![0.0f64; frames];
     let mut acc = 0.0f64;
@@ -384,7 +380,6 @@ pub fn analyze_reverb_impulse_response(
             "impulse response has zero energy".into(),
         ));
     }
-
     let mut monotonic = true;
     for f in 1..frames {
         if edc[f] > edc[f - 1] + 1e-18 {
@@ -392,7 +387,6 @@ pub fn analyze_reverb_impulse_response(
             break;
         }
     }
-
     // OLS linear fit of EDC (dB) over [-5 dB, -35 dB] per ISO 3382 T30.
     let (mut sum_t, mut sum_db, mut sum_tt, mut sum_tdb, mut count) = (0.0, 0.0, 0.0, 0.0, 0usize);
     let inv_sr = 1.0 / f64::from(sample_rate);
@@ -426,7 +420,6 @@ pub fn analyze_reverb_impulse_response(
     } else {
         0.0
     };
-
     // Late-tail L/R Pearson correlation.
     let start_frame = ((tail_start_ms.max(0.0) * f64::from(sample_rate)) / 1_000.0) as usize;
     let corr_start = start_frame.min(frames);
@@ -444,7 +437,6 @@ pub fn analyze_reverb_impulse_response(
     } else {
         0.0
     };
-
     Ok(ImpulseReverbMetrics {
         measured_rt60_s,
         late_tail_lr_correlation,

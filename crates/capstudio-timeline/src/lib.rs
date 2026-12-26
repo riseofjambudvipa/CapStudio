@@ -17,10 +17,8 @@
 // License:     SPDX-License-Identifier: Apache-2.0
 // Copyright:   2026 CapStudio Contributors
 // =============================================================================
-
 #![deny(clippy::all)]
 #![deny(missing_docs)]
-
 //! Deterministic rational-time timeline engine with atomic grouped history
 //! and multi-track keyframe animation curves.
 
@@ -52,9 +50,7 @@ pub mod time_remap;
 /// Exact rational-time Ripple, Roll, Slip, and Slide trim operations.
 pub mod trim_engine;
 mod trim_ops;
-
 use std::collections::BTreeMap;
-
 use capstudio_api::{
     ApiError, ApiResult, Clip, CommandBus, CommandReceipt, RationalTime, TimelineCommand, Track,
 };
@@ -212,7 +208,6 @@ impl TimelineEngine {
             .keyframe_track(clip_id, property)
             .map(|track| track.evaluate(at)))
     }
-
     fn receipt(&self, label: impl Into<String>) -> CommandReceipt {
         CommandReceipt {
             revision: self.revision,
@@ -221,7 +216,6 @@ impl TimelineEngine {
             label: label.into(),
         }
     }
-
     fn validate_clip_placement(
         snapshot: &TimelineSnapshot,
         candidate: &Clip,
@@ -261,7 +255,6 @@ impl TimelineEngine {
         }
         Ok(())
     }
-
     pub(crate) fn apply_mutation(
         &mut self,
         label: &str,
@@ -271,7 +264,6 @@ impl TimelineEngine {
         f(&mut next)?;
         let before = std::mem::replace(&mut self.state, next);
         self.revision += 1;
-
         if self.active_group.is_none() {
             self.undo_stack.push(HistoryEntry {
                 label: label.to_owned(),

@@ -148,7 +148,6 @@ impl SpeedRampCurve {
                 "speed ramp curve must contain at least one point".into(),
             ));
         }
-
         for point in &self.points {
             if !point.speed_multiplier.is_finite() {
                 return Err(ApiError::InvariantViolation(
@@ -167,7 +166,6 @@ impl SpeedRampCurve {
             }
             point.easing.validate()?;
         }
-
         for pair in self.points.windows(2) {
             if pair[1].output_time <= pair[0].output_time {
                 return Err(ApiError::InvariantViolation(
@@ -176,7 +174,6 @@ impl SpeedRampCurve {
                 ));
             }
         }
-
         Ok(())
     }
 
@@ -188,19 +185,16 @@ impl SpeedRampCurve {
                 "output_time_s must be finite".into(),
             ));
         }
-
         let first = &self.points[0];
         let first_t = first.output_time.to_display_seconds();
         if self.points.len() == 1 || output_time_s <= first_t {
             return Ok(first.speed_multiplier);
         }
-
         let last = &self.points[self.points.len() - 1];
         let last_t = last.output_time.to_display_seconds();
         if output_time_s >= last_t {
             return Ok(last.speed_multiplier);
         }
-
         for pair in self.points.windows(2) {
             let t0 = pair[0].output_time.to_display_seconds();
             let t1 = pair[1].output_time.to_display_seconds();
@@ -213,7 +207,6 @@ impl SpeedRampCurve {
                 });
             }
         }
-
         Ok(last.speed_multiplier)
     }
 
@@ -231,13 +224,11 @@ impl SpeedRampCurve {
         if output_time_s == 0.0 {
             return Ok(0.0);
         }
-
         let first = &self.points[0];
         let first_t = first.output_time.to_display_seconds();
         if output_time_s <= first_t {
             return Ok(first.speed_multiplier * output_time_s);
         }
-
         let mut total = first.speed_multiplier * first_t.max(0.0);
         for pair in self.points.windows(2) {
             let t0 = pair[0].output_time.to_display_seconds().max(0.0);

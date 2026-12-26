@@ -18,12 +18,10 @@ use shiguredo_mp4::mux::{Fmp4SegmentMuxer, Sample, SegmentMuxerOptions};
 use shiguredo_mp4::{FixedPointNumber, TrackKind, Uint};
 use crate::error::{ContainerError, ContainerResult};
 use crate::streaming_mp4::{AudioCodecSpec, VideoCodecSpec};
-
 const MAX_OPFS_FILENAME_LEN: usize = 128;
 const MAX_WEB_EXPORT_WIDTH: u16 = 7680;
 const MAX_WEB_EXPORT_HEIGHT: u16 = 4320;
 const MAX_SAMPLE_BYTES: usize = 32 * 1024 * 1024;
-
 /// Supported web browser families for WebGPU/WebCodecs/OPFS capability negotiation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -34,7 +32,6 @@ pub enum BrowserFamily {
     #[doc = "Mozilla Firefox on desktop."] FirefoxDesktop,
     #[doc = "Unrecognized browser engine."] Unknown,
 }
-
 /// Negotiated browser execution pipeline for streaming export.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -43,7 +40,6 @@ pub enum WebExecutionMode {
     #[doc = "WebGL2 + WebCodecs + Dedicated Worker + OPFS sync handle."] WebGl2WorkerOpfs,
     #[doc = "Single-threaded WASM SIMD fallback when COOP/COEP or WebCodecs is absent."] SingleThreadWasmSimdFallback,
 }
-
 /// Runtime browser capabilities probed from the web host or dedicated worker.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WebExportCapabilities {
@@ -61,7 +57,6 @@ pub struct WebExportCapabilities {
     #[doc = "Maximum supported hardware encode width."] pub max_encoded_width: u16,
     #[doc = "Maximum supported hardware encode height."] pub max_encoded_height: u16,
 }
-
 impl WebExportCapabilities {
     /// Canonical capability profile for modern Chromium desktop with COOP/COEP enabled.
     #[must_use]
@@ -90,7 +85,6 @@ impl WebExportCapabilities {
         }
     }
 }
-
 /// Deterministic negotiation outcome for a browser's streaming export pipeline.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BrowserProbeResult {
@@ -103,7 +97,6 @@ pub struct BrowserProbeResult {
     #[doc = "Preferred WebCodecs audio codec string."] pub preferred_audio_codec: String,
     #[doc = "Human-readable reason when degraded from `WebGpuWorkerOpfs`."] pub fallback_reason: Option<String>,
 }
-
 impl BrowserProbeResult {
     /// Negotiates the safest high-performance execution mode for the given capabilities.
     #[must_use]
@@ -134,7 +127,6 @@ impl BrowserProbeResult {
             Some("Neither WebGPU nor WebGL2 context available; using single-threaded WASM SIMD fallback"))
     }
 }
-
 /// Media track kind for streaming fMP4 samples.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -142,7 +134,6 @@ pub enum WebTrackKind {
     #[doc = "Video elementary stream sample."] Video,
     #[doc = "Audio elementary stream sample."] Audio,
 }
-
 /// Configuration for [`Fmp4SegmentStreamWriter`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WebFmp4StreamConfig {
@@ -152,7 +143,6 @@ pub struct WebFmp4StreamConfig {
     #[doc = "Video track timescale in ticks per second."] pub video_timescale: u32,
     #[doc = "Target media segment duration in milliseconds."] pub target_segment_duration_ms: u32,
 }
-
 impl WebFmp4StreamConfig {
     /// Validates output filename, codec specifications, dimensions, and timing parameters.
     pub fn validate(&self) -> ContainerResult<()> {

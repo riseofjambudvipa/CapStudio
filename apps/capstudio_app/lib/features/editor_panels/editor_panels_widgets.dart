@@ -16,15 +16,12 @@ class TransitionsGalleryCard extends StatelessWidget {
     required this.controller,
     required this.isMicro,
   });
-
   final EditorPanelsController controller;
   final bool isMicro;
-
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
     final TransitionPreset active = controller.selectedTransition;
-
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -85,15 +82,12 @@ class CameraZoomGalleryCard extends StatelessWidget {
     required this.controller,
     required this.isMicro,
   });
-
   final EditorPanelsController controller;
   final bool isMicro;
-
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
     final CameraZoomPreset active = controller.selectedZoom;
-
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(

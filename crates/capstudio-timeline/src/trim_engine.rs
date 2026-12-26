@@ -340,12 +340,10 @@ pub fn apply_trim_operation(
 ) -> Result<TrimResult, TrimError> {
     config.validate()?;
     validate_timeline(clips)?;
-
     let duration_before = compute_total_duration(clips)?;
     let mut updated = clips.to_vec();
     let mut shifted_clip_ids = Vec::new();
     let mut audio_hints = Vec::new();
-
     let (requested_delta, applied_delta) = match op {
         TrimOperation::Ripple {
             clip_id,
@@ -387,7 +385,6 @@ pub fn apply_trim_operation(
             &mut audio_hints,
         )?,
     };
-
     validate_timeline(&updated)?;
     let duration_after = compute_total_duration(&updated)?;
     let audio_xfade_ms = if audio_hints.is_empty() {
@@ -395,7 +392,6 @@ pub fn apply_trim_operation(
     } else {
         config.default_audio_xfade_ms
     };
-
     Ok(TrimResult {
         clips: updated,
         requested_delta,

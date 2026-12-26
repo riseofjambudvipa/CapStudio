@@ -244,10 +244,8 @@ fn run_caption_audit_inner(standard: CaptionStandard) -> Result<Value, String> {
     let wrapped = wrap_lines_grapheme_safe(devanagari_sample, 16);
     let virama_intact = clusters.iter().any(|c| c.contains('\u{094D}') && c.chars().count() >= 3)
         && wrapped.iter().all(|l| !l.starts_with('\u{094D}') && !l.ends_with('\u{094D}'));
-
     let isolated = isolate_arabic_bidi("مرحبا CapStudio 2026");
     let bidi_ok = isolated.contains(BIDI_FSI) && isolated.contains(BIDI_PDI);
-
     let req = CaptionComplianceRequest {
         standard,
         fps: 24.0,
@@ -264,7 +262,6 @@ fn run_caption_audit_inner(standard: CaptionStandard) -> Result<Value, String> {
         .find(|c| c.index == 3)
         .map(|c| c.text.contains(BIDI_FSI) && c.text.contains(BIDI_PDI))
         .unwrap_or(false);
-
     Ok(json!({
         "status": "ok",
         "standard": standard_label(report.standard),
@@ -293,10 +290,8 @@ fn build_m23_probe() -> Result<Value, String> {
         },
     })
     .map_err(|e| e.to_string())?;
-
     // 2. M23.2 .cube tetrahedral LUT + CIE + WGSL validation
     let lut_val = run_lut_verify_inner(DEFAULT_CUBE_3D, "inline", None)?;
-
     // 3. M23.3 Gyro quaternion stabilize + auto-zoom
     let gyro_samples: Vec<GyroSample> = (0..40_usize)
         .map(|i| {

@@ -43,10 +43,15 @@ pub mod ffi_m30_transitions_audio;
 pub use ffi_m30_transitions_audio::{capstudio_pro_transition_eval, capstudio_speed_ramp_eval, capstudio_sroll_foley_render, capstudio_voice_fx_apply, capstudio_vroll_safe_zone_layout};
 pub mod ffi_m31_vision_fx;
 pub mod ffi_m32_nextgen;
+pub mod ffi_m33_motion_broadcast;
 pub use ffi_m31_vision_fx::{capstudio_bg_depth_fx_eval, capstudio_face_retouch_apply, capstudio_magic_erase_brush_mask_eval, capstudio_one_euro_reframe_track, capstudio_vision_model_registry_probe};
 pub use ffi_m32_nextgen::{
     capstudio_dialogue_polish_json, capstudio_gaze_mls_warp_json,
     capstudio_split_wipe_kawase_json, capstudio_viral_highlights_json,
+};
+pub use ffi_m33_motion_broadcast::{
+    capstudio_batch_repurpose_json, capstudio_deflicker_pip_json, capstudio_spring_motion_json,
+    capstudio_ttml_chapters_json,
 };
 pub mod ffi_studio_pro;
 pub mod ffi_storage;

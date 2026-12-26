@@ -26,6 +26,7 @@ pub mod imf_xml;
 pub mod otio;
 mod otio_types;
 pub mod timecode;
+pub mod ttml_chapters;
 
 pub use adm_axml::{
     decode_axml, embed_adm_in_wav_bytes, encode_axml, extract_adm_from_wav_bytes, validate_adm,
@@ -88,3 +89,9 @@ pub use otio::{
     Transition,
 };
 pub use timecode::{Timebase, Timecode};
+
+pub use ttml_chapters::{
+    MAX_MP4_CHAPTERS, MAX_TTML_BYTES, MAX_TTML_DEPTH, Mp4Chapter, TtmlCue, TtmlDocument,
+    TtmlValidationReport, decode_mp4_chpl_box, emit_ttml_imsc11, encode_mp4_chpl_box,
+    encode_tx3g_sample_entry, format_ttml_clock_ms, parse_ttml_clock_ms, validate_ttml_imsc11,
+};

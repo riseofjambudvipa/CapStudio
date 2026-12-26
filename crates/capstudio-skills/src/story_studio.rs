@@ -385,11 +385,9 @@ pub fn compile_story_blueprint(req: &StoryBlueprintRequest) -> SkillsResult<Stor
     let count = req.scene_count;
     let base_dur = req.target_duration_ms / count as u64;
     let remainder = req.target_duration_ms % count as u64;
-
     let mut scenes = Vec::with_capacity(count);
     let mut cursor_ms = 0_u64;
     let (min_t, max_t) = palette.tension_range;
-
     for i in 0..count {
         let extra = u64::from((i as u64) < remainder);
         let end_ms = if i + 1 == count {
@@ -404,7 +402,6 @@ pub fn compile_story_blueprint(req: &StoryBlueprintRequest) -> SkillsResult<Stor
         let camera_motion = palette.cameras[i % palette.cameras.len()];
         let ambience = palette.ambiences[i % palette.ambiences.len()];
         let sfx = palette.sfx[i % palette.sfx.len()];
-
         scenes.push(StorySceneBeat {
             scene_index: i,
             label: label.to_owned(),
@@ -432,13 +429,11 @@ pub fn compile_story_blueprint(req: &StoryBlueprintRequest) -> SkillsResult<Stor
         });
         cursor_ms = end_ms;
     }
-
     let skill_markdown = build_skill_markdown(&skill_id, req, &scenes);
     let motion_markdown = build_motion_markdown(&skill_id, req, &scenes);
     // Self-verify emitted specifications with the canonical frontmatter parser.
     parse_skill_markdown(&skill_markdown, SkillDocumentKind::Skill)?;
     parse_skill_markdown(&motion_markdown, SkillDocumentKind::Motion)?;
-
     Ok(StoryBlueprint {
         skill_id,
         genre: req.genre,

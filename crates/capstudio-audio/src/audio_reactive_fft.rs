@@ -165,7 +165,6 @@ pub fn analyze_audio_reactive_fft(
     let effective_max_hz = validate_inputs(samples, channels, sample_rate_hz, config)?;
     let mono = downmix_to_mono(samples, channels as usize);
     let duration_ms = ((mono.len() as u128 * 1_000) / u128::from(sample_rate_hz)) as u64;
-
     let hop_samples = (f64::from(sample_rate_hz) / f64::from(config.fps)).max(1.0);
     let total_frames = ((mono.len() as f64) / hop_samples).ceil().max(1.0) as usize;
     if total_frames > MAX_SPECTRUM_FRAMES {
@@ -173,32 +172,26 @@ pub fn analyze_audio_reactive_fft(
             "analysis produces {total_frames} frames, exceeding MAX_SPECTRUM_FRAMES ({MAX_SPECTRUM_FRAMES})"
         )));
     }
-
     let hann = build_hann_window(config.fft_size);
     let bands_meta = build_log_bands(config.min_freq_hz, effective_max_hz, config.num_bands);
     let (bass_idx, mid_idx, high_idx) = partition_driver_bands(&bands_meta);
-
     let dt_ms = 1_000.0 / config.fps;
     let alpha_attack = smoothing_alpha(dt_ms, config.attack_ms);
     let alpha_release = smoothing_alpha(dt_ms, config.release_ms);
     let bin_hz = sample_rate_hz as f32 / config.fft_size as f32;
     let db_span = config.db_ceiling - config.db_floor;
-
     let (mut re, mut im) = (vec![0.0_f32; config.fft_size], vec![0.0_f32; config.fft_size]);
     let mut mag = vec![0.0_f32; config.fft_size / 2 + 1];
     let mut prev_env = vec![0.0_f32; config.num_bands];
     let mut frames = Vec::with_capacity(total_frames);
     let (mut peak_bass, mut peak_mid, mut peak_high, mut any_energy) = (0.0_f32, 0.0_f32, 0.0_f32, false);
-
     for frame_idx in 0..total_frames {
         let start = (frame_idx as f64 * hop_samples).round() as usize;
         fill_windowed_frame(&mono, start, &hann, &mut re, &mut im);
         radix2_fft_in_place(&mut re, &mut im);
         compute_single_sided_magnitudes(&re, &im, &mut mag);
-
         let mut bands = Vec::with_capacity(config.num_bands);
         let (mut energy_sum, mut peak_band_index, mut peak_band_val) = (0.0_f32, 0_usize, -1.0_f32);
-
         for (b, info) in bands_meta.iter().enumerate() {
             let band_mag = sample_band_magnitude(&mag, info.low_hz, info.high_hz, bin_hz);
             let tilted_db = 20.0 * band_mag.max(SILENCE_MAG_FLOOR).log10()
@@ -218,7 +211,6 @@ pub fn analyze_audio_reactive_fft(
                 any_energy = true;
             }
         }
-
         let (bass, mid, high) = (
             mean_selected(&bands, &bass_idx),
             mean_selected(&bands, &mid_idx),
@@ -227,7 +219,6 @@ pub fn analyze_audio_reactive_fft(
         peak_bass = peak_bass.max(bass);
         peak_mid = peak_mid.max(mid);
         peak_high = peak_high.max(high);
-
         frames.push(AudioReactiveFrame {
             frame_index: frame_idx as u64,
             timestamp_ms: (frame_idx as f64) * 1_000.0 / f64::from(config.fps),
@@ -240,7 +231,6 @@ pub fn analyze_audio_reactive_fft(
             peak_freq_hz: bands_meta[peak_band_index].center_hz,
         });
     }
-
     Ok(AudioReactiveSpectrumReport {
         sample_rate_hz,
         channels,

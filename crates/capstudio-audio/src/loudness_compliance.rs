@@ -180,20 +180,16 @@ pub fn audit_broadcast_loudness(
             "audio samples must be finite (no NaN or Inf)".to_string(),
         ));
     }
-
     let ch = channels as usize;
     let total_frames = samples.len() / ch;
     let duration_ms = ((total_frames as u128 * 1_000) / u128::from(sample_rate)) as u64;
     let merged_spans = validate_and_merge_spans(&config.dialogue_spans_ms, duration_ms)?;
-
     let mode = Mode::I | Mode::S | Mode::M | Mode::LRA | Mode::TRUE_PEAK | Mode::SAMPLE_PEAK;
     let mut meter = EbuR128::new(channels, sample_rate, mode)
         .map_err(|err| AudioError::LoudnessMeter(err.to_string()))?;
-
     let hop_frames = (sample_rate as usize / 10).max(1);
     let mut max_short_term_raw = f64::NEG_INFINITY;
     let mut max_momentary_raw = f64::NEG_INFINITY;
-
     let mut frame_offset = 0usize;
     while frame_offset < total_frames {
         let end_frame = (frame_offset + hop_frames).min(total_frames);
@@ -201,7 +197,6 @@ pub fn audit_broadcast_loudness(
         meter
             .add_frames_f32(slice)
             .map_err(|err| AudioError::LoudnessMeter(err.to_string()))?;
-
         if let Ok(st) = meter.loudness_shortterm()
             && st.is_finite()
             && st > max_short_term_raw
@@ -216,14 +211,12 @@ pub fn audit_broadcast_loudness(
         }
         frame_offset = end_frame;
     }
-
     let raw_integrated = meter
         .loudness_global()
         .map_err(|err| AudioError::LoudnessMeter(err.to_string()))?;
     let raw_lra = meter
         .loudness_range()
         .map_err(|err| AudioError::LoudnessMeter(err.to_string()))?;
-
     let mut max_true_peak_lin = 0.0_f64;
     let mut max_sample_peak_lin = 0.0_f64;
     for c in 0..channels {
@@ -240,11 +233,9 @@ pub fn audit_broadcast_loudness(
             max_sample_peak_lin = max_sample_peak_lin.max(sp);
         }
     }
-
     let is_silent = !raw_integrated.is_finite()
         || raw_integrated <= SILENCE_LUFS_SENTINEL
         || max_sample_peak_lin <= 0.0;
-
     let dialogue_gated_lkfs = if merged_spans.is_empty() {
         None
     } else {

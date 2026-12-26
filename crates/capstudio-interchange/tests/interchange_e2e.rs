@@ -16,22 +16,18 @@ fn smpte_2997_drop_frame_boundaries_and_rollover() {
     let tb = Timebase::FPS_29_97;
     assert!(tb.supports_drop_frame());
     assert_eq!(tb.frames_per_24h(true).unwrap(), 2_589_408);
-
     // 1 minute drop boundary: frame 1799 -> 00:00:59;29, frame 1800 -> 00:01:00;02
     let f1799 = Timecode::from_frames(1_799, tb, true).unwrap();
     assert_eq!(f1799.to_string(), "00:00:59;29");
     assert_eq!(f1799.to_frames(), 1_799);
-
     let f1800 = Timecode::from_frames(1_800, tb, true).unwrap();
     assert_eq!(f1800.to_string(), "00:01:00;02");
     assert_eq!(f1800.to_frames(), 1_800);
     assert_eq!(Timecode::parse("00:01:00;02", tb).unwrap().to_frames(), 1_800);
-
     // 10-minute non-drop boundary: frame 17981 -> 00:09:59;29, frame 17982 -> 00:10:00;00
     let f17981 = Timecode::from_frames(17_981, tb, true).unwrap();
     assert_eq!(f17981.to_string(), "00:09:59;29");
     assert_eq!(f17981.to_frames(), 17_981);
-
     let f17982 = Timecode::from_frames(17_982, tb, true).unwrap();
     assert_eq!(f17982.to_string(), "00:10:00;00");
     assert_eq!(f17982.to_frames(), 17_982);

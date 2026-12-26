@@ -18,6 +18,7 @@ pub mod color_match;
 pub mod color_wheels_grade;
 pub mod color_wheels_math;
 pub mod cube_lut;
+pub mod deflicker_pip;
 pub mod depth_compositor;
 pub mod error;
 pub mod film_emulation;
@@ -80,6 +81,11 @@ pub use cube_lut::{
     CUBE_LUT_3D_WGSL, CubeLut3D, CubeLutUniforms, MAX_LUT_3D_SIZE, MIN_LUT_3D_SIZE,
     MOBILE_33_VRAM_BUDGET_BYTES, RGBA16F_BYTES_PER_TEXEL, validate_cube_lut_wgsl,
     vram_bytes_rgba16f,
+};
+pub use deflicker_pip::{
+    DEFLICKER_PIP_WGSL, DeflickerPipConfig, DeflickerPipReport, MAX_DEFLICKER_PIP_DIM,
+    PipShadowUniforms, apply_deflicker_pip_rgba8, approx_erf, compute_deflicker_gains,
+    sd_rounded_box, validate_deflicker_pip_wgsl,
 };
 pub use depth_compositor::{
     DEPTH_BEHIND_SUBJECT_WGSL, DepthCompositeUniforms, composite_depth_behind_subject_rgba8,

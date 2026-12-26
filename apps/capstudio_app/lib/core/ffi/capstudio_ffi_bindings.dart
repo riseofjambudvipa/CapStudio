@@ -17,7 +17,6 @@ typedef CapStudioJson2Fn = Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8
 class CapStudioFfiBindings {
   /// Total exported C-ABI symbols bound by this table.
   static const int totalSymbolCount = 96;
-
   CapStudioFfiBindings(DynamicLibrary lib) {
     // 1-9: Core engine, providers, redaction, memory lifecycle (ffi_abi.rs)
     engineNew = lib.lookup<NativeFunction<Pointer<Void> Function()>>('capstudio_engine_new').asFunction();
@@ -29,11 +28,9 @@ class CapStudioFfiBindings {
     stringFree = lib.lookup<NativeFunction<Void Function(Pointer<Uint8>)>>('capstudio_string_free').asFunction();
     bytesAlloc = lib.lookup<NativeFunction<Pointer<Uint8> Function(IntPtr)>>('capstudio_bytes_alloc').asFunction();
     bytesFree = lib.lookup<NativeFunction<Void Function(Pointer<Uint8>, IntPtr)>>('capstudio_bytes_free').asFunction();
-
     // 10-11: Live media pipeline (ffi_media.rs)
     exportSampleMp4Json = _json2Fn(lib, 'capstudio_export_sample_mp4_json');
     probeMp4Json = _jsonFn(lib, 'capstudio_probe_mp4_json');
-
     // 12-13: Preview RGBA & waveform peaks (ffi_preview.rs)
     renderFrameRgba = lib
         .lookup<

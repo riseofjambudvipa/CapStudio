@@ -11,6 +11,8 @@ use std::collections::BTreeSet;
 use capstudio_bridge::{
     capstudio_dialogue_polish_json, capstudio_gaze_mls_warp_json,
     capstudio_split_wipe_kawase_json, capstudio_viral_highlights_json,
+    capstudio_spring_motion_json, capstudio_ttml_chapters_json,
+    capstudio_batch_repurpose_json, capstudio_deflicker_pip_json,
 };
 
 use std::f32::consts::TAU;
@@ -66,7 +68,7 @@ mod m24_m29_smoke;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 128;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 132;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -205,6 +207,10 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_gaze_mls_warp_json", capstudio_gaze_mls_warp_json as *const ()),
         ("capstudio_dialogue_polish_json", capstudio_dialogue_polish_json as *const ()),
         ("capstudio_viral_highlights_json", capstudio_viral_highlights_json as *const ()),
+        ("capstudio_spring_motion_json", capstudio_spring_motion_json as *const ()),
+        ("capstudio_ttml_chapters_json", capstudio_ttml_chapters_json as *const ()),
+        ("capstudio_batch_repurpose_json", capstudio_batch_repurpose_json as *const ()),
+        ("capstudio_deflicker_pip_json", capstudio_deflicker_pip_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);

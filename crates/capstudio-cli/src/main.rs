@@ -25,6 +25,7 @@ mod m29_cmd;
 mod m30_cmd;
 mod m31_cmd;
 mod m32_cmd;
+mod m33_cmd;
 mod qa_cmd;
 
 use std::env;
@@ -100,6 +101,9 @@ fn main() -> ExitCode {
                    m24-probe | reconform-diff | bwf-inspect     Run M24 parity probe, Myers reconform diff, or BWF/iXML inspect\n\
                    m25-probe | ale-inspect | take-comp [--json] Run M25 parity probe, ALE dailies inspect, or take-lane comping\n\
                    color-wheels|telea-inpaint|audio-restore|tempo-map|imf-validate [--json]\n\
+                   bloom-blur-demo|kalman-track-demo|true-peak-limit-demo|markers-chapters-demo|adm-bwf-demo\n\
+                   story-blueprint|viral-auto-edit|seo-pack|audiogram-recipe|source-to-video\n\
+                   m29-probe|m30-probe|m31-probe|m32-probe|m33-probe   Run M29-M33 studio parity probes\n\
                    --version                                    Print CLI version\n\
                    --help                                       Print this help message"
             );
@@ -190,12 +194,13 @@ fn main() -> ExitCode {
         other => match m27_cmd::try_run_m27_command(other, &args[1..]).or_else(|| m28_cmd::try_run_m28_command(other, &args[1..])).or_else(|| m29_cmd::try_run_m29_command(other, &args[1..]))
                 .or_else(|| m30_cmd::try_run_m30_command(other, &args[1..]))
                 .or_else(|| m31_cmd::try_run_m31_command(other, &args[1..]))
-                .or_else(|| m32_cmd::try_run_m32_command(other, &args[1..])) {
+                .or_else(|| m32_cmd::try_run_m32_command(other, &args[1..]))
+                .or_else(|| m33_cmd::try_run_m33_command(other, &args[1..])) {
             Some(Ok(())) => ExitCode::SUCCESS,
             Some(Err(err)) => { eprintln!("error: {err}"); ExitCode::FAILURE }
             None => {
                 eprintln!(
-                    "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | optical-flow | loudness-audit | audio-fft | trim-preview | proxy-plan | m21-probe | m22-probe | edl-export | edl-verify | m23-probe | lut-verify | caption-audit | m24-probe | reconform-diff | bwf-inspect | m25-probe | ale-inspect | take-comp | color-wheels | telea-inpaint | audio-restore | tempo-map | imf-validate | bloom-blur-demo | kalman-track-demo | true-peak-limit-demo | markers-chapters-demo | adm-bwf-demo | story-blueprint | viral-auto-edit | seo-pack | audiogram-recipe | source-to-video | --help | --version"
+                    "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | optical-flow | loudness-audit | audio-fft | trim-preview | proxy-plan | m21-probe | m22-probe | edl-export | edl-verify | m23-probe | lut-verify | caption-audit | m24-probe | reconform-diff | bwf-inspect | m25-probe | ale-inspect | take-comp | color-wheels | telea-inpaint | audio-restore | tempo-map | imf-validate | bloom-blur-demo | kalman-track-demo | true-peak-limit-demo | markers-chapters-demo | adm-bwf-demo | story-blueprint | viral-auto-edit | seo-pack | audiogram-recipe | source-to-video | m29-probe | m30-probe | m31-probe | m32-probe | m33-probe | --help | --version"
                 );
                 ExitCode::FAILURE
             }

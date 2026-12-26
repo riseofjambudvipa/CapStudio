@@ -140,7 +140,6 @@ pub fn run_m25_probe(args: &[String]) -> ExitCode {
             return ExitCode::from(2);
         }
     }
-
     // M25.1 Periodic Cubic Spline Hue/Sat/Lum Curves WGSL + CPU
     if let Err(err) = validate_hue_curves_grade_wgsl() {
         eprintln!("error: M25.1 WGSL validation failed: {err}");
@@ -179,7 +178,6 @@ pub fn run_m25_probe(args: &[String]) -> ExitCode {
         return ExitCode::from(1);
     };
     let cpu_lut_max_diff = cpu_out.iter().zip(lut_out.iter()).map(|(a, b)| a.abs_diff(*b)).max().unwrap_or(0);
-
     // M25.2 Roto Cubic Bézier Mask Rasterizer
     let roto_cfg = RotoMaskConfig {
         width: 32,
@@ -212,7 +210,6 @@ pub fn run_m25_probe(args: &[String]) -> ExitCode {
         eprintln!("error: M25.2 roto bezier rasterization failed");
         return ExitCode::from(1);
     };
-
     // M25.3 True-Stereo 8-Line Householder FDN Reverb
     let fdn_cfg = FdnReverbConfig::from_preset(FdnReverbPreset::StudioPlate, 48_000);
     let mut stereo = Vec::with_capacity(2_048 * 2);
@@ -226,7 +223,6 @@ pub fn run_m25_probe(args: &[String]) -> ExitCode {
         eprintln!("error: M25.3 FDN reverb processing failed");
         return ExitCode::from(1);
     };
-
     // M25.4 Multi-Version Take-Lane Comping
     let Ok((slot, clips, xfades, cmd_count, conserved)) =
         build_demo_take_slot("take_1", "take_2", 15)
@@ -234,7 +230,6 @@ pub fn run_m25_probe(args: &[String]) -> ExitCode {
         eprintln!("error: M25.4 take comping failed");
         return ExitCode::from(1);
     };
-
     // M25.5 ALE Dailies Metadata & ASC CDL Roundtrip
     let Ok(ale_rep) = inspect_ale(&AleDailiesRequest {
         ale_text: DEFAULT_ALE_SAMPLE.to_string(),

@@ -3,27 +3,21 @@
 //! ITU-R BS.2076 ADM `axml` codec, referential validator, and RIFF/WAVE embed/extract helpers.
 
 use std::io::Cursor;
-
 use quick_xml::events::{BytesDecl, BytesEnd, BytesStart, BytesText, Event};
 use quick_xml::{Reader, Writer};
-
 use crate::adm_types::{
     AdmBlockFormat, AdmCartesianPosition, AdmChannelFormat, AdmContent, AdmDocument, AdmObject,
     AdmPackFormat, AdmPolarPosition, AdmPosition, AdmProgramme, AdmTrackUid, AdmTypeDefinition,
     MAX_ADM_XML_BYTES, MAX_ADM_XML_DEPTH,
 };
 use crate::error::InterchangeError;
-
 pub use crate::adm_validate::{embed_adm_in_wav_bytes, extract_adm_from_wav_bytes, validate_adm};
-
 fn adm_err(msg: impl Into<String>) -> InterchangeError {
     InterchangeError::FcpxmlParse(format!("ADM axml: {}", msg.into()))
 }
-
 fn adm_sec_err(msg: impl Into<String>) -> InterchangeError {
     InterchangeError::ImfSecurity(format!("ADM security: {}", msg.into()))
 }
-
 fn write_text_elem(
     writer: &mut Writer<Cursor<Vec<u8>>>,
     tag: &str,
@@ -34,7 +28,6 @@ fn write_text_elem(
     writer.write_event(Event::End(BytesEnd::new(tag)))?;
     Ok(())
 }
-
 fn write_coord_elem(
     writer: &mut Writer<Cursor<Vec<u8>>>,
     coordinate: &str,
@@ -47,7 +40,6 @@ fn write_coord_elem(
     writer.write_event(Event::End(BytesEnd::new("position")))?;
     Ok(())
 }
-
 /// Encodes an [`AdmDocument`]'s metadata graph into ITU-R BS.2076 `axml` UTF-8 XML.
 pub fn encode_axml(doc: &AdmDocument) -> Result<String, InterchangeError> {
     let mut w = Writer::new_with_indent(Cursor::new(Vec::new()), b' ', 2);
@@ -60,7 +52,6 @@ pub fn encode_axml(doc: &AdmDocument) -> Result<String, InterchangeError> {
     let mut afe = BytesStart::new("audioFormatExtended");
     afe.push_attribute(("version", "ITU-R_BS.2076-2"));
     w.write_event(Event::Start(afe))?;
-
     for p in &doc.programmes {
         let mut s = BytesStart::new("audioProgramme");
         s.push_attribute(("audioProgrammeID", p.id.as_str()));
@@ -197,7 +188,6 @@ pub fn decode_axml(xml: &str) -> Result<AdmDocument, InterchangeError> {
     check_xml_security(xml)?;
     let mut reader = Reader::from_str(xml);
     reader.config_mut().trim_text(true);
-
     let mut doc = AdmDocument::default();
     let mut stack: Vec<String> = Vec::new();
     let mut cur_prog: Option<AdmProgramme> = None;
@@ -209,7 +199,6 @@ pub fn decode_axml(xml: &str) -> Result<AdmDocument, InterchangeError> {
     let mut cur_uid: Option<AdmTrackUid> = None;
     let mut cur_coord: Option<String> = None;
     let mut saw_cartesian = false;
-
     loop {
         match reader.read_event()? {
             Event::Start(e) => {

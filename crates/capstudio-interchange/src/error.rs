@@ -69,6 +69,14 @@ pub enum InterchangeError {
     #[error("IMF parse error: {0}")]
     ImfParse(String),
 
+    /// Structural or semantic TTML/IMSC 1.1 or MP4 chapter parsing error.
+    #[error("TTML/chapter parse error: {0}")]
+    TtmlParse(String),
+
+    /// Validation or security error in TTML/IMSC 1.1 or MP4 chapter payloads.
+    #[error("TTML/chapter validation error: {0}")]
+    TtmlValidation(String),
+
     /// Security policy violation while parsing or validating an IMF package.
     #[error("IMF security error: {0}")]
     ImfSecurity(String),

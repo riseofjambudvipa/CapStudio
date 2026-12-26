@@ -8,6 +8,7 @@ pub mod error;
 pub mod multi_roll_director;
 pub mod multi_roll_types;
 pub mod pipeline;
+pub mod aspect_repurpose;
 pub mod viral_highlights;
 
 pub use creator_tools::{
@@ -24,6 +25,10 @@ pub use multi_roll_director::{
 pub use pipeline::{
     AutopilotJobRunner, AutopilotJobSpec, DeterministicDryRunExecutor, JobLifecycleState,
     PipelineStage, PipelineStageExecutor, StageCheckpoint,
+};
+pub use aspect_repurpose::{
+    BatchRepurposeReport, BatchRepurposeRequest, RepurposeAspect, RepurposeCropKeyframe,
+    RepurposeDeliveryPlan, SubjectTrackSample, plan_batch_repurpose,
 };
 pub use viral_highlights::{
     HighlightSpanInput, MAX_HIGHLIGHT_CANDIDATES, ScoredHighlightClip, ViralHighlightPlan,

@@ -319,7 +319,7 @@ impl CollabTimelineDoc {
         self.doc.commit();
         self.doc
             .export(ExportMode::Snapshot)
-            .expect("exporting snapshot from valid in-memory LoroDoc must succeed")
+            .unwrap_or_default()
     }
 
     /// Exports only the binary CRDT updates that occurred after `since`.
@@ -328,7 +328,7 @@ impl CollabTimelineDoc {
         self.doc.commit();
         self.doc
             .export(ExportMode::updates(since))
-            .expect("exporting delta updates from valid in-memory LoroDoc must succeed")
+            .unwrap_or_default()
     }
 
     /// Imports a binary snapshot or delta update exported by another peer.

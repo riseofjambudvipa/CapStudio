@@ -25,7 +25,9 @@ pub(crate) fn build_gaussian_pyramid(
 ) -> Vec<(Vec<f32>, usize, usize)> {
     let mut levels = vec![(base, w, h)];
     while (levels.len() as u32) < max_levels {
-        let (prev, pw, ph) = levels.last().expect("pyramid non-empty");
+        let Some((prev, pw, ph)) = levels.last() else {
+            break;
+        };
         if *pw < 8 || *ph < 8 {
             break;
         }

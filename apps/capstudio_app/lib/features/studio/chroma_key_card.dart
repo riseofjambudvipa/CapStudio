@@ -11,7 +11,6 @@ enum ChromaKeyPreset {
   green('green', 'Green Screen', Color(0xFF00D647), <double>[0.0, 0.85, 0.25]),
   blue('blue', 'Blue Screen', Color(0xFF1A73E8), <double>[0.05, 0.25, 0.90]),
   custom('custom', 'Custom Cyan', Color(0xFF00B8D4), <double>[0.02, 0.72, 0.82]);
-
   const ChromaKeyPreset(this.id, this.label, this.swatch, this.keyRgb);
   final String id;
   final String label;
@@ -34,7 +33,6 @@ class ChromaKeyPreviewSnapshot {
     required this.sampleColors,
     required this.statusLine,
   });
-
   final bool usedNativeFfi;
   final bool ok;
   final String preset;
@@ -160,11 +158,9 @@ class ChromaKeyPreviewPainter extends CustomPainter {
     required this.rows,
     required this.colors,
   });
-
   final int cols;
   final int rows;
   final List<Color> colors;
-
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF0A0D14));
@@ -188,7 +184,6 @@ class ChromaKeyPreviewPainter extends CustomPainter {
         ..strokeWidth = 0.6,
     );
   }
-
   @override
   bool shouldRepaint(covariant ChromaKeyPreviewPainter old) =>
       old.cols != cols || old.rows != rows || old.colors != colors;

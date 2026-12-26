@@ -179,16 +179,20 @@ void main() {
       'Offline Eye-Contact Gaze Fix',
       '1-Click Podcast Dialogue Polish',
       'Viral Highlight Rough-Cut AI',
+      'Spring Physics Motion Graphics',
+      'TTML/IMSC 1.1 & MP4 Chapters',
+      'Multi-Aspect Batch Repurpose',
+      'Temporal Deflicker & PiP Shadow',
     ];
 
     test('contains all 30 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(42));
+      expect(ContentToolsCatalog.allTools.length, equals(46));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(42),
+        equals(46),
       );
       expect(
         ContentToolsCatalog.allTools

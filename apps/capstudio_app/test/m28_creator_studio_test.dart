@@ -45,7 +45,7 @@ void main() {
     });
 
     test('exposes 30 tools (7-8 per category) and deterministic M28 fallbacks', () {
-      expect(ContentToolsCatalog.allTools.length, 42);
+      expect(ContentToolsCatalog.allTools.length, 46);
       for (final ContentToolCategory cat in ContentToolCategory.values) {
         expect(ContentToolsCatalog.filter(category: cat).length, greaterThanOrEqualTo(7));
       }
