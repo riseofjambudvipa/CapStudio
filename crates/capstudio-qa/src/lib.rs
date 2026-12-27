@@ -13,6 +13,7 @@
 pub mod av_sync;
 pub mod bench_suite;
 pub mod error;
+pub mod pse_qc;
 pub mod visual;
 
 #[cfg(feature = "dhat-heap")]
@@ -27,6 +28,12 @@ pub use bench_suite::{
     MIN_BENCH_ITERATIONS, convert_rgba8_to_bt709_luma, run_benchmark_suite,
 };
 pub use error::{QaError, QaResult};
+pub use pse_qc::{
+    EBU_R103_MAX_BAD_PIXEL_FRACTION, EbuR103GamutReport, MAX_DARKER_STATE_NITS,
+    MAX_FLASHES_PER_SECOND, MIN_FLASH_AREA_FRACTION, MIN_FLASH_DELTA_NITS, PseFrameSample,
+    PseQcReport, PseViolationKind, PseViolationWindow, analyze_broadcast_pse, audit_ebu_r103_gamut,
+    mitigate_pse_luminance_ema,
+};
 pub use visual::{
     MAX_QA_DIMENSION, MIN_SSIMULACRA2_DIMENSION, VisualRegressionReport,
     VisualRegressionThresholds, compare_rgb_ssimulacra2, compare_rgba_hybrid,

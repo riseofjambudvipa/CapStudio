@@ -25,6 +25,7 @@ pub mod imf_package;
 pub mod imf_xml;
 pub mod otio;
 mod otio_types;
+pub mod proxy_conform;
 pub mod timecode;
 pub mod ttml_chapters;
 
@@ -87,6 +88,10 @@ pub use otio::{
     CAPSTUDIO_METADATA_KEY, Clip, Composable, ExternalReference, Gap, Marker, MediaReference,
     MetadataMap, MissingReference, RationalTime, Stack, TimeRange, Timeline, Track, TrackKind,
     Transition,
+};
+pub use proxy_conform::{
+    ConformClipDiff, ConformMatchStatus, MasterMediaRecord, ProxyClipRecord, ProxyConformReport,
+    audit_proxy_to_master_conform,
 };
 pub use timecode::{Timebase, Timecode};
 

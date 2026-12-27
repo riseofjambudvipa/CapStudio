@@ -9,6 +9,7 @@
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+pub mod aces2_dv_trim;
 pub mod asc_cdl_rgc;
 pub mod bloom_motion_blur;
 pub mod bloom_motion_blur_math;
@@ -39,6 +40,11 @@ pub mod uniforms;
 pub mod viral_fx_pack;
 pub mod viral_fx_types;
 
+pub use aces2_dv_trim::{
+    ACES2_OUTPUT_WGSL, ALLOWED_DOVI_L0_TIDS, Aces2OutputConfig, DolbyVisionTrimMetadata,
+    DolbyVisionValidationReport, apply_aces2_output_rgba8, validate_aces2_output_wgsl,
+    validate_dolby_vision_trim,
+};
 pub use asc_cdl_rgc::{
     ASC_CDL_RGC_WGSL, AcesRgcParams, AscCdlParams, AscCdlRgcConfig, AscCdlRgcReport,
     MAX_ASC_CDL_RGC_DIM, RgcDirection, apply_aces_rgc_rgb_f32, apply_asc_cdl_rgb_f32,

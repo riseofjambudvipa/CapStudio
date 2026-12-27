@@ -27,6 +27,7 @@ pub mod audio_reactive_fft;
 pub mod audio_restoration;
 pub mod audio_restoration_dsp;
 pub mod beat_sync;
+pub mod broadcast_r128_guard;
 pub mod caption_sfx;
 pub mod crossfade;
 pub mod dynamic_eq_isolate;
@@ -72,6 +73,11 @@ pub use audio_restoration_dsp::MAX_CLICK_RUN;
 pub use beat_sync::{
     BeatDetectConfig, BeatGridReport, BeatMarker, CutSnapConfig, SnappedCut, detect_beat_grid,
     plan_beat_synced_cuts,
+};
+pub use broadcast_r128_guard::{
+    BROADCAST_MAX_TRUE_PEAK_DBTP, BroadcastR128GuardConfig, BroadcastR128GuardReport,
+    EBU_R128_S1_MAX_SHORT_TERM_LUFS, MIN_BROADCAST_STEREO_CORRELATION,
+    enforce_broadcast_r128_s1_guard,
 };
 pub use caption_sfx::{
     CaptionSfxConfig, CaptionSfxPreset, CaptionTokenTiming, CaptionTriggerMode, ScheduledSfxEvent,
