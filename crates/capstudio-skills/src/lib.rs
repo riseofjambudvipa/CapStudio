@@ -4,15 +4,26 @@
 //! sandboxed AI Code-to-Video skill registry for CapStudio.
 
 pub mod error;
+pub mod gameplay_story;
 pub mod markdown_loader;
+pub mod motion_spec;
 pub mod registry;
 pub mod story_studio;
 pub mod vskill_verifier;
 
 pub use error::{SkillsError, SkillsResult};
+pub use gameplay_story::{
+    AssetAttribution, GameplayStoryBlueprint, GameplayStoryRequest, LlmScriptBeatInput,
+    PolicyLintFinding, PolicyLintSeverity, PrototypeGateSpec, ShortFormatPreset,
+    compile_gameplay_story_blueprint,
+};
 pub use markdown_loader::{
     ParsedSkillDocument, SkillDocumentKind, parse_skill_markdown, validate_permissive_license,
     validate_skill_id,
+};
+pub use motion_spec::{
+    ChoreographyTiming, MAX_MOTION_DIRECTIVES, MAX_STAGGER_MS, MotionDirective, MotionPresetKind,
+    ParsedMotionSpec, parse_motion_spec, validate_motion_spec,
 };
 pub use registry::{
     Code2VideoSkillContext, InstalledSkill, SandboxedSkillRegistry, SkillSandboxPolicy,

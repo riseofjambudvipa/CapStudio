@@ -9,7 +9,9 @@ pub mod multi_roll_director;
 pub mod multi_roll_types;
 pub mod pipeline;
 pub mod aspect_repurpose;
+pub mod short_blueprint_bridge;
 pub mod viral_highlights;
+pub mod word_sync_warp;
 
 pub use creator_tools::{
     build_audiogram_recipe, compile_source_to_video_recipe, generate_seo_pack,
@@ -30,9 +32,17 @@ pub use aspect_repurpose::{
     BatchRepurposeReport, BatchRepurposeRequest, RepurposeAspect, RepurposeCropKeyframe,
     RepurposeDeliveryPlan, SubjectTrackSample, plan_batch_repurpose,
 };
+pub use short_blueprint_bridge::{
+    lower_short_blueprint_to_multi_roll, PrototypeWindowSlice, ShortBeatInput, ShortLayoutMode,
+    ShortMultiRollBundle, ShortToMultiRollRequest,
+};
 pub use viral_highlights::{
     HighlightSpanInput, MAX_HIGHLIGHT_CANDIDATES, ScoredHighlightClip, ViralHighlightPlan,
     ViralHighlightRequest, select_viral_highlights,
+};
+pub use word_sync_warp::{
+    bind_word_action_cues, warp_cues_to_new_voice, ActionCueKind, BoundActionCue,
+    VoiceWarpReport, WordActionRule, WordTimestamp,
 };
 
 #[cfg(test)]

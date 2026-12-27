@@ -3,11 +3,21 @@
 //! Pure-Rust deterministic AI Code-to-Video scene compiler (procedural motion, kinetic typography,
 //! animated charts, stickman/roundfolk actors, and WGSL post-effects).
 
+pub mod archetypes;
+pub mod choreography;
 pub mod compiler;
 pub mod easing;
 pub mod error;
 pub mod scene_ir;
 
+pub use archetypes::{
+    ArchetypeCompiledSpec, ArchetypeKind, ArchetypeRequest, compile_archetype,
+};
+pub use choreography::{
+    ChoreographyNode, ChoreographyTrack, ContactSheetFrame, EntranceKind, ExitKind, Transform2D,
+    VROLL_SAFE_X_MAX, VROLL_SAFE_X_MIN, VROLL_SAFE_Y_MAX, VROLL_SAFE_Y_MIN,
+    evaluate_node_at_time, parallel, sample_contact_sheet, sequence, stagger,
+};
 pub use compiler::{
     CompiledFrameDrawList, CompiledSceneProgram, FrameDrawOp, MAX_CANVAS_HEIGHT, MAX_CANVAS_WIDTH,
     MAX_TOTAL_FRAMES,

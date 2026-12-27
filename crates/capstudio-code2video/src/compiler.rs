@@ -321,6 +321,59 @@ fn compute_program_fingerprint(
         mix(&el.z_index.to_le_bytes());
         mix(&el.start_frame.to_le_bytes());
         mix(&el.end_frame.to_le_bytes());
+        match &el.kind {
+            ElementKind::KineticTypography {
+                words,
+                highlight_color_hex,
+                sfx_trigger_per_word,
+                curve,
+            } => {
+                mix(&[0]);
+                mix(&(words.len() as u64).to_le_bytes());
+                for word in words {
+                    mix(&(word.len() as u64).to_le_bytes());
+                    mix(word.as_bytes());
+                }
+                mix(highlight_color_hex.as_bytes());
+                mix(&[u8::from(*sfx_trigger_per_word)]);
+                curve.mix_into_hash(&mut mix);
+            }
+            ElementKind::AnimatedBarChart {
+                title,
+                series,
+                curve,
+            } => {
+                mix(&[1]);
+                mix(&(title.len() as u64).to_le_bytes());
+                mix(title.as_bytes());
+                mix(&(series.len() as u64).to_le_bytes());
+                for datum in series {
+                    mix(&(datum.label.len() as u64).to_le_bytes());
+                    mix(datum.label.as_bytes());
+                    mix(&datum.target_value.to_bits().to_le_bytes());
+                }
+                curve.mix_into_hash(&mut mix);
+            }
+            ElementKind::StickmanActor { gesture, cycles } => {
+                mix(&[2]);
+                let g_tag = match gesture {
+                    StickmanGesture::ExplainPointRight => 0_u8,
+                    StickmanGesture::WalkCycle => 1_u8,
+                    StickmanGesture::Celebrate => 2_u8,
+                };
+                mix(&[g_tag]);
+                mix(&cycles.to_bits().to_le_bytes());
+            }
+            ElementKind::WgslPostEffect {
+                shader_id,
+                intensity,
+            } => {
+                mix(&[3]);
+                mix(&(shader_id.len() as u64).to_le_bytes());
+                mix(shader_id.as_bytes());
+                mix(&intensity.to_bits().to_le_bytes());
+            }
+        }
     }
     hash
 }
