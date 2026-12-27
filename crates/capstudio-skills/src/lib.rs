@@ -10,6 +10,7 @@ pub mod motion_spec;
 pub mod registry;
 pub mod story_studio;
 pub mod toon_horror_studio;
+pub mod video_md_ir;
 pub mod vskill_verifier;
 pub mod writing_intelligence;
 
@@ -39,6 +40,12 @@ pub use toon_horror_studio::{
     CharacterBible, CharacterSpec, GhostVoiceCue, GhostVoiceEffect, SanitizedCaptionResult,
     StudioSeriesBlueprint, StudioSeriesRequest, StudioShotInput, StudioStyleMode,
     compile_studio_series_blueprint, sanitize_tts_vs_caption, validate_character_bible,
+};
+pub use video_md_ir::{
+    DEFAULT_VIDEO_MD_TOKEN_BUDGET, MAX_PREFLIGHT_SKILL_FILES, PreflightFinding, PreflightSeverity,
+    ShotClass, ShotFusionDecision, ShotGroup, SkillPreflightReport, TemporalHardConstraints,
+    VideoMdBundle, VideoMdShotEntry, VlmReviewAnswer, VlmReviewTask, build_review_tasks,
+    emit_video_md_bundle, fuse_shot_evidence, merge_review_answer, validate_skill_bundle_preflight,
 };
 pub use vskill_verifier::{
     SkillPermission, TrustedSkillKeyring, VskillBundle, VskillManifest, canonical_signing_message,

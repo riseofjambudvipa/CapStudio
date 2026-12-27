@@ -7,6 +7,7 @@
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+pub mod chat_edit_verifier;
 pub mod dry_run;
 pub mod error;
 pub mod http_server;
@@ -15,6 +16,11 @@ pub mod protocol_2026_tasks;
 pub mod security;
 pub mod vskill;
 
+pub use chat_edit_verifier::{
+    AnnotateChip, GapEditMode, NormalizedPoint, PlannedTimelineEdit, SpeechCleanupPreset,
+    StructuralProof, TimelineItemInstance, TwoPassVerificationReport, VisualAudioProof,
+    plan_clip_removal_edit, validate_annotate_chips, verify_chat_edit_two_pass,
+};
 pub use dry_run::{DryRunPreview, plan_dry_run_patch, plan_dry_run_patch_json};
 pub use error::{McpError, McpResult};
 pub use http_server::{

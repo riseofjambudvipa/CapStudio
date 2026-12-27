@@ -4,6 +4,7 @@
 //! animated charts, stickman/roundfolk actors, and WGSL post-effects).
 
 pub mod archetypes;
+pub mod canvas_film_qa;
 pub mod choreography;
 pub mod compiler;
 pub mod easing;
@@ -11,6 +12,12 @@ pub mod error;
 pub mod scene_ir;
 pub mod toon_horror_archetypes;
 
+pub use canvas_film_qa::{
+    AlignedLineTiming, CameraAxisSample, CameraMotionVerdict, CanvasBox, LoopSeamReport,
+    ResumableFrameChunk, SpeechPauseSegment, TextCollisionFinding, TimedTextRegion,
+    align_lines_to_pauses, audit_text_region_collisions, classify_camera_motion,
+    plan_resumable_frame_chunks, verify_loop_seam_continuity,
+};
 pub use archetypes::{
     ArchetypeCompiledSpec, ArchetypeKind, ArchetypeRequest, compile_archetype,
 };
