@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """
 CapStudio — Mechanical Architecture & Quality Guard
 Module:      tools/capstudio-arch-guard.py

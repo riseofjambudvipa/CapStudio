@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """
 CapStudio — Cross-Platform Professional Repository Backup Utility
 Module:      tools/capstudio-backup.py
