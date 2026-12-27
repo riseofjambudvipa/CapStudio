@@ -24,4 +24,7 @@ capstudio-audio = { path = "../capstudio-audio" }
 capstudio-vfx = { path = "../capstudio-vfx" }
 capstudio-skills = { path = "../capstudio-skills" }
 capstudio-autopilot = { path = "../capstudio-autopilot" }
+capstudio-collab = { path = "../capstudio-collab" }
+capstudio-text = { path = "../capstudio-text" }
+capstudio-graph = { path = "../capstudio-graph" }
 serde_json.workspace = true

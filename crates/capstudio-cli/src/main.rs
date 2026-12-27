@@ -30,6 +30,7 @@ mod m34_cmd;
 mod m35_cmd;
 mod m36_cmd;
 mod m37_cmd;
+mod m38_cmd;
 mod qa_cmd;
 
 use std::env;
@@ -107,7 +108,7 @@ fn main() -> ExitCode {
                    color-wheels|telea-inpaint|audio-restore|tempo-map|imf-validate [--json]\n\
                    bloom-blur-demo|kalman-track-demo|true-peak-limit-demo|markers-chapters-demo|adm-bwf-demo\n\
                    story-blueprint|viral-auto-edit|seo-pack|audiogram-recipe|source-to-video\n\
-                   m29-probe..m37-probe                         Run M29-M37 studio parity probes\n\
+                   m29-probe..m38-probe                         Run M29-M38 studio parity probes\n\
                    --version                                    Print CLI version\n\
                    --help                                       Print this help message"
             );
@@ -203,12 +204,13 @@ fn main() -> ExitCode {
                 .or_else(|| m34_cmd::try_run_m34_command(other, &args[1..]))
                 .or_else(|| m35_cmd::try_run_m35_command(other, &args[1..]))
                 .or_else(|| m36_cmd::try_run_m36_command(other, &args[1..]))
-                .or_else(|| m37_cmd::try_run_m37_command(other, &args[1..])) {
+                .or_else(|| m37_cmd::try_run_m37_command(other, &args[1..]))
+                .or_else(|| m38_cmd::try_run_m38_command(other, &args[1..])) {
             Some(Ok(())) => ExitCode::SUCCESS,
             Some(Err(err)) => { eprintln!("error: {err}"); ExitCode::FAILURE }
             None => {
                 eprintln!(
-                    "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | optical-flow | loudness-audit | audio-fft | trim-preview | proxy-plan | m21-probe | m22-probe | edl-export | edl-verify | m23-probe | lut-verify | caption-audit | m24-probe | reconform-diff | bwf-inspect | m25-probe | ale-inspect | take-comp | color-wheels | telea-inpaint | audio-restore | tempo-map | imf-validate | bloom-blur-demo | kalman-track-demo | true-peak-limit-demo | markers-chapters-demo | adm-bwf-demo | story-blueprint | viral-auto-edit | seo-pack | audiogram-recipe | source-to-video | m29-probe | m30-probe | m31-probe | m32-probe | m33-probe | m34-probe | m35-probe | m36-probe | m37-probe | --help | --version"
+                    "unknown subcommand '{other}'. expected: info | providers | demo-tx | export-sample | probe | c2pa-sign | c2pa-verify | interchange-export | interchange-verify | bench | qa-audit | m19-probe | m20-probe | optical-flow | loudness-audit | audio-fft | trim-preview | proxy-plan | m21-probe | m22-probe | edl-export | edl-verify | m23-probe | lut-verify | caption-audit | m24-probe | reconform-diff | bwf-inspect | m25-probe | ale-inspect | take-comp | color-wheels | telea-inpaint | audio-restore | tempo-map | imf-validate | bloom-blur-demo | kalman-track-demo | true-peak-limit-demo | markers-chapters-demo | adm-bwf-demo | story-blueprint | viral-auto-edit | seo-pack | audiogram-recipe | source-to-video | m29-probe | m30-probe | m31-probe | m32-probe | m33-probe | m34-probe | m35-probe | m36-probe | m37-probe | m38-probe | --help | --version"
                 );
                 ExitCode::FAILURE
             }

@@ -37,6 +37,7 @@ pub use protocol_2026::{
     capstudio_server_discover, compute_tools_etag, execute_atomic_tool_batch,
     handle_cacheable_tools_list,
 };
+pub use json_patch::Patch as JsonPatch;
 pub use review_edit_loop::{
     MAX_LOOP_REVIEW_ITEMS, ReviewEditLoop, ReviewLoopItem, ReviewPatchProposal,
     ReviewResolutionReceipt,

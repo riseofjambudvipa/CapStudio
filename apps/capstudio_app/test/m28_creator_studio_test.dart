@@ -45,7 +45,7 @@ void main() {
     });
 
     test('exposes 30 tools (7-8 per category) and deterministic M28 fallbacks', () {
-      expect(ContentToolsCatalog.allTools.length, 62);
+      expect(ContentToolsCatalog.allTools.length, 66);
       for (final ContentToolCategory cat in ContentToolCategory.values) {
         expect(ContentToolsCatalog.filter(category: cat).length, greaterThanOrEqualTo(7));
       }
@@ -72,8 +72,8 @@ void main() {
       expect(enKeys.length, greaterThanOrEqualTo(10));
       for (final String locale in CapStudioL10n.supportedLocales) {
         expect(kCapStudioL10nM28Strings[locale]?.keys.toSet(), equals(enKeys));
-        expect(CapStudioL10n(locale).t('tools_subtitle'), contains('62'));
-        expect(CapStudioL10n(locale).t('search_hint'), contains('62'));
+        expect(CapStudioL10n(locale).t('tools_subtitle'), contains('66'));
+        expect(CapStudioL10n(locale).t('search_hint'), contains('66'));
       }
     });
   });

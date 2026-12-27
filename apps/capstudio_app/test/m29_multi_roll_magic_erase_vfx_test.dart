@@ -12,10 +12,10 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   test('ContentToolsCatalog exposes 30 creator tools including M29 additions',
       () {
-    expect(ContentToolsCatalog.allTools.length, 62);
+    expect(ContentToolsCatalog.allTools.length, 66);
     final Set<String> ids =
         ContentToolsCatalog.allTools.map((ContentToolDefinition t) => t.id).toSet();
-    expect(ids.length, 62);
+    expect(ids.length, 66);
     expect(ids, contains('multi_roll_director'));
     expect(ids, contains('temporal_magic_erase'));
     expect(ids, contains('viral_fx_wgsl_pack'));

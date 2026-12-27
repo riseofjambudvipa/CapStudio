@@ -199,16 +199,20 @@ void main() {
       'MCP Chat-to-Edit Two-Pass Verifier',
       'Canvas Short-Film QA & Loop Seam',
       'Agent Skill Preflight & License Guard',
+      'CRDT Frame Review & MCP Patch Loop',
+      'dotLottie v2 Rig & Audio-Reactive WGSL',
+      'Beat-Sync Music Retarget & Ambience',
+      'ADM EAR Downmix & BT.2446 ΔE_ITP QC',
     ];
 
     test('contains all 30 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(62));
+      expect(ContentToolsCatalog.allTools.length, equals(66));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(62),
+        equals(66),
       );
       expect(
         ContentToolsCatalog.allTools

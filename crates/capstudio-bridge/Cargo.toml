@@ -36,3 +36,5 @@ capstudio-plugin-wasm = { path = "../capstudio-plugin-wasm" }
 capstudio-skills = { path = "../capstudio-skills" }
 capstudio-autopilot = { path = "../capstudio-autopilot" }
 capstudio-templates = { path = "../capstudio-templates" }
+capstudio-text = { path = "../capstudio-text" }
+capstudio-graph = { path = "../capstudio-graph" }

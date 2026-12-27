@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('M32 expands tools catalog to 42 and FFI symbols by +4 to 128', () {
-    expect(ContentToolsCatalog.allTools.length, 62);
+    expect(ContentToolsCatalog.allTools.length, 66);
     expect(CapStudioFfiBindingsM32.m32SymbolCount, 4);
     expect(CapStudioFfiBindingsM32.totalSymbolCount, 128);
     expect(CapStudioFfiBindingsM32.symbolNames.length, 4);
@@ -24,7 +24,7 @@ void main() {
 
   test('L10n search_hint reflects 42 creator tools instead of stale 24', () {
     final CapStudioL10n en = CapStudioL10n('en');
-    expect(en.t('search_hint'), contains('62'));
+    expect(en.t('search_hint'), contains('66'));
   });
 
   testWidgets('ProStudioLabsSheet renders cleanly across micro, phone, desktop & RTL', (

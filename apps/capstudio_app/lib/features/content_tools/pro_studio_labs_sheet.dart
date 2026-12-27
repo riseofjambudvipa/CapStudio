@@ -12,6 +12,7 @@ import 'multi_roll_director_card.dart';
 import 'story_studio_screen.dart';
 import 'transitions_gallery_v2_card.dart';
 import 'm34_m37_studio_suite_card.dart';
+import 'm38_nextgen_studio_card.dart';
 import 'voice_foley_card.dart';
 
 /// Unified M28–M32 Pro Studio Labs launcher mounting all interactive creator
@@ -44,6 +45,7 @@ class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
     'Voice & Foley',
     'Brush Canvas',
     'M34–M37 Suite',
+    'M38 Next-Gen',
   ];
 
   @override
@@ -124,8 +126,13 @@ class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
           engine: widget.engine,
           localeCode: localeCode,
         );
-      default:
+      case 6:
         return M34M37StudioSuiteCard(
+          engine: widget.engine,
+          l10n: widget.l10n,
+        );
+      default:
+        return M38NextGenStudioCard(
           engine: widget.engine,
           l10n: widget.l10n,
         );

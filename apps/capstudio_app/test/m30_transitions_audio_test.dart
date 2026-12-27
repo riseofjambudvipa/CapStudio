@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('M30 expands tools catalog to 34 and FFI symbols by +5 to 119', () {
-    expect(ContentToolsCatalog.allTools.length, 62);
+    expect(ContentToolsCatalog.allTools.length, 66);
     expect(CapStudioFfiBindingsM30.m30SymbolCount, 5);
     expect(CapStudioFfiBindingsM30.symbolNames.toSet().length, 5);
   });

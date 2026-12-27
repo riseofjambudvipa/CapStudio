@@ -23,7 +23,7 @@ use std::time::{Duration, Instant};
 
 use capstudio_api::{TimelineCommand, Track, TrackKind};
 use capstudio_bridge::ffi_abi::*;
-use capstudio_bridge::{ffi_m34_broadcast_qc::*, ffi_m35_code2video_shorts::*, ffi_m36_studio_writing::*, ffi_m37_agent_qa::*};
+use capstudio_bridge::{ffi_m34_broadcast_qc::*, ffi_m35_code2video_shorts::*, ffi_m36_studio_writing::*, ffi_m37_agent_qa::*, ffi_m38_nextgen_studio::*};
 use capstudio_bridge::ffi_ai_offline::*;
 use capstudio_bridge::ffi_asr_router::*;
 use capstudio_bridge::ffi_collab_mcp::*;
@@ -69,7 +69,7 @@ mod m24_m29_smoke;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 146;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 150;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -219,6 +219,8 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_toon_horror_studio_json", capstudio_toon_horror_studio_json as *const ()), ("capstudio_toon_horror_archetype_json", capstudio_toon_horror_archetype_json as *const ()),
         ("capstudio_studio_shot_bridge_json", capstudio_studio_shot_bridge_json as *const ()), ("capstudio_video_md_ir_json", capstudio_video_md_ir_json as *const ()),
         ("capstudio_chat_edit_verifier_json", capstudio_chat_edit_verifier_json as *const ()), ("capstudio_canvas_film_qa_json", capstudio_canvas_film_qa_json as *const ()),
+        ("capstudio_review_loop_sync_json", capstudio_review_loop_sync_json as *const ()), ("capstudio_dotlottie_reactive_graph_json", capstudio_dotlottie_reactive_graph_json as *const ()),
+        ("capstudio_music_retarget_ambience_json", capstudio_music_retarget_ambience_json as *const ()), ("capstudio_adm_ear_bt2446_qc_json", capstudio_adm_ear_bt2446_qc_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);
