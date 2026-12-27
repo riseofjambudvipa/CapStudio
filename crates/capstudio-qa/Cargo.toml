@@ -27,4 +27,6 @@ capstudio-timeline = { path = "../capstudio-timeline" }
 capstudio-templates = { path = "../capstudio-templates" }
 capstudio-vfx = { path = "../capstudio-vfx" }
 capstudio-skills = { path = "../capstudio-skills" }
+capstudio-code2video = { path = "../capstudio-code2video" }
+capstudio-mcp = { path = "../capstudio-mcp" }
 capstudio-autopilot = { path = "../capstudio-autopilot" }

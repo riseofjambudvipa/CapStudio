@@ -23,6 +23,7 @@ use std::time::{Duration, Instant};
 
 use capstudio_api::{TimelineCommand, Track, TrackKind};
 use capstudio_bridge::ffi_abi::*;
+use capstudio_bridge::{ffi_m34_broadcast_qc::*, ffi_m35_code2video_shorts::*, ffi_m36_studio_writing::*, ffi_m37_agent_qa::*};
 use capstudio_bridge::ffi_ai_offline::*;
 use capstudio_bridge::ffi_asr_router::*;
 use capstudio_bridge::ffi_collab_mcp::*;
@@ -68,7 +69,7 @@ mod m24_m29_smoke;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 132;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 146;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -211,6 +212,13 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_ttml_chapters_json", capstudio_ttml_chapters_json as *const ()),
         ("capstudio_batch_repurpose_json", capstudio_batch_repurpose_json as *const ()),
         ("capstudio_deflicker_pip_json", capstudio_deflicker_pip_json as *const ()),
+        ("capstudio_pse_gamut_qc_json", capstudio_pse_gamut_qc_json as *const ()), ("capstudio_aces2_dv_trim_json", capstudio_aces2_dv_trim_json as *const ()),
+        ("capstudio_broadcast_r128_guard_json", capstudio_broadcast_r128_guard_json as *const ()), ("capstudio_proxy_conform_audit_json", capstudio_proxy_conform_audit_json as *const ()),
+        ("capstudio_code2video_archetype_json", capstudio_code2video_archetype_json as *const ()), ("capstudio_gameplay_story_blueprint_json", capstudio_gameplay_story_blueprint_json as *const ()),
+        ("capstudio_word_sync_short_bridge_json", capstudio_word_sync_short_bridge_json as *const ()), ("capstudio_writing_intelligence_json", capstudio_writing_intelligence_json as *const ()),
+        ("capstudio_toon_horror_studio_json", capstudio_toon_horror_studio_json as *const ()), ("capstudio_toon_horror_archetype_json", capstudio_toon_horror_archetype_json as *const ()),
+        ("capstudio_studio_shot_bridge_json", capstudio_studio_shot_bridge_json as *const ()), ("capstudio_video_md_ir_json", capstudio_video_md_ir_json as *const ()),
+        ("capstudio_chat_edit_verifier_json", capstudio_chat_edit_verifier_json as *const ()), ("capstudio_canvas_film_qa_json", capstudio_canvas_film_qa_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);
