@@ -22,41 +22,17 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use capstudio_api::{TimelineCommand, Track, TrackKind};
-use capstudio_bridge::ffi_abi::*;
-use capstudio_bridge::{ffi_m34_broadcast_qc::*, ffi_m35_code2video_shorts::*, ffi_m36_studio_writing::*, ffi_m37_agent_qa::*, ffi_m38_nextgen_studio::*};
-use capstudio_bridge::ffi_ai_offline::*;
-use capstudio_bridge::ffi_asr_router::*;
-use capstudio_bridge::ffi_collab_mcp::*;
-use capstudio_bridge::ffi_denoise_depth::*;
-use capstudio_bridge::ffi_export_jobs::*;
-use capstudio_bridge::ffi_hdr_pipeline::*;
-use capstudio_bridge::ffi_m17_chroma::*;
-use capstudio_bridge::ffi_m17_color_match::*;
-use capstudio_bridge::ffi_m17_pro::*;
-use capstudio_bridge::ffi_m18_engines::*;
-use capstudio_bridge::ffi_m18_pro_wire::*;
-use capstudio_bridge::ffi_m19_pro::*;
-use capstudio_bridge::ffi_m20_pro::*;
-use capstudio_bridge::ffi_m21_pro::*;
-use capstudio_bridge::ffi_m22_pro::*;
-use capstudio_bridge::ffi_m23_pro::*;
-use capstudio_bridge::ffi_m24_pro::*;
-use capstudio_bridge::ffi_m25_pro::*;
-use capstudio_bridge::ffi_m26_pro::*;
-use capstudio_bridge::ffi_m27_pro::*;
-use capstudio_bridge::ffi_m28_pro::*;
-use capstudio_bridge::ffi_m29_pro::*;
-use capstudio_bridge::ffi_m29_rolls::*;
-use capstudio_bridge::ffi_m30_transitions_audio::*;
-use capstudio_bridge::ffi_media::*;
-use capstudio_bridge::ffi_preview::*;
-use capstudio_bridge::ffi_pro_nle::*;
-use capstudio_bridge::ffi_settings::*;
-use capstudio_bridge::ffi_stem_mixer::*;
-use capstudio_bridge::ffi_storage::*;
-use capstudio_bridge::ffi_studio_pro::*;
-use capstudio_bridge::ffi_m31_vision_fx::*;
-use capstudio_bridge::ffi_subtitles::*;
+use capstudio_bridge::{
+    ffi_abi::*, ffi_ai_offline::*, ffi_asr_router::*, ffi_collab_mcp::*, ffi_denoise_depth::*,
+    ffi_export_jobs::*, ffi_hdr_pipeline::*, ffi_m17_chroma::*, ffi_m17_color_match::*,
+    ffi_m17_pro::*, ffi_m18_engines::*, ffi_m18_pro_wire::*, ffi_m19_pro::*, ffi_m20_pro::*,
+    ffi_m21_pro::*, ffi_m22_pro::*, ffi_m23_pro::*, ffi_m24_pro::*, ffi_m25_pro::*,
+    ffi_m26_pro::*, ffi_m27_pro::*, ffi_m28_pro::*, ffi_m29_pro::*, ffi_m29_rolls::*,
+    ffi_m30_transitions_audio::*, ffi_m31_vision_fx::*, ffi_m34_broadcast_qc::*,
+    ffi_m35_code2video_shorts::*, ffi_m36_studio_writing::*, ffi_m37_agent_qa::*,
+    ffi_m38_nextgen_studio::*, ffi_media::*, ffi_preview::*, ffi_pro_nle::*, ffi_settings::*,
+    ffi_stem_mixer::*, ffi_storage::*, ffi_studio_pro::*, ffi_subtitles::*,
+};
 use capstudio_bridge::surface_lifecycle::{
     capstudio_surface_present_rgba, capstudio_surface_register, capstudio_surface_release,
     capstudio_surface_resize,
