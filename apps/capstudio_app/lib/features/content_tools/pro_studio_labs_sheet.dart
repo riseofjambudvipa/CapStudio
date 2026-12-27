@@ -11,6 +11,7 @@ import 'magic_erase_fx_card.dart';
 import 'multi_roll_director_card.dart';
 import 'story_studio_screen.dart';
 import 'transitions_gallery_v2_card.dart';
+import 'm34_m37_studio_suite_card.dart';
 import 'voice_foley_card.dart';
 
 /// Unified M28–M32 Pro Studio Labs launcher mounting all interactive creator
@@ -42,6 +43,7 @@ class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
     'Transitions v2',
     'Voice & Foley',
     'Brush Canvas',
+    'M34–M37 Suite',
   ];
 
   @override
@@ -117,10 +119,15 @@ class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
           engine: widget.engine,
           l10n: widget.l10n,
         );
-      default:
+      case 5:
         return MagicEraseBrushCanvasCard(
           engine: widget.engine,
           localeCode: localeCode,
+        );
+      default:
+        return M34M37StudioSuiteCard(
+          engine: widget.engine,
+          l10n: widget.l10n,
         );
     }
   }

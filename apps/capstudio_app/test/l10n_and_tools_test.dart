@@ -183,16 +183,32 @@ void main() {
       'TTML/IMSC 1.1 & MP4 Chapters',
       'Multi-Aspect Batch Repurpose',
       'Temporal Deflicker & PiP Shadow',
+      'PSE Flash & Broadcast Gamut QC',
+      'ACES 2.0 & Dolby Vision Trim',
+      'EBU R128 / ATSC A/85 Loudness Guard',
+      'Proxy Conform Frame-Exact Audit',
+      'Code2Video Archetype Studio',
+      'Gameplay Story Blueprint',
+      'Word-Sync Shorts Bridge',
+      'Faceless Channel Visual Kit',
+      'Writing Intelligence & Hook Auditor',
+      'Toon Horror Studio DSL Planner',
+      'Toon Horror Archetype Engine',
+      'Studio Shot QA & Resumable Cache',
+      'VIDEO.md Declarative IR Compiler',
+      'MCP Chat-to-Edit Two-Pass Verifier',
+      'Canvas Short-Film QA & Loop Seam',
+      'Agent Skill Preflight & License Guard',
     ];
 
     test('contains all 30 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(46));
+      expect(ContentToolsCatalog.allTools.length, equals(62));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(46),
+        equals(62),
       );
       expect(
         ContentToolsCatalog.allTools
