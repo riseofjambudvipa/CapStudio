@@ -9,6 +9,7 @@ pub mod compiler;
 pub mod easing;
 pub mod error;
 pub mod scene_ir;
+pub mod toon_horror_archetypes;
 
 pub use archetypes::{
     ArchetypeCompiledSpec, ArchetypeKind, ArchetypeRequest, compile_archetype,
@@ -26,6 +27,11 @@ pub use easing::MotionCurve;
 pub use error::{Code2VideoError, Code2VideoResult};
 pub use scene_ir::{
     ALLOWED_WGSL_EFFECTS, ChartDatum, ElementKind, SceneElement, SceneProgram, StickmanGesture,
+};
+pub use toon_horror_archetypes::{
+    DeterminismGateReport, ToonHorrorArchetypeKind, ToonHorrorArchetypeRequest,
+    ToonHorrorCompiledSpec, compile_toon_horror_archetype, derive_entity_frame_seed,
+    quantize_stepped_time, verify_render_determinism,
 };
 
 #[cfg(test)]

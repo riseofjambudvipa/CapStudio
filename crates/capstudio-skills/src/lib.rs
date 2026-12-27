@@ -9,7 +9,9 @@ pub mod markdown_loader;
 pub mod motion_spec;
 pub mod registry;
 pub mod story_studio;
+pub mod toon_horror_studio;
 pub mod vskill_verifier;
+pub mod writing_intelligence;
 
 pub use error::{SkillsError, SkillsResult};
 pub use gameplay_story::{
@@ -33,9 +35,20 @@ pub use story_studio::{
     MIN_STORY_DURATION_MS, StoryBlueprint, StoryBlueprintRequest, StoryGenre, StorySceneBeat,
     compile_story_blueprint,
 };
+pub use toon_horror_studio::{
+    CharacterBible, CharacterSpec, GhostVoiceCue, GhostVoiceEffect, SanitizedCaptionResult,
+    StudioSeriesBlueprint, StudioSeriesRequest, StudioShotInput, StudioStyleMode,
+    compile_studio_series_blueprint, sanitize_tts_vs_caption, validate_character_bible,
+};
 pub use vskill_verifier::{
     SkillPermission, TrustedSkillKeyring, VskillBundle, VskillManifest, canonical_signing_message,
     compute_vskill_payload_sha256, sign_vskill_bundle,
+};
+pub use writing_intelligence::{
+    AntiAiReport, HookAuditReport, HookKiller, HookPlatform, ReadabilityMetrics,
+    ReadabilityTarget, SlopFinding, SlopIssueKind, VoiceDnaProfile, VoiceDriftReport,
+    WritingModality, analyze_readability, audit_viral_hook, enforce_voice_dna, extract_voice_dna,
+    lint_anti_ai_writing,
 };
 
 #[cfg(test)]

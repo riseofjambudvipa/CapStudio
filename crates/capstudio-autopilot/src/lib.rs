@@ -10,6 +10,7 @@ pub mod multi_roll_types;
 pub mod pipeline;
 pub mod aspect_repurpose;
 pub mod short_blueprint_bridge;
+pub mod studio_shot_bridge;
 pub mod viral_highlights;
 pub mod word_sync_warp;
 
@@ -35,6 +36,12 @@ pub use aspect_repurpose::{
 pub use short_blueprint_bridge::{
     lower_short_blueprint_to_multi_roll, PrototypeWindowSlice, ShortBeatInput, ShortLayoutMode,
     ShortMultiRollBundle, ShortToMultiRollRequest,
+};
+pub use studio_shot_bridge::{
+    advance_studio_stage, can_resume_frame_cache, compute_render_cache_stamp,
+    evaluate_media_qa_gate, lower_studio_shots_to_multi_roll, DuckingEnvelopeSpec, MediaQaInput,
+    MediaQaReport, RenderCacheManifest, ShotBridgeInput, StudioBridgeLayout, StudioBridgeRequest,
+    StudioMultiRollBundle, StudioWorkflowStage,
 };
 pub use viral_highlights::{
     HighlightSpanInput, MAX_HIGHLIGHT_CANDIDATES, ScoredHighlightClip, ViralHighlightPlan,
