@@ -22,6 +22,8 @@
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+pub mod adaptive_ambience;
+pub mod adm_ear_qc;
 pub mod ambisonics_foa;
 pub mod audio_reactive_fft;
 pub mod audio_restoration;
@@ -44,6 +46,8 @@ pub mod media_decode;
 pub mod mossformer_stem_mixer;
 pub mod multiband_dynamics;
 pub mod multicam_sync;
+pub mod music_retarget;
+mod music_retarget_dsp;
 pub mod parametric_eq_deesser;
 pub mod phase_vocoder_stretch;
 pub mod snap;
@@ -53,6 +57,22 @@ pub mod true_peak_limiter;
 pub mod viseme_mfcc;
 pub mod voice_enhance;
 
+pub use adaptive_ambience::{
+    AMBIENCE_CARVE_HIGH_HZ, AMBIENCE_CARVE_LOW_HZ, AdaptiveAmbienceConfig, AdaptiveAmbienceOutput,
+    AdaptiveAmbienceReport, MAX_CARVE_DEPTH_DB, process_dialogue_adaptive_ambience,
+};
+pub use adm_ear_qc::{
+    AdmChannelLayout, AdmDirectBed714, AdmDownmixMetrics, AdmEarQcReport, AdmEarScene,
+    AdmHoaInput, AdmObjectInput, MAX_ADM_FRAMES, MAX_ADM_TRUE_PEAK_DBTP,
+    MAX_DOWNMIX_LOUDNESS_DRIFT_LU, MIN_MONO_PHASE_CORRELATION, audit_adm_ear_downmix_qc,
+    downmix_51_to_20, downmix_714_to_51, render_adm_to_714,
+};
+pub use music_retarget::{
+    BeatFeatureVector, CHROMA_BINS, MAX_RESIDUAL_STRETCH_PCT, MAX_RETARGET_BEATS, MFCC_BINS,
+    MusicRemixSegment, MusicRetargetConfig, MusicRetargetPlan, MusicRetargetResult,
+    MusicSplicePoint, compute_beat_similarity_matrix, extract_beat_features, plan_music_retarget,
+    render_retargeted_music,
+};
 pub use ambisonics_foa::{
     FOA_CHANNEL_COUNT, FoaBuffer, FoaRotationDeg, FoaSourceConfig, FoaStereoOutput, MAX_FOA_FRAMES,
     decode_foa_to_stereo_binaural, encode_mono_to_foa_ambix, rotate_foa_so3,

@@ -23,6 +23,7 @@ pub mod deflicker_pip;
 pub mod depth_compositor;
 pub mod error;
 pub mod film_emulation;
+pub mod hdr_bt2446_sdr;
 pub mod hdr_tonemap;
 pub mod hsl_power_window;
 mod hsl_power_window_math;
@@ -178,6 +179,11 @@ pub use pro_transitions::{ProTransitionKind, ProTransitionUniforms, eval_pro_tra
 
 /// Milestone 38.2 — Audio-Reactive Shader Graph WGSL (`0-LSB` bypass parity).
 pub mod reactive_graph;
+pub use hdr_bt2446_sdr::{
+    BT2408_HDR_REF_WHITE_NITS, BT2408_SDR_PEAK_NITS, HDR_BT2446_SDR_WGSL, HdrBt2446Report,
+    HdrBt2446Uniforms, apply_hdr_bt2446_sdr_rgba8, bt2446_compress_luma, map_hdr_bt2446_rgb,
+    pq_eotf_nits, validate_hdr_bt2446_wgsl,
+};
 pub use reactive_graph::{
     REACTIVE_GRAPH_WGSL, ReactiveGraphReport, ReactiveGraphUniforms,
     apply_reactive_graph_rgba8, validate_reactive_graph_wgsl,

@@ -12,6 +12,7 @@
 
 pub mod av_sync;
 pub mod bench_suite;
+pub mod delta_e_itp_qc;
 pub mod error;
 pub mod pse_qc;
 pub mod visual;
@@ -26,6 +27,11 @@ pub use av_sync::{
 pub use bench_suite::{
     BENCHMARK_SCHEMA_VERSION, BenchMetric, BenchmarkSuiteReport, MAX_BENCH_ITERATIONS,
     MIN_BENCH_ITERATIONS, convert_rgba8_to_bt709_luma, run_benchmark_suite,
+};
+pub use delta_e_itp_qc::{
+    DELTA_E_ITP_SCALE, DeltaEItpQcReport, IctcpColor, MAX_ITP_DIMENSION,
+    SKIN_TONE_DELTA_E_ITP_MAX, audit_delta_e_itp_rgba8, compute_delta_e_itp, is_skin_tone_srgb,
+    linear_bt2020_to_ictcp,
 };
 pub use error::{QaError, QaResult};
 pub use pse_qc::{

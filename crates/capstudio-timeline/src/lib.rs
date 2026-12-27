@@ -7,13 +7,7 @@
 //              animation curves, overlap invariants, and atomic grouped
 //              Undo/Redo transactions so both manual edits and multi-step AI
 //              turns revert cleanly in 1 click.
-// Platforms:   Windows, macOS, Linux, Android, iOS, Web (WASM)
-// Invariants:  No overlapping clips on the same track; every clip has
-//              `start >= 0`, `source_in >= 0`, and `duration > 0`; keyframe
-//              tracks maintain sorted unique timestamps and finite parameters.
-// Inputs:      `TimelineCommand` via `CommandBus::execute` and
-//              `KeyframeCommand` via `TimelineEngine::execute_keyframe`.
-// Outputs:     `CommandReceipt` and immutable `TimelineSnapshot`.
+// Invariants:  No overlapping clips; start/source_in >= 0; duration > 0.
 // License:     SPDX-License-Identifier: Apache-2.0
 // Copyright:   2026 CapStudio Contributors
 // =============================================================================
@@ -33,6 +27,8 @@ pub mod markers;
 pub mod marker_ops;
 /// Multi-camera audio envelope sync and podcast auto-director planning.
 pub mod multicam;
+/// Atomic Undo/Redo music remix transaction (M38.3).
+pub mod music_remix_cmd;
 /// Myers O((N+M)D) picture-lock timeline reconform diff engine.
 pub mod reconform_diff;
 mod reconform_myers;
@@ -60,6 +56,7 @@ pub use compound_clips::{ChildCompoundRef, CompoundClipDef, CompoundClipError, C
 pub use keyframes::{AnimatableProperty, EasingCurve, Keyframe, KeyframeCommand, KeyframeTrack};
 pub use marker_ops::{ChapterEntry, ChapterExportReport, MarkerCommand, apply_ripple_edit, execute_marker_command, export_chapters_csv, export_markers_edl_notes, generate_chapters};
 pub use markers::{MAX_MARKERS, MAX_MARKER_TEXT_BYTES, MIN_CHAPTER_SPACING_SECS, MIN_YOUTUBE_CHAPTERS, MarkerCategory, MarkerColor, MarkerStatus, MarkerTrack, RippleShiftReport, TimelineMarker};
+pub use music_remix_cmd::{MAX_REMIX_SEGMENTS, MAX_RESIDUAL_STRETCH_RATIO, MIN_RESIDUAL_STRETCH_RATIO, MusicRemixCommitReceipt, MusicRemixPlanCommand, MusicRemixSegmentSpec, apply_music_remix_transaction};
 pub use multicam::{build_multicam_timeline_commands, estimate_audio_sync_offset_ms, plan_multicam_cuts, CameraAngle, MulticamCutDecision, MulticamDirectorConfig, MulticamError, MulticamPlan, SpeakerActivitySegment};
 pub use reconform_diff::{ClipFingerprint, DEFAULT_MAX_EDIT_DISTANCE, DEFAULT_MAX_EVENTS, ReconformClip, ReconformConfig, ReconformDeltaKind, ReconformError, ReconformEvent, ReconformReport, compute_reconform_diff};
 pub use script_align::{align_script_to_timeline, tokenize_script_text, AlignedTakeSegment, ScriptAlignConfig, ScriptAlignError, ScriptAssemblyPlan, ScriptLine, TakeTranscript, TranscriptToken, MAX_DP_MATRIX_CELLS};
