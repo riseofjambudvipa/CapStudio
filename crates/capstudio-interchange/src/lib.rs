@@ -26,6 +26,7 @@ pub mod imf_xml;
 pub mod otio;
 mod otio_types;
 pub mod proxy_conform;
+pub mod review_markers;
 pub mod timecode;
 pub mod ttml_chapters;
 
@@ -92,6 +93,11 @@ pub use otio::{
 pub use proxy_conform::{
     ConformClipDiff, ConformMatchStatus, MasterMediaRecord, ProxyClipRecord, ProxyConformReport,
     audit_proxy_to_master_conform,
+};
+pub use review_markers::{
+    FrameIoV4Comment, MAX_REVIEW_JSON_BYTES, MAX_REVIEW_MARKERS, ReviewMarkerRecord,
+    export_frameio_v4_json, export_otio_markers_json, import_frameio_v4_json,
+    import_otio_markers_json,
 };
 pub use timecode::{Timebase, Timecode};
 

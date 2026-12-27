@@ -176,6 +176,13 @@ pub use background_depth_fx::{
 pub mod pro_transitions;
 pub use pro_transitions::{ProTransitionKind, ProTransitionUniforms, eval_pro_transition_rgba8, validate_pro_transitions_wgsl};
 
+/// Milestone 38.2 — Audio-Reactive Shader Graph WGSL (`0-LSB` bypass parity).
+pub mod reactive_graph;
+pub use reactive_graph::{
+    REACTIVE_GRAPH_WGSL, ReactiveGraphReport, ReactiveGraphUniforms,
+    apply_reactive_graph_rgba8, validate_reactive_graph_wgsl,
+};
+
 /// Milestone 32.1 — Dual-Kawase Blur, Angled Split-Screen A/B Wipe & Exposure Assist WGSL.
 pub mod split_wipe_kawase;
 pub use split_wipe_kawase::{

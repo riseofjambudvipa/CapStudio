@@ -13,6 +13,8 @@ pub mod error;
 pub mod http_server;
 pub mod protocol_2026;
 pub mod protocol_2026_tasks;
+/// Closed-loop MCP review-to-edit orchestrator (`M38.1`).
+pub mod review_edit_loop;
 pub mod security;
 pub mod vskill;
 
@@ -34,6 +36,10 @@ pub use protocol_2026::{
     SubscriptionRegistration, SubscriptionRegistry, ToolsCachePolicy, build_server_discover,
     capstudio_server_discover, compute_tools_etag, execute_atomic_tool_batch,
     handle_cacheable_tools_list,
+};
+pub use review_edit_loop::{
+    MAX_LOOP_REVIEW_ITEMS, ReviewEditLoop, ReviewLoopItem, ReviewPatchProposal,
+    ReviewResolutionReceipt,
 };
 pub use security::{
     MCP_PROTOCOL_VERSION, MIN_BEARER_TOKEN_BYTES, McpHttpRequestMeta, McpSecurityPolicy,

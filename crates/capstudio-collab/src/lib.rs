@@ -28,6 +28,9 @@ mod materialize;
 /// Loro 1.0 CRDT-backed live review branch and frame-accurate comment sync.
 pub mod review_branch;
 
+/// Loro 1.0 CRDT frame-accurate review sync with RDP spatial annotations.
+pub mod review_sync;
+
 /// Loro-backed collaborative timeline document implementation.
 pub mod timeline_doc;
 
@@ -36,6 +39,10 @@ use serde::{Deserialize, Serialize};
 pub use error::{CollabError, CollabResult};
 pub use loro::VersionVector;
 pub use review_branch::{ReviewBranchDoc, ReviewBranchSnapshot, ReviewCommentDto};
+pub use review_sync::{
+    NormalizedPoint, RationalFrameTime, ReviewSyncDoc, ReviewSyncSnapshot, ReviewThreadDto,
+    ReviewThreadStatus, SpatialAnnotation, rdp_simplify_polyline,
+};
 pub use timeline_doc::CollabTimelineDoc;
 
 /// Owned, FFI/FRB-safe representation of a single keyframe on a clip property.

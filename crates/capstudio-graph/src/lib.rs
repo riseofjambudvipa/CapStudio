@@ -16,10 +16,15 @@
 
 //! Incremental DAG evaluation graph and sandboxed keyframe expression evaluator.
 
+/// Audio-reactive shader parameter DAG and Rhai sandbox (`M38.2`).
+pub mod audio_shader_graph;
 mod dag;
 mod error;
 mod expression;
 
+pub use audio_shader_graph::{
+    AUDIO_SHADER_MAX_OPS, AudioDriverSnapshot, AudioShaderGraph, ReactiveUniformPack,
+};
 pub use dag::{EvaluationGraph, NodeKind};
 pub use error::{GraphError, GraphResult};
 pub use expression::{DEFAULT_MAX_OPERATIONS, KeyframeExpressionEvaluator};

@@ -9,12 +9,20 @@
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+/// Clean-room dotLottie v2.0 archive, FSM, and Oklab vector rig (`M38.2`).
+pub mod dotlottie_rig;
 pub mod emoji_index;
 pub mod error;
 pub mod fonts;
 pub mod svg_trim;
 pub mod vello_captions;
 
+pub use dotlottie_rig::{
+    DotLottieFsm, DotLottieManifest, DotLottieRigSummary, LottieFsmEvent, LottieFsmTransition,
+    LottieLayerNode, MAX_LOTTIE_ARCHIVE_BYTES, MAX_LOTTIE_ENTRIES, MAX_PRECOMP_DEPTH, OklabColor,
+    hex_to_oklab, inspect_dotlottie_v2_rig, oklab_to_hex, parse_dotlottie_v2_zip,
+    trim_lottie_svg_path, validate_lottie_archive_entry_path, validate_precomp_hierarchy,
+};
 pub use emoji_index::{EmojiAssetFormat, EmojiEntry, EmojiPackIndex};
 pub use error::{TextError, TextResult};
 pub use fonts::{
