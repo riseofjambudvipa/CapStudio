@@ -7,7 +7,10 @@ unset BASH_ENV
 
 TMP_ROOT="${TMPDIR:-/tmp}"
 export PATH="$HOME/.cargo/bin:/usr/local/cargo/bin:$HOME/flutter/bin:$PATH"
-export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$HOME/.cache/capstudio-cargo-target}"
+# Avoid SIGBUS on small tmpfs/overlay /tmp when container env pre-sets CARGO_TARGET_DIR=/tmp/...
+if [[ -z "${CARGO_TARGET_DIR:-}" || "${CARGO_TARGET_DIR}" == /tmp/* ]]; then
+  export CARGO_TARGET_DIR="$HOME/.cache/capstudio-cargo-target"
+fi
 export PUB_CACHE="${PUB_CACHE:-$TMP_ROOT/pub_cache}"
 # Keep workspace debug/test builds fast and well below small tmpfs/overlay caps.
 export CARGO_INCREMENTAL="${CARGO_INCREMENTAL:-0}"
