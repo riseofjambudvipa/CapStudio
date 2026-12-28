@@ -203,16 +203,20 @@ void main() {
       'dotLottie v2 Rig & Audio-Reactive WGSL',
       'Beat-Sync Music Retarget & Ambience',
       'ADM EAR Downmix & BT.2446 ΔE_ITP QC',
+      'Rolling-Shutter Rectifier & Film Halation',
+      'Podcast Auto-Cam & Lip-Sync Viseme',
+      'STFT COLA Spectral Voice Mastering',
+      'C2PA 2.5, WIT Plugin ABI & 2026 ABR QC',
     ];
 
     test('contains all 30 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(66));
+      expect(ContentToolsCatalog.allTools.length, equals(70));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(66),
+        equals(70),
       );
       expect(
         ContentToolsCatalog.allTools
@@ -232,7 +236,7 @@ void main() {
       final List<ContentToolDefinition> c2pa = ContentToolsCatalog.filter(
         query: 'C2PA',
       );
-      expect(c2pa.length, equals(1));
+      expect(c2pa.length, equals(2));
       expect(c2pa.first.title, equals('C2PA Signer'));
 
       final List<ContentToolDefinition> offlineTools =

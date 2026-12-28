@@ -27,4 +27,6 @@ capstudio-autopilot = { path = "../capstudio-autopilot" }
 capstudio-collab = { path = "../capstudio-collab" }
 capstudio-text = { path = "../capstudio-text" }
 capstudio-graph = { path = "../capstudio-graph" }
+capstudio-plugin-wasm = { path = "../capstudio-plugin-wasm" }
+capstudio-publish = { path = "../capstudio-publish" }
 serde_json.workspace = true
