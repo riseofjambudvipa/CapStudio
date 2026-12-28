@@ -7,12 +7,14 @@ unset BASH_ENV
 
 TMP_ROOT="${TMPDIR:-/tmp}"
 export PATH="$HOME/.cargo/bin:/usr/local/cargo/bin:$HOME/flutter/bin:$PATH"
-export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$TMP_ROOT/cargo_target}"
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$HOME/.cache/capstudio-cargo-target}"
 export PUB_CACHE="${PUB_CACHE:-$TMP_ROOT/pub_cache}"
-# Keep workspace debug/test builds well below small tmpfs/overlay caps (e.g. 4 GiB /tmp).
+# Keep workspace debug/test builds fast and well below small tmpfs/overlay caps.
 export CARGO_INCREMENTAL="${CARGO_INCREMENTAL:-0}"
 export CARGO_PROFILE_DEV_DEBUG="${CARGO_PROFILE_DEV_DEBUG:-0}"
 export CARGO_PROFILE_TEST_DEBUG="${CARGO_PROFILE_TEST_DEBUG:-0}"
+export RUSTFLAGS="${RUSTFLAGS:--C debuginfo=0}"
+export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
@@ -67,15 +69,17 @@ ensure_tmp_headroom
 run_guard() {
   echo "==> Running CapStudio architecture guard"
   python3 -B "$REPO_ROOT/tools/capstudio-arch-guard.py"
+  echo "==> Running CapStudio static bug & security vulnerability hunter"
+  python3 -B "$REPO_ROOT/tools/capstudio-security-bug-hunter.py"
   echo "==> Running CapStudio tool script unit tests"
   python3 -B -m unittest discover -s "$REPO_ROOT/tools" -p "test_*.py" -v
 }
 
 run_rust_workspace() {
-  echo "==> Running Rust workspace tests and clippy"
-  cargo test --workspace
+  echo "==> Running Rust workspace tests and clippy (-j $CARGO_BUILD_JOBS)"
+  cargo test --workspace -j "$CARGO_BUILD_JOBS"
   ensure_tmp_headroom
-  cargo clippy --workspace --all-targets -- -D warnings
+  cargo clippy --workspace --all-targets -j "$CARGO_BUILD_JOBS" -- -D warnings
 }
 
 run_rust_crate() {
@@ -84,8 +88,8 @@ run_rust_crate() {
     exit 1
   fi
   echo "==> Running scoped crate tests and clippy for $CRATE_PATH"
-  cargo test --manifest-path "$REPO_ROOT/$CRATE_PATH/Cargo.toml"
-  cargo clippy --manifest-path "$REPO_ROOT/$CRATE_PATH/Cargo.toml" --all-targets -- -D warnings
+  cargo test --manifest-path "$REPO_ROOT/$CRATE_PATH/Cargo.toml" -j "$CARGO_BUILD_JOBS"
+  cargo clippy --manifest-path "$REPO_ROOT/$CRATE_PATH/Cargo.toml" --all-targets -j "$CARGO_BUILD_JOBS" -- -D warnings
 }
 
 ensure_bridge_cdylib() {
@@ -97,7 +101,7 @@ ensure_bridge_cdylib() {
      && ! -f "$CARGO_TARGET_DIR/release/capstudio_bridge.dll" ]]; then
     ensure_tmp_headroom
     echo "==> Building capstudio-bridge cdylib for live dart:ffi tests"
-    cargo build -p capstudio-bridge
+    cargo build -p capstudio-bridge -j "$CARGO_BUILD_JOBS"
   fi
 }
 
