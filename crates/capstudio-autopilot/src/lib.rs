@@ -8,6 +8,7 @@ pub mod error;
 pub mod multi_roll_director;
 pub mod multi_roll_types;
 pub mod pipeline;
+pub mod podcast_multicam;
 pub mod aspect_repurpose;
 pub mod short_blueprint_bridge;
 pub mod studio_shot_bridge;
@@ -28,6 +29,10 @@ pub use multi_roll_director::{
 pub use pipeline::{
     AutopilotJobRunner, AutopilotJobSpec, DeterministicDryRunExecutor, JobLifecycleState,
     PipelineStage, PipelineStageExecutor, StageCheckpoint,
+};
+pub use podcast_multicam::{
+    plan_podcast_multicam, CameraShotTarget, MulticamCutSegment, PodcastCamConfig,
+    PodcastMulticamPlan, SpeakerEnergyFrame,
 };
 pub use aspect_repurpose::{
     BatchRepurposeReport, BatchRepurposeRequest, RepurposeAspect, RepurposeCropKeyframe,

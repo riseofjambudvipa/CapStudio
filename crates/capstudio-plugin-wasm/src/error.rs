@@ -4,6 +4,9 @@
 
 use thiserror::Error;
 
+/// Result alias for `capstudio-plugin-wasm` operations.
+pub type PluginWasmResult<T> = Result<T, PluginWasmError>;
+
 /// Unified error type returned by `.vskill` manifest validation, SHA-256 verification,
 /// capability auditing, sandboxed instantiation, and deterministic execution.
 #[derive(Debug, Error, Clone, PartialEq, Eq)]

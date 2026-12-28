@@ -6,6 +6,7 @@
 pub mod actions_v2;
 pub mod bmff;
 pub mod error;
+pub mod lineage_verify;
 pub mod manifest;
 
 pub use actions_v2::{
@@ -17,6 +18,9 @@ pub use bmff::{
     compute_bmff_hash_v3, embed_c2pa_uuid_box, extract_c2pa_uuid_box, parse_top_level_boxes,
 };
 pub use error::{C2paError, C2paResult};
+pub use lineage_verify::{
+    C2PA_JUMBF_SUPERBOX_UUID, C2paManifestNode, LineageVerifyReport, verify_c2pa_edit_lineage,
+};
 pub use manifest::{
     C2paAction, C2paClaimV2, C2paSpecVersion, ContentCredentialsSigner, ContentCredentialsVerifier,
     DigitalSourceType, Ed25519C2paSigner, Ed25519C2paVerifier, SignedC2paManifest,

@@ -201,6 +201,14 @@ pub use room_tone_ar::{
     fit_room_tone_ar_model, synthesize_room_tone_ar,
 };
 
+/// Milestone 39.3 — Pure-Rust STFT spectral voice mastering (dereverb, de-esser, de-plosive).
+pub mod spectral_voice_master;
+pub use spectral_voice_master::{
+    DEESSER_HARD_CAP_DB, DEREVERB_ALPHA_DD, DEREVERB_GAIN_FLOOR, STFT_FFT_SIZE, STFT_HOP_SIZE,
+    STFT_NUM_BINS, SpectralVoiceMasterConfig, SpectralVoiceMasterReport,
+    process_spectral_voice_master,
+};
+
 #[cfg(test)]
 mod tests {
     use std::f32::consts::TAU;

@@ -16,6 +16,7 @@ pub mod magic_erase_types;
 pub mod motion_tracker;
 pub mod multi_object_tracker;
 pub mod planar_homography;
+pub mod rolling_shutter_crop;
 pub mod roto_bezier_mask;
 mod roto_bezier_sdf;
 pub mod scene_cut_detector;
@@ -25,6 +26,11 @@ mod telea_fmm_ops;
 pub mod telea_inpaint;
 
 pub use error::{VfxError, VfxResult};
+pub use rolling_shutter_crop::{
+    rectify_rolling_shutter_scanlines, solve_adaptive_crop_margin, warp_rgba8_with_bypass,
+    AffineTransform2D, CropMarginSolution, RollingShutterConfig, RollingShutterRectifyResult,
+    ROLLING_SHUTTER_BLOCKS,
+};
 pub use face_retouch::{
     apply_face_retouch_rgba8, rasterize_face_roi_mask, FaceRetouchConfig, FaceRetouchReport,
     FaceRoiBox, MAX_FACE_RETOUCH_DIM, MIN_TEXTURE_PRESERVE_ALPHA,

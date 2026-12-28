@@ -12,16 +12,21 @@
 pub mod error;
 pub mod manifest;
 pub mod sandbox;
+pub mod wit_abi;
 
 use serde::{Deserialize, Serialize};
 use wasmi::{Caller, Config, Engine, Linker, Module, Store, TrapCode, Val};
 
-pub use crate::error::PluginWasmError;
+pub use crate::error::{PluginWasmError, PluginWasmResult};
 pub use crate::manifest::{VskillCapabilities, VskillManifest, compute_wasm_sha256_hex};
 pub use crate::sandbox::{
     DEFAULT_FUEL_BUDGET, DEFAULT_MAX_MEMORY_BYTES, DEFAULT_MAX_METRIC_LOGS,
     DEFAULT_MAX_TABLE_ELEMENTS, HOST_FN_LOG_METRIC, HOST_MODULE_CAPSTUDIO, MetricRecord,
     WasmSandboxConfig,
+};
+pub use crate::wit_abi::{
+    WitAbiVersion, WitCapabilityAudit, audit_zero_ambient_authority, negotiate_wit_abi,
+    validate_checked_pcm_buffer, validate_checked_rgba_buffer,
 };
 
 use crate::sandbox::SandboxHostState;

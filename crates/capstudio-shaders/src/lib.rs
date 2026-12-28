@@ -23,6 +23,7 @@ pub mod deflicker_pip;
 pub mod depth_compositor;
 pub mod error;
 pub mod film_emulation;
+pub mod film_halation_optics;
 pub mod hdr_bt2446_sdr;
 pub mod hdr_tonemap;
 pub mod hsl_power_window;
@@ -106,6 +107,10 @@ pub use film_emulation::{
     MIN_CHROMATIC_ABERRATION_PX, MIN_GRAIN_AMOUNT, MIN_GRAIN_SIZE, MIN_HALATION_INTENSITY,
     MIN_HALATION_RADIUS_PX, MIN_HALATION_THRESHOLD, MIN_VIGNETTE_FEATHER, MIN_VIGNETTE_ROUNDNESS,
     MIN_VIGNETTE_STRENGTH, apply_film_emulation_rgba8, validate_film_emulation_wgsl,
+};
+pub use film_halation_optics::{
+    FILM_HALATION_OPTICS_WGSL, FilmHalationOpticsConfig, apply_film_halation_optics_rgba8,
+    check_brown_conrady_monotonic, validate_film_halation_optics_wgsl,
 };
 pub use hdr_tonemap::{
     HDR_TONEMAP_WGSL, HdrToneMapUniforms, HdrTransferFunction, MAX_EXPOSURE_EV, MAX_PEAK_NITS,

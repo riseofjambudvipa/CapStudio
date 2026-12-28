@@ -3,12 +3,17 @@
 //! Platform safe-zone masks, cross-post metadata validators, local Retention CSV heatmap
 //! importer, and Viral Hook-Score & Retention Pacing Analyzer for CapStudio.
 
+pub mod abr_delivery_validator;
 pub mod error;
 pub mod metadata_validator;
 pub mod retention_analyzer;
 pub mod retention_csv;
 pub mod safe_zones;
 
+pub use abr_delivery_validator::{
+    AbrLadderRung, CicpColorTag, DeliveryAuditInput, DeliveryAuditReport, DeliveryPlatform2026,
+    audit_delivery_2026,
+};
 pub use error::{PublishError, PublishResult};
 pub use metadata_validator::{
     CrossPostMetadata, INSTAGRAM_MAX_CAPTION_CHARS, INSTAGRAM_MAX_HASHTAGS, MetadataAuditSummary,

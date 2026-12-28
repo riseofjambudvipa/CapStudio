@@ -9,6 +9,7 @@ pub mod choreography;
 pub mod compiler;
 pub mod easing;
 pub mod error;
+pub mod lipsync_viseme;
 pub mod scene_ir;
 pub mod toon_horror_archetypes;
 
@@ -32,6 +33,11 @@ pub use compiler::{
 };
 pub use easing::MotionCurve;
 pub use error::{Code2VideoError, Code2VideoResult};
+pub use lipsync_viseme::{
+    BlairMouthShape, DEFAULT_COHEN_MASSARO_EXPONENT, LipSyncTimeline, PhonemeCue, VISEME_COUNT,
+    VisemeId, VisemeSample, VisemeSourceKind, build_lipsync_timeline, map_arpabet_to_viseme,
+    sample_lipsync_at, text_to_grapheme_cues, viseme_to_blair,
+};
 pub use scene_ir::{
     ALLOWED_WGSL_EFFECTS, ChartDatum, ElementKind, SceneElement, SceneProgram, StickmanGesture,
 };
