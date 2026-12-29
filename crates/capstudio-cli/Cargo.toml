@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "Headless Software-API CLI driving CapStudio timeline, AI registries, Zero-GPL MP4 export/probe, C2PA 2.5 signing/verification, and OTIO/FCPXML interchange."
 

@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "Typed Flutter-Rust FFI bridge contracts, Android SurfaceProducer texture lifecycle state machine, and 6-platform OS adapter traits for CapStudio."
 

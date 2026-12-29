@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "Provider-agnostic AI registry (OpenRouter :free/BYOK + Local Ollama) and secret redactor for CapStudio."
 

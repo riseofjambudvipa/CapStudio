@@ -8,7 +8,6 @@ all-features = false
 version = 2
 yanked = "deny"
 ignore = [
-    { id = "RUSTSEC-2026-0249", reason = "smartstring 1.0.1 is a non-optional transitive dependency of rhai 1.27 even with compact_str enabled; allowed via [bans].deny wrappers = [\"rhai\"]" },
     { id = "RUSTSEC-2026-0194", reason = "quick-xml 0.39.4 is used only on size-bounded local interchange XML files (FCPXML/IMF/ADM/iXML); 0.43 breaking &str migration tracked for M41" },
     { id = "RUSTSEC-2026-0195", reason = "CapStudio does not use quick-xml NsReader (verified across all capstudio-interchange modules); 0.43 migration tracked for M41" },
 ]
