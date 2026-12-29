@@ -145,7 +145,7 @@ fn run_engine_cycle() {
         estimated_bytes: 512,
         priority: 5,
     };
-    let plan = plan_smart_render_cache(&[seg.clone()], &[seg], 1024).expect("cache plan");
+    let plan = plan_smart_render_cache(std::slice::from_ref(&seg), std::slice::from_ref(&seg), 1024).expect("cache plan");
     assert_eq!(plan.cache_hits.len(), 1);
 
     let mono = vec![0.25_f32; 1_024];

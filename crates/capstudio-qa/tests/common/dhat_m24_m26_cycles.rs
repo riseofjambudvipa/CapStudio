@@ -139,8 +139,10 @@ pub fn run_m25_cycle() {
 pub fn run_m26_cycle() {
     // M26.1 Color Wheels
     let rgba = vec![128u8; 16 * 16 * 4];
-    let mut cw_cfg = ColorWheelsConfig::default();
-    cw_cfg.contrast = 1.1;
+    let cw_cfg = ColorWheelsConfig {
+        contrast: 1.1,
+        ..ColorWheelsConfig::default()
+    };
     let _ = apply_color_wheels_rgba8(&rgba, 16, 16, &cw_cfg).expect("m26.1");
 
     // M26.2 Telea FMM Inpainting
