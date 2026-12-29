@@ -1,6 +1,11 @@
 # Changelog
 
-## [Unreleased] — 0.1.0 (Security Hardening, Zero-Ignore `deny.toml`, Flutter Web 6/6 & Flagship Docs Suite, 2026-12-29)
+## [Unreleased] — 0.1.0 (Security Hardening, Studio UI Parity, Zero-Ignore `deny.toml`, Flutter Web 6/6 & Flagship Docs Suite, 2026-12-29)
+### Added
+- **Studio UI Parity, Brand Kit Store & Comment Hygiene (`apps/capstudio_app`):**
+  - Added full workspace UI parity across top navigation, stage tool popovers, caption style action bar, API/MCP integrations catalog, and pack download manager (`studio_top_bar_nav.dart`, `pro_stage_tool_popovers.dart`, `caption_style_actions_bar.dart`, `api_integrations_screen.dart`, `studio_manager_pack_downloads.dart`, `studio_ui_parity_test.dart`).
+  - Wired live stage color grading filter, audio HUD badges, and the `emoji-pack-v1.0` settings pack manager (`emoji_pack_manager_dialog.dart`).
+  - Added live stage brand/watermark overlays (`stage_brand_overlay.dart`), modular stage canvas (`pro_studio_stage_canvas.dart`), persistent caption brand kit store (`caption_brand_kit_store.dart`, `caption_brand_kit_store_test.dart`), word panel search bar (`word_panel_search_bar.dart`), onboarding persistence, and a 57-file comment hygiene sweep (`641/641` Flutter tests PASS, `0` analyze issues).
 ### Security & Fixed
 - **Deep Security Hunt — Archive Integrity & Interchange Parser Hardening (`capstudio-packaging`, `capstudio-interchange`):**
   - Enforced Merkle `archive_digest_hex`, `format_version == "1.0"`, and non-empty entry validation during `unpack_and_verify` in `capstudio-packaging` (`archive.rs`), blocking tampered archive manifests.
