@@ -28,7 +28,6 @@ allow = [
     "CC0-1.0",
     "Unlicense",
     "MPL-2.0",
-    "MPL-2.0+",
 ]
 
 [bans]
