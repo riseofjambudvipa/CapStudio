@@ -85,8 +85,12 @@ pub struct LocalhostMcpGuard {
 impl LocalhostMcpGuard {
     /// Creates a new guard pinned to `bound_port` and `session_id`.
     pub fn new(bound_port: u16, session_id: String, max_body_bytes: usize) -> McpResult<Self> {
-        if session_id.trim().is_empty() {
-            return Err(McpError::InvalidArgument("session_id must not be empty".to_string()));
+        if session_id.trim().is_empty()
+            || session_id.bytes().any(|b| b.is_ascii_control())
+        {
+            return Err(McpError::InvalidArgument(
+                "session_id must be non-empty without control characters".to_string(),
+            ));
         }
         let policy = McpSecurityPolicy {
             bearer_token: INTERNAL_GUARD_BEARER.to_string(),
@@ -297,14 +301,26 @@ fn map_guard_error(err: &McpError) -> (u16, &'static str) {
     }
 }
 
+fn read_bounded_line(reader: &mut BufReader<&mut TcpStream>, remaining: usize) -> std::io::Result<Option<String>> {
+    let mut line = String::new();
+    let cap = (remaining + 1) as u64;
+    let n = reader.by_ref().take(cap).read_line(&mut line)?;
+    if n == 0 {
+        return Ok(None);
+    }
+    if n > remaining {
+        return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "header line exceeds limit"));
+    }
+    Ok(Some(line))
+}
+
 fn read_http_request(stream: &mut TcpStream) -> ParseOutcome {
     let mut reader = BufReader::new(stream);
-    let mut req_line = String::new();
-    match reader.read_line(&mut req_line) {
-        Ok(0) => return ParseOutcome::Error(400, "Bad Request", "empty HTTP request".to_string()),
-        Ok(_) => {}
+    let req_line = match read_bounded_line(&mut reader, MAX_HEADER_BYTES) {
+        Ok(None) => return ParseOutcome::Error(400, "Bad Request", "empty HTTP request".to_string()),
+        Ok(Some(line)) => line,
         Err(err) => return ParseOutcome::Error(400, "Bad Request", format!("read failed: {err}")),
-    }
+    };
 
     let mut parts = req_line.trim_end_matches(['\r', '\n']).split_whitespace();
     let (Some(method), Some(path), Some(version), None) =
@@ -319,17 +335,18 @@ fn read_http_request(stream: &mut TcpStream) -> ParseOutcome {
     let mut headers = HashMap::new();
     let mut header_bytes = req_line.len();
     loop {
-        let mut line = String::new();
-        match reader.read_line(&mut line) {
-            Ok(0) => break,
-            Ok(n) => {
-                header_bytes += n;
+        let remaining = MAX_HEADER_BYTES.saturating_sub(header_bytes);
+        let line = match read_bounded_line(&mut reader, remaining) {
+            Ok(None) => break,
+            Ok(Some(l)) => {
+                header_bytes += l.len();
                 if header_bytes > MAX_HEADER_BYTES || headers.len() >= MAX_HEADER_COUNT {
                     return ParseOutcome::Error(400, "Bad Request", "HTTP headers too large".to_string());
                 }
+                l
             }
-            Err(err) => return ParseOutcome::Error(400, "Bad Request", format!("header read error: {err}")),
-        }
+            Err(_) => return ParseOutcome::Error(400, "Bad Request", "HTTP headers too large".to_string()),
+        };
         let trimmed = line.trim_end_matches(['\r', '\n']);
         if trimmed.is_empty() {
             break;
@@ -337,7 +354,14 @@ fn read_http_request(stream: &mut TcpStream) -> ParseOutcome {
         let Some((k, v)) = trimmed.split_once(':') else {
             return ParseOutcome::Error(400, "Bad Request", "malformed HTTP header".to_string());
         };
-        headers.insert(k.trim().to_ascii_lowercase(), v.trim().to_string());
+        let key = k.trim().to_ascii_lowercase();
+        if key == "transfer-encoding" {
+            return ParseOutcome::Error(400, "Bad Request", "Transfer-Encoding is not supported".to_string());
+        }
+        if headers.contains_key(&key) {
+            return ParseOutcome::Error(400, "Bad Request", format!("duplicate HTTP header `{key}`"));
+        }
+        headers.insert(key, v.trim().to_string());
     }
 
     let content_length = match headers.get("content-length") {

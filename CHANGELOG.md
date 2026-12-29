@@ -2,6 +2,10 @@
 
 ## [Unreleased] — 0.1.0 (Security Hardening, Zero-Ignore `deny.toml`, Flutter Web 6/6 & Flagship Docs Suite, 2026-12-29)
 ### Security & Fixed
+- **Deep Security Hunt — Path Traversal, SSRF & HTTP Smuggling/OOM Fixes (`capstudio-container`, `capstudio-notify`, `capstudio-mcp`):**
+  - Enforced canonical `chunk_{index:06}.m4s` filename and index validation on `checkpoint.json` resume in `capstudio-container`, blocking arbitrary local file inclusion via absolute or `..` chunk paths.
+  - Hardened Telegram loopback base URL authority validation and strict `<digits>:<alnum_- >` bot-token checks in `capstudio-notify`, closing `http://localhost.evil.com` / `@` userinfo SSRF and URL path injection.
+  - Bounded per-line HTTP header reads (`take(remaining + 1)`), rejected duplicate headers and `Transfer-Encoding` smuggling, and blocked CRLF/control chars in `Mcp-Session-Id` inside `capstudio-mcp`.
 - **Deep Security & Zero-Day Hardening (12 Fixes across 9 Rust Crates):**
   - Hardened loopback/SSRF URL validators in `capstudio-ai-provider`, `capstudio-trends`, and `capstudio-ingest` (strict authority parsing rejecting `@` userinfo, trailing-dot `localhost.`, `.localhost`/`.local`/`.internal`, RFC 1918, CGNAT `100.64.0.0/10`, and IPv6/IPv4-mapped private addresses).
   - Eliminated deterministic Rhai `clamp` panic DoS on `lo > hi` or `NaN` in `capstudio-graph`, plus added `set_max_call_levels(8)` and `4096`-byte expression ceiling.

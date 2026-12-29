@@ -351,6 +351,21 @@ fn validate_state_matches_config(
             state.profile, config.profile
         )));
     }
+    for (&map_index, record) in &state.completed_chunks {
+        if map_index != record.index || record.index >= state.total_chunks {
+            return Err(ContainerError::CheckpointCorrupted(format!(
+                "invalid chunk index {map_index} / {} (total {})",
+                record.index, state.total_chunks
+            )));
+        }
+        let expected_filename = format!("chunk_{:06}.m4s", record.index);
+        if record.filename != expected_filename {
+            return Err(ContainerError::CheckpointCorrupted(format!(
+                "unsafe chunk filename `{}` (expected `{expected_filename}`)",
+                record.filename
+            )));
+        }
+    }
     Ok(())
 }
 

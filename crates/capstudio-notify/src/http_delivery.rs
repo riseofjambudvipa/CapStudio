@@ -84,7 +84,7 @@ impl NotifyHttpClient {
             return Err(NotifyError::UnsafeWebhookUrl);
         }
         let token = bot_token.trim();
-        if token.is_empty() || !token.contains(':') {
+        if !is_valid_telegram_bot_token(token) {
             return Err(NotifyError::InvalidBotToken);
         }
 
@@ -152,8 +152,41 @@ fn is_allowed_telegram_base(base: &str, allow_loopback: bool) -> bool {
     if lower == "https://api.telegram.org" {
         return true;
     }
-    allow_loopback
-        && (lower.starts_with("http://127.0.0.1") || lower.starts_with("http://localhost"))
+    if !allow_loopback {
+        return false;
+    }
+    let Some(authority) = lower.strip_prefix("http://") else {
+        return false;
+    };
+    if authority.is_empty()
+        || authority.contains(['/', '?', '#', '@', '\\'])
+        || authority.bytes().any(|b| b.is_ascii_control() || b.is_ascii_whitespace())
+    {
+        return false;
+    }
+    let (host, port_opt) = match authority.rsplit_once(':') {
+        Some((h, p)) => (h, Some(p)),
+        None => (authority, None),
+    };
+    if host != "127.0.0.1" && host != "localhost" {
+        return false;
+    }
+    match port_opt {
+        Some(port_str) => !port_str.is_empty() && port_str.parse::<u16>().is_ok(),
+        None => true,
+    }
+}
+
+fn is_valid_telegram_bot_token(token: &str) -> bool {
+    let Some((bot_id, secret)) = token.split_once(':') else {
+        return false;
+    };
+    !bot_id.is_empty()
+        && bot_id.bytes().all(|b| b.is_ascii_digit())
+        && !secret.is_empty()
+        && secret
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
 }
 
 fn scrub_token(text: &str, secret: &str) -> String {
@@ -161,5 +194,31 @@ fn scrub_token(text: &str, secret: &str) -> String {
         text.to_string()
     } else {
         text.replace(secret, "[REDACTED]")
+    }
+}
+
+#[cfg(test)]
+mod security_tests {
+    use super::*;
+
+    #[test]
+    fn telegram_base_blocks_ssrf_prefix_and_userinfo_bypasses() {
+        assert!(is_allowed_telegram_base("https://api.telegram.org", false));
+        assert!(is_allowed_telegram_base("http://127.0.0.1:8080", true));
+        assert!(is_allowed_telegram_base("http://localhost:9000", true));
+        assert!(!is_allowed_telegram_base("http://127.0.0.1:8080", false));
+        assert!(!is_allowed_telegram_base("http://localhost.attacker.com", true));
+        assert!(!is_allowed_telegram_base("http://127.0.0.1.evil.com:8080", true));
+        assert!(!is_allowed_telegram_base("http://127.0.0.1@169.254.169.254", true));
+        assert!(!is_allowed_telegram_base("http://localhost/path", true));
+    }
+
+    #[test]
+    fn telegram_bot_token_blocks_url_injection() {
+        assert!(is_valid_telegram_bot_token("123456789:AAH_abc-123XYZ"));
+        assert!(!is_valid_telegram_bot_token("123:abc@evil.com#"));
+        assert!(!is_valid_telegram_bot_token("123:abc/../../other"));
+        assert!(!is_valid_telegram_bot_token("123:abc?x=1"));
+        assert!(!is_valid_telegram_bot_token("abc:123456"));
     }
 }
