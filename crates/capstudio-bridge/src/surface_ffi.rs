@@ -46,12 +46,15 @@ pub extern "C" fn capstudio_surface_register(
     height: u32,
     pixel_format_code: u32,
 ) -> *mut c_char {
-    let Some(pixel_format) = SurfacePixelFormat::from_ffi_code(pixel_format_code) else {
-        return error_json(&format!("unsupported pixel_format_code {pixel_format_code}"));
-    };
-    run_surface_ffi("internal panic during surface registration", |reg| {
-        reg.register_texture(flutter_texture_id, width, height, pixel_format)
-    })
+    catch_unwind(AssertUnwindSafe(|| {
+        let Some(pixel_format) = SurfacePixelFormat::from_ffi_code(pixel_format_code) else {
+            return error_json(&format!("unsupported pixel_format_code {pixel_format_code}"));
+        };
+        run_surface_ffi("internal panic during surface registration", |reg| {
+            reg.register_texture(flutter_texture_id, width, height, pixel_format)
+        })
+    }))
+    .unwrap_or_else(|_| error_json("internal panic during surface registration"))
 }
 
 /// Resizes an active external GPU texture surface by `surface_id`.

@@ -24,7 +24,9 @@ pub const MAX_LUT_1D_SIZE: usize = 4096;
 /// Minimum valid `LUT_3D_SIZE` for this module.
 pub const MIN_LUT_3D_SIZE_EXT: usize = 2;
 /// Maximum valid `LUT_3D_SIZE` for this module.
-pub const MAX_LUT_3D_SIZE_EXT: usize = 256;
+pub const MAX_LUT_3D_SIZE_EXT: usize = 65;
+/// Maximum accepted `.cube` payload size in bytes (32 MiB).
+pub const MAX_LUT_CUBE_BYTES: usize = 32 * 1024 * 1024;
 
 /// Discriminant for 1D vs 3D Adobe `.cube` v1.0 LUTs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -75,6 +77,9 @@ fn parse_rgb_triplet(tokens: &[&str], label: &str, line_no: usize) -> ShaderResu
 impl CubeLutDocument {
     /// Parses an Adobe `.cube` v1.0 document (1D or 3D) with strict validation.
     pub fn parse_cube(text: &str) -> ShaderResult<Self> {
+        if text.len() > MAX_LUT_CUBE_BYTES {
+            return Err(cube_err(format!("LUT payload {} bytes exceeds {MAX_LUT_CUBE_BYTES} byte limit", text.len())));
+        }
         let mut title: Option<String> = None;
         let mut kind_size: Option<(CubeLutKind, usize)> = None;
         let (mut domain_min, mut domain_max) = ([0.0_f32; 3], [1.0_f32; 3]);
@@ -124,6 +129,14 @@ impl CubeLutDocument {
                 }
                 _ => {
                     seen_data = true;
+                    let max_entries = match kind_size {
+                        Some((CubeLutKind::Lut1D, n)) => n,
+                        Some((CubeLutKind::Lut3D, n)) => n.saturating_mul(n).saturating_mul(n),
+                        None => MAX_LUT_3D_SIZE_EXT * MAX_LUT_3D_SIZE_EXT * MAX_LUT_3D_SIZE_EXT,
+                    };
+                    if data.len() >= max_entries {
+                        return Err(cube_err(format!("line {line_no}: LUT entry count exceeds declared maximum {max_entries}")));
+                    }
                     data.push(parse_rgb_triplet(&tokens, "RGB entry", line_no)?);
                 }
             }
@@ -149,7 +162,8 @@ impl CubeLutDocument {
     pub fn to_cube_string(&self) -> ShaderResult<String> {
         let mut out = String::new();
         if let Some(t) = &self.title {
-            out.push_str(&format!("TITLE \"{}\"\n", t.replace('"', "'")));
+            let safe_title: String = t.chars().filter(|&c| !c.is_control()).map(|c| if c == '"' { '\'' } else { c }).collect();
+            out.push_str(&format!("TITLE \"{safe_title}\"\n"));
         }
         let expected = match self.kind {
             CubeLutKind::Lut1D => {
@@ -302,7 +316,23 @@ pub fn run_lut_cube_cie(request: &LutCubeCieRequest) -> ShaderResult<LutCubeCieR
 #[must_use]
 pub fn lut_cube_cie_report_to_json(report: &LutCubeCieReport) -> String {
     let title_json = match &report.title {
-        Some(t) => format!("\"{}\"", t.replace('\\', "\\\\").replace('"', "\\\"")),
+        Some(t) => {
+            let mut esc = String::with_capacity(t.len() + 2);
+            esc.push('"');
+            for ch in t.chars() {
+                match ch {
+                    '\\' => esc.push_str("\\\\"),
+                    '"' => esc.push_str("\\\""),
+                    '\n' => esc.push_str("\\n"),
+                    '\r' => esc.push_str("\\r"),
+                    '\t' => esc.push_str("\\t"),
+                    c if (c as u32) < 0x20 => esc.push_str(&format!("\\u{:04x}", c as u32)),
+                    c => esc.push(c),
+                }
+            }
+            esc.push('"');
+            esc
+        }
         None => "null".to_string(),
     };
     let kind_str = match report.kind { CubeLutKind::Lut1D => "lut1d", CubeLutKind::Lut3D => "lut3d" };

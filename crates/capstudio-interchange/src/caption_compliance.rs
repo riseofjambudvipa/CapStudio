@@ -295,6 +295,14 @@ pub fn validate_and_fix_captions(req: &CaptionComplianceRequest) -> Result<Capti
     if req.cues.len() > MAX_CUES_LIMIT {
         return Err(InterchangeError::FcpxmlParse(format!("caption cue count {} exceeds {MAX_CUES_LIMIT}", req.cues.len())));
     }
+    if req.shot_changes_ms.len() > MAX_CUES_LIMIT {
+        return Err(InterchangeError::FcpxmlParse(format!("shot_changes_ms count {} exceeds {MAX_CUES_LIMIT}", req.shot_changes_ms.len())));
+    }
+    for (name, ov) in [("cps_latin_override", req.cps_latin_override), ("cps_cjk_indic_override", req.cps_cjk_indic_override)] {
+        if let Some(v) = ov && (!v.is_finite() || v <= 0.0 || v > 120.0) {
+            return Err(InterchangeError::FcpxmlParse(format!("invalid {name}: {v} (expected finite (0, 120])")));
+        }
+    }
     for cue in &req.cues {
         if !cue.start_ms.is_finite() || !cue.end_ms.is_finite() || cue.start_ms < 0.0 {
             return Err(InterchangeError::FcpxmlParse(format!("invalid timing on cue {}", cue.index)));

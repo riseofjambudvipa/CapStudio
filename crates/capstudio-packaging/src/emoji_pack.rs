@@ -59,9 +59,21 @@ pub fn verify_emoji_pack(
     pack_json_bytes: &[u8],
     extracted_files: &BTreeMap<NormalizedArchivePath, Vec<u8>>,
 ) -> PackagingResult<VerifiedEmojiPack> {
+    const MAX_EMOJI_MANIFEST_BYTES: usize = 16 * 1024 * 1024;
+    const MAX_EMOJI_ASSETS: usize = 10_000;
+    if pack_json_bytes.len() > MAX_EMOJI_MANIFEST_BYTES {
+        return Err(PackagingError::SizeLimitExceeded {
+            reason: format!("emoji pack manifest {} bytes exceeds {MAX_EMOJI_MANIFEST_BYTES}", pack_json_bytes.len()),
+        });
+    }
     let manifest: EmojiPackManifest = serde_json::from_slice(pack_json_bytes)
         .map_err(|e| PackagingError::Serialization(e.to_string()))?;
 
+    if manifest.assets.len() > MAX_EMOJI_ASSETS {
+        return Err(PackagingError::SizeLimitExceeded {
+            reason: format!("emoji pack asset count {} exceeds {MAX_EMOJI_ASSETS}", manifest.assets.len()),
+        });
+    }
     if manifest.pack_id.trim().is_empty() || manifest.assets.is_empty() {
         return Err(PackagingError::InvalidEmojiPack {
             pack_id: manifest.pack_id.clone(),

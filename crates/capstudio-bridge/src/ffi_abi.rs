@@ -306,11 +306,15 @@ pub unsafe extern "C" fn capstudio_string_free(ptr: *mut c_char) {
 /// The caller must release the buffer via [`capstudio_bytes_free`] with the same `len`.
 #[unsafe(no_mangle)]
 pub extern "C" fn capstudio_bytes_alloc(len: usize) -> *mut u8 {
-    if len == 0 {
+    if len == 0 || len > isize::MAX as usize {
         return ptr::null_mut();
     }
     let result = catch_unwind(|| {
-        let mut buf: Vec<u8> = vec![0u8; len];
+        let mut buf: Vec<u8> = Vec::new();
+        if buf.try_reserve_exact(len).is_err() {
+            return ptr::null_mut();
+        }
+        buf.resize(len, 0);
         let ptr = buf.as_mut_ptr();
         std::mem::forget(buf);
         ptr

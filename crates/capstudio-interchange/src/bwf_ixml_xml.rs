@@ -69,10 +69,25 @@ pub fn encode_ixml_impl(meta: &IxmlMetadata) -> Result<Vec<u8>> {
     Ok(writer.into_inner().into_inner())
 }
 
+const MAX_IXML_BYTES: usize = 4 * 1024 * 1024;
+const MAX_IXML_DEPTH: usize = 32;
+const MAX_IXML_TRACKS: usize = 1024;
+
+fn contains_ascii_ci(haystack: &[u8], needle: &[u8]) -> bool {
+    haystack.windows(needle.len()).any(|w| w.eq_ignore_ascii_case(needle))
+}
+
 /// Parses an `iXML` `<BWFXML>` chunk payload via `quick-xml` (fail-closed on malformed XML).
 pub fn decode_ixml_impl(bytes: &[u8]) -> Result<IxmlMetadata> {
     let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
-    let xml = std::str::from_utf8(&bytes[..end])
+    if end > MAX_IXML_BYTES {
+        return Err(bwf_err(format!("iXML payload {end} bytes exceeds {MAX_IXML_BYTES} byte limit")));
+    }
+    let slice = &bytes[..end];
+    if contains_ascii_ci(slice, b"<!DOCTYPE") || contains_ascii_ci(slice, b"<!ENTITY") {
+        return Err(bwf_err("iXML payload must not contain DOCTYPE or ENTITY declarations"));
+    }
+    let xml = std::str::from_utf8(slice)
         .map_err(|e| bwf_err(format!("iXML payload is not valid UTF-8: {e}")))?;
     let mut reader = Reader::from_str(xml);
     reader.config_mut().trim_text(true);
@@ -96,13 +111,22 @@ pub fn decode_ixml_impl(bytes: &[u8]) -> Result<IxmlMetadata> {
                         function: String::new(),
                     });
                 }
+                if stack.len() >= MAX_IXML_DEPTH {
+                    return Err(bwf_err(format!("iXML nesting depth exceeds {MAX_IXML_DEPTH}")));
+                }
                 stack.push(tag);
+            }
+            Event::DocType(_) => {
+                return Err(bwf_err("iXML DOCTYPE declarations are forbidden"));
             }
             Event::End(e) => {
                 let tag = e.name().as_ref().to_owned();
                 if tag == "TRACK"
                     && let Some(tr) = current_track.take()
                 {
+                    if meta.tracks.len() >= MAX_IXML_TRACKS {
+                        return Err(bwf_err(format!("iXML track count exceeds {MAX_IXML_TRACKS}")));
+                    }
                     meta.tracks.push(tr);
                 }
                 stack.pop();

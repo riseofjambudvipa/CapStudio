@@ -142,8 +142,11 @@ pub extern "C" fn capstudio_aces2_dv_trim_json(request_json: *const c_char) -> *
 #[unsafe(no_mangle)]
 pub extern "C" fn capstudio_broadcast_r128_guard_json(request_json: *const c_char) -> *mut c_char {
     run_guarded(request_json, |req| {
-        let sample_rate_hz = req.get("sample_rate_hz").and_then(Value::as_u64).unwrap_or(48_000)
-            as u32;
+        let sample_rate_raw = req.get("sample_rate_hz").and_then(Value::as_u64).unwrap_or(48_000);
+        if !(8_000..=384_000).contains(&sample_rate_raw) {
+            return Err("sample_rate_hz must be in 8000..=384000".to_string());
+        }
+        let sample_rate_hz = sample_rate_raw as u32;
         let cfg = BroadcastR128GuardConfig {
             sample_rate_hz,
             max_short_term_lufs: req

@@ -173,7 +173,13 @@ impl PortableArchivePackager {
             }
         })?;
 
-        let mut out = Vec::with_capacity(12 + manifest_json.len() + self.total_bytes);
+        let total_cap = 12usize
+            .checked_add(manifest_json.len())
+            .and_then(|v| v.checked_add(self.total_bytes))
+            .ok_or_else(|| PackagingError::SizeLimitExceeded {
+                reason: "archive byte size overflowed".to_owned(),
+            })?;
+        let mut out = Vec::with_capacity(total_cap);
         out.extend_from_slice(ARCHIVE_MAGIC);
         out.extend_from_slice(&manifest_len.to_be_bytes());
         out.extend_from_slice(&manifest_json);
@@ -195,7 +201,13 @@ pub fn unpack_and_verify(bytes: &[u8], limits: ArchiveLimits) -> PackagingResult
         });
     }
 
+    const MAX_ARCHIVE_MANIFEST_BYTES: usize = 16 * 1024 * 1024;
     let manifest_len = u32::from_be_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]) as usize;
+    if manifest_len > MAX_ARCHIVE_MANIFEST_BYTES {
+        return Err(PackagingError::SizeLimitExceeded {
+            reason: format!("archive manifest {manifest_len} bytes exceeds {MAX_ARCHIVE_MANIFEST_BYTES} byte limit"),
+        });
+    }
     let manifest_end = 12usize
         .checked_add(manifest_len)
         .ok_or_else(|| PackagingError::InvalidArchive {

@@ -37,7 +37,7 @@ pub fn validate_public_signal_url(url: &str) -> TrendsResult<()> {
         })?;
 
     let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
-    if authority.is_empty() || authority.contains('@') || authority.starts_with('[') {
+    if authority.is_empty() || authority.contains('@') || authority.contains('\\') || authority.starts_with('[') {
         return Err(TrendsError::UnsafeSignalUrl {
             url: trimmed.to_owned(),
         });
@@ -67,6 +67,9 @@ fn is_unsafe_signal_host(host: &str) -> bool {
     {
         return true;
     }
+    if is_non_canonical_ipv4_literal(host) {
+        return true;
+    }
     if let Ok(ip) = host.parse::<std::net::IpAddr>() {
         return match ip {
             std::net::IpAddr::V4(v4) => {
@@ -83,6 +86,30 @@ fn is_unsafe_signal_host(host: &str) -> bool {
         };
     }
     false
+}
+
+fn is_non_canonical_ipv4_literal(host: &str) -> bool {
+    let parts: Vec<&str> = host.split('.').collect();
+    if parts.is_empty() || parts.len() > 4 {
+        return false;
+    }
+    let all_numeric_like = parts.iter().all(|p| {
+        !p.is_empty()
+            && (p.starts_with("0x")
+                || p.starts_with("0X")
+                || p.bytes().all(|b| b.is_ascii_digit()))
+    });
+    if !all_numeric_like {
+        return false;
+    }
+    if parts.len() != 4 {
+        return true;
+    }
+    parts.iter().any(|p| {
+        p.starts_with("0x")
+            || p.starts_with("0X")
+            || (p.len() > 1 && p.starts_with('0'))
+    })
 }
 
 /// Parses an RSS 2.0 (`<item>`) or Atom 1.0 (`<entry>`) XML document into validated `RawTrendSignal`s.

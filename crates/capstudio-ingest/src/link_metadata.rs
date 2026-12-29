@@ -35,7 +35,7 @@ pub fn validate_public_http_url(url: &str) -> IngestResult<String> {
         })?;
 
     let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
-    if authority.is_empty() || authority.contains('@') {
+    if authority.is_empty() || authority.contains('@') || authority.contains('\\') {
         return Err(IngestError::UnsafeUrl {
             url: trimmed.to_string(),
             reason: "missing host or embedded credentials in URL".to_string(),
@@ -203,10 +203,30 @@ fn decode_html_entities(input: &str) -> String {
 
 fn extract_host(authority: &str) -> &str {
     if let Some(rest) = authority.strip_prefix('[') {
-        rest.split(']').next().unwrap_or_default()
+        let Some((ip, tail)) = rest.split_once(']') else {
+            return "";
+        };
+        if !tail.is_empty() && !tail.starts_with(':') {
+            return "";
+        }
+        ip
     } else {
         authority.split(':').next().unwrap_or_default()
     }
+}
+
+fn is_non_canonical_ipv4(host: &str) -> bool {
+    let parts: Vec<&str> = host.split('.').collect();
+    if parts.is_empty() || parts.len() > 4 {
+        return false;
+    }
+    let all_num = parts.iter().all(|p| {
+        !p.is_empty() && (p.starts_with("0x") || p.bytes().all(|b| b.is_ascii_digit()))
+    });
+    if !all_num {
+        return false;
+    }
+    parts.len() != 4 || parts.iter().any(|p| p.starts_with("0x") || (p.len() > 1 && p.starts_with('0')))
 }
 
 fn is_blocked_ssrf_host(host: &str) -> bool {
@@ -222,7 +242,7 @@ fn is_blocked_ssrf_host(host: &str) -> bool {
     if let Ok(ip) = normalized.parse::<std::net::IpAddr>() {
         return is_non_global_ip(ip);
     }
-    false
+    !normalized.contains('.') || is_non_canonical_ipv4(normalized)
 }
 
 fn is_non_global_ip(ip: std::net::IpAddr) -> bool {
@@ -241,12 +261,19 @@ fn is_non_global_ip(ip: std::net::IpAddr) -> bool {
             if let Some(mapped) = v6.to_ipv4_mapped() {
                 return is_non_global_ip(std::net::IpAddr::V4(mapped));
             }
-            let seg0 = v6.segments()[0];
+            let segs = v6.segments();
+            let seg0 = segs[0];
+            let is_nat64 = segs[0] == 0x0064 && segs[1] == 0xff9b && segs[2] == 0 && segs[3] == 0 && segs[4] == 0 && segs[5] == 0;
+            let is_6to4 = segs[0] == 0x2002;
+            let is_teredo = segs[0] == 0x2001 && segs[1] == 0x0000;
             v6.is_loopback()
                 || v6.is_unspecified()
                 || v6.is_multicast()
                 || (seg0 & 0xfe00) == 0xfc00
                 || (seg0 & 0xffc0) == 0xfe80
+                || is_nat64
+                || is_6to4
+                || is_teredo
         }
     }
 }

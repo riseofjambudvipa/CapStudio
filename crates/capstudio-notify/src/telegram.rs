@@ -189,15 +189,25 @@ pub fn scrub_secrets(input: &str) -> String {
     input
         .split_whitespace()
         .map(|tok| {
-            let trimmed = tok.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';'));
+            let trimmed = tok.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | '{' | '}' | '(' | ')'));
+            let lower = trimmed.to_ascii_lowercase();
+            let is_win_path = lower.len() >= 9
+                && lower.as_bytes()[0].is_ascii_alphabetic()
+                && lower.as_bytes()[1] == b':'
+                && (lower[2..].starts_with("\\users\\") || lower[2..].starts_with("/users/"));
             if trimmed.starts_with("sk-")
                 || trimmed.starts_with("ghp_")
                 || trimmed.starts_with("github_pat_")
                 || trimmed.starts_with("AIza")
+                || trimmed.starts_with("ya29.")
+                || trimmed.starts_with("eyJ")
+                || trimmed.starts_with("gsk_")
                 || trimmed.starts_with("xoxb-")
-                || trimmed.starts_with("bot")
-                    && trimmed.contains(':')
-                    && trimmed.len() > 20
+                || trimmed.starts_with("xoxp-")
+                || lower.starts_with("/home/")
+                || lower.starts_with("/users/")
+                || is_win_path
+                || (trimmed.starts_with("bot") && trimmed.contains(':') && trimmed.len() > 20)
             {
                 "[REDACTED]"
             } else {

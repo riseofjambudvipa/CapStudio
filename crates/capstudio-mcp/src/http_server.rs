@@ -322,7 +322,11 @@ fn read_http_request(stream: &mut TcpStream) -> ParseOutcome {
         Err(err) => return ParseOutcome::Error(400, "Bad Request", format!("read failed: {err}")),
     };
 
-    let mut parts = req_line.trim_end_matches(['\r', '\n']).split_whitespace();
+    let clean_req_line = req_line.trim_end_matches(['\r', '\n']);
+    if clean_req_line.bytes().any(|b| b.is_ascii_control()) {
+        return ParseOutcome::Error(400, "Bad Request", "control character in HTTP request line".to_string());
+    }
+    let mut parts = clean_req_line.split_whitespace();
     let (Some(method), Some(path), Some(version), None) =
         (parts.next(), parts.next(), parts.next(), parts.next())
     else {
@@ -351,6 +355,9 @@ fn read_http_request(stream: &mut TcpStream) -> ParseOutcome {
         if trimmed.is_empty() {
             break;
         }
+        if trimmed.bytes().any(|b| b.is_ascii_control() && b != b'\t') {
+            return ParseOutcome::Error(400, "Bad Request", "control character in HTTP header".to_string());
+        }
         let Some((k, v)) = trimmed.split_once(':') else {
             return ParseOutcome::Error(400, "Bad Request", "malformed HTTP header".to_string());
         };
@@ -365,6 +372,9 @@ fn read_http_request(stream: &mut TcpStream) -> ParseOutcome {
     }
 
     let content_length = match headers.get("content-length") {
+        Some(raw) if raw.is_empty() || !raw.bytes().all(|b| b.is_ascii_digit()) => {
+            return ParseOutcome::Error(400, "Bad Request", "invalid Content-Length".to_string());
+        }
         Some(raw) => match raw.parse::<usize>() {
             Ok(len) if len > MAX_MCP_HTTP_BODY_BYTES => {
                 return ParseOutcome::Error(

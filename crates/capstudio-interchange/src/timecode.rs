@@ -136,7 +136,14 @@ impl Timebase {
             let frames_per_10min = 10 * 60 * fps - 9 * drop;
             Ok(24 * 6 * frames_per_10min)
         } else {
-            Ok(24 * 3_600 * u64::from(self.nominal_fps()))
+            let fps = u64::from(self.nominal_fps());
+            if fps == 0 {
+                return Err(InterchangeError::InvalidTimebase {
+                    numerator: self.numerator,
+                    denominator: self.denominator,
+                });
+            }
+            Ok(24 * 3_600 * fps)
         }
     }
 
@@ -278,8 +285,14 @@ impl Timecode {
         }
 
         let rollover = timebase.frames_per_24h(drop_frame)?;
-        let f = frame % rollover;
         let fps = u64::from(timebase.nominal_fps());
+        if rollover == 0 || fps == 0 {
+            return Err(InterchangeError::InvalidTimebase {
+                numerator: timebase.numerator,
+                denominator: timebase.denominator,
+            });
+        }
+        let f = frame % rollover;
 
         let adjusted = if drop_frame {
             let drop = timebase.drop_frames_per_minute();

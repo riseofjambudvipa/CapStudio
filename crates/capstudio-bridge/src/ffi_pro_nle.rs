@@ -101,9 +101,10 @@ fn finite_or_null(v: f64) -> Option<f64> {
 }
 
 fn synthesize_preview_tone(sample_rate: u32, channels: u32) -> Vec<f32> {
-    let frames = (sample_rate as usize / 2).max(1);
-    let ch = channels as usize;
-    let mut out = Vec::with_capacity(frames * ch);
+    let frames = (sample_rate.min(384_000) as usize / 2).max(1);
+    let ch = channels.min(32) as usize;
+    let total = frames.checked_mul(ch).unwrap_or(0);
+    let mut out = Vec::with_capacity(total);
     for i in 0..frames {
         let t = (i as f64) / f64::from(sample_rate);
         let sample = (0.18 * (TAU * 440.0 * t).sin() + 0.06 * (TAU * 880.0 * t).sin()) as f32;
@@ -265,8 +266,8 @@ pub unsafe extern "C" fn capstudio_master_audio_preview_json(
         if let Err(e) = spec.ducking.validate() {
             return error_json(&format!("invalid ducking config: {e}"));
         }
-        if spec.sample_rate == 0 || spec.channels == 0 {
-            return error_json("sample_rate and channels must be > 0");
+        if !(8_000..=384_000).contains(&spec.sample_rate) || spec.channels == 0 || spec.channels > 32 {
+            return error_json("sample_rate must be in 8000..=384000 and channels in 1..=32");
         }
         let samples = spec
             .pcm_samples

@@ -205,6 +205,7 @@ fn handle_true_peak_limiter(request_json: &str) -> Result<String, String> {
     let req: TruePeakReq = parse_req(request_json, "true peak limiter")?;
     if req.duration_ms < 10 || req.duration_ms > 2_000 { return Err("duration_ms must be in 10..=2000".to_string()); }
     if req.channels == 0 || req.channels > 16 { return Err("channels must be in 1..=16".to_string()); }
+    if !(8_000..=384_000).contains(&req.sample_rate) { return Err("sample_rate must be in 8000..=384000".to_string()); }
     let sig_name = req.test_signal.to_ascii_lowercase();
     let (amp, freq_hz, phase) = match sig_name.as_str() {
         "isp_sine" => (1.0_f64, f64::from(req.sample_rate) / 4.0, FRAC_PI_4),
@@ -212,8 +213,9 @@ fn handle_true_peak_limiter(request_json: &str) -> Result<String, String> {
         other => return Err(format!("unsupported test_signal '{other}'")),
     };
     let frames = ((u64::from(req.sample_rate) * u64::from(req.duration_ms)) / 1_000).max(1) as usize;
-    let sr = f64::from(req.sample_rate.max(1));
-    let mut samples = Vec::with_capacity(frames * req.channels);
+    let total = frames.checked_mul(req.channels).ok_or_else(|| "sample count overflow".to_string())?;
+    let sr = f64::from(req.sample_rate);
+    let mut samples = Vec::with_capacity(total);
     for n in 0..frames {
         let s = (amp * (TAU * freq_hz * (n as f64) / sr + phase).sin()) as f32;
         for _ in 0..req.channels { samples.push(s); }

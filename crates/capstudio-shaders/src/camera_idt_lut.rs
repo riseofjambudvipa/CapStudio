@@ -182,6 +182,12 @@ impl CubeLut1D {
 
     /// Parses an Adobe `.cube` 1.0 1D LUT text payload (`LUT_1D_SIZE` in `2..=4096`).
     pub fn parse_cube_str(input: &str) -> ShaderResult<Self> {
+        const MAX_1D_LUT_BYTES: usize = 4 * 1024 * 1024;
+        if input.len() > MAX_1D_LUT_BYTES {
+            return Err(ShaderError::InvalidCubeLut {
+                reason: format!("1D LUT payload {} bytes exceeds {MAX_1D_LUT_BYTES} byte limit", input.len()),
+            });
+        }
         let (mut size, mut dmin, mut dmax) = (None, [0.0_f32; 3], [1.0_f32; 3]);
         let (mut table, mut started) = (Vec::new(), false);
         for (idx, raw) in input.lines().enumerate() {
@@ -223,6 +229,10 @@ impl CubeLut1D {
                 }
                 dmax = parse_triplet(parts, line_no, "DOMAIN_MAX")?;
             } else {
+                let cap = size.unwrap_or(MAX_LUT_1D_SIZE);
+                if table.len() >= cap {
+                    return Err(lut_err(line_no, format!("1D LUT entry count exceeds {cap}")));
+                }
                 table.push(parse_triplet(std::iter::once(first).chain(parts), line_no, "1D entry")?);
                 started = true;
             }
