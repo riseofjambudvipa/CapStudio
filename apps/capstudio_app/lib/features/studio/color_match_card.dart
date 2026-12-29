@@ -135,16 +135,18 @@ class _ColorMatchCardState extends State<ColorMatchCard> {
             borderRadius: BorderRadius.circular(10),
             child: SizedBox(
               height: 54,
-              child: CustomPaint(
-                key: const ValueKey<String>('m17_color_match_preview_canvas'),
-                painter: _ColorMatchTriptychPainter(
-                  cols: _snap.sampleCols,
-                  rows: _snap.sampleRows,
-                  srcColors: _snap.srcSamples,
-                  refColors: _snap.refSamples,
-                  matchedColors: _snap.matchedSamples,
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  key: const ValueKey<String>('m17_color_match_preview_canvas'),
+                  painter: _ColorMatchTriptychPainter(
+                    cols: _snap.sampleCols,
+                    rows: _snap.sampleRows,
+                    srcColors: _snap.srcSamples,
+                    refColors: _snap.refSamples,
+                    matchedColors: _snap.matchedSamples,
+                  ),
+                  size: Size.infinite,
                 ),
-                size: Size.infinite,
               ),
             ),
           ),
@@ -331,5 +333,9 @@ class _ColorMatchTriptychPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ColorMatchTriptychPainter oldDelegate) =>
-      oldDelegate.matchedColors != matchedColors || oldDelegate.srcColors != srcColors;
+      oldDelegate.matchedColors != matchedColors ||
+      oldDelegate.srcColors != srcColors ||
+      oldDelegate.refColors != refColors ||
+      oldDelegate.cols != cols ||
+      oldDelegate.rows != rows;
 }

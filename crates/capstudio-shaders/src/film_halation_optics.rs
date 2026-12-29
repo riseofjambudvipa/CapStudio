@@ -222,26 +222,39 @@ fn brown_conrady_uv(uv: [f32; 2], ca_scale: f32, cfg: &FilmHalationOpticsConfig)
     ]
 }
 
+fn build_halation_kernel() -> ([[f32; 5]; 5], f32) {
+    let mut weights = [[0.0_f32; 5]; 5];
+    let mut wsum = 0.0_f32;
+    for (yi, dy) in (-2_isize..=2_isize).enumerate() {
+        for (xi, dx) in (-2_isize..=2_isize).enumerate() {
+            let dist2 = (dx * dx + dy * dy) as f32;
+            let w = (-dist2 / 4.5).exp();
+            weights[yi][xi] = w;
+            wsum += w;
+        }
+    }
+    (weights, wsum)
+}
+
 fn sample_halation_scatter(
     excess: &[f32],
     width: usize,
     height: usize,
     u: f32,
     v: f32,
+    weights: &[[f32; 5]; 5],
+    wsum: f32,
 ) -> [f32; 3] {
     let cx = (u.clamp(0.0, 1.0) * width as f32).floor() as isize;
     let cy = (v.clamp(0.0, 1.0) * height as f32).floor() as isize;
     let mut acc = 0.0_f32;
-    let mut wsum = 0.0_f32;
 
-    for dy in -2_isize..=2_isize {
-        for dx in -2_isize..=2_isize {
+    for (yi, dy) in (-2_isize..=2_isize).enumerate() {
+        let sy = (cy + dy * 2).clamp(0, (height - 1) as isize) as usize;
+        let row = sy * width;
+        for (xi, dx) in (-2_isize..=2_isize).enumerate() {
             let sx = (cx + dx * 2).clamp(0, (width - 1) as isize) as usize;
-            let sy = (cy + dy * 2).clamp(0, (height - 1) as isize) as usize;
-            let dist2 = (dx * dx + dy * dy) as f32;
-            let w = (-dist2 / 4.5).exp();
-            acc += excess[sy * width + sx] * w;
-            wsum += w;
+            acc += excess[row + sx] * weights[yi][xi];
         }
     }
     let scatter = acc / wsum.max(1e-6);
@@ -290,12 +303,13 @@ pub fn apply_film_halation_optics_rgba8(
         Vec::new()
     };
 
+    let srgb_lut: [f32; 256] = std::array::from_fn(|v| srgb_to_linear_u8(v as u8));
     for i in 0..pixel_count {
         let base = i * 4;
         let rgb = [
-            srgb_to_linear_u8(src[base]),
-            srgb_to_linear_u8(src[base + 1]),
-            srgb_to_linear_u8(src[base + 2]),
+            srgb_lut[usize::from(src[base])],
+            srgb_lut[usize::from(src[base + 1])],
+            srgb_lut[usize::from(src[base + 2])],
         ];
         if cfg.halation_strength > 0.0 {
             let luma = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
@@ -308,6 +322,7 @@ pub fn apply_film_halation_optics_rgba8(
     let inv_h = 1.0 / h as f32;
     let ca_r = 1.0 + cfg.ca_strength;
     let ca_b = 1.0 - cfg.ca_strength;
+    let (halation_weights, halation_wsum) = build_halation_kernel();
 
     let mut dst = vec![0_u8; expected];
     for y in 0..h {
@@ -322,7 +337,15 @@ pub fn apply_film_halation_optics_rgba8(
             let mut b = sample_linear_channel(&lin, w, h, uv_b[0], uv_b[1], 2);
 
             if cfg.halation_strength > 0.0 {
-                let h_rgb = sample_halation_scatter(&excess, w, h, uv_g[0], uv_g[1]);
+                let h_rgb = sample_halation_scatter(
+                    &excess,
+                    w,
+                    h,
+                    uv_g[0],
+                    uv_g[1],
+                    &halation_weights,
+                    halation_wsum,
+                );
                 r += h_rgb[0] * cfg.halation_strength;
                 g += h_rgb[1] * cfg.halation_strength;
                 b += h_rgb[2] * cfg.halation_strength;

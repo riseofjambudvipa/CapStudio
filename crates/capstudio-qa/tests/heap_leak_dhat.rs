@@ -412,6 +412,7 @@ fn core_engine_cycles_have_zero_heap_leaks() {
     dhat_m24_m26_cycles::run_m27_cycle();
 
     let stats = dhat::HeapStats::get();
+    dhat::assert!(stats.total_blocks > 0);
     dhat::assert_eq!(stats.curr_blocks, 0);
     dhat::assert_eq!(stats.curr_bytes, 0);
 }

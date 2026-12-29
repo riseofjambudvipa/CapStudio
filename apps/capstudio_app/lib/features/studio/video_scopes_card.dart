@@ -312,10 +312,12 @@ class _VideoScopesCardState extends State<VideoScopesCard> {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: StudioTokens.borderGlass),
                 ),
-                child: CustomPaint(
-                  key: const ValueKey<String>('m17_video_scopes_canvas'),
-                  painter: VideoScopesPainter(mode: _mode, snapshot: _snapshot),
-                  size: Size.infinite,
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    key: const ValueKey<String>('m17_video_scopes_canvas'),
+                    painter: VideoScopesPainter(mode: _mode, snapshot: _snapshot),
+                    size: Size.infinite,
+                  ),
                 ),
               ),
               const SizedBox(height: 6),

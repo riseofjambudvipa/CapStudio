@@ -6,6 +6,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{IngestError, IngestResult};
 
+/// Maximum accepted HTML payload size (`2 MiB` DoS guard).
+pub const MAX_HTML_BYTES: usize = 2 * 1024 * 1024;
+
 /// Extracted OpenGraph / HTML metadata for Paste-a-Link promo & Evidence Wall cards.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LinkMetadata {
@@ -56,6 +59,12 @@ pub fn validate_public_http_url(url: &str) -> IngestResult<String> {
 /// Extracts OpenGraph, `<title>`, canonical URL, and theme-color metadata from raw HTML without Chromium.
 pub fn extract_html_link_metadata(base_url: &str, html: &str) -> IngestResult<LinkMetadata> {
     let validated_base = validate_public_http_url(base_url)?;
+    if html.len() > MAX_HTML_BYTES {
+        return Err(IngestError::InvalidArgument(format!(
+            "HTML document size {} exceeds {MAX_HTML_BYTES} byte cap",
+            html.len()
+        )));
+    }
     if html.trim().is_empty() {
         return Err(IngestError::InvalidArgument(
             "HTML document must not be empty".to_string(),
@@ -220,13 +229,14 @@ fn is_non_canonical_ipv4(host: &str) -> bool {
     if parts.is_empty() || parts.len() > 4 {
         return false;
     }
+    let is_hex = |p: &str| p.starts_with("0x") || p.starts_with("0X");
     let all_num = parts.iter().all(|p| {
-        !p.is_empty() && (p.starts_with("0x") || p.bytes().all(|b| b.is_ascii_digit()))
+        !p.is_empty() && (is_hex(p) || p.bytes().all(|b| b.is_ascii_digit()))
     });
     if !all_num {
         return false;
     }
-    parts.len() != 4 || parts.iter().any(|p| p.starts_with("0x") || (p.len() > 1 && p.starts_with('0')))
+    parts.len() != 4 || parts.iter().any(|p| is_hex(p) || (p.len() > 1 && p.starts_with('0')))
 }
 
 fn is_blocked_ssrf_host(host: &str) -> bool {
@@ -248,7 +258,7 @@ fn is_blocked_ssrf_host(host: &str) -> bool {
 fn is_non_global_ip(ip: std::net::IpAddr) -> bool {
     match ip {
         std::net::IpAddr::V4(v4) => {
-            let [a, b, _, _] = v4.octets();
+            let [a, b, c, _] = v4.octets();
             v4.is_loopback()
                 || v4.is_private()
                 || v4.is_link_local()
@@ -256,6 +266,11 @@ fn is_non_global_ip(ip: std::net::IpAddr) -> bool {
                 || v4.is_multicast()
                 || v4.is_broadcast()
                 || (a == 100 && (64..=127).contains(&b))
+                || (a == 192 && b == 0 && (c == 0 || c == 2))
+                || (a == 198 && (b == 18 || b == 19))
+                || (a == 198 && b == 51 && c == 100)
+                || (a == 203 && b == 0 && c == 113)
+                || a >= 240
         }
         std::net::IpAddr::V6(v6) => {
             if let Some(mapped) = v6.to_ipv4_mapped() {
@@ -266,6 +281,7 @@ fn is_non_global_ip(ip: std::net::IpAddr) -> bool {
             let is_nat64 = segs[0] == 0x0064 && segs[1] == 0xff9b && segs[2] == 0 && segs[3] == 0 && segs[4] == 0 && segs[5] == 0;
             let is_6to4 = segs[0] == 0x2002;
             let is_teredo = segs[0] == 0x2001 && segs[1] == 0x0000;
+            let is_doc_v6 = segs[0] == 0x2001 && segs[1] == 0x0db8;
             v6.is_loopback()
                 || v6.is_unspecified()
                 || v6.is_multicast()
@@ -274,6 +290,35 @@ fn is_non_global_ip(ip: std::net::IpAddr) -> bool {
                 || is_nat64
                 || is_6to4
                 || is_teredo
+                || is_doc_v6
         }
+    }
+}
+
+#[cfg(test)]
+mod hardening_tests {
+    use super::*;
+
+    #[test]
+    fn rejects_oversized_html_and_iana_non_global_ssrf_targets() {
+        let oversized = "a".repeat(MAX_HTML_BYTES + 1);
+        assert!(extract_html_link_metadata("https://example.com", &oversized).is_err());
+
+        for blocked in [
+            "http://0X7f000001/",
+            "http://192.0.0.1/",
+            "http://192.0.2.10/",
+            "http://198.18.0.1/",
+            "http://198.51.100.5/",
+            "http://203.0.113.7/",
+            "http://240.0.0.1/",
+            "http://[2001:db8::1]/",
+        ] {
+            assert!(
+                validate_public_http_url(blocked).is_err(),
+                "expected SSRF guard to reject {blocked}"
+            );
+        }
+        assert!(is_non_canonical_ipv4("0X7f.0.0.1"));
     }
 }

@@ -55,10 +55,12 @@ Widget buildProM7CurvesTab(
         blurSigma: 0,
         child: SizedBox(
           height: micro ? 76 : 124,
-          child: CustomPaint(
-            key: const ValueKey<String>('m7_curve_graph_paint'),
-            painter: KeyframeCurvePainter(preset: p, tension: curveTension),
-            size: Size.infinite,
+          child: RepaintBoundary(
+            child: CustomPaint(
+              key: const ValueKey<String>('m7_curve_graph_paint'),
+              painter: KeyframeCurvePainter(preset: p, tension: curveTension),
+              size: Size.infinite,
+            ),
           ),
         ),
       ),
@@ -148,14 +150,16 @@ Widget buildProM7ReframeTab(
         blurSigma: 0,
         child: SizedBox(
           height: micro ? 68 : 104,
-          child: CustomPaint(
-            key: const ValueKey<String>('m7_reframe_crop_indicator'),
-            painter: ReframeCropPainter(
-              enabled: reframeOn,
-              cropCenterX: cx,
-              snapActive: shotSnap,
+          child: RepaintBoundary(
+            child: CustomPaint(
+              key: const ValueKey<String>('m7_reframe_crop_indicator'),
+              painter: ReframeCropPainter(
+                enabled: reframeOn,
+                cropCenterX: cx,
+                snapActive: shotSnap,
+              ),
+              size: Size.infinite,
             ),
-            size: Size.infinite,
           ),
         ),
       ),

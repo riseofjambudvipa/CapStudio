@@ -267,10 +267,12 @@ class _TimeRemapCardState extends State<TimeRemapCard> {
             height: 44,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: CustomPaint(
-                key: const ValueKey<String>('m18_time_remap_painter'),
-                painter: TimeRemapCurvePainter(speeds: previewSpeeds, accent: StudioTokens.accentCyan),
-                size: Size.infinite,
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  key: const ValueKey<String>('m18_time_remap_painter'),
+                  painter: TimeRemapCurvePainter(speeds: previewSpeeds, accent: StudioTokens.accentCyan),
+                  size: Size.infinite,
+                ),
               ),
             ),
           ),

@@ -152,6 +152,7 @@ fn m28_creator_tools_and_story_studio_have_zero_heap_leaks() {
         assert!(vfx_rep.active_effect_count >= 2);
     }
     let stats = dhat::HeapStats::get();
+    dhat::assert!(stats.total_blocks > 0);
     dhat::assert_eq!(stats.curr_blocks, 0);
     dhat::assert_eq!(stats.curr_bytes, 0);
 }

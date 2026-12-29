@@ -223,34 +223,57 @@ pub fn apply_temporal_denoise_rgba8(
         ));
     }
 
+    let srgb_lut: [f32; 256] = std::array::from_fn(|v| srgb_u8_to_linear(v as u8));
     let mut curr_lin = vec![[0.0_f32; 3]; pixels];
-    for (i, px) in curr_lin.iter_mut().enumerate() {
+    let mut curr_luma = vec![0.0_f32; pixels];
+    for i in 0..pixels {
         let base = i * 4;
-        *px = [
-            srgb_u8_to_linear(curr_rgba[base]),
-            srgb_u8_to_linear(curr_rgba[base + 1]),
-            srgb_u8_to_linear(curr_rgba[base + 2]),
+        let px = [
+            srgb_lut[usize::from(curr_rgba[base])],
+            srgb_lut[usize::from(curr_rgba[base + 1])],
+            srgb_lut[usize::from(curr_rgba[base + 2])],
         ];
+        curr_lin[i] = px;
+        curr_luma[i] = rec709_luma(px);
     }
 
-    let prev_lin: Option<Vec<[f32; 3]>> = prev_history_rgba.map(|prev| {
-        (0..pixels)
-            .map(|i| {
-                let b = i * 4;
-                [
-                    srgb_u8_to_linear(prev[b]),
-                    srgb_u8_to_linear(prev[b + 1]),
-                    srgb_u8_to_linear(prev[b + 2]),
-                ]
-            })
-            .collect()
-    });
+    let prev_lin: Option<Vec<[f32; 3]>> = if config.force_reset {
+        None
+    } else {
+        prev_history_rgba.map(|prev| {
+            (0..pixels)
+                .map(|i| {
+                    let b = i * 4;
+                    [
+                        srgb_lut[usize::from(prev[b])],
+                        srgb_lut[usize::from(prev[b + 1])],
+                        srgb_lut[usize::from(prev[b + 2])],
+                    ]
+                })
+                .collect()
+        })
+    };
 
     let proxy_sad = if let Some(ref prev) = prev_lin {
-        let sum: f64 = curr_lin
+        let sum: f64 = curr_luma
             .iter()
             .zip(prev.iter())
-            .map(|(c, p)| f64::from((rec709_luma(*c) - rec709_luma(*p)).abs()))
+            .map(|(&cl, p)| f64::from((cl - rec709_luma(*p)).abs()))
+            .sum();
+        (sum / pixels as f64) as f32
+    } else if let Some(prev) = prev_history_rgba {
+        let sum: f64 = curr_luma
+            .iter()
+            .enumerate()
+            .map(|(i, &cl)| {
+                let b = i * 4;
+                let pl = rec709_luma([
+                    srgb_lut[usize::from(prev[b])],
+                    srgb_lut[usize::from(prev[b + 1])],
+                    srgb_lut[usize::from(prev[b + 2])],
+                ]);
+                f64::from((cl - pl).abs())
+            })
             .sum();
         (sum / pixels as f64) as f32
     } else {
@@ -270,7 +293,7 @@ pub fn apply_temporal_denoise_rgba8(
         for x in 0..w {
             let idx = y * w + x;
             let c_curr = curr_lin[idx];
-            let curr_l = rec709_luma(c_curr);
+            let curr_l = curr_luma[idx];
 
             let mut m1 = [0.0_f32; 3];
             let mut m2 = [0.0_f32; 3];
@@ -279,10 +302,12 @@ pub fn apply_temporal_denoise_rgba8(
 
             for dy in -1_isize..=1 {
                 let ny = (y as isize + dy).clamp(0, h as isize - 1) as usize;
+                let row = ny * w;
                 for dx in -1_isize..=1 {
                     let nx = (x as isize + dx).clamp(0, w as isize - 1) as usize;
-                    let n = curr_lin[ny * w + nx];
-                    let dl = rec709_luma(n) - curr_l;
+                    let nidx = row + nx;
+                    let n = curr_lin[nidx];
+                    let dl = curr_luma[nidx] - curr_l;
                     let wt = (-0.5 * dl * dl * inv_sigma2).exp();
                     for ch in 0..3 {
                         m1[ch] += n[ch];

@@ -134,8 +134,13 @@
     const root = await navigator.storage.getDirectory();
     const fileHandle = await root.getFileHandle(filename, { create: true });
     const syncHandle = await fileHandle.createSyncAccessHandle();
-    syncHandle.truncate(0);
-    return syncHandle;
+    try {
+      syncHandle.truncate(0);
+      return syncHandle;
+    } catch (err) {
+      try { syncHandle.close(); } catch (_) {}
+      throw err;
+    }
   }
 
   function commitSegmentBytes(session, segmentBytes) {
@@ -221,24 +226,39 @@
   async function finalizeSession() {
     if (!activeSession) throw new Error("No active export session");
     const session = activeSession;
-    if (session.videoEncoder) { await session.videoEncoder.flush(); session.videoEncoder.close(); }
-    if (session.audioEncoder) { await session.audioEncoder.flush(); session.audioEncoder.close(); }
-    if (session.syncHandle) { session.syncHandle.flush(); session.syncHandle.close(); }
+    try {
+      if (session.videoEncoder) { await session.videoEncoder.flush(); }
+      if (session.audioEncoder) { await session.audioEncoder.flush(); }
+      if (session.syncHandle) { session.syncHandle.flush(); }
+    } finally {
+      try { if (session.videoEncoder) session.videoEncoder.close(); } catch (_) {}
+      try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
+      try { if (session.syncHandle) session.syncHandle.close(); } catch (_) {}
+      activeSession = null;
+    }
     const summary = {
       type: "completed", mode: session.mode, outputFilename: session.outputFilename,
       segmentsWritten: session.sequenceNumber, totalBytesWritten: session.bytesWritten,
     };
-    activeSession = null;
     workerScope.postMessage(summary);
   }
 
-  function cancelSession() {
+  async function cancelSession() {
     if (!activeSession) return;
-    activeSession.cancelled = true;
-    try { if (activeSession.videoEncoder) activeSession.videoEncoder.close(); } catch (_) {}
-    try { if (activeSession.audioEncoder) activeSession.audioEncoder.close(); } catch (_) {}
-    try { if (activeSession.syncHandle) activeSession.syncHandle.close(); } catch (_) {}
-    const written = activeSession.sequenceNumber;
+    const session = activeSession;
+    session.cancelled = true;
+    try { if (session.videoEncoder) session.videoEncoder.close(); } catch (_) {}
+    try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
+    try { if (session.syncHandle) session.syncHandle.close(); } catch (_) {}
+    if (session.syncHandle && typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.getDirectory === "function") {
+      try {
+        const root = await navigator.storage.getDirectory();
+        if (typeof root.removeEntry === "function") {
+          await root.removeEntry(session.outputFilename);
+        }
+      } catch (_) {}
+    }
+    const written = session.sequenceNumber;
     activeSession = null;
     workerScope.postMessage({ type: "cancelled", segmentsWritten: written });
   }
@@ -252,15 +272,18 @@
         await startSession(msg);
       } else if (msg.type === "frame" && activeSession && !activeSession.cancelled) {
         if (activeSession.videoEncoder && msg.videoFrame) {
-          activeSession.videoEncoder.encode(msg.videoFrame, { keyFrame: Boolean(msg.keyFrame) });
-          msg.videoFrame.close();
+          try {
+            activeSession.videoEncoder.encode(msg.videoFrame, { keyFrame: Boolean(msg.keyFrame) });
+          } finally {
+            msg.videoFrame.close();
+          }
         } else if (msg.fallbackBytes instanceof Uint8Array && msg.fallbackBytes.byteLength > 0) {
           commitSegmentBytes(activeSession, wrapFmp4MediaChunk(activeSession.sequenceNumber + 1, msg.fallbackBytes));
         }
       } else if (msg.type === "finalize") {
         await finalizeSession();
       } else if (msg.type === "cancel") {
-        cancelSession();
+        await cancelSession();
       }
     } catch (err) {
       workerScope.postMessage({ type: "error", message: err instanceof Error ? err.message : String(err) });

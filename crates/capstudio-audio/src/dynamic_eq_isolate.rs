@@ -205,29 +205,33 @@ fn apply_stft_berouti_isolation(buf: &mut [f64], cfg: &DialogueIsolateConfig) ->
     let beta = cfg.spectral_floor_beta.max(MIN_SPECTRAL_FLOOR_BETA) as f64;
     let hann: Vec<f64> = (0..n).map(|i| 0.5 * (1.0 - (TAU * i as f64 / n as f64).cos())).collect();
     let frame_count = (buf.len() - n) / hop + 1;
-    let mut frames_re = Vec::with_capacity(frame_count);
-    let mut frames_im = Vec::with_capacity(frame_count);
+    let total_bins = frame_count * n;
+    let mut frames_re = vec![0.0_f64; total_bins];
+    let mut frames_im = vec![0.0_f64; total_bins];
     let mut frame_energies = Vec::with_capacity(frame_count);
 
     for fi in 0..frame_count {
         let start = fi * hop;
-        let (mut re, mut im) = (vec![0.0_f64; n], vec![0.0_f64; n]);
+        let off = fi * n;
+        let re = &mut frames_re[off..off + n];
+        let im = &mut frames_im[off..off + n];
         for i in 0..n {
             re[i] = buf[start + i] * hann[i];
         }
-        radix2_fft_inplace(&mut re, &mut im, false)?;
+        radix2_fft_inplace(re, im, false)?;
         let energy: f64 = (0..=n / 2).map(|k| re[k] * re[k] + im[k] * im[k]).sum();
         frame_energies.push((fi, energy));
-        frames_re.push(re);
-        frames_im.push(im);
     }
 
     frame_energies.sort_by(|a, b| a.1.total_cmp(&b.1));
     let prof_n = cfg.noise_profile_frames.clamp(1, frame_count.max(1));
     let mut noise_psd = vec![0.0_f64; n];
     for &(fi, _) in frame_energies.iter().take(prof_n) {
+        let off = fi * n;
+        let re = &frames_re[off..off + n];
+        let im = &frames_im[off..off + n];
         for k in 0..n {
-            noise_psd[k] += frames_re[fi][k] * frames_re[fi][k] + frames_im[fi][k] * frames_im[fi][k];
+            noise_psd[k] += re[k] * re[k] + im[k] * im[k];
         }
     }
     for v in &mut noise_psd {
@@ -236,7 +240,9 @@ fn apply_stft_berouti_isolation(buf: &mut [f64], cfg: &DialogueIsolateConfig) ->
 
     let (mut out_acc, mut win_acc) = (vec![0.0_f64; buf.len()], vec![0.0_f64; buf.len()]);
     for fi in 0..frame_count {
-        let (re, im) = (&mut frames_re[fi], &mut frames_im[fi]);
+        let off = fi * n;
+        let re = &mut frames_re[off..off + n];
+        let im = &mut frames_im[off..off + n];
         for k in 0..n {
             let p_noisy = re[k] * re[k] + im[k] * im[k];
             let p_noise = noise_psd[k];

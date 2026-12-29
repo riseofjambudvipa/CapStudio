@@ -332,11 +332,13 @@ class _ChromaKeyCardState extends State<ChromaKeyCard> {
                   key: const ValueKey<String>('m17_chroma_preview_canvas'),
                   height: micro ? 36 : 56,
                   width: double.infinity,
-                  child: CustomPaint(
-                    painter: ChromaKeyPreviewPainter(
-                      cols: _snap.sampleCols,
-                      rows: _snap.sampleRows,
-                      colors: _snap.sampleColors,
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: ChromaKeyPreviewPainter(
+                        cols: _snap.sampleCols,
+                        rows: _snap.sampleRows,
+                        colors: _snap.sampleColors,
+                      ),
                     ),
                   ),
                 ),

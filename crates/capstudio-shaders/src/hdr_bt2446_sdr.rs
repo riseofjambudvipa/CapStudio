@@ -184,15 +184,45 @@ pub fn apply_hdr_bt2446_sdr_rgba8(
         });
     }
 
+    let pq_lut: [f32; 256] =
+        std::array::from_fn(|v| pq_eotf_nits(f32::from(v as u8) / 255.0));
+    let hdr_peak = uniforms.hdr_peak_nits.max(100.0);
+    let p_hdr = 1.0 + 32.0 * (hdr_peak / 10_000.0).powf(1.0 / 2.4);
+    let p_hdr_ln = p_hdr.ln();
+    let p_sdr = 1.0 + 32.0 * (uniforms.sdr_peak_nits / 10_000.0).powf(1.0 / 2.4);
+    let p_sdr_m1 = p_sdr - 1.0;
+    let ref_w = uniforms.hdr_ref_white_nits.max(1.0);
+    let sat = uniforms.saturation_preserve;
+
     let mut peak_luma = 0.0_f32;
     let pixels = (width as usize) * (height as usize);
     for chunk in rgba.as_chunks_mut::<4>().0 {
         let hdr_nits = [
-            pq_eotf_nits(f32::from(chunk[0]) / 255.0),
-            pq_eotf_nits(f32::from(chunk[1]) / 255.0),
-            pq_eotf_nits(f32::from(chunk[2]) / 255.0),
+            pq_lut[usize::from(chunk[0])],
+            pq_lut[usize::from(chunk[1])],
+            pq_lut[usize::from(chunk[2])],
         ];
-        let sdr = map_hdr_bt2446_rgb(hdr_nits, uniforms);
+        let y_hdr = 0.2627 * hdr_nits[0] + 0.6780 * hdr_nits[1] + 0.0593 * hdr_nits[2];
+        let y_norm = (y_hdr / hdr_peak).clamp(0.0, 1.0);
+        let y_p = (1.0 + (p_hdr - 1.0) * y_norm).ln() / p_hdr_ln;
+        let y_c = if y_p <= 0.7399 {
+            1.0770 * y_p
+        } else if y_p < 0.9909 {
+            -1.1510 * y_p * y_p + 2.7811 * y_p - 0.6302
+        } else {
+            0.5 * y_p + 0.5
+        };
+        let y_sdr = ((p_sdr.powf(y_c) - 1.0) / p_sdr_m1).clamp(0.0, 1.0);
+        let scale = y_sdr / (y_hdr / ref_w).max(1e-5);
+        let gain = 1.0 + (scale - 1.0) * sat;
+        let m0 = (hdr_nits[0] / ref_w) * gain;
+        let m1 = (hdr_nits[1] / ref_w) * gain;
+        let m2 = (hdr_nits[2] / ref_w) * gain;
+        let sdr = [
+            bt709_oetf((1.660_491 * m0 - 0.587_641_1 * m1 - 0.072_849_9 * m2).max(0.0)),
+            bt709_oetf((-0.124_550_5 * m0 + 1.132_899_9 * m1 - 0.008_349_4 * m2).max(0.0)),
+            bt709_oetf((-0.018_150_8 * m0 - 0.100_578_9 * m1 + 1.118_729_7 * m2).max(0.0)),
+        ];
         let luma = 0.2126 * sdr[0] + 0.7152 * sdr[1] + 0.0722 * sdr[2];
         peak_luma = peak_luma.max(luma);
         chunk[0] = (sdr[0].clamp(0.0, 1.0) * 255.0).round() as u8;

@@ -39,6 +39,7 @@ mod optical_flow_solver;
 pub mod registry;
 pub mod temporal_denoise;
 pub mod tetrahedral_lut;
+mod tetrahedral_lut_parse;
 pub mod transitions;
 pub mod uniforms;
 pub mod viral_fx_pack;

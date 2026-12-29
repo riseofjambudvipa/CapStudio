@@ -180,13 +180,15 @@ class _MagicEraseBrushCanvasCardState extends State<MagicEraseBrushCanvasCard> {
                       onPanUpdate: (DragUpdateDetails d) =>
                           _appendStroke(d.localPosition, canvasSize),
                       onPanEnd: (_) => _endStroke(),
-                      child: CustomPaint(
-                        key: const Key('m31_brush_canvas_painter'),
-                        size: canvasSize,
-                        painter: _MagicEraseBrushPainter(
-                          strokes: previewStrokes,
-                          strokeColor: theme.colorScheme.primary,
-                          surfaceColor: theme.colorScheme.surfaceContainerHighest,
+                      child: RepaintBoundary(
+                        child: CustomPaint(
+                          key: const Key('m31_brush_canvas_painter'),
+                          size: canvasSize,
+                          painter: _MagicEraseBrushPainter(
+                            strokes: previewStrokes,
+                            strokeColor: theme.colorScheme.primary,
+                            surfaceColor: theme.colorScheme.surfaceContainerHighest,
+                          ),
                         ),
                       ),
                     ),
@@ -379,5 +381,7 @@ class _MagicEraseBrushPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _MagicEraseBrushPainter oldDelegate) =>
-      oldDelegate.strokes != strokes || oldDelegate.strokeColor != strokeColor;
+      oldDelegate.strokes != strokes ||
+      oldDelegate.strokeColor != strokeColor ||
+      oldDelegate.surfaceColor != surfaceColor;
 }
