@@ -4,101 +4,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/studio_glass.dart';
+import 'emoji_pack_catalog.dart';
 
-/// Descriptor for one of the 7 v1.0-parity Emoji Style Packs.
-class EmojiStylePackSpec {
-  const EmojiStylePackSpec({
-    required this.id,
-    required this.label,
-    required this.downloadable,
-  });
-
-  final String id;
-  final String label;
-  final bool downloadable;
-}
-
-/// Exact 7 v1.0-parity emoji style packs (5 downloadable GitHub Release packs +
-/// System Default + Noto Color Emoji Fallback).
-const List<EmojiStylePackSpec> kEmojiStylePacks = <EmojiStylePackSpec>[
-  EmojiStylePackSpec(id: 'systemDefault', label: 'System Default', downloadable: false),
-  EmojiStylePackSpec(id: 'emoji_noto_animated', label: 'Google Noto 3D (Animated)', downloadable: true),
-  EmojiStylePackSpec(id: 'emoji_noto_static', label: 'Google Noto Flat (Static)', downloadable: true),
-  EmojiStylePackSpec(id: 'emoji_fluent_animated', label: 'Microsoft Fluent 3D (Animated)', downloadable: true),
-  EmojiStylePackSpec(id: 'emoji_fluent_static', label: 'Microsoft Fluent Flat (Static)', downloadable: true),
-  EmojiStylePackSpec(id: 'emoji_openmoji_static', label: 'OpenMoji Color (Static)', downloadable: true),
-  EmojiStylePackSpec(id: 'notoColorEmoji', label: 'Noto Color Emoji (Fallback)', downloadable: false),
-];
-
-/// Category tab inside [EmojiPackPickerDialog].
-enum EmojiPickerCategory {
-  recent('Recent', '🕒'),
-  favorites('Favorites', '⭐'),
-  smileys('Smileys', '😀'),
-  gestures('People', '👍'),
-  animals('Animals', '🦁'),
-  food('Food', '🍔'),
-  activities('Activities', '⚽'),
-  travel('Travel', '🚗'),
-  objects('Objects', '💡'),
-  symbols('Symbols', '✨');
-
-  const EmojiPickerCategory(this.label, this.badge);
-  final String label;
-  final String badge;
-}
-
-class _EmojiTile {
-  const _EmojiTile(this.glyph, this.keywords, this.category);
-  final String glyph;
-  final String keywords;
-  final EmojiPickerCategory category;
-}
-
-const List<_EmojiTile> _kEmojiCatalog = <_EmojiTile>[
-  _EmojiTile('😂', 'laugh joy tears funny lol', EmojiPickerCategory.smileys),
-  _EmojiTile('😀', 'smile happy grin', EmojiPickerCategory.smileys),
-  _EmojiTile('😃', 'smile joy happy', EmojiPickerCategory.smileys),
-  _EmojiTile('😈', 'devil purple smirk', EmojiPickerCategory.smileys),
-  _EmojiTile('😉', 'wink flirt', EmojiPickerCategory.smileys),
-  _EmojiTile('😊', 'blush happy warm', EmojiPickerCategory.smileys),
-  _EmojiTile('😋', 'yum delicious tasty', EmojiPickerCategory.smileys),
-  _EmojiTile('😎', 'cool sunglasses boss', EmojiPickerCategory.smileys),
-  _EmojiTile('😏', 'smirk clever', EmojiPickerCategory.smileys),
-  _EmojiTile('😐', 'neutral deadpan', EmojiPickerCategory.smileys),
-  _EmojiTile('🔥', 'fire lit viral aag trending', EmojiPickerCategory.symbols),
-  _EmojiTile('💯', '100 hundred perfect', EmojiPickerCategory.symbols),
-  _EmojiTile('✨', 'sparkle magic shine', EmojiPickerCategory.symbols),
-  _EmojiTile('⚡', 'lightning fast energy zap', EmojiPickerCategory.symbols),
-  _EmojiTile('❤️', 'heart love red pyar', EmojiPickerCategory.symbols),
-  _EmojiTile('🚀', 'rocket launch growth fast', EmojiPickerCategory.travel),
-  _EmojiTile('🚗', 'car drive road trip', EmojiPickerCategory.travel),
-  _EmojiTile('✈️', 'plane flight travel', EmojiPickerCategory.travel),
-  _EmojiTile('🎯', 'target bullseye goal', EmojiPickerCategory.activities),
-  _EmojiTile('⚽', 'soccer football sport', EmojiPickerCategory.activities),
-  _EmojiTile('🎬', 'clapper movie video film', EmojiPickerCategory.activities),
-  _EmojiTile('👍', 'thumbs up yes good ok', EmojiPickerCategory.gestures),
-  _EmojiTile('👏', 'clap applause bravo', EmojiPickerCategory.gestures),
-  _EmojiTile('🙌', 'celebrate hands yay', EmojiPickerCategory.gestures),
-  _EmojiTile('🍔', 'burger food fastfood', EmojiPickerCategory.food),
-  _EmojiTile('🍕', 'pizza food slice', EmojiPickerCategory.food),
-  _EmojiTile('☕', 'coffee cafe morning', EmojiPickerCategory.food),
-  _EmojiTile('💡', 'idea lightbulb smart', EmojiPickerCategory.objects),
-  _EmojiTile('💰', 'money bag paisa rich', EmojiPickerCategory.objects),
-  _EmojiTile('🎙️', 'mic podcast audio studio', EmojiPickerCategory.objects),
-  _EmojiTile('🦁', 'lion king bold', EmojiPickerCategory.animals),
-  _EmojiTile('🐶', 'dog puppy cute', EmojiPickerCategory.animals),
-];
-
-const List<(String, String)> _kLangOptions = <(String, String)>[
-  ('auto', 'AUTO'),
-  ('en', 'EN'),
-  ('hi', 'HI'),
-  ('hi-Latn', 'HINGLISH'),
-  ('es', 'ES'),
-  ('ar', 'AR'),
-  ('ja', 'JA'),
-];
+export 'emoji_pack_catalog.dart';
 
 /// Opens the v1.0-parity `SELECT EMOJI` modal dialog with 7 Style Packs and
 /// 153-language search header.
@@ -154,31 +62,31 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
   }
 
   String get _activeLangBadge {
-    for (final (String code, String badge) in _kLangOptions) {
+    for (final (String code, String badge) in kEmojiLangOptions) {
       if (code == _selectedLang) return badge;
     }
     return 'AUTO';
   }
 
-  List<_EmojiTile> get _filteredTiles {
+  List<EmojiCatalogTile> get _filteredTiles {
     final String q = _searchQuery.trim().toLowerCase();
     if (q.isNotEmpty) {
-      return _kEmojiCatalog
-          .where((_EmojiTile t) => t.keywords.contains(q) || t.glyph == q)
+      return kEmojiPackCatalog
+          .where((EmojiCatalogTile t) => t.keywords.contains(q) || t.glyph == q)
           .toList(growable: false);
     }
     if (_category == EmojiPickerCategory.recent) {
       return _recent
-          .map((String g) => _EmojiTile(g, '', EmojiPickerCategory.recent))
+          .map((String g) => EmojiCatalogTile(g, '', EmojiPickerCategory.recent))
           .toList(growable: false);
     }
     if (_category == EmojiPickerCategory.favorites) {
       return _favorites
-          .map((String g) => _EmojiTile(g, '', EmojiPickerCategory.favorites))
+          .map((String g) => EmojiCatalogTile(g, '', EmojiPickerCategory.favorites))
           .toList(growable: false);
     }
-    return _kEmojiCatalog
-        .where((_EmojiTile t) => t.category == _category)
+    return kEmojiPackCatalog
+        .where((EmojiCatalogTile t) => t.category == _category)
         .toList(growable: false);
   }
 
@@ -198,7 +106,7 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
   @override
   Widget build(BuildContext context) {
     final Color amber = StudioTokens.accentAmber;
-    final List<_EmojiTile> tiles = _filteredTiles;
+    final List<EmojiCatalogTile> tiles = _filteredTiles;
 
     return Dialog(
       key: const ValueKey<String>('emoji_pack_picker_dialog'),
@@ -232,7 +140,7 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
                   PopupMenuButton<String>(
                     key: const ValueKey<String>('emoji_picker_lang_btn'),
                     onSelected: (String code) => setState(() => _selectedLang = code),
-                    itemBuilder: (BuildContext _) => _kLangOptions
+                    itemBuilder: (BuildContext _) => kEmojiLangOptions
                         .map(
                           ((String, String) l) => PopupMenuItem<String>(
                             value: l.$1,
@@ -437,7 +345,7 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
                         ),
                         itemCount: tiles.length,
                         itemBuilder: (BuildContext _, int i) {
-                          final _EmojiTile tile = tiles[i];
+                          final EmojiCatalogTile tile = tiles[i];
                           final bool fav = _favorites.contains(tile.glyph);
                           return InkWell(
                             key: ValueKey<String>('emoji_tile_${tile.glyph}'),

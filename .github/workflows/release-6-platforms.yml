@@ -107,14 +107,33 @@ jobs:
           cache: true
       - name: Build Android APK (release + debug) & App Bundle
         working-directory: apps/capstudio_app
+        env:
+          ANDROID_16KB_LDFLAGS: "-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384"
+          RUSTFLAGS: "-C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384"
         run: |
           flutter pub get
           flutter build apk --release
           flutter build apk --debug
           flutter build appbundle --release
-      - name: Verify 16 KB Page-Size & API 36 Policy Config
+      - name: Verify 16 KB ELF Alignment (max-page-size=16384) & API 36 Policy Config
         run: |
           python3 -c 'import json; cfg = json.load(open(".github/release/android/store-compliance.json")); assert cfg["elfPageSizeKb"] == 16 and cfg["targetSdk"] == 36'
+          python3 - << 'PY'
+          import subprocess, zipfile, tempfile, pathlib
+          apk = pathlib.Path("apps/capstudio_app/build/app/outputs/flutter-apk/app-release.apk")
+          if apk.exists():
+              with tempfile.TemporaryDirectory() as td:
+                  with zipfile.ZipFile(apk) as zf:
+                      sos = [n for n in zf.namelist() if n.startswith("lib/arm64-v8a/") and n.endswith(".so")]
+                      for name in sos:
+                          out = pathlib.Path(td) / pathlib.Path(name).name
+                          out.write_bytes(zf.read(name))
+                          ph = subprocess.check_output(["readelf", "-lW", str(out)], text=True)
+                          for line in ph.splitlines():
+                              if line.strip().startswith("LOAD"):
+                                  align = int(line.split()[-1], 16)
+                                  assert align >= 16384, f"{name} LOAD alignment {align} < 16384"
+          PY
       - name: Capture Real Android Rendered Screenshots (Flutter Test + AVD if KVM)
         working-directory: apps/capstudio_app
         run: |

@@ -314,12 +314,15 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
         const SizedBox(height: 10),
         Expanded(
           child: Center(
-            child: AspectRatio(
-              aspectRatio: widget.aspectRatio.value,
-              child: _buildCanvasFrame(
-                progress: curMs / maxMs, phrase: phrase, activeEmoji: activeWord?.emoji ?? '',
-                activePhraseIdx: activeIdx < 0 ? 0 : activeIdx,
-                emojiScale: 1.0 + 0.24 * bounceWave, emojiLift: -6.0 * bounceWave,
+            child: RepaintBoundary(
+              key: const ValueKey<String>('pro_studio_stage_repaint_boundary'),
+              child: AspectRatio(
+                aspectRatio: widget.aspectRatio.value,
+                child: _buildCanvasFrame(
+                  progress: curMs / maxMs, phrase: phrase, activeEmoji: activeWord?.emoji ?? '',
+                  activePhraseIdx: activeIdx < 0 ? 0 : activeIdx,
+                  emojiScale: 1.0 + 0.24 * bounceWave, emojiLift: -6.0 * bounceWave,
+                ),
               ),
             ),
           ),
