@@ -17,6 +17,7 @@ import 'm34_m37_studio_suite_card.dart';
 import 'm38_nextgen_studio_card.dart';
 import 'm39_pro_studio_card.dart';
 import 'm40_nextgen_studio_card.dart';
+import 'nextgen_audio_studio_card.dart';
 import 'nextgen_vision_studio_card.dart';
 import 'voice_foley_card.dart';
 
@@ -54,6 +55,7 @@ class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
     'Optics & Delivery',
     'Neural & Perceptual',
     'Next-Gen Vision',
+    'Next-Gen Audio',
   ];
 
   @override
@@ -165,8 +167,14 @@ class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
           engine: widget.engine,
           l10n: widget.l10n,
         );
-      default:
+      case 10:
         return NextGenVisionStudioCard(
+          engine: widget.engine,
+          l10n: widget.l10n,
+          palette: widget.palette,
+        );
+      default:
+        return NextGenAudioStudioCard(
           engine: widget.engine,
           l10n: widget.l10n,
           palette: widget.palette,

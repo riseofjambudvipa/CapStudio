@@ -251,7 +251,7 @@ class _DualLangTeleprompterPanelState extends State<DualLangTeleprompterPanel> {
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(mainAxisSize: MainAxisSize.min, children: DualLangTeleprompterTab.values
-                      .map((DualLangTeleprompterTab t) => Padding(padding: const EdgeInsets.only(right: 6), child: _pill(t.label, t == _activeTab, () => setState(() => _activeTab = t), compact, key: ValueKey<String>('dlt_tab_${t.name}'))))
+                      .map((DualLangTeleprompterTab t) => Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: _pill(t.label, t == _activeTab, () => setState(() => _activeTab = t), compact, key: ValueKey<String>('dlt_tab_${t.name}'))))
                       .toList(growable: false)),
                 ),
                 SizedBox(height: compact ? 4 : 8),
@@ -318,7 +318,7 @@ class _DualLangTeleprompterPanelState extends State<DualLangTeleprompterPanel> {
           decoration: BoxDecoration(color: const Color(0xFF0B0D12), borderRadius: BorderRadius.circular(8)),
           child: Wrap(spacing: 4, runSpacing: 3, children: List<Widget>.generate(tp.scriptWords.length, (int i) => Text(
             tp.scriptWords[i],
-            style: TextStyle(fontSize: compact ? math.min(tp.fontSize, 13.0) : tp.fontSize * 0.65, fontWeight: i == tp.currentWordIndex ? FontWeight.w800 : FontWeight.w500, color: i == tp.currentWordIndex ? const Color(0xFF38BDF8) : i < tp.currentWordIndex ? const Color(0xFF64748B) : Colors.white),
+            style: TextStyle(fontSize: compact ? math.min(tp.fontSize, 13.0) : tp.fontSize * 0.65, fontWeight: i == tp.currentWordIndex ? FontWeight.w800 : FontWeight.w500, color: i == tp.currentWordIndex ? const Color(0xFF38BDF8) : i < tp.currentWordIndex ? const Color(0xFF94A3B8) : Colors.white),
           ))),
         ),
       ),

@@ -78,6 +78,7 @@ class _StudioMediaImportDialogState extends State<_StudioMediaImportDialog> {
                       ),
                     ),
                     IconButton(
+                      tooltip: 'Close',
                       onPressed: _busy ? null : () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close_rounded, size: 18, color: StudioTokens.textSecondary),
                     ),

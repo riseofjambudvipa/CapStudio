@@ -93,9 +93,9 @@ class TimelineStaticTrackRow extends StatelessWidget {
             child: GestureDetector(
               onTap: () => onSelectClip(clipKey),
               child: Container(
-                margin: const EdgeInsets.only(right: 4),
+                margin: const EdgeInsetsDirectional.only(end: 4),
                 padding: const EdgeInsets.symmetric(horizontal: 7),
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: selected ? 0.28 : 0.14),
                   borderRadius: BorderRadius.circular(6),

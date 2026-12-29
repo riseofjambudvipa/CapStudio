@@ -194,7 +194,7 @@ class _RetentionVoicePanelState extends State<RetentionVoicePanel> {
                 style: const TextStyle(color: StudioTokens.textMuted, fontSize: 10)),
             const SizedBox(height: 8),
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: _fitChip(
                 key: ValueKey<String>('rv_apply_${s.id}'),
                 icon: s.applied ? Icons.check_circle_rounded : Icons.auto_fix_high_rounded,
@@ -271,7 +271,7 @@ class _RetentionVoicePanelState extends State<RetentionVoicePanel> {
       );
 
   Widget _fitBadge({Key? key, required String label, required Color accent, IconData? icon}) => FittedBox(
-        fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+        fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart,
         child: StudioBadgePill(key: key, label: label, accent: accent, icon: icon),
       );
 
@@ -279,7 +279,7 @@ class _RetentionVoicePanelState extends State<RetentionVoicePanel> {
     required Key key, required IconData icon, required String label, required bool active,
     bool enabled = true, Color accent = StudioTokens.accentCyan, required VoidCallback onTap,
   }) => FittedBox(
-        fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+        fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart,
         child: StudioGlassActionChip(
             key: key, icon: icon, label: label, active: active, enabled: enabled, accent: accent, onTap: onTap),
       );

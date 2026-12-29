@@ -42,8 +42,10 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
             ),
           ],
         );
-        final Widget actions = Row(
-          mainAxisSize: MainAxisSize.min,
+        final Widget actions = Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -57,7 +59,6 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
               onPressed: onManage,
               child: const Text('Manage Packs', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800)),
             ),
-            const SizedBox(width: 6),
             Semantics(
               button: true,
               label: 'Dismiss emoji packs banner',

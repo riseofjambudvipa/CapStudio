@@ -242,7 +242,8 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
         suffixIcon: _query.isNotEmpty
             ? IconButton(
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
+                tooltip: 'Clear search',
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                 icon: const Icon(Icons.close_rounded, size: 14, color: StudioTokens.textMuted),
                 onPressed: () {
                   _searchController.clear();
@@ -273,7 +274,7 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
             final Color pillBg = active ? StudioTokens.accentAmber : Colors.white.withValues(alpha: 0.045);
             final Color pillFg = active ? highContrastInkFor(pillBg) : StudioTokens.textSecondary;
             return Padding(
-              padding: EdgeInsets.only(right: index == pills.length - 1 ? 0 : 6),
+              padding: EdgeInsetsDirectional.only(end: index == pills.length - 1 ? 0 : 6),
               child: InkWell(
                 key: ValueKey<String>('category_pill_${cat == null ? 'all' : cat.slug}'),
                 onTap: () => _onCategorySelected(cat),
@@ -293,7 +294,7 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
                         const SizedBox(width: 4),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                          decoration: BoxDecoration(color: const Color(0xFFFF3366), borderRadius: BorderRadius.circular(4)),
+                          decoration: BoxDecoration(color: const Color(0xFFB91C47), borderRadius: BorderRadius.circular(4)),
                           child: const Text('NEW', style: TextStyle(color: Colors.white, fontSize: 7.5, fontWeight: FontWeight.w800)),
                         ),
                       ],
@@ -396,9 +397,9 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
                           ),
                         ),
                         if (selected)
-                          Positioned(
+                          PositionedDirectional(
                             top: 4,
-                            right: 4,
+                            end: 4,
                             child: GestureDetector(
                               onTap: () => setState(() => _tab = _GalleryTab.customize),
                               child: Container(

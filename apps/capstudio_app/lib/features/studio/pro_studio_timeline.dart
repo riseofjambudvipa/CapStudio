@@ -247,18 +247,18 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
     final List<Widget> right = <Widget>[
       StudioGlassActionChip(
         key: const ValueKey<String>('timeline_split_btn'),
-        icon: Icons.content_cut_rounded, label: 'Split', enabled: canSplit, onTap: _splitSelectedClip, tooltip: 'Split Selected Clip',
+        icon: Icons.content_cut_rounded, label: 'Split', enabled: canSplit, onTap: _splitSelectedClip, tooltip: 'Split Selected Clip (S/B/C)',
       ),
       const SizedBox(width: 6),
       StudioGlassActionChip(
         key: const ValueKey<String>('timeline_delete_btn'),
         icon: Icons.delete_outline_rounded, label: 'Delete', accent: StudioTokens.accentRose,
-        enabled: targetWord != null, onTap: _deleteSelectedClip, tooltip: 'Delete Selected Clip',
+        enabled: targetWord != null, onTap: _deleteSelectedClip, tooltip: 'Delete Selected Clip (X/Del)',
       ),
       const SizedBox(width: 10),
       StudioGlassActionChip(
         key: const ValueKey<String>('timeline_zoom_out_btn'),
-        icon: Icons.remove_rounded, enabled: _zoom > 1.0, onTap: () => _adjustZoom(-0.5), tooltip: 'Zoom Out',
+        icon: Icons.remove_rounded, enabled: _zoom > 1.0, onTap: () => _adjustZoom(-0.5), tooltip: 'Zoom Out (-)',
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -269,7 +269,7 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
       ),
       StudioGlassActionChip(
         key: const ValueKey<String>('timeline_zoom_in_btn'),
-        icon: Icons.add_rounded, enabled: _zoom < 4.0, onTap: () => _adjustZoom(0.5), tooltip: 'Zoom In',
+        icon: Icons.add_rounded, enabled: _zoom < 4.0, onTap: () => _adjustZoom(0.5), tooltip: 'Zoom In (=)',
       ),
       const SizedBox(width: 6),
       StudioGlassActionChip(
