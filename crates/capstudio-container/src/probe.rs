@@ -235,8 +235,18 @@ pub fn probe_mp4_bytes(data: &[u8]) -> ContainerResult<Mp4ProbeSummary> {
     })
 }
 
+/// Maximum MP4 file size accepted by in-memory `probe_mp4_file` (256 MiB).
+const MAX_IN_MEMORY_PROBE_BYTES: u64 = 256 * 1024 * 1024;
+
 /// Opens an `.mp4` file from disk and probes its tracks, codecs, and ISO BMFF boxes.
 pub fn probe_mp4_file(path: &Path) -> ContainerResult<Mp4ProbeSummary> {
+    let meta = fs::metadata(path).map_err(|e| ContainerError::io(path, e))?;
+    if meta.len() > MAX_IN_MEMORY_PROBE_BYTES {
+        return Err(ContainerError::InvalidArgument(format!(
+            "MP4 file size {} exceeds in-memory probe ceiling {MAX_IN_MEMORY_PROBE_BYTES}; use streaming_mp4_reader",
+            meta.len()
+        )));
+    }
     let data = fs::read(path).map_err(|e| ContainerError::io(path, e))?;
     probe_mp4_bytes(&data)
 }

@@ -25,7 +25,7 @@ pub fn export_fcpxml_conform(
     }
     clip.validate()?;
     let mut report = ConformReport::default();
-    let mut writer = Writer::new_with_indent(Vec::new(), b' ', 2);
+    let mut writer = Writer::new_with_indent(Vec::new(), ' ', 2);
     writer.write_event(Event::Decl(BytesDecl::new("1.0", Some("UTF-8"), None)))?;
 
     let mut root = BytesStart::new("fcpxml");
@@ -144,7 +144,7 @@ pub fn import_fcpxml_conform(xml_text: &str) -> Result<(ConformClip, ConformRepo
     loop {
         match reader.read_event_into(&mut buf)? {
             Event::Start(e) => {
-                let tag = String::from_utf8(e.name().as_ref().to_vec())?;
+                let tag = e.name().as_ref().to_owned();
                 match tag.as_str() {
                     "fcpxml" => {
                         let ver = attr_value(&e, "version")?.ok_or_else(|| {
@@ -182,7 +182,7 @@ pub fn import_fcpxml_conform(xml_text: &str) -> Result<(ConformClip, ConformRepo
                 }
             }
             Event::Empty(e) => {
-                let tag = String::from_utf8(e.name().as_ref().to_vec())?;
+                let tag = e.name().as_ref().to_owned();
                 match tag.as_str() {
                     "timept" if in_timemap => {
                         let time = attr_value(&e, "time")?.unwrap_or_default();
@@ -204,7 +204,7 @@ pub fn import_fcpxml_conform(xml_text: &str) -> Result<(ConformClip, ConformRepo
                 }
             }
             Event::End(e) => {
-                let tag = String::from_utf8(e.name().as_ref().to_vec())?;
+                let tag = e.name().as_ref().to_owned();
                 match tag.as_str() {
                     "timeMap" => {
                         in_timemap = false;
@@ -249,8 +249,8 @@ pub fn import_fcpxml_conform(xml_text: &str) -> Result<(ConformClip, ConformRepo
 fn attr_value(e: &BytesStart<'_>, key: &str) -> Result<Option<String>> {
     for attr in e.attributes() {
         let a = attr?;
-        if a.key.as_ref() == key.as_bytes() {
-            return Ok(Some(a.unescape_value()?.into_owned()));
+        if a.key.as_ref() == key {
+            return Ok(Some(a.normalized_value(quick_xml::XmlVersion::default())?.into_owned()));
         }
     }
     Ok(None)

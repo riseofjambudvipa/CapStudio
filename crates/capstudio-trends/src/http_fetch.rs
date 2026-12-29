@@ -106,5 +106,17 @@ impl FeedHttpFetcher {
 
 fn is_loopback_http(url: &str) -> bool {
     let lower = url.trim().to_ascii_lowercase();
-    lower.starts_with("http://127.0.0.1") || lower.starts_with("http://localhost")
+    let Some(rest) = lower.strip_prefix("http://") else {
+        return false;
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    if authority.is_empty() || authority.contains('@') {
+        return false;
+    }
+    let host = authority
+        .split(':')
+        .next()
+        .unwrap_or_default()
+        .trim_end_matches('.');
+    matches!(host, "127.0.0.1" | "localhost")
 }

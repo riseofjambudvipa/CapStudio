@@ -11,7 +11,7 @@ use crate::fcpxml::{
 };
 
 pub(crate) fn write_fcpxml(doc: &FcpxmlDocument) -> Result<String> {
-    let mut w = Writer::new_with_indent(Vec::new(), b' ', 2);
+    let mut w = Writer::new_with_indent(Vec::new(), ' ', 2);
     w.write_event(Event::Decl(BytesDecl::new("1.0", Some("UTF-8"), None)))?;
     let mut root = BytesStart::new("fcpxml");
     root.push_attribute(("version", doc.version.as_str()));

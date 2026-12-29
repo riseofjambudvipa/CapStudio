@@ -40,9 +40,8 @@ fn precheck_xml(xml: &str) -> Result<Reader<&[u8]>> {
     Ok(reader)
 }
 
-fn local_name(raw: &[u8]) -> String {
-    let s = String::from_utf8_lossy(raw);
-    s.rsplit(':').next().unwrap_or(&s).to_owned()
+fn local_name(raw: &str) -> String {
+    raw.rsplit(':').next().unwrap_or(raw).to_owned()
 }
 
 fn push_depth(depth: &mut usize) -> Result<()> {
@@ -58,7 +57,7 @@ fn parse_u64(tag: &str, val: &str) -> Result<u64> {
 }
 
 fn new_writer() -> Result<Writer<Cursor<Vec<u8>>>> {
-    let mut w = Writer::new_with_indent(Cursor::new(Vec::new()), b' ', 2);
+    let mut w = Writer::new_with_indent(Cursor::new(Vec::new()), ' ', 2);
     w.write_event(Event::Decl(BytesDecl::new("1.0", Some("UTF-8"), None)))?;
     Ok(w)
 }
@@ -99,7 +98,7 @@ pub fn parse_asset_map_xml(xml: &str) -> Result<ImfAssetMap> {
                 depth = depth.saturating_sub(1);
             }
             Event::Text(t) => {
-                let val = t.decode().map_err(|e| InterchangeError::ImfParse(e.to_string()))?.into_owned();
+                let val = t.xml10_content().into_owned();
                 let tag = stack.last().map(String::as_str).unwrap_or("");
                 if let Some(a) = cur.as_mut() {
                     match tag {
@@ -160,7 +159,7 @@ pub fn emit_asset_map_xml(map: &ImfAssetMap) -> Result<String> {
 fn read_hash_alg(e: &BytesStart<'_>, a: &mut ImfPklAsset) -> Result<()> {
     for attr in e.attributes().flatten() {
         if local_name(attr.key.as_ref()) == "Algorithm" {
-            a.hash_algorithm = ImfHashAlgorithm::from_xml_uri(&String::from_utf8_lossy(&attr.value))?;
+            a.hash_algorithm = ImfHashAlgorithm::from_xml_uri(attr.value.as_ref())?;
         }
     }
     Ok(())
@@ -194,7 +193,7 @@ pub fn parse_pkl_xml(xml: &str) -> Result<ImfPackingList> {
                 depth = depth.saturating_sub(1);
             }
             Event::Text(t) => {
-                let val = t.decode().map_err(|e| InterchangeError::ImfParse(e.to_string()))?.into_owned();
+                let val = t.xml10_content().into_owned();
                 let tag = stack.last().map(String::as_str).unwrap_or("");
                 if let Some(a) = cur.as_mut() {
                     match tag {
@@ -298,7 +297,7 @@ pub fn parse_cpl_xml(xml: &str) -> Result<ImfCompositionPlaylist> {
                 depth = depth.saturating_sub(1);
             }
             Event::Text(t) => {
-                let val = t.decode().map_err(|e| InterchangeError::ImfParse(e.to_string()))?.into_owned();
+                let val = t.xml10_content().into_owned();
                 let tag = stack.last().map(String::as_str).unwrap_or("");
                 if let Some(m) = cur_mkr.as_mut() {
                     match tag { "Label" => m.label = val, "Offset" => m.offset = parse_u64("Offset", &val)?, "Annotation" => m.annotation = Some(val), _ => {} }

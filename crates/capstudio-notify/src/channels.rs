@@ -69,6 +69,9 @@ fn validate_discord_webhook_url(url: &str) -> NotifyResult<()> {
     if channel_id.is_empty()
         || !channel_id.bytes().all(|b| b.is_ascii_digit())
         || token.len() < 16
+        || !token
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
         || parts.next().is_some()
     {
         return Err(NotifyError::UnsafeWebhookUrl);

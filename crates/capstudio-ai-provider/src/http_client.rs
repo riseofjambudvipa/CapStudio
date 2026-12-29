@@ -184,12 +184,12 @@ fn parse_openai_completion(
         .get("usage")
         .and_then(|u| u.get("prompt_tokens"))
         .and_then(|n| n.as_u64())
-        .unwrap_or(0) as u32;
+        .map_or(0, |n| u32::try_from(n).unwrap_or(u32::MAX));
     let completion_tokens = val
         .get("usage")
         .and_then(|u| u.get("completion_tokens"))
         .and_then(|n| n.as_u64())
-        .unwrap_or(0) as u32;
+        .map_or(0, |n| u32::try_from(n).unwrap_or(u32::MAX));
 
     Ok(ChatCompletionResponse {
         provider_id: provider_id.to_string(),

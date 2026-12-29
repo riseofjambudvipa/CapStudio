@@ -176,7 +176,7 @@ pub fn emit_cmx3600_edl(edl: &Cmx3600Edl) -> Result<String> {
 /// CMX 3600 EDL events, ASC CDL grades, and `M2` speed metadata.
 pub fn edl_to_fcpxml_114_metadata_note(edl: &Cmx3600Edl) -> Result<String> {
     validate_edl(edl)?;
-    let mut writer = Writer::new_with_indent(Cursor::new(Vec::new()), b' ', 2);
+    let mut writer = Writer::new_with_indent(Cursor::new(Vec::new()), ' ', 2);
     writer.write_event(Event::Decl(BytesDecl::new("1.0", Some("UTF-8"), None)))?;
     writer.write_event(Event::DocType(BytesText::new("fcpxml")))?;
 

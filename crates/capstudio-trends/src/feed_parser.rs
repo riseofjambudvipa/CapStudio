@@ -36,30 +36,53 @@ pub fn validate_public_signal_url(url: &str) -> TrendsResult<()> {
             url: trimmed.to_owned(),
         })?;
 
-    let host = rest
-        .split(['/', '?', '#'])
-        .next()
-        .unwrap_or_default()
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    if authority.is_empty() || authority.contains('@') || authority.starts_with('[') {
+        return Err(TrendsError::UnsafeSignalUrl {
+            url: trimmed.to_owned(),
+        });
+    }
+    let host = authority
         .split(':')
         .next()
-        .unwrap_or_default();
+        .unwrap_or_default()
+        .trim_end_matches('.');
 
-    if host.is_empty()
-        || !host.contains('.')
-        || host == "localhost"
-        || host.starts_with("127.")
-        || host.starts_with("10.")
-        || host.starts_with("192.168.")
-        || host.starts_with("169.254.")
-        || host.starts_with("0.")
-        || host.starts_with('[')
-    {
+    if is_unsafe_signal_host(host) {
         return Err(TrendsError::UnsafeSignalUrl {
             url: trimmed.to_owned(),
         });
     }
 
     Ok(())
+}
+
+fn is_unsafe_signal_host(host: &str) -> bool {
+    if host.is_empty()
+        || !host.contains('.')
+        || host == "localhost"
+        || host.ends_with(".localhost")
+        || host.ends_with(".local")
+        || host.ends_with(".internal")
+    {
+        return true;
+    }
+    if let Ok(ip) = host.parse::<std::net::IpAddr>() {
+        return match ip {
+            std::net::IpAddr::V4(v4) => {
+                let [a, b, _, _] = v4.octets();
+                v4.is_loopback()
+                    || v4.is_private()
+                    || v4.is_link_local()
+                    || v4.is_unspecified()
+                    || v4.is_multicast()
+                    || v4.is_broadcast()
+                    || (a == 100 && (64..=127).contains(&b))
+            }
+            std::net::IpAddr::V6(_) => true,
+        };
+    }
+    false
 }
 
 /// Parses an RSS 2.0 (`<item>`) or Atom 1.0 (`<entry>`) XML document into validated `RawTrendSignal`s.

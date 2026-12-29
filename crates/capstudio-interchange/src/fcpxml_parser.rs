@@ -31,13 +31,13 @@ pub(crate) fn parse_fcpxml(xml: &str) -> Result<FcpxmlDocument> {
     loop {
         match r.read_event_into(&mut buf)? {
             Event::Start(e) => match e.name().as_ref() {
-                b"fcpxml" => version = req_attr(&read_attrs(&e, &r)?, "version", "fcpxml")?,
-                b"resources" => resources = parse_resources(&mut r)?,
-                b"event" => event_name = read_attrs(&e, &r)?.remove("name").unwrap_or_default(),
-                b"project" => {
+                "fcpxml" => version = req_attr(&read_attrs(&e, &r)?, "version", "fcpxml")?,
+                "resources" => resources = parse_resources(&mut r)?,
+                "event" => event_name = read_attrs(&e, &r)?.remove("name").unwrap_or_default(),
+                "project" => {
                     project_name = read_attrs(&e, &r)?.remove("name").unwrap_or_default();
                 }
-                b"sequence" => {
+                "sequence" => {
                     let a = read_attrs(&e, &r)?;
                     sequence = Some(parse_sequence(&mut r, &a)?);
                 }
@@ -65,14 +65,12 @@ pub(crate) fn parse_fcpxml(xml: &str) -> Result<FcpxmlDocument> {
     })
 }
 
-fn read_attrs(e: &BytesStart<'_>, r: &XmlReader<'_>) -> Result<AttrMap> {
+fn read_attrs(e: &BytesStart<'_>, _r: &XmlReader<'_>) -> Result<AttrMap> {
     let mut map = HashMap::new();
     for attr in e.attributes() {
         let attr = attr?;
-        let key = std::str::from_utf8(attr.key.as_ref())
-            .map_err(|err| InterchangeError::FcpxmlParse(err.to_string()))?
-            .to_owned();
-        let val = attr.decode_and_unescape_value(r.decoder())?.into_owned();
+        let key = attr.key.as_ref().to_owned();
+        let val = attr.normalized_value(quick_xml::XmlVersion::default())?.into_owned();
         map.insert(key, val);
     }
     Ok(map)
@@ -106,7 +104,7 @@ fn parse_resources(r: &mut XmlReader<'_>) -> Result<Resources> {
     let mut buf = Vec::new();
     loop {
         match r.read_event_into(&mut buf)? {
-            Event::Empty(e) if e.name().as_ref() == b"format" => {
+            Event::Empty(e) if e.name().as_ref() == "format" => {
                 let a = read_attrs(&e, r)?;
                 res.formats.push(FormatResource {
                     id: req_attr(&a, "id", "format")?,
@@ -120,15 +118,15 @@ fn parse_resources(r: &mut XmlReader<'_>) -> Result<Resources> {
                         .map_err(|_| InterchangeError::FcpxmlParse("invalid height".to_owned()))?,
                 });
             }
-            Event::Start(e) if e.name().as_ref() == b"asset" => {
+            Event::Start(e) if e.name().as_ref() == "asset" => {
                 let a = read_attrs(&e, r)?;
                 res.assets.push(parse_asset(r, &a)?);
             }
-            Event::Start(e) if e.name().as_ref() == b"media" => {
+            Event::Start(e) if e.name().as_ref() == "media" => {
                 let a = read_attrs(&e, r)?;
                 res.media.push(parse_media(r, &a)?);
             }
-            Event::End(e) if e.name().as_ref() == b"resources" => break,
+            Event::End(e) if e.name().as_ref() == "resources" => break,
             Event::Eof => break,
             _ => {}
         }
@@ -142,12 +140,12 @@ fn parse_asset(r: &mut XmlReader<'_>, a: &AttrMap) -> Result<AssetResource> {
     let mut buf = Vec::new();
     loop {
         match r.read_event_into(&mut buf)? {
-            Event::Empty(e) | Event::Start(e) if e.name().as_ref() == b"media-rep" => {
+            Event::Empty(e) | Event::Start(e) if e.name().as_ref() == "media-rep" => {
                 if let Some(s) = read_attrs(&e, r)?.remove("src") {
                     src = s;
                 }
             }
-            Event::End(e) if e.name().as_ref() == b"asset" => break,
+            Event::End(e) if e.name().as_ref() == "asset" => break,
             Event::Eof => break,
             _ => {}
         }
@@ -170,11 +168,11 @@ fn parse_media(r: &mut XmlReader<'_>, a: &AttrMap) -> Result<MediaResource> {
     let mut buf = Vec::new();
     loop {
         match r.read_event_into(&mut buf)? {
-            Event::Start(e) if e.name().as_ref() == b"sequence" => {
+            Event::Start(e) if e.name().as_ref() == "sequence" => {
                 let sa = read_attrs(&e, r)?;
                 seq = Some(parse_sequence(r, &sa)?);
             }
-            Event::End(e) if e.name().as_ref() == b"media" => break,
+            Event::End(e) if e.name().as_ref() == "media" => break,
             Event::Eof => break,
             _ => {}
         }
@@ -194,10 +192,10 @@ fn parse_sequence(r: &mut XmlReader<'_>, a: &AttrMap) -> Result<Sequence> {
     let mut buf = Vec::new();
     loop {
         match r.read_event_into(&mut buf)? {
-            Event::Start(e) if e.name().as_ref() == b"spine" => {
-                spine = parse_spine_items(r, b"spine")?.0;
+            Event::Start(e) if e.name().as_ref() == "spine" => {
+                spine = parse_spine_items(r, "spine")?.0;
             }
-            Event::End(e) if e.name().as_ref() == b"sequence" => break,
+            Event::End(e) if e.name().as_ref() == "sequence" => break,
             Event::Eof => break,
             _ => {}
         }
@@ -216,7 +214,7 @@ fn parse_sequence(r: &mut XmlReader<'_>, a: &AttrMap) -> Result<Sequence> {
     })
 }
 
-fn parse_spine_items(r: &mut XmlReader<'_>, end_tag: &[u8]) -> Result<ParsedChildren> {
+fn parse_spine_items(r: &mut XmlReader<'_>, end_tag: &str) -> Result<ParsedChildren> {
     let mut items = Vec::new();
     let mut markers = Vec::new();
     let mut chapters = Vec::new();
@@ -224,7 +222,7 @@ fn parse_spine_items(r: &mut XmlReader<'_>, end_tag: &[u8]) -> Result<ParsedChil
     loop {
         match r.read_event_into(&mut buf)? {
             Event::Start(e) => {
-                let tag = e.name().as_ref().to_vec();
+                let tag = e.name().as_ref().to_owned();
                 let a = read_attrs(&e, r)?;
                 let (children, m, cm) = parse_spine_items(r, &tag)?;
                 if let Some(item) = build_item(&tag, &a, children, m, cm)? {
@@ -232,16 +230,16 @@ fn parse_spine_items(r: &mut XmlReader<'_>, end_tag: &[u8]) -> Result<ParsedChil
                 }
             }
             Event::Empty(e) => {
-                let tag = e.name().as_ref().to_vec();
+                let tag = e.name().as_ref().to_owned();
                 let a = read_attrs(&e, r)?;
-                match tag.as_slice() {
-                    b"marker" => markers.push(FcpxmlMarker {
+                match tag.as_str() {
+                    "marker" => markers.push(FcpxmlMarker {
                         start: FcpxmlTime::parse(&req_attr(&a, "start", "marker")?)?,
                         duration: FcpxmlTime::parse(&req_attr(&a, "duration", "marker")?)?,
                         value: a.get("value").cloned().unwrap_or_default(),
                         note: a.get("note").cloned(),
                     }),
-                    b"chapter-marker" => chapters.push(ChapterMarker {
+                    "chapter-marker" => chapters.push(ChapterMarker {
                         start: FcpxmlTime::parse(&req_attr(&a, "start", "chapter-marker")?)?,
                         duration: FcpxmlTime::parse(&req_attr(&a, "duration", "chapter-marker")?)?,
                         value: a.get("value").cloned().unwrap_or_default(),
@@ -267,14 +265,14 @@ fn parse_spine_items(r: &mut XmlReader<'_>, end_tag: &[u8]) -> Result<ParsedChil
 }
 
 fn build_item(
-    tag: &[u8],
+    tag: &str,
     a: &AttrMap,
     lane_items: Vec<SpineItem>,
     markers: Vec<FcpxmlMarker>,
     chapter_markers: Vec<ChapterMarker>,
 ) -> Result<Option<SpineItem>> {
     let item = match tag {
-        b"asset-clip" => SpineItem::AssetClip(AssetClip {
+        "asset-clip" => SpineItem::AssetClip(AssetClip {
             asset_ref: req_attr(a, "ref", "asset-clip")?,
             name: a.get("name").cloned().unwrap_or_default(),
             offset: opt_time(a, "offset")?,
@@ -286,7 +284,7 @@ fn build_item(
             markers,
             chapter_markers,
         }),
-        b"gap" => SpineItem::Gap(GapClip {
+        "gap" => SpineItem::Gap(GapClip {
             name: a.get("name").cloned().unwrap_or_default(),
             offset: opt_time(a, "offset")?,
             start: opt_time(a, "start")?,
@@ -295,7 +293,7 @@ fn build_item(
             markers,
             chapter_markers,
         }),
-        b"ref-clip" => SpineItem::RefClip(RefClip {
+        "ref-clip" => SpineItem::RefClip(RefClip {
             media_ref: req_attr(a, "ref", "ref-clip")?,
             name: a.get("name").cloned().unwrap_or_default(),
             offset: opt_time(a, "offset")?,
@@ -306,7 +304,7 @@ fn build_item(
             markers,
             chapter_markers,
         }),
-        b"audio" => SpineItem::Audio(AudioClip {
+        "audio" => SpineItem::Audio(AudioClip {
             asset_ref: req_attr(a, "ref", "audio")?,
             name: a.get("name").cloned().unwrap_or_default(),
             offset: opt_time(a, "offset")?,
@@ -317,7 +315,7 @@ fn build_item(
             markers,
             chapter_markers,
         }),
-        b"transition" => SpineItem::Transition(TransitionClip {
+        "transition" => SpineItem::Transition(TransitionClip {
             name: a.get("name").cloned().unwrap_or_default(),
             offset: opt_time(a, "offset")?,
             duration: FcpxmlTime::parse(&req_attr(a, "duration", "transition")?)?,

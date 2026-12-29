@@ -100,13 +100,28 @@ fn is_windows_user_path(lower: &str) -> bool {
 
 pub(crate) fn is_loopback_url(url: &str) -> bool {
     let lower = url.trim().to_ascii_lowercase();
-    let rest = lower
+    let Some(rest) = lower
         .strip_prefix("http://")
         .or_else(|| lower.strip_prefix("https://"))
-        .unwrap_or("");
-    rest.starts_with("127.0.0.1")
-        || rest.starts_with("localhost")
-        || rest.starts_with("[::1]")
+    else {
+        return false;
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    if authority.is_empty() || authority.contains('@') {
+        return false;
+    }
+    let host = if let Some(inner) = authority.strip_prefix('[') {
+        let Some((h, tail)) = inner.split_once(']') else {
+            return false;
+        };
+        if !tail.is_empty() && !tail.starts_with(':') {
+            return false;
+        }
+        h
+    } else {
+        authority.split(':').next().unwrap_or_default()
+    };
+    matches!(host, "127.0.0.1" | "localhost" | "::1")
 }
 
 /// OpenRouter provider adapter supporting `:free` tier and BYOK models.

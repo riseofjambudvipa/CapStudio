@@ -180,7 +180,11 @@ impl CubeLut3D {
                 domain_max = parse_rgb_triplet(parts, line_no, "DOMAIN_MAX")?;
                 continue;
             }
-            // Otherwise, must be an RGB data triplet.
+            // Otherwise, must be an RGB data triplet (bounded before allocation).
+            let max_entries = size.map_or((MAX_LUT_3D_SIZE as usize).pow(3), |s| (s as usize).pow(3));
+            if table.len() >= max_entries {
+                return Err(lut_err(line_no, "LUT entry count exceeds maximum allowed size"));
+            }
             let rgb = parse_rgb_triplet(std::iter::once(first).chain(parts), line_no, "RGB entry")?;
             started_data = true;
             table.push(rgb);

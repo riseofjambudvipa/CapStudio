@@ -42,6 +42,7 @@ impl KeyframeExpressionEvaluator {
         engine.set_max_expr_depths(32, 16);
         engine.set_max_string_size(1024);
         engine.set_max_array_size(64);
+        engine.set_max_call_levels(8);
 
         register_pure_math(&mut engine);
         Self { engine }
@@ -58,6 +59,11 @@ impl KeyframeExpressionEvaluator {
         if expr.trim().is_empty() {
             return Err(GraphError::InvalidExpression(
                 "expression cannot be empty".into(),
+            ));
+        }
+        if expr.len() > 4096 {
+            return Err(GraphError::InvalidExpression(
+                "expression exceeds 4096-byte safety ceiling".into(),
             ));
         }
 
@@ -99,7 +105,13 @@ fn register_pure_math(engine: &mut Engine) {
     engine.register_fn("ceil", f64::ceil);
     engine.register_fn("min", f64::min);
     engine.register_fn("max", f64::max);
-    engine.register_fn("clamp", |x: f64, lo: f64, hi: f64| x.clamp(lo, hi));
+    engine.register_fn("clamp", |x: f64, lo: f64, hi: f64| {
+        if !x.is_finite() || !lo.is_finite() || !hi.is_finite() || lo > hi {
+            f64::NAN
+        } else {
+            x.clamp(lo, hi)
+        }
+    });
     engine.register_fn("lerp", |a: f64, b: f64, t: f64| a + (b - a) * t);
     engine.register_fn("smoothstep", |edge0: f64, edge1: f64, x: f64| {
         if (edge1 - edge0).abs() < f64::EPSILON {

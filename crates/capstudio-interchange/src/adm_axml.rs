@@ -42,7 +42,7 @@ fn write_coord_elem(
 }
 /// Encodes an [`AdmDocument`]'s metadata graph into ITU-R BS.2076 `axml` UTF-8 XML.
 pub fn encode_axml(doc: &AdmDocument) -> Result<String, InterchangeError> {
-    let mut w = Writer::new_with_indent(Cursor::new(Vec::new()), b' ', 2);
+    let mut w = Writer::new_with_indent(Cursor::new(Vec::new()), ' ', 2);
     w.write_event(Event::Decl(BytesDecl::new("1.0", Some("UTF-8"), None)))?;
     let mut root = BytesStart::new("ebuCoreMain");
     root.push_attribute(("xmlns", "urn:ebu:metadata-schema:ebuCore_2016"));
@@ -176,8 +176,8 @@ fn check_xml_security(xml: &str) -> Result<(), InterchangeError> {
 
 fn attr_str(e: &BytesStart<'_>, name: &str) -> Option<String> {
     for attr in e.attributes().flatten() {
-        if attr.key.as_ref() == name.as_bytes() {
-            return String::from_utf8(attr.value.into_owned()).ok();
+        if attr.key.as_ref() == name {
+            return Some(attr.value.into_owned());
         }
     }
     None
@@ -202,7 +202,7 @@ pub fn decode_axml(xml: &str) -> Result<AdmDocument, InterchangeError> {
     loop {
         match reader.read_event()? {
             Event::Start(e) => {
-                let tag = String::from_utf8_lossy(e.name().as_ref()).into_owned();
+                let tag = e.name().as_ref().to_owned();
                 stack.push(tag.clone());
                 if stack.len() > MAX_ADM_XML_DEPTH {
                     return Err(adm_sec_err(format!(
@@ -296,7 +296,7 @@ pub fn decode_axml(xml: &str) -> Result<AdmDocument, InterchangeError> {
                 }
             }
             Event::Text(t) => {
-                let val = t.decode().map_err(|e| adm_err(e.to_string()))?.into_owned();
+                let val = t.xml10_content().into_owned();
                 if let Some(tag) = stack.last().map(String::as_str) {
                     match tag {
                         "audioContentIDRef" => {
@@ -394,7 +394,7 @@ pub fn decode_axml(xml: &str) -> Result<AdmDocument, InterchangeError> {
                 }
             }
             Event::End(e) => {
-                let tag = String::from_utf8_lossy(e.name().as_ref()).into_owned();
+                let tag = e.name().as_ref().to_owned();
                 match tag.as_str() {
                     "audioProgramme" => {
                         if let Some(p) = cur_prog.take() {

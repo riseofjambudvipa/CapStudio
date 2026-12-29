@@ -6,7 +6,7 @@ license = "Apache-2.0"
 description = "Zero-GPL SMPTE ST 12-1 timecode, OpenTimelineIO (.otio), and FCPXML 1.11 / DaVinci Resolve conform interchange"
 
 [dependencies]
-quick-xml = "0.39"
+quick-xml = "0.43"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"

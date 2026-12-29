@@ -77,19 +77,24 @@ pub unsafe extern "C" fn capstudio_surface_present_rgba(
     rgba_len: usize,
     timestamp_ms: u64,
 ) -> *mut c_char {
-    if rgba_ptr.is_null() {
-        return error_json("null rgba_ptr pointer");
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        if rgba_ptr.is_null() {
+            return error_json("null rgba_ptr pointer");
+        }
+        if rgba_len == 0 || rgba_len > MAX_SURFACE_RGBA_BYTES || rgba_len > isize::MAX as usize {
+            return error_json(&format!(
+                "invalid rgba_len {rgba_len}: must be in 1..={MAX_SURFACE_RGBA_BYTES}"
+            ));
+        }
+        // SAFETY: Non-null pointer and bounded length validated above; caller guarantees readable bytes.
+        let pixels = unsafe { std::slice::from_raw_parts(rgba_ptr, rgba_len) };
+        run_surface_ffi("internal panic during surface frame presentation", |reg| {
+            reg.present_frame_rgba(surface_id, pixels, timestamp_ms)
+        })
+    })) {
+        Ok(ptr) => ptr,
+        Err(_) => error_json("internal panic during surface frame presentation"),
     }
-    if rgba_len == 0 || rgba_len > MAX_SURFACE_RGBA_BYTES || rgba_len > isize::MAX as usize {
-        return error_json(&format!(
-            "invalid rgba_len {rgba_len}: must be in 1..={MAX_SURFACE_RGBA_BYTES}"
-        ));
-    }
-    // SAFETY: Non-null pointer and bounded length validated above; caller guarantees readable bytes.
-    let pixels = unsafe { std::slice::from_raw_parts(rgba_ptr, rgba_len) };
-    run_surface_ffi("internal panic during surface frame presentation", |reg| {
-        reg.present_frame_rgba(surface_id, pixels, timestamp_ms)
-    })
 }
 
 /// Releases an external GPU texture surface by `surface_id` and reclaims its buffer.

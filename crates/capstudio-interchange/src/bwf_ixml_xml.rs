@@ -19,7 +19,7 @@ fn write_xml_elem(writer: &mut Writer<Cursor<Vec<u8>>>, tag: &str, value: &str) 
 
 /// Serializes `IxmlMetadata` into a canonical UTF-8 `<BWFXML>` payload via `quick-xml`.
 pub fn encode_ixml_impl(meta: &IxmlMetadata) -> Result<Vec<u8>> {
-    let mut writer = Writer::new_with_indent(Cursor::new(Vec::new()), b' ', 2);
+    let mut writer = Writer::new_with_indent(Cursor::new(Vec::new()), ' ', 2);
     writer.write_event(Event::Decl(BytesDecl::new("1.0", Some("UTF-8"), None)))?;
     writer.write_event(Event::Start(BytesStart::new("BWFXML")))?;
     write_xml_elem(&mut writer, "IXML_VERSION", "1.52")?;
@@ -85,7 +85,7 @@ pub fn decode_ixml_impl(bytes: &[u8]) -> Result<IxmlMetadata> {
     loop {
         match reader.read_event()? {
             Event::Start(e) => {
-                let tag = String::from_utf8_lossy(e.name().as_ref()).to_string();
+                let tag = e.name().as_ref().to_owned();
                 if tag == "BWFXML" {
                     saw_root = true;
                 } else if tag == "TRACK" {
@@ -99,7 +99,7 @@ pub fn decode_ixml_impl(bytes: &[u8]) -> Result<IxmlMetadata> {
                 stack.push(tag);
             }
             Event::End(e) => {
-                let tag = String::from_utf8_lossy(e.name().as_ref()).to_string();
+                let tag = e.name().as_ref().to_owned();
                 if tag == "TRACK"
                     && let Some(tr) = current_track.take()
                 {
@@ -108,7 +108,7 @@ pub fn decode_ixml_impl(bytes: &[u8]) -> Result<IxmlMetadata> {
                 stack.pop();
             }
             Event::Text(t) => {
-                let val = t.decode().map_err(|e| bwf_err(e.to_string()))?.into_owned();
+                let val = t.xml10_content().into_owned();
                 if let Some(tag) = stack.last().map(String::as_str) {
                     if let Some(tr) = current_track.as_mut() {
                         match tag {

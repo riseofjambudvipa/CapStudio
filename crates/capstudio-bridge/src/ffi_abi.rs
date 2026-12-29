@@ -77,7 +77,7 @@ impl CapStudioEngineHandle {
                 id: ACTIVE_SESSION_PROJECT_ID.to_owned(),
                 name: ACTIVE_SESSION_PROJECT_NAME.to_owned(),
                 timeline_payload: payload,
-                updated_at_epoch_ms: self.engine.revision() as i64,
+                updated_at_epoch_ms: i64::try_from(self.engine.revision()).unwrap_or(i64::MAX),
             })
             .map_err(|e| format!("failed to persist snapshot: {e}"))
     }

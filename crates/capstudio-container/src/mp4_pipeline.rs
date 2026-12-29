@@ -342,8 +342,16 @@ impl Mp4MediaDemuxer {
         Ok(Self { data, demuxer })
     }
 
-    /// Opens an `.mp4` file from disk.
+    /// Opens an `.mp4` file from disk (bounded to 256 MiB for in-memory demuxing).
     pub fn open_file(path: &Path) -> ContainerResult<Self> {
+        const MAX_OPEN_FILE_BYTES: u64 = 256 * 1024 * 1024;
+        let meta = fs::metadata(path).map_err(|e| ContainerError::io(path, e))?;
+        if meta.len() > MAX_OPEN_FILE_BYTES {
+            return Err(ContainerError::InvalidArgument(format!(
+                "MP4 file size {} exceeds in-memory demux ceiling {MAX_OPEN_FILE_BYTES}",
+                meta.len()
+            )));
+        }
         let data = fs::read(path).map_err(|e| ContainerError::io(path, e))?;
         Self::from_bytes(data)
     }
