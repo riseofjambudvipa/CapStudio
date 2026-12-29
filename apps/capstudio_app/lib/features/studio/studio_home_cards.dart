@@ -58,13 +58,20 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
               child: const Text('Manage Packs', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800)),
             ),
             const SizedBox(width: 6),
-            InkWell(
-              key: const ValueKey<String>('home_emoji_banner_dismiss'),
-              onTap: onDismiss,
-              borderRadius: BorderRadius.circular(6),
-              child: const Padding(
-                padding: EdgeInsets.all(4),
-                child: Icon(Icons.close_rounded, size: 16, color: StudioTokens.textMuted),
+            Semantics(
+              button: true,
+              label: 'Dismiss emoji packs banner',
+              child: Tooltip(
+                message: 'Dismiss banner',
+                child: InkWell(
+                  key: const ValueKey<String>('home_emoji_banner_dismiss'),
+                  onTap: onDismiss,
+                  borderRadius: BorderRadius.circular(6),
+                  child: const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: Icon(Icons.close_rounded, size: 16, color: StudioTokens.textMuted),
+                  ),
+                ),
               ),
             ),
           ],
@@ -332,11 +339,18 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
           subtitle: _formatUpdatedTimestamp(p.updatedAtEpochMs),
           badgeLabel: store.storageBackendLabel,
           onTap: () { onOpenProject?.call(p); onAction(StudioHomeAction.openEditor); },
-          trailing: InkWell(
-            key: ValueKey<String>('home_delete_project_${p.id}'),
-            onTap: () => store.deleteProject(p.id),
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(padding: const EdgeInsets.all(4), child: Icon(Icons.delete_outline_rounded, size: isMicro ? 14 : 18, color: StudioTokens.textMuted)),
+          trailing: Semantics(
+            button: true,
+            label: 'Delete project ${p.name}',
+            child: Tooltip(
+              message: 'Delete project',
+              child: InkWell(
+                key: ValueKey<String>('home_delete_project_${p.id}'),
+                onTap: () => store.deleteProject(p.id),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(padding: const EdgeInsets.all(8), child: Icon(Icons.delete_outline_rounded, size: isMicro ? 14 : 18, color: StudioTokens.textMuted)),
+              ),
+            ),
           ),
         );
       }),

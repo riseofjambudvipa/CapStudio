@@ -24,7 +24,8 @@ enum SafeZonePlatform {
   tiktok('TikTok', 'Action Rail + Caption Bar'),
   reels('Reels', 'Instagram Reels Chrome'),
   shorts('Shorts', 'Shorts Rail + Title Bar'),
-  smpte('SMPTE', '90% Action / 80% Title Safe');
+  smpte('SMPTE', '90% Action / 80% Title Safe'),
+  thirds('Thirds', '3x3 Composition Grid');
 
   const SafeZonePlatform(this.label, this.description);
 
@@ -253,6 +254,8 @@ class _SafeZonePainter extends CustomPainter {
     switch (platform) {
       case SafeZonePlatform.none:
         return;
+      case SafeZonePlatform.thirds:
+        _paintRuleOfThirds(canvas, size);
       case SafeZonePlatform.tiktok:
         _paintSocialChrome(
           canvas,
@@ -384,6 +387,22 @@ class _SafeZonePainter extends CustomPainter {
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(canvas, offset);
+  }
+
+  void _paintRuleOfThirds(Canvas canvas, Size size) {
+    final Paint grid = Paint()..color = Colors.white.withValues(alpha: 0.42)..strokeWidth = 1.0;
+    final Paint dot = Paint()..color = StudioTokens.accentCyan.withValues(alpha: 0.85)..style = PaintingStyle.stroke..strokeWidth = 1.3;
+    for (int i = 1; i <= 2; i++) {
+      final double x = size.width * (i / 3.0);
+      final double y = size.height * (i / 3.0);
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
+    }
+    for (int ix = 1; ix <= 2; ix++) {
+      for (int iy = 1; iy <= 2; iy++) {
+        canvas.drawCircle(Offset(size.width * (ix / 3.0), size.height * (iy / 3.0)), 4.0, dot);
+      }
+    }
   }
 
   @override

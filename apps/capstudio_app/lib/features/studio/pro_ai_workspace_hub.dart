@@ -64,7 +64,7 @@ class _ProAiWorkspaceHubState extends State<ProAiWorkspaceHub> {
   CapStudioEngineService? _ownedEngine;
 
   CapStudioEngineService get _engine =>
-      widget.engineService ?? (_ownedEngine ??= CapStudioEngineService());
+      widget.engineService ?? (_ownedEngine ??= CapStudioEngineService()..initialize());
 
   @override
   void initState() {
@@ -119,7 +119,7 @@ class _ProAiWorkspaceHubState extends State<ProAiWorkspaceHub> {
                       palette: palette,
                     ),
                   ),
-                ProAiHubTab.storyStudio => const StoryStudioScreen(),
+                ProAiHubTab.storyStudio => StoryStudioScreen(engineService: _engine),
                 ProAiHubTab.aiStudio => const AiStudioScreen(),
                 ProAiHubTab.autopilot => const AutopilotDashboardScreen(),
                 ProAiHubTab.codeStudio => const CodeStudioScreen(),

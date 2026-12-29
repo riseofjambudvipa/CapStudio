@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 import 'studio_home_dashboard.dart';
 
 /// Clean-room v1.0 Home 5 Quick-Action Pills bar with optional legacy/tour chips.
@@ -49,39 +50,45 @@ class StudioHomeActionPills extends StatelessWidget {
         _QuickPillSpec(const ValueKey<String>('home_onboarding_tour_btn'), 'Setup Tour', Icons.rocket_launch_outlined, StudioTokens.accentCyan, onStartTour!),
     ];
 
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
     return Wrap(
       spacing: 5,
       runSpacing: 5,
-      children: pills.map(_buildPill).toList(growable: false),
+      children: pills.map((_QuickPillSpec spec) => _buildPill(g, spec)).toList(growable: false),
     );
   }
 
-  Widget _buildPill(_QuickPillSpec spec) {
-    return InkWell(
-      key: spec.key,
-      onTap: spec.onTap,
-      borderRadius: BorderRadius.circular(7),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: isMicro ? 5 : 9, vertical: 4.5),
-        decoration: BoxDecoration(
-          color: spec.accent.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(7),
-          border: Border.all(color: spec.accent.withValues(alpha: 0.35), width: 0.8),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(spec.icon, size: isMicro ? 11 : 12.5, color: spec.accent),
-            SizedBox(width: isMicro ? 3 : 5),
-            Flexible(
-              child: Text(
-                spec.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: spec.accent, fontSize: isMicro ? 9 : 10.5, fontWeight: FontWeight.w700),
+  Widget _buildPill(StudioGlassTheme g, _QuickPillSpec spec) {
+    final Color fg = g.isLight ? ensureLightContrast(spec.accent, g.windowSurface) : spec.accent;
+    return Semantics(
+      button: true,
+      label: spec.label,
+      child: InkWell(
+        key: spec.key,
+        onTap: spec.onTap,
+        borderRadius: BorderRadius.circular(7),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: isMicro ? 5 : 9, vertical: 4.5),
+          decoration: BoxDecoration(
+            color: fg.withValues(alpha: g.isLight ? 0.10 : 0.12),
+            borderRadius: BorderRadius.circular(7),
+            border: Border.all(color: fg.withValues(alpha: 0.38), width: 0.8),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(spec.icon, size: isMicro ? 11 : 12.5, color: fg),
+              SizedBox(width: isMicro ? 3 : 5),
+              Flexible(
+                child: Text(
+                  spec.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: fg, fontSize: isMicro ? 9 : 10.5, fontWeight: FontWeight.w700),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -266,7 +266,7 @@ class _AiStudioScreenState extends State<AiStudioScreen> {
             ),
             const SizedBox(height: 8),
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: FilledButton(
                 key: const Key('ai_studio_dry_run_btn'),
                 onPressed: () =>

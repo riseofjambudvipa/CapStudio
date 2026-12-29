@@ -423,7 +423,11 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
 
   Future<void> _handleStageToolAction(String action) async {
     if (action == 'brand_logo' || action == 'brand_text') {
-      final StageBrandOverlayConfig? next = await showStageBrandOverlayDialog(context, current: _brandOverlayConfig);
+      final StageBrandOverlayConfig? next = await showStageBrandOverlayDialog(
+        context,
+        current: _brandOverlayConfig,
+        focusWatermark: action == 'brand_text',
+      );
       if (mounted && next != null) setState(() => _brandOverlayConfig = next);
     } else if (action == 'add_music') {
       _selectTab(ProInspectorTab.broll);
@@ -470,7 +474,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       case ProInspectorTab.broll:
         return EditorPanelsScreen(engineService: _engineService);
       case ProInspectorTab.aiTools:
-        return ProAiWorkspaceHub(initialTab: widget.initialAiTab);
+        return ProAiWorkspaceHub(initialTab: widget.initialAiTab, engineService: _engineService);
       case ProInspectorTab.export:
         return ExportStudioScreen(engineService: _engineService);
       case ProInspectorTab.proNle:

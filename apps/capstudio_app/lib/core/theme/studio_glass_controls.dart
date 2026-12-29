@@ -50,7 +50,9 @@ class StudioSegmentedControl<T> extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: g.borderGlass, width: g.reduceTransparency ? 1.1 : 0.8),
       ),
-      child: Row(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
         mainAxisSize: MainAxisSize.min,
         children: items.map((StudioSegmentItem<T> item) {
           final bool active = item.value == selected;
@@ -89,12 +91,16 @@ class StudioSegmentedControl<T> extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                       ],
-                      Text(
-                        item.label,
-                        style: TextStyle(
+                      Flexible(
+                        child: Text(
+                          item.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
                           color: active ? g.textPrimary : g.textMuted,
                           fontSize: compact ? 10 : 11,
                           fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                        ),
                         ),
                       ),
                     ],
@@ -105,13 +111,15 @@ class StudioSegmentedControl<T> extends StatelessWidget {
           );
         }).toList(growable: false),
       ),
+      ),
     );
   }
 }
 
 /// Tactile frosted glass icon/label pill button for NLE toolbars & transport.
 
-Color _ensureLightContrast(Color accent, Color surface) {
+/// Darkens [accent] against a light [surface] until WCAG-AA (>= 4.5:1) is met.
+Color ensureLightContrast(Color accent, Color surface) {
   const Color darkInk = Color(0xFF0F172A);
   Color candidate = Color.lerp(accent, darkInk, 0.45)!;
   for (double t = 0.55; t <= 1.0; t += 0.15) {
@@ -152,7 +160,7 @@ class StudioGlassActionChip extends StatelessWidget {
       g.cardSurface,
     );
     final Color resolvedAccent = g.isLight
-        ? _ensureLightContrast(accent, chipBgEstimate)
+        ? ensureLightContrast(accent, chipBgEstimate)
         : accent;
     final Color fg = !canTap
         ? g.textMuted.withValues(alpha: 0.45)
@@ -289,7 +297,7 @@ class StudioBadgePill extends StatelessWidget {
       g.cardSurface,
     );
     final Color fg = g.isLight
-        ? _ensureLightContrast(accent, pillBgEstimate)
+        ? ensureLightContrast(accent, pillBgEstimate)
         : accent;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),

@@ -113,6 +113,16 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
   bool _isDraggingCaption = false;
   bool _snappedX = false;
   bool _snappedY = false;
+  bool _compareSplitEnabled = false;
+  double _compareSplitFraction = 0.5;
+
+  void _handleCompareSplitChanged(double next) {
+    final double clamped = next.clamp(0.05, 0.95);
+    setState(() => _compareSplitFraction = clamped);
+    if (_engineService.isNativeLoaded) {
+      try { _engineService.evalSplitWipeKawase(wipePosX: clamped); } catch (_) {}
+    }
+  }
 
   SafeZonePlatform get _activeSafeZone =>
       widget.safeZonePlatform ?? (widget.showSafeZone ? SafeZonePlatform.tiktok : SafeZonePlatform.none);
@@ -344,6 +354,10 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
                   onUpdateCaptionDrag: _handleCaptionDrag,
                   onEndCaptionDrag: _endCaptionDrag,
                   brandOverlayLayer: widget.brandOverlayLayer,
+                  compareSplitEnabled: _compareSplitEnabled && !widget.colorAdjustments.isNeutral,
+                  compareSplitFraction: _compareSplitFraction,
+                  onCompareSplitChanged: _handleCompareSplitChanged,
+                  onToggleCompareSplit: () => setState(() => _compareSplitEnabled = !_compareSplitEnabled),
                 ),
               ),
             ),

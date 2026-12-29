@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 import '../../core/theme/studio_palettes.dart';
 import 'studio_project_store.dart';
 
@@ -55,7 +56,9 @@ class StudioHomeFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
     final Color amber = StudioTokens.accentAmber;
+    final Color amberFg = g.isLight ? ensureLightContrast(amber, g.windowSurface) : amber;
     final Color amberInk = highContrastInkFor(amber);
 
     if (isMicro) {
@@ -65,7 +68,7 @@ class StudioHomeFilterBar extends StatelessWidget {
           if (store != null)
             FittedBox(
               fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: StudioBadgePill(
                 key: ValueKey<String>(
                   store!.isNativeActive ? 'home_sqlite_wal_badge' : 'home_in_memory_badge',
@@ -77,7 +80,7 @@ class StudioHomeFilterBar extends StatelessWidget {
           const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: StudioGlassActionChip(
               key: const ValueKey<String>('home_new_project_btn'),
               icon: Icons.add_rounded,
@@ -168,9 +171,9 @@ class StudioHomeFilterBar extends StatelessWidget {
                 OutlinedButton.icon(
                   key: const ValueKey<String>('home_import_project_btn'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: amber,
-                    backgroundColor: amber.withValues(alpha: 0.08),
-                    side: BorderSide(color: amber.withValues(alpha: 0.45)),
+                    foregroundColor: amberFg,
+                    backgroundColor: amberFg.withValues(alpha: 0.08),
+                    side: BorderSide(color: amberFg.withValues(alpha: 0.45)),
                     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
@@ -311,8 +314,10 @@ class StudioHomeFilterBar extends StatelessWidget {
                 final bool active = f == selectedFolder;
                 final String label = f == 'All Projects' ? 'All Projects ($totalCount)' : f;
                 return Padding(
-                  padding: const EdgeInsets.only(right: 6),
+                  padding: const EdgeInsetsDirectional.only(end: 6),
                   child: _tabPill(
+                    amberFg: amberFg,
+                    mutedFg: g.isLight ? g.textMuted : StudioTokens.textSecondary,
                     key: ValueKey<String>('home_folder_$f'),
                     label: label,
                     selected: active,
@@ -353,28 +358,36 @@ class StudioHomeFilterBar extends StatelessWidget {
     required String label,
     required bool selected,
     required VoidCallback onTap,
+    Color? amberFg,
+    Color? mutedFg,
   }) {
-    final Color amber = StudioTokens.accentAmber;
-    return InkWell(
-      key: key,
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-        decoration: BoxDecoration(
-          color: selected ? amber.withValues(alpha: 0.14) : Colors.transparent,
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(
-            color: selected ? amber : StudioTokens.borderGlass,
-            width: selected ? 1.2 : 0.8,
+    final Color activeColor = amberFg ?? StudioTokens.accentAmber;
+    final Color inactiveColor = mutedFg ?? StudioTokens.textSecondary;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        key: key,
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(6),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          decoration: BoxDecoration(
+            color: selected ? activeColor.withValues(alpha: 0.14) : Colors.transparent,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(
+              color: selected ? activeColor : StudioTokens.borderGlass,
+              width: selected ? 1.2 : 0.8,
+            ),
           ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? amber : StudioTokens.textSecondary,
-            fontSize: 11.5,
-            fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+          child: Text(
+            label,
+            style: TextStyle(
+              color: selected ? activeColor : inactiveColor,
+              fontSize: 11.5,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+            ),
           ),
         ),
       ),

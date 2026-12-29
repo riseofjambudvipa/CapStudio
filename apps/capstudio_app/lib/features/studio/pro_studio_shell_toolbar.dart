@@ -87,7 +87,7 @@ class _ProStudioToolbar extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: statusBadge,
             ),
           ),

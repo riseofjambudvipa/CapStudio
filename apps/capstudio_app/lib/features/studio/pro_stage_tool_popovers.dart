@@ -56,10 +56,14 @@ class StageAudioColorStatusBadges extends StatelessWidget {
     super.key,
     required this.cleanAudioEnabled,
     required this.colorAdjustments,
+    this.compareSplitEnabled = false,
+    this.onToggleCompareSplit,
   });
 
   final bool cleanAudioEnabled;
   final StageColorAdjustments colorAdjustments;
+  final bool compareSplitEnabled;
+  final VoidCallback? onToggleCompareSplit;
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +87,25 @@ class StageAudioColorStatusBadges extends StatelessWidget {
             icon: Icons.tune_rounded,
             label: 'Color Graded',
             color: StudioTokens.accentAmber,
+          ),
+        if (!colorAdjustments.isNeutral && onToggleCompareSplit != null)
+          Semantics(
+            button: true,
+            toggled: compareSplitEnabled,
+            label: compareSplitEnabled ? 'Disable before and after split wipe' : 'Compare before and after color grade',
+            child: Tooltip(
+              message: 'Toggle Before/After Split Wipe',
+              child: InkWell(
+                key: const ValueKey<String>('stage_compare_wipe_toggle'),
+                onTap: onToggleCompareSplit,
+                borderRadius: BorderRadius.circular(999),
+                child: _StatusHudChip(
+                  icon: Icons.compare_rounded,
+                  label: compareSplitEnabled ? 'Split On' : 'Compare',
+                  color: compareSplitEnabled ? StudioTokens.accentCyan : StudioTokens.textPrimary,
+                ),
+              ),
+            ),
           ),
       ],
     );

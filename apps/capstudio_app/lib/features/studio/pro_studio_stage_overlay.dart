@@ -59,6 +59,12 @@ class ProStageHeaderBar extends StatelessWidget {
             StudioBadgePill(label: selectedPreset.name, accent: StudioTokens.accentCyan, icon: Icons.subtitles_outlined),
             const SizedBox(width: 6),
             segmented,
+            const SizedBox(width: 6),
+            SafeZoneSelectorButton(
+              activeZone: activeSafeZone,
+              onSelectPlatform: onSelectSafeZonePlatform,
+              onToggleFallback: onToggleSafeZone,
+            ),
           ]),
         );
       }
@@ -76,19 +82,20 @@ class ProStageHeaderBar extends StatelessWidget {
         ],
         const Spacer(),
         segmented,
-        if (!tight) ...<Widget>[
-          const SizedBox(width: 6),
-          SafeZoneSelectorButton(
-            activeZone: activeSafeZone,
-            onSelectPlatform: onSelectSafeZonePlatform,
-            onToggleFallback: onToggleSafeZone,
-          ),
-        ],
+        const SizedBox(width: 6),
+        SafeZoneSelectorButton(
+          activeZone: activeSafeZone,
+          onSelectPlatform: onSelectSafeZonePlatform,
+          onToggleFallback: onToggleSafeZone,
+        ),
       ]);
-      if (floatingToolsRow == null || tight) return mainRow;
+      if (floatingToolsRow == null) return mainRow;
+      final Widget tools = tight
+          ? SingleChildScrollView(scrollDirection: Axis.horizontal, child: floatingToolsRow!)
+          : floatingToolsRow!;
       return Column(
         mainAxisSize: MainAxisSize.min,
-        children: <Widget>[mainRow, const SizedBox(height: 6), floatingToolsRow!],
+        children: <Widget>[mainRow, const SizedBox(height: 6), tools],
       );
     });
   }

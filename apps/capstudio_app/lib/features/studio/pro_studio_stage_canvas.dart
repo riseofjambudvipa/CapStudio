@@ -24,6 +24,7 @@ import 'caption_style_cards.dart';
 import 'pro_stage_tool_popovers.dart';
 import 'pro_studio_stage_overlay.dart';
 import 'safe_zone_overlay.dart';
+import 'stage_compare_wipe.dart';
 
 /// Stateless preview canvas frame rendered inside the stage aspect ratio box.
 class ProStageCanvasFrame extends StatelessWidget {
@@ -53,6 +54,10 @@ class ProStageCanvasFrame extends StatelessWidget {
     required this.onUpdateCaptionDrag,
     required this.onEndCaptionDrag,
     this.brandOverlayLayer,
+    this.compareSplitEnabled = false,
+    this.compareSplitFraction = 0.5,
+    this.onCompareSplitChanged,
+    this.onToggleCompareSplit,
   });
 
   final double progress, emojiScale, emojiLift, captionX, captionY;
@@ -68,6 +73,10 @@ class ProStageCanvasFrame extends StatelessWidget {
   final VoidCallback onStartCaptionDrag, onEndCaptionDrag;
   final void Function(DragUpdateDetails details, Size canvasSize) onUpdateCaptionDrag;
   final Widget? brandOverlayLayer;
+  final bool compareSplitEnabled;
+  final double compareSplitFraction;
+  final ValueChanged<double>? onCompareSplitChanged;
+  final VoidCallback? onToggleCompareSplit;
 
   @override
   Widget build(BuildContext context) {
@@ -158,6 +167,8 @@ class ProStageCanvasFrame extends StatelessWidget {
               child: StageAudioColorStatusBadges(
                 cleanAudioEnabled: cleanAudioEnabled,
                 colorAdjustments: colorAdjustments,
+                compareSplitEnabled: compareSplitEnabled,
+                onToggleCompareSplit: onToggleCompareSplit,
               ),
             ),
             if (isCaptionsVisible)
@@ -186,10 +197,11 @@ class ProStageCanvasFrame extends StatelessWidget {
     );
   }
 
-  Widget _wrapColorGrade(Widget child) {
-    final ColorFilter? cf = colorAdjustments.toColorFilter();
-    return cf == null
-        ? child
-        : ColorFiltered(key: const ValueKey<String>('stage_color_filter'), colorFilter: cf, child: child);
-  }
+  Widget _wrapColorGrade(Widget child) => StageColorCompareWipe(
+        colorFilter: colorAdjustments.toColorFilter(),
+        compareEnabled: compareSplitEnabled,
+        splitFraction: compareSplitFraction,
+        onSplitChanged: onCompareSplitChanged,
+        child: child,
+      );
 }

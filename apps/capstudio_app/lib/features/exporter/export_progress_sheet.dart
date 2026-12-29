@@ -198,7 +198,7 @@ class _ExportProgressSheetState extends State<ExportProgressSheet> {
                   key: const ValueKey<String>('export_progress_bar'),
                   height: 7,
                   color: Colors.white.withValues(alpha: 0.08),
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: FractionallySizedBox(
                     widthFactor: s.clampedProgress,
                     child: Container(
