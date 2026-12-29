@@ -49,6 +49,7 @@ pub mod mossformer_stem_mixer;
 pub mod multiband_dynamics;
 pub mod multicam_sync;
 pub mod music_retarget;
+pub mod neural_stem_separator;
 mod music_retarget_dsp;
 pub mod parametric_eq_deesser;
 pub mod phase_vocoder_stretch;
@@ -114,6 +115,13 @@ pub use dynamic_eq_isolate::{
     SplitDeEsserConfig, process_dynamic_eq_isolate, process_dynamic_eq_isolate_json,
 };
 pub use error::{AudioError, AudioResult};
+pub use neural_stem_separator::{
+    BANNED_NEURAL_STEM_TOKENS, MAX_NEURAL_STEM_SAMPLE_RATE_HZ, MAX_NEURAL_STEM_SAMPLES,
+    MIN_NEURAL_STEM_SAMPLE_RATE_HZ, NEURAL_STEM_ALLOWED_SPDX, NEURAL_STEM_RAM_CEILING_MIB,
+    NeuralStemConfig, NeuralStemModelKind, NeuralStemSeparator, SeparatedStems,
+    StemMixGains, StemSeparatorBackend, normalize_audio_model_token,
+    validate_neural_stem_model,
+};
 pub use fdn_filters::{
     FDN_DENORMAL_THRESHOLD, FDN_LINE_COUNT, ImpulseReverbMetrics, analyze_reverb_impulse_response,
     apply_householder_8, compute_prime_delay_lengths,

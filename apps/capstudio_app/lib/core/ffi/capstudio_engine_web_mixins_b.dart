@@ -67,4 +67,6 @@ mixin CapStudioEngineWebMixinsB on ChangeNotifier {
   Map<String, Object?> evalCineFocus({ double focusDepth = 0.35, double apertureFstop = 2.0, double maxCocPx = 14.0, bool bypass = false, }) => _webMixinUnsupported('evalCineFocus');
   Map<String, Object?> evalIntelliSearch({ String query = 'sunset beach', int topK = 5, String mode = 'hybrid', bool includeDryRunPatch = true, }) => _webMixinUnsupported('evalIntelliSearch');
   Map<String, Object?> evalPromptToMask({ double pointXNorm = 0.5, double pointYNorm = 0.5, int frames = 3, }) => _webMixinUnsupported('evalPromptToMask');
+  Map<String, Object?> evalNeuralStemSeparate({ String model = 'htdemucs_ft_int8', double vocalsGain = 1.0, double drumsGain = 1.0, double bassGain = 1.0, double otherGain = 1.0, bool soloVocals = false, }) => _webMixinUnsupported('evalNeuralStemSeparate');
+  Map<String, Object?> evalRealtimeSpeechStream({ String model = 'voxtral_mini_4b_realtime', int chunkMs = 80, String languageCode = 'en', int chunks = 4, }) => _webMixinUnsupported('evalRealtimeSpeechStream');
 }

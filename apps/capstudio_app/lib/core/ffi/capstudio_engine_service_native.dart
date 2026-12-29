@@ -26,6 +26,7 @@ import 'capstudio_engine_m37_mixin.dart';
 import 'capstudio_engine_m38_mixin.dart';
 import 'capstudio_engine_m39_mixin.dart';
 import 'capstudio_engine_m40_mixin.dart';
+import 'capstudio_engine_nextgen_audio_mixin.dart';
 import 'capstudio_engine_nextgen_vision_mixin.dart';
 import 'capstudio_native_bridge.dart';
 
@@ -52,8 +53,8 @@ export 'capstudio_engine_m37_mixin.dart';
 export 'capstudio_engine_m38_mixin.dart';
 export 'capstudio_engine_m39_mixin.dart';
 export 'capstudio_engine_m40_mixin.dart';
+export 'capstudio_engine_nextgen_audio_mixin.dart';
 export 'capstudio_engine_nextgen_vision_mixin.dart';
-
 
 part 'capstudio_engine_service_ai.dart';
 /// High-level Flutter [ChangeNotifier] facade over [CapStudioNativeBridge]
@@ -68,7 +69,7 @@ class CapStudioEngineService extends ChangeNotifier
         CapStudioEngineM34Mixin,
         CapStudioEngineM35Mixin,
         CapStudioEngineM36Mixin,
-        CapStudioEngineM37Mixin, CapStudioEngineM38Mixin, CapStudioEngineM39Mixin, CapStudioEngineM40Mixin, CapStudioEngineNextGenVisionMixin,
+        CapStudioEngineM37Mixin, CapStudioEngineM38Mixin, CapStudioEngineM39Mixin, CapStudioEngineM40Mixin, CapStudioEngineNextGenVisionMixin, CapStudioEngineNextGenAudioMixin,
         _CapStudioEngineAiOpsMixin {
   CapStudioEngineService([this._bridge]);
 

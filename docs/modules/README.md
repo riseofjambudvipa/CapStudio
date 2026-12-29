@@ -11,7 +11,7 @@
 | `crates/capstudio-storage` | 2 | Single SQLite WAL project store (`rusqlite`), schema migrations, and bounded recovery snapshots |
 | `crates/capstudio-graph` | 2 | Incremental `petgraph` DAG evaluator and sandboxed `rhai` keyframe expression runtime |
 | `crates/capstudio-container` | 2 | Zero-GPL 6-platform `hw_codec` (H.264/HEVC/AV1), streaming `shiguredo_mp4` mux/demux/probe, and atomic `checkpoint.json` chunked export resume |
-| `crates/capstudio-audio` | 2 | Zero-GPL Audio DSP (`symphonia` decode/resample/waveforms, 2-pass `ebur128` mastering + true-peak limiter + sidechain ducking, `parametric_eq_deesser`, J/L-cut crossfades, Captiono SFX) |
+| `crates/capstudio-audio` | 2 | Zero-GPL Audio DSP (`symphonia` decode/resample/waveforms, 2-pass `ebur128` mastering + true-peak limiter + sidechain ducking, `parametric_eq_deesser`, `neural_stem_separator` (`HTDemucs` MIT 4-stem), J/L-cut crossfades, Captiono SFX) |
 | `crates/capstudio-ingest` | 2 | Pure-Rust Evidence Wall PDF (`hayro-syntax`), SSRF-safe Paste-a-Link OpenGraph, Oklab Brand-Kit + WCAG |
 | `crates/capstudio-render` | 3 | 1:1 GPU Preview = Export render graph (`LayerSource::RgbaTexture`, BT.709 `YUV420p` WGSL & CPU parity oracle), `wgpu-types` `MemoryHints::MemoryUsage` (`ADR-008`) |
 | `crates/capstudio-shaders` | 3 | `naga`-validated WGSL compute shaders (chroma key + despill + light-wrap, Oklab color match, `hsl_power_window`, 2.5D relight, 4 linear-light transitions, Adobe `.cube` 3D LUTs) |
@@ -22,7 +22,7 @@
 | `crates/capstudio-templates` | 3 | 5 Pro Creator Templates and Captiono-style live sound-synced kinetic caption presets |
 | `crates/capstudio-code2video` | 3 | Pure-Rust deterministic Code-to-Video scene compiler (springs, kinetic typography, charts, stickman, WGSL) |
 | `crates/capstudio-ai-provider` | 4 | Live `ureq`/`rustls` OpenRouter (`:free`/BYOK) + loopback-only Local OpenAI-compatible provider + `LocalSecretRedactor` |
-| `crates/capstudio-ai-offline` | 4 | Fail-closed SPDX AI firewall, `<128 MiB` sequential ONNX orchestrator, `earshot` neural VAD, Whisper STT, cosine AHC diarization, 1-Euro 9:16 Auto-Reframe, `strsim` teleprompter |
+| `crates/capstudio-ai-offline` | 4 | Fail-closed SPDX AI firewall, `<128 MiB` sequential ONNX orchestrator, `earshot` neural VAD, Whisper STT, cosine AHC diarization, 1-Euro 9:16 Auto-Reframe, `strsim` teleprompter, `realtime_speech_voxtral` (`Voxtral Mini 4B Realtime` Apache-2.0 `< 200 ms` streaming ASR) |
 | `crates/capstudio-plugin-wasm` | 4 | Zero-JIT 6-platform `wasmi 2.0.6` `.vskill` WASM plugin sandbox (SHA-256 verification, deterministic fuel traps, 64 MiB `ResourceLimiter`, deny-by-default host ABI) |
 | `crates/capstudio-plugin-sdk` | 4 | Zero-dependency `#![no_std]` guest ABI SDK crate (`VskillDescriptor`, `CapabilityFlag`, `PluginStatus`, reference caption emphasis kernel) |
 | `crates/capstudio-qa` | 4 | Automated perceptual visual regression (`ssimulacra2` + `image-compare` `rgba_hybrid_compare`), ITU-R BT.1359 A/V sync analyzer, deterministic CPU `bench_suite`, and `dhat` zero-leak heap CI gate |
@@ -37,7 +37,7 @@
 | `crates/capstudio-upload-youtube` | 4 | Official YouTube Data API v3 resumable uploader (`containsSyntheticMedia`, 256 KiB chunk resume) |
 | `crates/capstudio-upload-social` | 4 | Official IG/FB Reels, TikTok (`is_aigc`), X, and LinkedIn adapters with mandatory human approval gate |
 | `crates/capstudio-c2pa` | 4 | C2PA 2.4/2.5 `c2pa.hash.bmff.v3` ISO-BMFF hard-binding hasher, JUMBF embedder, Ed25519 signer/verifier |
-| `crates/capstudio-bridge` | 4 | Compiled `cdylib`/`staticlib` C-ABI FFI router (`161/161` `capstudio_*` symbols spanning timeline, media/probe, preview/waveforms/async export, Pro NLE FX, broadcast QC, offline AI, CRDT, and perceptual rate control), Android `SurfaceProducerRegistry`, and 6-platform OS compliance guards |
+| `crates/capstudio-bridge` | 4 | Compiled `cdylib`/`staticlib` C-ABI FFI router (`163/163` `capstudio_*` symbols spanning timeline, media/probe, preview/waveforms/async export, Pro NLE FX, broadcast QC, offline AI, CRDT, and perceptual rate control), Android `SurfaceProducerRegistry`, and 6-platform OS compliance guards |
 
 ## 6-Platform Flutter Application (`apps/capstudio_app`)
 
@@ -48,7 +48,7 @@
 | `lib/features/editor/` | `EditorStudioScreen` (`141/141` kinetic caption styles + live customizer), `WordPanelScreen` (word CRUD, quality score, Auto-SFX, AI emoji, YouTube chapters) |
 | `lib/features/editor_panels/` | Multi-track B-Roll CRUD, offline/stock media picker, 12 transitions, 8 camera zooms, Hook Title safe-zone editor, and WGSL color/FX sliders |
 | `lib/features/exporter/` | `ExportStudioScreen` (4K60, LUFS mastering & ducking, Auto-Reframe, `.srt`/`.vtt`/`.ass`, `.capstudio` bundle validator, Batch Export queue) |
-| `lib/features/content_tools/` | 77 Viral Creator Content Tools with deterministic dry-run execution and 12-language RTL preview |
+| `lib/features/content_tools/` | 79 Viral Creator Content Tools with deterministic dry-run execution and 12-language RTL preview |
 | `lib/features/studio_manager/` & `lib/features/plugins/` | Onboarding & asset recovery checklist, Downloadable Pack Manager, `.vskill` Ed25519 manager, timestamped collaboration comments, and `WasmPluginManagerScreen` (SHA-256, capability badges, fuel/RAM telemetry) |
 | `lib/features/{timeline,code_studio,ai_studio,autopilot,diagnostics}/` | `120fps` `RepaintBoundary` timeline, Code-to-Video studio, OpenRouter/Ollama AI studio with dry-run diff & 1-click Undo, Autopilot dashboard, and `ADR-004` opt-in `BugReportPreviewDialog` |
 

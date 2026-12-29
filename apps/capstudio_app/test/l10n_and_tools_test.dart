@@ -214,16 +214,18 @@ void main() {
       'CineFocus Rack Focus & Depth Bokeh',
       'IntelliSearch Semantic Clip & B-Roll Finder',
       'Prompt-to-Mask Interactive Rotoscoping',
+      'Neural 4-Stem Audio Separator (HTDemucs)',
+      'Realtime Sub-200ms Speech Stream (Voxtral)',
     ];
 
     test('contains all 30 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(77));
+      expect(ContentToolsCatalog.allTools.length, equals(79));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(77),
+        equals(79),
       );
       expect(
         ContentToolsCatalog.allTools
