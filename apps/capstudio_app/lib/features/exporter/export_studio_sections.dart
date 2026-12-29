@@ -100,6 +100,7 @@ class ExportStudioHeaderCard extends StatelessWidget {
                 if (onBack != null)
                   IconButton(
                     key: const Key('export_back_button'),
+          tooltip: 'Back to Studio',
                     icon: const Icon(Icons.arrow_back_rounded, size: 18),
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,

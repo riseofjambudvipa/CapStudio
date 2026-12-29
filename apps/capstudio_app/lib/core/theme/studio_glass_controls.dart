@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'studio_glass.dart';
 import 'studio_glass_theme.dart';
+import 'studio_palettes.dart';
 
 /// Option descriptor for [StudioSegmentedControl].
 class StudioSegmentItem<T> {
@@ -109,6 +110,19 @@ class StudioSegmentedControl<T> extends StatelessWidget {
 }
 
 /// Tactile frosted glass icon/label pill button for NLE toolbars & transport.
+
+Color _ensureLightContrast(Color accent, Color surface) {
+  const Color darkInk = Color(0xFF0F172A);
+  Color candidate = Color.lerp(accent, darkInk, 0.45)!;
+  for (double t = 0.55; t <= 1.0; t += 0.15) {
+    if (contrastRatio(candidate, surface) >= 4.5) {
+      return candidate;
+    }
+    candidate = Color.lerp(accent, darkInk, t.clamp(0.0, 1.0))!;
+  }
+  return darkInk;
+}
+
 class StudioGlassActionChip extends StatelessWidget {
   const StudioGlassActionChip({
     super.key,
@@ -133,8 +147,12 @@ class StudioGlassActionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final StudioGlassTheme g = StudioGlassTheme.of(context);
     final bool canTap = enabled && onTap != null;
+    final Color chipBgEstimate = Color.alphaBlend(
+      accent.withValues(alpha: 0.18),
+      g.cardSurface,
+    );
     final Color resolvedAccent = g.isLight
-        ? Color.lerp(accent, const Color(0xFF0F172A), 0.35)!
+        ? _ensureLightContrast(accent, chipBgEstimate)
         : accent;
     final Color fg = !canTap
         ? g.textMuted.withValues(alpha: 0.45)
@@ -266,8 +284,12 @@ class StudioBadgePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final StudioGlassTheme g = StudioGlassTheme.of(context);
+    final Color pillBgEstimate = Color.alphaBlend(
+      accent.withValues(alpha: 0.12),
+      g.cardSurface,
+    );
     final Color fg = g.isLight
-        ? Color.lerp(accent, const Color(0xFF0F172A), 0.38)!
+        ? _ensureLightContrast(accent, pillBgEstimate)
         : accent;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),

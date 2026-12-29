@@ -179,7 +179,17 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
   }
 
   void _scrubFromLocalDx(double dx, double trackWidth, int maxMs) {
-    if (trackWidth > 0) widget.onScrub(((dx / trackWidth).clamp(0.0, 1.0) * maxMs).round());
+    if (trackWidth <= 0) return;
+    int targetMs = ((dx / trackWidth).clamp(0.0, 1.0) * maxMs).round();
+    if (widget.snapEnabled) {
+      int bestDist = ((8.0 / trackWidth) * maxMs).round().clamp(40, 250) + 1;
+      int snapped = targetMs;
+      for (final int? c in <int?>[widget.inPointMs, widget.outPointMs, for (final CaptionWord w in widget.controller.words) ...<int>[w.startMs, w.endMs]]) {
+        if (c != null && (c - targetMs).abs() < bestDist) { bestDist = (c - targetMs).abs(); snapped = c; }
+      }
+      targetMs = snapped;
+    }
+    widget.onScrub(targetMs);
   }
 
   @override
@@ -286,7 +296,7 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
     ];
 
     return LayoutBuilder(builder: (BuildContext _, BoxConstraints c) {
-      if (c.maxWidth < 460) {
+      if (c.maxWidth < 720) {
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[...left, const SizedBox(width: 10), ...right]),
@@ -414,6 +424,7 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
     final bool hasLivePeaks = peaks != null && peaks.isNotEmpty;
     return GestureDetector(
       onTapDown: (TapDownDetails d) => _scrubFromLocalDx(d.localPosition.dx, trackWidth, maxMs),
+      onHorizontalDragUpdate: (DragUpdateDetails d) => _scrubFromLocalDx(d.localPosition.dx, trackWidth, maxMs),
       child: Container(
         key: const ValueKey<String>('timeline_audio_waveform'),
         height: 20,

@@ -266,7 +266,7 @@ class _McpTelemetryCardState extends State<McpTelemetryCard> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: const Color(0xFFD93025),
+                color: Theme.of(context).colorScheme.error,
                 fontSize: isMicro ? 9 : 11,
               ),
             ),

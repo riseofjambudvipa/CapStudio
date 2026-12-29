@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
@@ -68,12 +70,15 @@ class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Text(
-            'Pro Studio Labs',
-            style: TextStyle(
-              color: p.secondaryText,
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
+          Semantics(
+            header: true,
+            child: Text(
+              'Pro Studio Labs',
+              style: TextStyle(
+                color: p.secondaryText,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -83,6 +88,7 @@ class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
             children: <Widget>[
               for (int i = 0; i < _labLabels.length; i++)
                 ChoiceChip(
+                  key: ValueKey<String>('pro_studio_lab_chip_$i'),
                   label: Text(_labLabels[i], style: const TextStyle(fontSize: 11)),
                   selected: _selectedLab == i,
                   onSelected: (_) => setState(() => _selectedLab = i),
@@ -100,12 +106,19 @@ class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
     final String localeCode = widget.l10n.localeCode;
     switch (_selectedLab) {
       case 0:
-        return SizedBox(
-          height: 320,
-          child: StoryStudioScreen(
-            engineService: widget.engine,
-            initialLocale: localeCode,
-          ),
+        return LayoutBuilder(
+          builder: (BuildContext _, BoxConstraints box) {
+            final double h = box.maxHeight.isFinite
+                ? math.min(320.0, math.max(120.0, box.maxHeight - 16.0))
+                : 320.0;
+            return SizedBox(
+              height: h,
+              child: StoryStudioScreen(
+                engineService: widget.engine,
+                initialLocale: localeCode,
+              ),
+            );
+          },
         );
       case 1:
         return MultiRollDirectorCard(
@@ -156,6 +169,7 @@ class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
         return NextGenVisionStudioCard(
           engine: widget.engine,
           l10n: widget.l10n,
+          palette: widget.palette,
         );
     }
   }
