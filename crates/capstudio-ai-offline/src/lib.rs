@@ -17,6 +17,7 @@ pub mod denoise_matting;
 pub mod dtw_align;
 pub mod error;
 pub mod hinglish_emoji;
+pub mod multimodal_embedding_registry;
 pub mod neural_vad;
 pub mod onnx_manager;
 pub mod semantic_emoji;
@@ -50,6 +51,10 @@ pub use hinglish_emoji::{
     DEFAULT_EMOJI_PACK_ID, EmojiMatchTier, HINGLISH_MOBILE_RAM_CEILING_MB, HinglishEmojiHit,
     HinglishEmojiMatcher, HinglishEmojiResolution, HinglishPipelineModel, register_hinglish_models,
     validate_simultaneous_ram_budget, verify_blocked_non_commercial_models_rejected,
+};
+pub use multimodal_embedding_registry::{
+    BANNED_NONCOMMERCIAL_MODELS, MultimodalDeviceTier, MultimodalModelSpec,
+    commercial_safe_multimodal_models, to_onnx_descriptor, validate_commercial_multimodal_model,
 };
 pub use neural_vad::{
     NEURAL_VAD_FRAME_MS, NEURAL_VAD_FRAME_SAMPLES, NEURAL_VAD_SAMPLE_RATE_HZ,

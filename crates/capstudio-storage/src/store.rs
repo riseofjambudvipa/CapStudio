@@ -69,7 +69,7 @@ pub struct RecoverySnapshot {
 
 /// Single SQLite WAL project store for CapStudio.
 pub struct ProjectStore {
-    conn: Connection,
+    pub(crate) conn: Connection,
 }
 
 impl ProjectStore {

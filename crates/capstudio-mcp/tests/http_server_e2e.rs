@@ -97,8 +97,8 @@ fn live_tcp_initialize_tools_list_and_tools_call_succeed() {
     let tools = list_resp["result"]["tools"]
         .as_array()
         .expect("tools array");
-    assert_eq!(tools.len(), 16);
-    assert_eq!(capstudio_mcp_tools().len(), 16);
+    assert_eq!(tools.len(), 17);
+    assert_eq!(capstudio_mcp_tools().len(), 17);
     let names: Vec<&str> = tools
         .iter()
         .map(|t| t["name"].as_str().expect("tool name"))

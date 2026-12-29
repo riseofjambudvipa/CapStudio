@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 CapStudio Contributors
+
+import 'dart:convert';
+import 'dart:ffi';
+
+import 'package:flutter/foundation.dart';
+
+import 'capstudio_ffi_bindings.dart';
+import 'capstudio_ffi_bindings_nextgen_vision.dart';
+import 'capstudio_native_bridge.dart';
+
+export 'capstudio_ffi_bindings_nextgen_vision.dart';
+
+/// Next-Gen Vision Studio engine mixin exposing CineFocus Depth-of-Field,
+/// IntelliSearch Hybrid RRF, and Prompt-to-Mask Object Segmentation (`#159–#161`).
+mixin CapStudioEngineNextGenVisionMixin on ChangeNotifier {
+  bool get isNativeLoaded;
+  CapStudioEngineInfo get engineInfo;
+
+  CapStudioFfiBindings? _visionCoreBindings;
+  CapStudioFfiBindingsNextGenVision? _visionBindings;
+  CapStudioFfiMarshaler? _visionMarshaler;
+  String? _visionBoundPath;
+
+  Map<String, Object?> evalCineFocus({
+    double focusDepth = 0.35,
+    double apertureFstop = 2.0,
+    double maxCocPx = 14.0,
+    bool bypass = false,
+  }) =>
+      _callNextGenVisionJson(
+        (CapStudioFfiBindingsNextGenVision b) => b.cineFocusJson,
+        <String, Object?>{
+          'focus_depth': focusDepth,
+          'aperture_fstop': apertureFstop,
+          'max_coc_px': maxCocPx,
+          'bypass': bypass,
+        },
+      );
+
+  Map<String, Object?> evalIntelliSearch({
+    String query = 'sunset beach',
+    int topK = 5,
+    String mode = 'hybrid',
+    bool includeDryRunPatch = true,
+  }) =>
+      _callNextGenVisionJson(
+        (CapStudioFfiBindingsNextGenVision b) => b.intelliSearchJson,
+        <String, Object?>{
+          'query': query,
+          'top_k': topK,
+          'mode': mode,
+          'include_dry_run_patch': includeDryRunPatch,
+        },
+      );
+
+  Map<String, Object?> evalPromptToMask({
+    double pointXNorm = 0.5,
+    double pointYNorm = 0.5,
+    int frames = 3,
+  }) =>
+      _callNextGenVisionJson(
+        (CapStudioFfiBindingsNextGenVision b) => b.promptToMaskJson,
+        <String, Object?>{
+          'point_x_norm': pointXNorm,
+          'point_y_norm': pointYNorm,
+          'frames': frames,
+        },
+      );
+
+  Map<String, Object?> _callNextGenVisionJson(
+    CapStudioJsonFn Function(CapStudioFfiBindingsNextGenVision) selector,
+    Map<String, Object?> payload,
+  ) {
+    final String? path = engineInfo.libraryPath;
+    if (!isNativeLoaded || path == null || path.isEmpty) {
+      return <String, Object?>{'ok': false, 'mode': 'dry_run', 'payload': payload};
+    }
+    if (_visionBindings == null || _visionBoundPath != path) {
+      final DynamicLibrary lib = DynamicLibrary.open(path);
+      _visionCoreBindings = CapStudioFfiBindings(lib);
+      _visionBindings = CapStudioFfiBindingsNextGenVision(lib);
+      _visionMarshaler = CapStudioFfiMarshaler(_visionCoreBindings!);
+      _visionBoundPath = path;
+    }
+    final CapStudioJsonFn fn = selector(_visionBindings!);
+    final Map<String, Object?> decoded = _visionMarshaler!.withCString(
+      jsonEncode(payload),
+      (Pointer<Uint8> ptr) => _visionMarshaler!.decodeRustJson(fn(ptr)),
+    );
+    if (decoded['ok'] == true && decoded['data'] is Map<String, Object?>) {
+      return decoded['data']! as Map<String, Object?>;
+    }
+    throw StateError('Next-Gen Vision native call failed');
+  }
+}

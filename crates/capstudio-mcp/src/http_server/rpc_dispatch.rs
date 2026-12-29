@@ -240,6 +240,14 @@ fn handle_tool_call(id: Value, params: &Value, state: &Mutex<Value>) -> Value {
             "generated redacted diagnostic report",
             json!({ "protocol": MCP_PROTOCOL_VERSION, "loopback_only": true, "secrets_redacted": true }),
         ),
+        "media.semantic_search" => match crate::semantic_search_tool::parse_semantic_search_request(&args) {
+            Ok(req) => {
+                let snap = state.lock().map(|g| g.clone()).unwrap_or_else(|_| json!({}));
+                let payload = crate::semantic_search_tool::execute_semantic_search(&req, &snap);
+                tool_ok(id, "completed local semantic media search", payload)
+            }
+            Err(msg) => jsonrpc_err(id, -32602, msg),
+        },
         _ => jsonrpc_err(id, -32601, format!("Unhandled CapStudio MCP tool: {name}")),
     }
 }

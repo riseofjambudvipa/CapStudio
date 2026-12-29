@@ -16,6 +16,7 @@ pub mod protocol_2026_tasks;
 /// Closed-loop MCP review-to-edit orchestrator (`M38.1`).
 pub mod review_edit_loop;
 pub mod security;
+pub mod semantic_search_tool;
 pub mod vskill;
 
 pub use chat_edit_verifier::{
@@ -41,6 +42,11 @@ pub use json_patch::Patch as JsonPatch;
 pub use review_edit_loop::{
     MAX_LOOP_REVIEW_ITEMS, ReviewEditLoop, ReviewLoopItem, ReviewPatchProposal,
     ReviewResolutionReceipt,
+};
+pub use semantic_search_tool::{
+    MAX_SEMANTIC_MEDIA_IDS, MAX_SEMANTIC_QUERY_BYTES, MAX_SEMANTIC_TOP_K, SEMANTIC_RRF_K,
+    SemanticSearchMode, SemanticSearchRequest, execute_semantic_search,
+    parse_semantic_search_request, semantic_search_tool_descriptor,
 };
 pub use security::{
     MCP_PROTOCOL_VERSION, MIN_BEARER_TOKEN_BYTES, McpHttpRequestMeta, McpSecurityPolicy,

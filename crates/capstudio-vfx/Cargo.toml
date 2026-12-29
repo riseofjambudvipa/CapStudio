@@ -9,5 +9,7 @@ description = "Blender-free code-first 3D cutaway/roundfolk scene nodes and pure
 
 
 [dependencies]
+capstudio-shaders = { path = "../capstudio-shaders" }
 serde.workspace = true
+sha2 = "0.11"
 thiserror.workspace = true

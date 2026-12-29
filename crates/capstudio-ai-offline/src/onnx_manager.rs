@@ -25,6 +25,8 @@ pub enum OfflineTaskKind {
     Aesthetic,
     /// Multilingual semantic emoji embedding encoder (`ADR-005` Tier-2).
     SemanticEmojiEmbedding,
+    /// Vision-language multimodal embedding encoder (e.g. SigLIP 2 Apache-2.0).
+    VisionLanguageEmbedding,
 }
 
 /// Hardware execution provider priority for ONNX Runtime sessions.

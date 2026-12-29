@@ -51,7 +51,7 @@ fn tool_desc(name: &str, description: &str, input_schema: Value) -> McpToolDescr
     }
 }
 
-/// Returns all 16 CapStudio MCP studio tools exposed by the localhost MCP server.
+/// Returns all 17 CapStudio MCP studio tools exposed by the localhost MCP server.
 pub fn capstudio_mcp_tools() -> Vec<McpToolDescriptor> {
     let empty = || json!({"type": "object", "properties": {}});
     vec![
@@ -71,6 +71,7 @@ pub fn capstudio_mcp_tools() -> Vec<McpToolDescriptor> {
         tool_desc("ai.dry_run_patch", "Simulate an RFC 6902 JSON Patch against project state without mutating it.", json!({"type": "object", "properties": {"state": {"type": "object"}, "patch": {"type": "array"}}, "required": ["patch"]})),
         tool_desc("skills.list", "List verified Ed25519-signed .vskill automation bundles loaded in this session.", empty()),
         tool_desc("diagnostics.redacted_report", "Generate a secret-redacted diagnostic report for troubleshooting.", empty()),
+        crate::semantic_search_tool::semantic_search_tool_descriptor(),
     ]
 }
 

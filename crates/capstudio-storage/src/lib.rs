@@ -31,6 +31,21 @@ pub use store::{
     RecoverySnapshot,
 };
 
+/// Pure-Rust INT8/FP16 L2-normalized cosine similarity and Hybrid RRF fusion.
+pub mod hybrid_rrf;
+/// SQLite Schema v3 local multimodal media index and SHA-256 alpha cache.
+pub mod media_index;
+
+pub use hybrid_rrf::{
+    DEFAULT_RRF_K, HybridRrfConfig, HybridRrfHit, QuantizedInt8Vector, TranscriptRankEntry,
+    VisualRankEntry, dot_fp16_normalized, dot_int8_normalized, encode_l2_fp16, fuse_hybrid_rrf,
+    quantize_l2_int8,
+};
+pub use media_index::{
+    AlphaStripCacheRecord, KeyframeEmbeddingRecord, MAX_INLINE_ALPHA_BYTES, MAX_SEARCH_QUERY_BYTES,
+    TranscriptSegmentRecord, VectorQuantFormat, sanitize_fts5_query,
+};
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -186,7 +201,7 @@ mod tests {
         }
 
         let store = ProjectStore::open(&db_path).unwrap();
-        assert_eq!(store.schema_version().unwrap(), 2);
+        assert_eq!(store.schema_version().unwrap(), LATEST_SCHEMA_VERSION);
         let legacy = store.load_project("legacy-1").unwrap();
         assert_eq!(legacy.name, "Legacy Cut");
         assert_eq!(legacy.timeline_payload["tracks"], 3);
@@ -207,7 +222,7 @@ mod tests {
 
         {
             let store = ProjectStore::open(&db_path).unwrap();
-            assert_eq!(store.schema_version().unwrap(), 2);
+            assert_eq!(store.schema_version().unwrap(), LATEST_SCHEMA_VERSION);
             assert!(store.get_setting("missing.key").unwrap().is_none());
 
             store

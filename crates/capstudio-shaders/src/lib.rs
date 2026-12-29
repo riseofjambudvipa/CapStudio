@@ -216,6 +216,15 @@ pub use split_wipe_kawase::{
     apply_split_wipe_kawase_rgba8, validate_split_wipe_kawase_wgsl,
 };
 
+/// Temporally-stabilized physical CoC rack-focus bokeh and Sobel depth-normal relighting.
+pub mod cine_focus;
+mod cine_focus_math;
+pub use cine_focus::{
+    CINE_FOCUS_WGSL, CineFocusConfig, CineFocusReport, CineFocusSpecularModel, CineFocusState,
+    CineFocusUniforms, MAX_CINE_FOCUS_DIM, MOBILE_CINE_FOCUS_VRAM_CAP_BYTES,
+    apply_cine_focus_rgba8, cine_focus_vram_bytes, validate_cine_focus_wgsl,
+};
+
 #[cfg(test)]
 mod tests {
     use super::*;

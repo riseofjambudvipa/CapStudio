@@ -64,4 +64,7 @@ mixin CapStudioEngineWebMixinsB on ChangeNotifier {
   Map<String, Object?> evalDuganDubbingDsp({ int channels = 4, double targetDurationMs = 1000.0, }) => _webMixinUnsupported('evalDuganDubbingDsp');
   Map<String, Object?> evalRetentionPacingRepair({ int durationMs = 20000, bool autoTrimDeadZones = true, }) => _webMixinUnsupported('evalRetentionPacingRepair');
   Map<String, Object?> evalPerceptualRateControl({ double targetSsimulacra2 = 85.0, double maxBitrateKbps = 8000.0, }) => _webMixinUnsupported('evalPerceptualRateControl');
+  Map<String, Object?> evalCineFocus({ double focusDepth = 0.35, double apertureFstop = 2.0, double maxCocPx = 14.0, bool bypass = false, }) => _webMixinUnsupported('evalCineFocus');
+  Map<String, Object?> evalIntelliSearch({ String query = 'sunset beach', int topK = 5, String mode = 'hybrid', bool includeDryRunPatch = true, }) => _webMixinUnsupported('evalIntelliSearch');
+  Map<String, Object?> evalPromptToMask({ double pointXNorm = 0.5, double pointYNorm = 0.5, int frames = 3, }) => _webMixinUnsupported('evalPromptToMask');
 }
