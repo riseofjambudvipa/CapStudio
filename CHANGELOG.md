@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased] — 0.1.0 (Security Hardening, Zero-Ignore `deny.toml`, Flutter Web 6/6 & Flagship Docs Suite, 2026-12-29)
+### Security & Fixed
+- **Deep Security & Zero-Day Hardening (12 Fixes across 9 Rust Crates):**
+  - Hardened loopback/SSRF URL validators in `capstudio-ai-provider`, `capstudio-trends`, and `capstudio-ingest` (strict authority parsing rejecting `@` userinfo, trailing-dot `localhost.`, `.localhost`/`.local`/`.internal`, RFC 1918, CGNAT `100.64.0.0/10`, and IPv6/IPv4-mapped private addresses).
+  - Eliminated deterministic Rhai `clamp` panic DoS on `lo > hi` or `NaN` in `capstudio-graph`, plus added `set_max_call_levels(8)` and `4096`-byte expression ceiling.
+  - Bounded `.cube` 3D LUT table allocations in `capstudio-shaders`, enforced `256 MiB` file-size ceiling before `fs::read` in `capstudio-container`, restricted Discord webhook tokens in `capstudio-notify`, checked `i64`/`u32` integer casts in `capstudio-bridge` & `capstudio-ai-provider`, and wrapped `capstudio_surface_present_rgba` pointer validation in `catch_unwind`.
+- **`quick-xml 0.39.4 -> 0.43.0` Migration & Zero-Ignore `deny.toml`:** Migrated all 7 XML interchange modules in `capstudio-interchange` (`adm_axml`, `bwf_ixml_xml`, `cmx3600_edl`, `conform_fcpxml`, `fcpxml_parser`, `fcpxml_writer`, `imf_xml`) to `quick-xml 0.43` and removed both `RUSTSEC-2026-0194` & `RUSTSEC-2026-0195` ignores from `deny.toml` (`ignore = []`).
+- **Flutter Web 6/6 & Wasm-Ready Release Build (`apps/capstudio_app`):** Isolated all `dart:ffi` and `dart:io` dependencies behind conditional exports/imports (`if (dart.library.js_interop)`) via `core/platform/platform_fs.dart`, `core/ffi/*_web.dart`, `subtitle_ffi_bridge_web.dart`, and `studio_project_store_ffi_web.dart`; verified `dart analyze --fatal-infos --fatal-warnings` (`0` issues), `flutter test`, and `flutter build web --release` (Wasm dry run succeeded).
+### Documentation
+- **Flagship Documentation & Trust Suite:** Upgraded `README.md` (logo, Mermaid 5-layer diagram, 6-platform matrix, quickstart), `CONTRIBUTING.md`, `SECURITY.md`, and `apps/capstudio_app/README.md`; added `CODE_OF_CONDUCT.md`, `PRIVACY_POLICY.md` (grounded in Android/iOS/macOS manifests), `CREDITS.md`, and `docs/README.md`; synced `docs/api/README.md` (`158/158` C-ABI) and `docs/modules/README.md` (`74` Creator Tools).
+
 ## [Unreleased] — 0.1.0 (Milestone 40 100% Complete — 158/158 C-ABI & Dart FFI, 74 Creator Tools, Zero-MEDIUM Hardening, m40-probe CLI & dhat Zero-Leak Gate, 2026-12-29)
 ### Added
 - **Milestone 40 — Temporal Denoise & 3D Tetrahedral LUTs, Dugan Automixer & Dubbing Isochrony, Retention Pacing AI, Perceptual Rate-Control & Zero-MEDIUM Hardening (`M40.1–M40.5`, Complete `5/5`, `docs/RESEARCH_M40_NEXTGEN_STUDIO.md`):**
