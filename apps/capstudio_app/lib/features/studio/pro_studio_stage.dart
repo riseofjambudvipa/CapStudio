@@ -56,7 +56,7 @@ class ProStudioPreviewStage extends StatefulWidget {
     this.onToggleSafeZone,
     this.onSelectSafeZonePlatform,
     required this.onTogglePlay,
-    this.captionVerticalPosition = 0.78,
+    this.captionVerticalPosition = 0.62,
     this.captionHorizontalPosition = 0.5,
     this.onCaptionPositionChanged,
     this.onCaptionHorizontalPositionChanged,
@@ -100,7 +100,7 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
   late double _captionX;
   late double _captionY;
   double _rawCaptionX = 0.5;
-  double _rawCaptionY = 0.78;
+  double _rawCaptionY = 0.62;
   bool _isDraggingCaption = false;
   bool _snappedX = false;
   bool _snappedY = false;
@@ -282,7 +282,7 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
     final double bounceWave = math.sin(wordProg * math.pi);
 
     return StudioGlassPanel(
-      radius: 20, padding: const EdgeInsets.all(14), color: StudioTokens.bgStage, borderColor: StudioTokens.borderGlass,
+      radius: 20, padding: const EdgeInsets.all(10), color: StudioTokens.bgStage, borderColor: StudioTokens.borderGlass,
       child: Column(children: <Widget>[
         Semantics(
           container: true,
@@ -352,7 +352,7 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
         child: LayoutBuilder(builder: (BuildContext _, BoxConstraints box) {
           final double w = box.maxWidth;
           final double h = box.maxHeight;
-          final double overlayTop = (_captionY * h - 42).clamp(16.0, math.max(16.0, h - 78.0));
+          final double overlayTop = (_captionY * h - 48).clamp(24.0, math.max(24.0, h - 108.0));
           final double horizShift = (_captionX - 0.5) * w * 0.65;
           final Widget modePill = _isDraggingCaption
               ? Semantics(
@@ -375,8 +375,8 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
             if (isLiveRust)
               RawImage(key: const ValueKey<String>('stage_rust_preview_image'), image: _rustFrameImage, fit: BoxFit.cover, filterQuality: FilterQuality.medium)
             else ...<Widget>[
-              StageAmbientOrb(top: -40, right: -30, size: 170, color: StudioTokens.accentIndigo.withValues(alpha: 0.26)),
-              StageAmbientOrb(bottom: -50, left: -30, size: 190, color: StudioTokens.accentCyan.withValues(alpha: 0.18)),
+              StageAmbientOrb(top: -40, right: -30, size: 170, color: StudioTokens.accentAmber.withValues(alpha: 0.14)),
+              StageAmbientOrb(bottom: -50, left: -30, size: 190, color: StudioTokens.accentViolet.withValues(alpha: 0.10)),
             ],
             Positioned(
               top: 0, left: 0, right: 0,
@@ -384,7 +384,7 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
                 label: 'Playback progress',
                 child: LinearProgressIndicator(
                   value: progress, minHeight: 2.5, backgroundColor: Colors.white12,
-                  valueColor: const AlwaysStoppedAnimation<Color>(StudioTokens.accentCyan),
+                  valueColor: const AlwaysStoppedAnimation<Color>(StudioTokens.accentAmber),
                 ),
               ),
             ),

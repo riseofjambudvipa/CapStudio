@@ -13,9 +13,9 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/studio_glass.dart';
 import '../editor/caption_style_parity_ext.dart';
 import '../editor/caption_style_registry.dart';
+import 'caption_style_rich_preview.dart';
 
 /// Visual rendering mode for each CapStudio caption style template.
 enum CaptionVisualVariant { boldOutline, pillHighlight, neonGlow, minimalClean, italicSerif, typewriterMono, musicWave }
@@ -156,7 +156,8 @@ final List<ProCaptionStylePreset> kProCaptionParityPresets = List<ProCaptionStyl
   CaptionStyleParityCatalog.allPresets.map(ProCaptionStylePreset.fromKinetic),
 );
 
-/// Renders a live miniature or full-stage styled caption preview.
+/// Renders a live miniature or full-stage styled caption preview with authentic
+/// multi-layer visual effects (true strokes, pills, neon bloom, progress bars).
 class LiveStyledCaptionText extends StatelessWidget {
   const LiveStyledCaptionText({
     super.key,
@@ -164,70 +165,73 @@ class LiveStyledCaptionText extends StatelessWidget {
     required this.words,
     required this.activeIndex,
     this.fontSize = 14,
+    this.onLightSurface = false,
   });
 
   final ProCaptionStylePreset preset;
   final List<String> words;
   final int activeIndex;
   final double fontSize;
+  final bool onLightSurface;
 
   @override
   Widget build(BuildContext context) {
+    final StyleCardVisualRecipe recipe = StyleCardVisualRecipe.forPreset(preset);
     final List<Widget> spans = <Widget>[];
-    final double blur = (preset.strokeWidth * 1.6).clamp(1.0, 12.0);
     for (int i = 0; i < words.length; i++) {
       final bool isActive = i == activeIndex;
       final String token = preset.uppercase ? words[i].toUpperCase() : words[i];
-      final TextStyle style = TextStyle(
-        fontSize: fontSize,
-        fontWeight: preset.variant == CaptionVisualVariant.minimalClean
-            ? (isActive ? FontWeight.w700 : FontWeight.w500)
-            : preset.fontWeight,
-        fontStyle: preset.italic ? FontStyle.italic : FontStyle.normal,
-        letterSpacing: preset.variant == CaptionVisualVariant.typewriterMono
-            ? (preset.letterSpacing < 1.0 ? 1.0 : preset.letterSpacing)
-            : preset.letterSpacing,
-        color: isActive ? preset.highlightColor : preset.baseColor,
-        shadows: <Shadow>[
-          Shadow(color: preset.strokeColor.withValues(alpha: 0.9), blurRadius: blur, offset: const Offset(0, 1.4)),
-          if (isActive && preset.glowColor != null) Shadow(color: preset.glowColor!.withValues(alpha: 0.88), blurRadius: 14),
-        ],
+      spans.add(
+        RichStyledWordSpan(
+          token: token,
+          preset: preset,
+          recipe: recipe,
+          isActive: isActive,
+          fontSize: fontSize,
+          onLightSurface: onLightSurface,
+        ),
       );
-      Widget wordWidget = Text(token, style: style);
-      if (isActive && preset.highlightBg != null) {
-        wordWidget = Container(
-          padding: EdgeInsets.symmetric(horizontal: fontSize * 0.32, vertical: fontSize * 0.1),
-          decoration: BoxDecoration(color: preset.highlightBg, borderRadius: BorderRadius.circular(fontSize * 0.3)),
-          child: wordWidget,
-        );
-      }
-      spans.add(wordWidget);
+    }
+    if (recipe.showTypewriterCursor) {
+      spans.add(
+        Container(
+          width: (fontSize * 0.14).clamp(1.6, 3.0),
+          height: fontSize * 1.05,
+          decoration: BoxDecoration(
+            color: preset.highlightColor,
+            borderRadius: BorderRadius.circular(1),
+          ),
+        ),
+      );
+    }
+
+    Widget phraseRow = Wrap(
+      spacing: fontSize * 0.26,
+      runSpacing: fontSize * 0.16,
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: spans,
+    );
+
+    if (recipe.fullPhrasePill) {
+      phraseRow = Container(
+        padding: EdgeInsets.symmetric(horizontal: fontSize * 0.52, vertical: fontSize * 0.20),
+        decoration: BoxDecoration(
+          color: recipe.pillColor,
+          borderRadius: BorderRadius.circular(fontSize * 0.36),
+          boxShadow: <BoxShadow>[
+            BoxShadow(color: recipe.pillColor.withValues(alpha: 0.38), blurRadius: 10, offset: const Offset(0, 2)),
+          ],
+        ),
+        child: phraseRow,
+      );
     }
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Wrap(
-          spacing: fontSize * 0.26,
-          runSpacing: fontSize * 0.16,
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: spans,
-        ),
-        if (preset.variant == CaptionVisualVariant.musicWave) ...<Widget>[
-          SizedBox(height: fontSize * 0.25),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: const <double>[5, 11, 7, 13, 8, 10, 5]
-                .map((double h) => Container(
-                      width: 2.5,
-                      height: h,
-                      margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                      decoration: BoxDecoration(color: StudioTokens.accentCyan, borderRadius: BorderRadius.circular(2)),
-                    ))
-                .toList(growable: false),
-          ),
-        ],
+        phraseRow,
+        CaptionEffectAccentBar(recipe: recipe, fontSize: fontSize),
       ],
     );
   }

@@ -77,7 +77,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   StudioAspectRatio _aspectRatio = StudioAspectRatio.ratio9x16;
   SafeZonePlatform _safeZonePlatform = SafeZonePlatform.tiktok;
   double _captionX = 0.5;
-  double _captionY = 0.78;
+  double _captionY = 0.62;
   bool _isPlaying = false;
   double _shuttleRate = 1.0;
   double _timelineZoom = 1.0;
@@ -244,18 +244,18 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   }
 
   Widget _buildDesktopThreePaneStudio(double width, double height) {
-    final double defaultW = width >= 1440 ? 372.0 : 344.0;
+    final double defaultW = width >= 1440 ? 456.0 : 416.0;
     final double maxInspectorW = math.max(260.0, math.min(560.0, width - 460.0));
     final double inspectorW = (_inspectorWidth ?? defaultW).clamp(240.0, maxInspectorW);
     final double maxTimelineTrackH = math.max(_minTimelineTrackH, math.min(280.0, height * 0.42));
     final double timelineTrackH = _timelineTrackHeight.clamp(_minTimelineTrackH, maxTimelineTrackH);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
       child: Column(
         children: <Widget>[
           Semantics(container: true, explicitChildNodes: true, label: 'Studio toolbar', child: _buildStudioToolbar(width)),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -324,6 +324,8 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
               onZoomChanged: (double z) => setState(() => _timelineZoom = z),
             ),
           ),
+          const SizedBox(height: 6),
+          _StudioShortcutHintFooter(onShowShortcuts: () => setState(() => _showShortcutsOverlay = !_showShortcutsOverlay)),
         ],
       ),
     );

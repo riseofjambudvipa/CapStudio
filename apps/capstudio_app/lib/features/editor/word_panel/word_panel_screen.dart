@@ -337,16 +337,10 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
             setState(() => _section = WordPanelSection.aiVoiceEmoji),
       ),
     ];
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: <Widget>[
-          for (int i = 0; i < chips.length; i++) ...<Widget>[
-            if (i > 0) const SizedBox(width: 6),
-            chips[i],
-          ],
-        ],
-      ),
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: chips,
     );
   }
 

@@ -13,7 +13,7 @@ extension _StudioHomeCardsX on StudioHomeDashboard {
 
   Widget _buildWorkspaceDock({required bool isMicro, required double maxWidth}) {
     const List<_WorkspaceTileSpec> items = <_WorkspaceTileSpec>[
-      _WorkspaceTileSpec('Caption Styles', '120 kinetic presets & live SFX', Icons.subtitles_outlined, StudioTokens.accentCyan, StudioHomeAction.openEditor),
+      _WorkspaceTileSpec('Caption Styles', '141 kinetic presets & live SFX', Icons.subtitles_outlined, StudioTokens.accentCyan, StudioHomeAction.openEditor),
       _WorkspaceTileSpec('Word Panel', 'Transcript sync, emoji & chapters', Icons.notes_rounded, StudioTokens.accentIndigo, StudioHomeAction.openWords),
       _WorkspaceTileSpec('B-Roll & Color', 'Multi-track overlays & LUTs', Icons.layers_outlined, StudioTokens.accentViolet, StudioHomeAction.openBRollFx),
       _WorkspaceTileSpec('Content Tools', 'Hooks, scripts & viral clipper', Icons.auto_awesome_outlined, StudioTokens.accentAmber, StudioHomeAction.openAiTools),

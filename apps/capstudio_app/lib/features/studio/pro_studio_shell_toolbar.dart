@@ -50,13 +50,13 @@ class _ProStudioToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     return StudioGlassPanel(
       radius: 16,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       color: StudioTokens.bgWindow,
       borderColor: StudioTokens.borderGlass,
       blurSigma: 14,
       child: Row(
         children: <Widget>[
-          StudioBadgePill(label: activeTab.title, accent: StudioTokens.accentCyan, icon: activeTab.icon),
+          StudioBadgePill(label: activeTab.title, accent: StudioTokens.accentAmber, icon: activeTab.icon),
           const SizedBox(width: 8),
           Flexible(
             flex: 3,
@@ -112,6 +112,65 @@ class _ProStudioToolbar extends StatelessWidget {
             onTap: onTogglePlay,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Compact v1.0-inspired desktop keyboard shortcut hint footer bar.
+class _StudioShortcutHintFooter extends StatelessWidget {
+  const _StudioShortcutHintFooter({required this.onShowShortcuts});
+
+  final VoidCallback onShowShortcuts;
+
+  Widget _hint(String keyLabel, String desc) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.07),
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: StudioTokens.borderGlass, width: 0.7),
+          ),
+          child: Text(keyLabel, style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 9.5, fontWeight: FontWeight.w600)),
+        ),
+        const SizedBox(width: 4),
+        Text(desc, style: const TextStyle(color: StudioTokens.textMuted, fontSize: 9.5)),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 22,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: <Widget>[
+            _hint('Space', 'Play/Pause'),
+            const SizedBox(width: 12),
+            _hint('K', 'Pause'),
+            const SizedBox(width: 12),
+            _hint('J/L', 'Shuttle'),
+            const SizedBox(width: 12),
+            _hint('Ctrl+Z', 'Undo'),
+            const SizedBox(width: 12),
+            _hint('Ctrl+Y', 'Redo'),
+            const SizedBox(width: 12),
+            InkWell(
+              onTap: onShowShortcuts,
+              borderRadius: BorderRadius.circular(4),
+              child: _hint('?', 'All Shortcuts'),
+            ),
+            const SizedBox(width: 14),
+            Container(width: 6, height: 6, decoration: const BoxDecoration(color: StudioTokens.accentMint, shape: BoxShape.circle)),
+            const SizedBox(width: 5),
+            const Text('Saved · Local Offline', style: TextStyle(color: StudioTokens.textSecondary, fontSize: 9.5, fontWeight: FontWeight.w500)),
+          ],
+        ),
       ),
     );
   }
