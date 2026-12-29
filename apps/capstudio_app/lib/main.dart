@@ -352,6 +352,7 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
                         projectTitle: _projectTitle,
                         activeProject: _activeProjectRecord,
                         engineService: widget.engineService,
+                        settingsController: _settingsController,
                         onTabChanged: (ProInspectorTab t) {
                           setState(() => _inspectorTab = t);
                         },

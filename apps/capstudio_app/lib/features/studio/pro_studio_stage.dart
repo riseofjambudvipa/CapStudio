@@ -56,6 +56,8 @@ class ProStudioPreviewStage extends StatefulWidget {
     this.onToggleSafeZone,
     this.onSelectSafeZonePlatform,
     required this.onTogglePlay,
+    this.isFullscreen = false,
+    this.onToggleFullscreen,
     this.captionVerticalPosition = 0.62,
     this.captionHorizontalPosition = 0.5,
     this.onCaptionPositionChanged,
@@ -74,6 +76,8 @@ class ProStudioPreviewStage extends StatefulWidget {
   final VoidCallback? onToggleSafeZone;
   final ValueChanged<SafeZonePlatform>? onSelectSafeZonePlatform;
   final VoidCallback onTogglePlay;
+  final bool isFullscreen;
+  final VoidCallback? onToggleFullscreen;
   final double captionVerticalPosition;
   final double captionHorizontalPosition;
   final ValueChanged<double>? onCaptionPositionChanged;
@@ -322,6 +326,7 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
               canUndo: widget.controller.canUndo, canRedo: widget.controller.canRedo,
               onTogglePlay: widget.onTogglePlay, onScrubMs: widget.controller.setPlayheadMs,
               onUndo: widget.controller.undo, onRedo: widget.controller.redo,
+              isFullscreen: widget.isFullscreen, onToggleFullscreen: widget.onToggleFullscreen,
             ),
           );
           return c.maxWidth < 360

@@ -19,7 +19,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
+import 'package:flutter/foundation.dart';
+
+import '../diagnostics/studio_logs_panel.dart';
 import '../editor/editor_studio_controller.dart';
+import '../settings/settings_controller.dart';
 import '../editor/word_panel/word_panel_screen.dart';
 import '../editor_panels/editor_panels_screen.dart';
 import '../exporter/export_studio_screen.dart';
@@ -48,6 +52,7 @@ class ProStudioWorkspace extends StatefulWidget {
     this.mediaImportService,
     this.projectTitle,
     this.activeProject,
+    this.settingsController,
     this.initialAiTab = ProAiHubTab.contentTools,
   });
 
@@ -59,6 +64,7 @@ class ProStudioWorkspace extends StatefulWidget {
   final MediaImportService? mediaImportService;
   final String? projectTitle;
   final StudioProjectRecord? activeProject;
+  final StudioSettingsController? settingsController;
 
   @override
   State<ProStudioWorkspace> createState() => _ProStudioWorkspaceState();
@@ -84,6 +90,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   double? _inspectorWidth;
   double _timelineTrackHeight = 112.0;
   bool _showShortcutsOverlay = false;
+  bool _isFullscreenPreview = false;
   bool _mobileShowStage = false;
   Mp4ProbeResult? _importedMedia;
 
@@ -101,16 +108,47 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
         widget.mediaImportService ?? MediaImportService(engineService: _engineService);
     _shortcutFocusNode = FocusNode(debugLabel: 'ProStudioShortcutFocus');
     _activeTab = widget.initialTab;
+    widget.settingsController?.addListener(_handleSettingsChanged);
+  }
+
+  bool get _showLogsTab => widget.settingsController?.debugConsoleVisible ?? kDebugMode;
+
+  List<ProInspectorTab> get _visibleTabs => ProInspectorTab.values
+      .where((ProInspectorTab t) => t != ProInspectorTab.logs || _showLogsTab)
+      .toList(growable: false);
+
+  void _handleSettingsChanged() {
+    if (!mounted) return;
+    setState(() {
+      if (_activeTab == ProInspectorTab.logs && !_showLogsTab) {
+        _activeTab = ProInspectorTab.styles;
+      }
+    });
+  }
+
+  void _toggleFullscreenPreview() => setState(() => _isFullscreenPreview = !_isFullscreenPreview);
+
+  void _handleEscapeDismiss() {
+    if (_showShortcutsOverlay) {
+      setState(() => _showShortcutsOverlay = false);
+    } else if (_isFullscreenPreview) {
+      setState(() => _isFullscreenPreview = false);
+    }
   }
 
   @override
   void didUpdateWidget(covariant ProStudioWorkspace oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialTab != widget.initialTab) _activeTab = widget.initialTab;
+    if (oldWidget.settingsController != widget.settingsController) {
+      oldWidget.settingsController?.removeListener(_handleSettingsChanged);
+      widget.settingsController?.addListener(_handleSettingsChanged);
+    }
   }
 
   @override
   void dispose() {
+    widget.settingsController?.removeListener(_handleSettingsChanged);
     _shortcutFocusNode.dispose();
     if (_ownsMediaImportService) _mediaImportService.dispose();
     if (_ownsEngineService) _engineService.dispose();
@@ -198,9 +236,10 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
         if (_controller.canRedo) _controller.redo();
       },
       onZoomTimelineToFit: () => setState(() => _timelineZoom = 1.0),
+      onToggleFullscreen: _toggleFullscreenPreview,
       onToggleShortcutsOverlay: () => setState(() => _showShortcutsOverlay = !_showShortcutsOverlay),
-      onDismissShortcutsOverlay: () => setState(() => _showShortcutsOverlay = false),
-      isShortcutsOverlayOpen: _showShortcutsOverlay,
+      onDismissShortcutsOverlay: _handleEscapeDismiss,
+      isShortcutsOverlayOpen: _showShortcutsOverlay || _isFullscreenPreview,
       child: FocusTraversalGroup(
         policy: OrderedTraversalPolicy(),
         child: Stack(
@@ -211,6 +250,13 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
               builder: (BuildContext _, Widget? _) {
                 return LayoutBuilder(
                   builder: (BuildContext _, BoxConstraints constraints) {
+                    if (_isFullscreenPreview) {
+                      return Padding(
+                        key: const ValueKey<String>('studio_fullscreen_preview_shell'),
+                        padding: const EdgeInsets.all(10),
+                        child: _buildPreviewStage(),
+                      );
+                    }
                     final bool isDesktop = constraints.maxWidth >= 860 && constraints.maxHeight >= 460;
                     if (!isDesktop) {
                       return ProStudioCompactView(
@@ -228,6 +274,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
                         onImportMedia: _handleImportMedia,
                         previewStage: _buildPreviewStage(),
                         inspectorBody: _buildInspectorBody(),
+                        visibleTabs: _visibleTabs,
                       );
                     }
                     return _buildDesktopThreePaneStudio(constraints.maxWidth, constraints.maxHeight);
@@ -267,7 +314,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
                   child: StudioIconRail<ProInspectorTab>(
                     selected: _activeTab,
                     onSelect: _selectTab,
-                    items: ProInspectorTab.values
+                    items: _visibleTabs
                         .map((ProInspectorTab t) => StudioRailItem<ProInspectorTab>(
                               value: t, icon: t.icon, label: t.label, tooltip: t.title,
                             ))
@@ -347,6 +394,8 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       onSelectAspectRatio: (StudioAspectRatio r) => setState(() => _aspectRatio = r),
       onSelectSafeZonePlatform: (SafeZonePlatform p) => setState(() => _safeZonePlatform = p),
       onTogglePlay: _togglePlayPause,
+      isFullscreen: _isFullscreenPreview,
+      onToggleFullscreen: _toggleFullscreenPreview,
     );
   }
 
@@ -365,6 +414,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       hasImportedMedia: _importedMedia != null,
       showShortcutsOverlay: _showShortcutsOverlay,
       isPlaying: _isPlaying,
+      showLogsTab: _showLogsTab,
       onSelectTab: _selectTab,
       onImportMedia: _handleImportMedia,
       onToggleShortcuts: () => setState(() => _showShortcutsOverlay = !_showShortcutsOverlay),
@@ -392,6 +442,8 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
         return ProM7Inspector(engineService: _engineService);
       case ProInspectorTab.packs:
         return StudioManagerScreen(engineService: _engineService);
+      case ProInspectorTab.logs:
+        return const StudioLogsPanel();
     }
   }
 }

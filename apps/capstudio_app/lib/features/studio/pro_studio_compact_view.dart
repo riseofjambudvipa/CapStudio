@@ -37,6 +37,7 @@ class ProStudioCompactView extends StatelessWidget {
     required this.onImportMedia,
     required this.previewStage,
     required this.inspectorBody,
+    this.visibleTabs = ProInspectorTab.values,
   });
 
   final bool isMicro;
@@ -53,6 +54,7 @@ class ProStudioCompactView extends StatelessWidget {
   final VoidCallback onImportMedia;
   final Widget previewStage;
   final Widget inspectorBody;
+  final List<ProInspectorTab> visibleTabs;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +91,7 @@ class ProStudioCompactView extends StatelessWidget {
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
-                    children: ProInspectorTab.values.map((ProInspectorTab tab) {
+                    children: visibleTabs.map((ProInspectorTab tab) {
                       final bool active = tab == activeTab;
                       return InkWell(
                         key: ValueKey<String>('micro_tab_${tab.name}'),
@@ -187,7 +189,7 @@ class ProStudioCompactView extends StatelessWidget {
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-                children: ProInspectorTab.values.map((ProInspectorTab tab) {
+                children: visibleTabs.map((ProInspectorTab tab) {
                   final bool active = tab == activeTab && !mobileShowStage;
                   return InkWell(
                     key: ValueKey<String>('mobile_tab_${tab.name}'),

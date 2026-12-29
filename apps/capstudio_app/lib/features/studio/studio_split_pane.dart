@@ -203,6 +203,8 @@ class StudioStageTransportBar extends StatelessWidget {
     required this.onScrubMs,
     required this.onUndo,
     required this.onRedo,
+    this.isFullscreen = false,
+    this.onToggleFullscreen,
   });
 
   final bool isPlaying;
@@ -216,6 +218,8 @@ class StudioStageTransportBar extends StatelessWidget {
   final ValueChanged<int> onScrubMs;
   final VoidCallback? onUndo;
   final VoidCallback? onRedo;
+  final bool isFullscreen;
+  final VoidCallback? onToggleFullscreen;
 
   @override
   Widget build(BuildContext context) {
@@ -292,6 +296,16 @@ class StudioStageTransportBar extends StatelessWidget {
             enabled: canRedo,
             onTap: canRedo ? onRedo : null,
           ),
+          if (onToggleFullscreen != null) ...<Widget>[
+            const SizedBox(width: 4),
+            StudioGlassActionChip(
+              key: const ValueKey<String>('stage_fullscreen_btn'),
+              icon: isFullscreen ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,
+              tooltip: isFullscreen ? 'Exit Fullscreen (Esc / F)' : 'Fullscreen Preview (F)',
+              active: isFullscreen,
+              onTap: onToggleFullscreen,
+            ),
+          ],
         ],
       ),
     );

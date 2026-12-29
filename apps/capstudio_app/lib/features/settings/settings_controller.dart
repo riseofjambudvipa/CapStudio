@@ -34,6 +34,8 @@ class StudioSettingsController extends ChangeNotifier {
     String defaultExportFolder = kDefaultExportFolder,
     bool alwaysAskExportPath = false,
     bool autoSaveEnabled = true,
+    bool enableDebugConsole = false,
+    this.debugModeOverride,
     String aiProvider = 'ollama',
     String ollamaBaseUrl = kDefaultOllamaUrl,
     String byokRedactedPreview = '',
@@ -52,6 +54,7 @@ class StudioSettingsController extends ChangeNotifier {
        _defaultExportFolder = sanitizeExportFolder(defaultExportFolder),
        _alwaysAskExportPath = alwaysAskExportPath == true,
        _autoSaveEnabled = autoSaveEnabled == true,
+       _enableDebugConsole = enableDebugConsole == true,
        _aiProvider = validateAiProvider(aiProvider),
        _ollamaBaseUrl = validateLoopbackUrl(ollamaBaseUrl),
        _byokRedactedPreview = normalizeRedactedPreview(byokRedactedPreview),
@@ -94,6 +97,8 @@ class StudioSettingsController extends ChangeNotifier {
   String _defaultExportFolder;
   bool _alwaysAskExportPath;
   bool _autoSaveEnabled;
+  bool _enableDebugConsole;
+  final bool? debugModeOverride;
   String _aiProvider;
   String _ollamaBaseUrl;
   String _byokRedactedPreview;
@@ -116,6 +121,9 @@ class StudioSettingsController extends ChangeNotifier {
   String get defaultExportFolder => _defaultExportFolder;
   bool get alwaysAskExportPath => _alwaysAskExportPath;
   bool get autoSaveEnabled => _autoSaveEnabled;
+  bool get isDebugConsoleLocked => debugModeOverride ?? kDebugMode;
+  bool get enableDebugConsole => _enableDebugConsole;
+  bool get debugConsoleVisible => isDebugConsoleLocked || _enableDebugConsole;
   String get aiProvider => _aiProvider;
   String get ollamaBaseUrl => _ollamaBaseUrl;
   String get byokRedactedPreview => _byokRedactedPreview;
@@ -284,6 +292,10 @@ class StudioSettingsController extends ChangeNotifier {
   void setDefaultExportFolder(String folder) => _update(_defaultExportFolder, sanitizeExportFolder(folder), (String v) => _defaultExportFolder = v);
   void setAlwaysAskExportPath(bool value) => _update(_alwaysAskExportPath, value, (bool v) => _alwaysAskExportPath = v);
   void setAutoSaveEnabled(bool value) => _update(_autoSaveEnabled, value, (bool v) => _autoSaveEnabled = v);
+  void setEnableDebugConsole(bool value) {
+    if (isDebugConsoleLocked) return;
+    _update(_enableDebugConsole, value, (bool v) => _enableDebugConsole = v);
+  }
   void setAiProvider(String provider) => _update(_aiProvider, validateAiProvider(provider), (String v) => _aiProvider = v);
   void setOllamaBaseUrl(String rawUrl) => _update(_ollamaBaseUrl, validateLoopbackUrl(rawUrl), (String v) => _ollamaBaseUrl = v);
   void setByokSecret(String rawSecret) => _update(_byokRedactedPreview, redactSecret(rawSecret), (String v) => _byokRedactedPreview = v);
@@ -319,6 +331,7 @@ class StudioSettingsController extends ChangeNotifier {
     'defaultExportFolder': _defaultExportFolder,
     'alwaysAskExportPath': _alwaysAskExportPath,
     'autoSaveEnabled': _autoSaveEnabled,
+    'enableDebugConsole': _enableDebugConsole,
     'aiProvider': _aiProvider,
     'ollamaBaseUrl': _ollamaBaseUrl,
     'byokRedactedPreview': _byokRedactedPreview,
@@ -342,6 +355,7 @@ class StudioSettingsController extends ChangeNotifier {
     _defaultExportFolder = sanitizeExportFolder(json['defaultExportFolder'] is String ? json['defaultExportFolder']! as String : kDefaultExportFolder);
     _alwaysAskExportPath = json['alwaysAskExportPath'] is bool ? json['alwaysAskExportPath']! as bool : false;
     _autoSaveEnabled = json['autoSaveEnabled'] is bool ? json['autoSaveEnabled']! as bool : true;
+    _enableDebugConsole = json['enableDebugConsole'] is bool ? json['enableDebugConsole']! as bool : false;
     _aiProvider = validateAiProvider(json['aiProvider'] is String ? json['aiProvider']! as String : 'ollama');
     _ollamaBaseUrl = validateLoopbackUrl(json['ollamaBaseUrl'] is String ? json['ollamaBaseUrl']! as String : kDefaultOllamaUrl);
     _byokRedactedPreview = normalizeRedactedPreview(json['byokRedactedPreview'] is String ? json['byokRedactedPreview']! as String : '');

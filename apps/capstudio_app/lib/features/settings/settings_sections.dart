@@ -18,7 +18,7 @@ Widget _toggleRow({
   required Key switchKey,
   required String label,
   required bool value,
-  required ValueChanged<bool> onChanged,
+  required ValueChanged<bool>? onChanged,
   required StudioGlassTheme glass,
   required bool isMicro,
   String? subtitle,
@@ -144,6 +144,29 @@ Widget buildGeneralSettingsSection(StudioSettingsController ctrl, StudioGlassThe
               isMicro: isMicro,
             ),
           ],
+        ),
+      ),
+      SizedBox(height: isMicro ? 6 : 10),
+      SettingsGlassCard(
+        title: 'Debug Logs & Diagnostics',
+        glass: glass,
+        isMicro: isMicro,
+        trailing: StudioBadgePill(
+          key: Key(ctrl.isDebugConsoleLocked ? 'settings_debug_console_locked_badge' : 'settings_debug_console_release_badge'),
+          label: ctrl.isDebugConsoleLocked ? 'LOCKED IN DEBUG' : (ctrl.enableDebugConsole ? 'ON · RELEASE' : 'OFF · RELEASE'),
+          accent: ctrl.isDebugConsoleLocked ? StudioTokens.accentAmber : glass.accent,
+          icon: ctrl.isDebugConsoleLocked ? Icons.lock_outline_rounded : Icons.terminal_outlined,
+        ),
+        child: _toggleRow(
+          switchKey: const Key('settings_debug_console_switch'),
+          label: 'Show Debug Logs Tab in Editor',
+          subtitle: ctrl.isDebugConsoleLocked
+              ? 'Always enabled and locked ON in debug builds.'
+              : 'Toggle the separate Logs tab in the editor sidebar for release builds.',
+          value: ctrl.debugConsoleVisible,
+          onChanged: ctrl.isDebugConsoleLocked ? null : ctrl.setEnableDebugConsole,
+          glass: glass,
+          isMicro: isMicro,
         ),
       ),
     ],

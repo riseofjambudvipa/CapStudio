@@ -11,7 +11,8 @@ enum ProInspectorTab {
   aiTools('AI', 'Content AI Tools', Icons.auto_awesome_outlined),
   export('Export', 'Export Studio', Icons.ios_share_rounded),
   proNle('Pro FX', 'Pro NLE & AI', Icons.auto_fix_high_rounded),
-  packs('Packs', 'Packs & Plugins', Icons.widgets_outlined);
+  packs('Packs', 'Packs & Plugins', Icons.widgets_outlined),
+  logs('Logs', 'Debug Logs', Icons.terminal_outlined);
 
   const ProInspectorTab(this.label, this.title, this.icon);
 
@@ -29,6 +30,7 @@ class _ProStudioToolbar extends StatelessWidget {
     required this.hasImportedMedia,
     required this.showShortcutsOverlay,
     required this.isPlaying,
+    this.showLogsTab = false,
     required this.onSelectTab,
     required this.onImportMedia,
     required this.onToggleShortcuts,
@@ -41,6 +43,7 @@ class _ProStudioToolbar extends StatelessWidget {
   final bool hasImportedMedia;
   final bool showShortcutsOverlay;
   final bool isPlaying;
+  final bool showLogsTab;
   final ValueChanged<ProInspectorTab> onSelectTab;
   final VoidCallback onImportMedia;
   final VoidCallback onToggleShortcuts;
@@ -67,14 +70,16 @@ class _ProStudioToolbar extends StatelessWidget {
                 compact: true,
                 selected: activeTab,
                 onChanged: onSelectTab,
-                items: const <StudioSegmentItem<ProInspectorTab>>[
-                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.styles, label: 'Styles'),
-                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.words, label: 'Words'),
-                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.broll, label: 'B-Roll'),
-                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.aiTools, label: 'AI Tools'),
-                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.export, label: 'Export'),
-                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.proNle, label: 'Pro NLE'),
-                  StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.packs, label: 'Studio Packs'),
+                items: <StudioSegmentItem<ProInspectorTab>>[
+                  const StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.styles, label: 'Styles'),
+                  const StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.words, label: 'Words'),
+                  const StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.broll, label: 'B-Roll'),
+                  const StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.aiTools, label: 'AI Tools'),
+                  const StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.export, label: 'Export'),
+                  const StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.proNle, label: 'Pro NLE'),
+                  const StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.packs, label: 'Studio Packs'),
+                  if (showLogsTab)
+                    const StudioSegmentItem<ProInspectorTab>(value: ProInspectorTab.logs, label: 'Logs'),
                 ],
               ),
             ),
@@ -155,6 +160,8 @@ class _StudioShortcutHintFooter extends StatelessWidget {
             _hint('K', 'Pause'),
             const SizedBox(width: 12),
             _hint('J/L', 'Shuttle'),
+            const SizedBox(width: 12),
+            _hint('F', 'Fullscreen'),
             const SizedBox(width: 12),
             _hint('Ctrl+Z', 'Undo'),
             const SizedBox(width: 12),
