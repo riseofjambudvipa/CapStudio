@@ -435,12 +435,12 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
                   ),
                 );
           return Stack(fit: StackFit.expand, children: <Widget>[
-            if (isLiveRust)
-              RawImage(key: const ValueKey<String>('stage_rust_preview_image'), image: _rustFrameImage, fit: widget.videoFit, filterQuality: FilterQuality.medium)
-            else ...<Widget>[
-              StageAmbientOrb(top: -40, right: -30, size: 170, color: StudioTokens.accentAmber.withValues(alpha: 0.14)),
-              StageAmbientOrb(bottom: -50, left: -30, size: 190, color: StudioTokens.accentViolet.withValues(alpha: 0.10)),
-            ],
+            _wrapColorGrade(isLiveRust
+                ? RawImage(key: const ValueKey<String>('stage_rust_preview_image'), image: _rustFrameImage, fit: widget.videoFit, filterQuality: FilterQuality.medium)
+                : Stack(fit: StackFit.expand, children: <Widget>[
+                    StageAmbientOrb(top: -40, right: -30, size: 170, color: StudioTokens.accentAmber.withValues(alpha: 0.14)),
+                    StageAmbientOrb(bottom: -50, left: -30, size: 190, color: StudioTokens.accentViolet.withValues(alpha: 0.10)),
+                  ])),
             Positioned(
               top: 0, left: 0, right: 0,
               child: Semantics(
@@ -465,6 +465,7 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
                     )
                   : Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: <Widget>[StageHudPill(label: widget.aspectRatio.resolution), modePill]),
             ),
+            Positioned(bottom: 10, left: 10, right: 10, child: StageAudioColorStatusBadges(cleanAudioEnabled: widget.cleanAudioEnabled, colorAdjustments: widget.colorAdjustments)),
             if (widget.isCaptionsVisible) Positioned(
               left: 10, right: 10, top: overlayTop,
               child: Transform.translate(
@@ -488,5 +489,10 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
         }),
       ),
     );
+  }
+
+  Widget _wrapColorGrade(Widget child) {
+    final ColorFilter? cf = widget.colorAdjustments.toColorFilter();
+    return cf == null ? child : ColorFiltered(key: const ValueKey<String>('stage_color_filter'), colorFilter: cf, child: child);
   }
 }

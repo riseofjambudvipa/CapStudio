@@ -62,7 +62,7 @@ InputDecoration _glassInput(StudioGlassTheme glass, {String? hint}) => InputDeco
 );
 
 /// Section 1: General & 12-Language Selector with live Arabic RTL preview badge.
-Widget buildGeneralSettingsSection(StudioSettingsController ctrl, StudioGlassTheme glass, bool isMicro) {
+Widget buildGeneralSettingsSection(StudioSettingsController ctrl, StudioGlassTheme glass, bool isMicro, {VoidCallback? onManageEmojiPacks}) {
   final CapStudioL10n l10n = ctrl.l10n;
   final double gap = isMicro ? 4 : 6;
   return Column(
@@ -130,7 +130,7 @@ Widget buildGeneralSettingsSection(StudioSettingsController ctrl, StudioGlassThe
         ),
       ),
       SizedBox(height: isMicro ? 6 : 10),
-      buildEmojiPacksCard(ctrl: ctrl, glass: glass, isMicro: isMicro),
+      buildEmojiPacksCard(ctrl: ctrl, glass: glass, isMicro: isMicro, onManageEmojiPacks: onManageEmojiPacks),
       SizedBox(height: isMicro ? 6 : 10),
       SettingsGlassCard(
         title: 'Debug Logs & Diagnostics',

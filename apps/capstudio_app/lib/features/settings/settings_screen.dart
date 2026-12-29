@@ -7,6 +7,8 @@ import '../../core/l10n/capstudio_l10n.dart';
 import '../../core/theme/studio_glass.dart';
 import '../../core/theme/studio_glass_theme.dart';
 import 'settings_controller.dart';
+import '../studio_manager/emoji_pack_manager_dialog.dart';
+import '../studio_manager/studio_manager_controller.dart';
 import 'settings_sections.dart';
 
 /// Five canonical sections of [StudioSettingsScreen].
@@ -137,10 +139,12 @@ class StudioSettingsScreen extends StatefulWidget {
     super.key,
     this.controller,
     this.initialTab = SettingsSectionTab.general,
+    this.onManageEmojiPacks,
   });
 
   final StudioSettingsController? controller;
   final SettingsSectionTab initialTab;
+  final VoidCallback? onManageEmojiPacks;
 
   @override
   State<StudioSettingsScreen> createState() => _StudioSettingsScreenState();
@@ -153,6 +157,7 @@ class _StudioSettingsScreenState extends State<StudioSettingsScreen> {
   McpClientTarget _mcpTarget = McpClientTarget.claudeDesktop;
   late final TextEditingController _exportFolderController;
   late final TextEditingController _byokInputController;
+  late final StudioManagerController _packController;
 
   @override
   void initState() {
@@ -162,6 +167,7 @@ class _StudioSettingsScreenState extends State<StudioSettingsScreen> {
     _activeTab = widget.initialTab;
     _exportFolderController = TextEditingController(text: _controller.defaultExportFolder);
     _byokInputController = TextEditingController();
+    _packController = StudioManagerController();
     _controller.addListener(_onControllerChanged);
   }
 
@@ -192,11 +198,12 @@ class _StudioSettingsScreenState extends State<StudioSettingsScreen> {
     if (_ownsController) _controller.dispose();
     _exportFolderController.dispose();
     _byokInputController.dispose();
+    _packController.dispose();
     super.dispose();
   }
 
   Widget _buildActiveSection(StudioGlassTheme glass, bool isMicro) => switch (_activeTab) {
-    SettingsSectionTab.general => buildGeneralSettingsSection(_controller, glass, isMicro),
+    SettingsSectionTab.general => buildGeneralSettingsSection(_controller, glass, isMicro, onManageEmojiPacks: widget.onManageEmojiPacks ?? () => showEmojiPackManagerDialog(context, controller: _packController)),
     SettingsSectionTab.transcription => buildTranscriptionSettingsSection(_controller, _exportFolderController, glass, isMicro),
     SettingsSectionTab.aiSecrets => buildAiSecretsSettingsSection(_controller, _byokInputController, glass, isMicro),
     SettingsSectionTab.localMcp => buildMcpSettingsSection(

@@ -22,8 +22,93 @@ class StageColorAdjustments {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is StageColorAdjustments && other.brightness == brightness && other.contrast == contrast && other.saturation == saturation && other.warmth == warmth;
+  /// Builds a 4x5 RGBA color matrix combining brightness, contrast, saturation, and warmth.
+  /// Returns `null` when all adjustments are neutral for zero-overhead bypass.
+  ColorFilter? toColorFilter() {
+    if (isNeutral) return null;
+    final double b = brightness.clamp(0.0, 2.0);
+    final double c = contrast.clamp(0.0, 2.0);
+    final double s = saturation.clamp(0.0, 2.0);
+    final double w = warmth.clamp(0.0, 2.0) - 1.0;
+    final double invS = 1.0 - s;
+    const double lr = 0.2126;
+    const double lg = 0.7152;
+    const double lb = 0.0722;
+    final double rGain = b * c * (1.0 + w * 0.14);
+    final double gGain = b * c;
+    final double bGain = b * c * (1.0 - w * 0.14);
+    final double offset = 128.0 * (1.0 - c);
+    return ColorFilter.matrix(<double>[
+      (lr * invS + s) * rGain, lg * invS * rGain, lb * invS * rGain, 0, offset,
+      lr * invS * gGain, (lg * invS + s) * gGain, lb * invS * gGain, 0, offset,
+      lr * invS * bGain, lg * invS * bGain, (lb * invS + s) * bGain, 0, offset,
+      0, 0, 0, 1, 0,
+    ]);
+  }
+
   @override
   int get hashCode => Object.hash(brightness, contrast, saturation, warmth);
+}
+
+/// Compact bottom-left HUD badges indicating active Clean Audio or Color Grading.
+class StageAudioColorStatusBadges extends StatelessWidget {
+  const StageAudioColorStatusBadges({
+    super.key,
+    required this.cleanAudioEnabled,
+    required this.colorAdjustments,
+  });
+
+  final bool cleanAudioEnabled;
+  final StageColorAdjustments colorAdjustments;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!cleanAudioEnabled && colorAdjustments.isNeutral) {
+      return const SizedBox.shrink();
+    }
+    return Wrap(
+      spacing: 6,
+      runSpacing: 4,
+      children: <Widget>[
+        if (cleanAudioEnabled)
+          const _StatusHudChip(
+            key: ValueKey<String>('stage_clean_audio_badge'),
+            icon: Icons.graphic_eq_rounded,
+            label: 'Clean Audio',
+            color: StudioTokens.accentMint,
+          ),
+        if (!colorAdjustments.isNeutral)
+          const _StatusHudChip(
+            key: ValueKey<String>('stage_color_grade_badge'),
+            icon: Icons.tune_rounded,
+            label: 'Color Graded',
+            color: StudioTokens.accentAmber,
+          ),
+      ],
+    );
+  }
+}
+
+class _StatusHudChip extends StatelessWidget {
+  const _StatusHudChip({super.key, required this.icon, required this.label, required this.color});
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+    decoration: BoxDecoration(
+      color: Colors.black.withValues(alpha: 0.56),
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: color.withValues(alpha: 0.6), width: 0.8),
+    ),
+    child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+      Icon(icon, size: 11, color: color),
+      const SizedBox(width: 4),
+      Text(label, style: TextStyle(color: color, fontSize: 9.5, fontWeight: FontWeight.w700)),
+    ]),
+  );
 }
 
 /// Horizontal floating pill bar rendered over the studio preview stage.

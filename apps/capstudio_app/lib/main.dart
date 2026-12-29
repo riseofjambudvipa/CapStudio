@@ -300,7 +300,7 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (BuildContext _) =>
-            StudioSettingsScreen(controller: _settingsController),
+            StudioSettingsScreen(controller: _settingsController, onManageEmojiPacks: _openEmojiPackManager),
       ),
     );
   }

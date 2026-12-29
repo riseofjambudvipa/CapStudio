@@ -8,6 +8,11 @@ import 'package:capstudio_app/features/editor_panels/editor_panels_controller.da
 import 'package:capstudio_app/features/editor_panels/editor_panels_screen.dart';
 import 'package:capstudio_app/features/exporter/export_studio_controller.dart';
 import 'package:capstudio_app/features/exporter/export_studio_screen.dart';
+import 'package:capstudio_app/features/editor/editor_studio_controller.dart';
+import 'package:capstudio_app/features/settings/settings_screen.dart';
+import 'package:capstudio_app/features/studio/caption_style_cards.dart';
+import 'package:capstudio_app/features/studio/pro_stage_tool_popovers.dart';
+import 'package:capstudio_app/features/studio/pro_studio_stage.dart';
 import 'package:capstudio_app/features/studio/pro_studio_shell.dart';
 import 'package:capstudio_app/features/studio_manager/emoji_pack_manager_dialog.dart';
 import 'package:capstudio_app/features/studio_manager/studio_manager_controller.dart';
@@ -139,5 +144,51 @@ void main() {
       expect(tester.takeException(), isNull, reason: 'Overflow at $size');
     }
     await tester.binding.setSurfaceSize(null);
+  });
+
+  testWidgets('Stage color grading filter and Clean Audio HUD badges render live', (WidgetTester tester) async {
+    expect(StageColorAdjustments.neutral.toColorFilter(), isNull);
+    const StageColorAdjustments graded = StageColorAdjustments(brightness: 1.15, contrast: 1.1, saturation: 1.2, warmth: 1.1);
+    expect(graded.toColorFilter(), isNotNull);
+
+    await tester.binding.setSurfaceSize(const Size(1280, 720));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final EditorStudioController editorCtrl = EditorStudioController();
+    addTearDown(editorCtrl.dispose);
+
+    await tester.pumpWidget(
+      wrapTheme(
+        ProStudioPreviewStage(
+          controller: editorCtrl,
+          selectedPreset: kProCaptionParityPresets.first,
+          aspectRatio: StudioAspectRatio.ratio9x16,
+          isPlaying: false,
+          onSelectAspectRatio: (_) {},
+          onTogglePlay: () {},
+          cleanAudioEnabled: true,
+          colorAdjustments: graded,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('stage_color_filter')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('stage_clean_audio_badge')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('stage_color_grade_badge')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Settings MANAGE EMOJI PACKS button opens EmojiPackManagerDialog', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(wrapTheme(const StudioSettingsScreen()));
+    await tester.pumpAndSettle();
+
+    final Finder btn = find.byKey(const Key('settings_manage_emoji_packs_btn'));
+    await tester.ensureVisible(btn);
+    await tester.tap(btn);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('emoji_pack_manager_dialog')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
