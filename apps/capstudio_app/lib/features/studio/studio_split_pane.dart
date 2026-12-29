@@ -205,6 +205,12 @@ class StudioStageTransportBar extends StatelessWidget {
     required this.onRedo,
     this.isFullscreen = false,
     this.onToggleFullscreen,
+    this.videoFit = BoxFit.cover,
+    this.onVideoFitChanged,
+    this.playbackRate = 1.0,
+    this.onPlaybackRateChanged,
+    this.isMuted = false,
+    this.onToggleMute,
   });
 
   final bool isPlaying;
@@ -220,6 +226,14 @@ class StudioStageTransportBar extends StatelessWidget {
   final VoidCallback? onRedo;
   final bool isFullscreen;
   final VoidCallback? onToggleFullscreen;
+  final BoxFit videoFit;
+  final ValueChanged<BoxFit>? onVideoFitChanged;
+  final double playbackRate;
+  final ValueChanged<double>? onPlaybackRateChanged;
+  final bool isMuted;
+  final VoidCallback? onToggleMute;
+
+  static const List<double> _speedOptions = <double>[0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
 
   @override
   Widget build(BuildContext context) {
@@ -283,6 +297,47 @@ class StudioStageTransportBar extends StatelessWidget {
               ),
             ),
           ),
+          if (onVideoFitChanged != null) ...<Widget>[
+            StudioGlassActionChip(
+              key: ValueKey<String>(videoFit == BoxFit.cover ? 'stage_fit_crop' : 'stage_fit_contain'),
+              icon: videoFit == BoxFit.cover ? Icons.crop_rounded : Icons.fit_screen_rounded,
+              label: videoFit == BoxFit.cover ? 'Crop' : 'Fit',
+              tooltip: 'Toggle Crop / Fit',
+              active: videoFit == BoxFit.cover,
+              onTap: () => onVideoFitChanged!(videoFit == BoxFit.cover ? BoxFit.contain : BoxFit.cover),
+            ),
+            const SizedBox(width: 4),
+          ],
+          if (onToggleMute != null) ...<Widget>[
+            StudioGlassActionChip(
+              key: const ValueKey<String>('stage_mute_btn'),
+              icon: isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+              tooltip: isMuted ? 'Unmute Preview' : 'Mute Preview',
+              active: isMuted,
+              onTap: onToggleMute,
+            ),
+            const SizedBox(width: 4),
+          ],
+          if (onPlaybackRateChanged != null) ...<Widget>[
+            PopupMenuButton<double>(
+              key: const ValueKey<String>('stage_speed_menu'),
+              tooltip: 'Playback Speed',
+              onSelected: onPlaybackRateChanged,
+              itemBuilder: (BuildContext _) => _speedOptions
+                  .map((double r) => PopupMenuItem<double>(value: r, child: Text('${r}x')))
+                  .toList(growable: false),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: StudioTokens.borderGlass, width: 0.8),
+                ),
+                child: Text('${playbackRate}x', style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 10.5, fontWeight: FontWeight.w700)),
+              ),
+            ),
+            const SizedBox(width: 4),
+          ],
           StudioGlassActionChip(
             icon: Icons.undo_rounded,
             tooltip: 'Undo',

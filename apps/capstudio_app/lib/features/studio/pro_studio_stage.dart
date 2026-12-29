@@ -58,6 +58,11 @@ class ProStudioPreviewStage extends StatefulWidget {
     required this.onTogglePlay,
     this.isFullscreen = false,
     this.onToggleFullscreen,
+    this.videoFit = BoxFit.cover,
+    this.onVideoFitChanged,
+    this.onPlaybackRateChanged,
+    this.isMuted = false,
+    this.onToggleMute,
     this.captionVerticalPosition = 0.62,
     this.captionHorizontalPosition = 0.5,
     this.onCaptionPositionChanged,
@@ -78,6 +83,11 @@ class ProStudioPreviewStage extends StatefulWidget {
   final VoidCallback onTogglePlay;
   final bool isFullscreen;
   final VoidCallback? onToggleFullscreen;
+  final BoxFit videoFit;
+  final ValueChanged<BoxFit>? onVideoFitChanged;
+  final ValueChanged<double>? onPlaybackRateChanged;
+  final bool isMuted;
+  final VoidCallback? onToggleMute;
   final double captionVerticalPosition;
   final double captionHorizontalPosition;
   final ValueChanged<double>? onCaptionPositionChanged;
@@ -327,6 +337,9 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
               onTogglePlay: widget.onTogglePlay, onScrubMs: widget.controller.setPlayheadMs,
               onUndo: widget.controller.undo, onRedo: widget.controller.redo,
               isFullscreen: widget.isFullscreen, onToggleFullscreen: widget.onToggleFullscreen,
+              videoFit: widget.videoFit, onVideoFitChanged: widget.onVideoFitChanged,
+              playbackRate: widget.shuttleRate.abs(), onPlaybackRateChanged: widget.onPlaybackRateChanged,
+              isMuted: widget.isMuted, onToggleMute: widget.onToggleMute,
             ),
           );
           return c.maxWidth < 360
@@ -378,7 +391,7 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
                 );
           return Stack(fit: StackFit.expand, children: <Widget>[
             if (isLiveRust)
-              RawImage(key: const ValueKey<String>('stage_rust_preview_image'), image: _rustFrameImage, fit: BoxFit.cover, filterQuality: FilterQuality.medium)
+              RawImage(key: const ValueKey<String>('stage_rust_preview_image'), image: _rustFrameImage, fit: widget.videoFit, filterQuality: FilterQuality.medium)
             else ...<Widget>[
               StageAmbientOrb(top: -40, right: -30, size: 170, color: StudioTokens.accentAmber.withValues(alpha: 0.14)),
               StageAmbientOrb(bottom: -50, left: -30, size: 190, color: StudioTokens.accentViolet.withValues(alpha: 0.10)),

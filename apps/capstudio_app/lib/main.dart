@@ -337,6 +337,7 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
                 },
                 onOpenSettings: _openSettings,
                 onOpenDiagnostics: _openDiagnostics,
+                onSave: () => setState(() => _hasUnsavedChanges = false),
                 onExport: () {
                   setState(() {
                     _inEditor = true;

@@ -36,6 +36,8 @@ class StudioSettingsController extends ChangeNotifier {
     bool autoSaveEnabled = true,
     bool enableDebugConsole = false,
     this.debugModeOverride,
+    String emojiSearchLanguage = 'auto',
+    int exportThreads = 0,
     String aiProvider = 'ollama',
     String ollamaBaseUrl = kDefaultOllamaUrl,
     String byokRedactedPreview = '',
@@ -55,6 +57,8 @@ class StudioSettingsController extends ChangeNotifier {
        _alwaysAskExportPath = alwaysAskExportPath == true,
        _autoSaveEnabled = autoSaveEnabled == true,
        _enableDebugConsole = enableDebugConsole == true,
+       _emojiSearchLanguage = normalizeEmojiSearchLanguage(emojiSearchLanguage),
+       _exportThreads = clampExportThreads(exportThreads),
        _aiProvider = validateAiProvider(aiProvider),
        _ollamaBaseUrl = validateLoopbackUrl(ollamaBaseUrl),
        _byokRedactedPreview = normalizeRedactedPreview(byokRedactedPreview),
@@ -99,6 +103,8 @@ class StudioSettingsController extends ChangeNotifier {
   bool _autoSaveEnabled;
   bool _enableDebugConsole;
   final bool? debugModeOverride;
+  String _emojiSearchLanguage;
+  int _exportThreads;
   String _aiProvider;
   String _ollamaBaseUrl;
   String _byokRedactedPreview;
@@ -124,6 +130,8 @@ class StudioSettingsController extends ChangeNotifier {
   bool get isDebugConsoleLocked => debugModeOverride ?? kDebugMode;
   bool get enableDebugConsole => _enableDebugConsole;
   bool get debugConsoleVisible => isDebugConsoleLocked || _enableDebugConsole;
+  String get emojiSearchLanguage => _emojiSearchLanguage;
+  int get exportThreads => _exportThreads;
   String get aiProvider => _aiProvider;
   String get ollamaBaseUrl => _ollamaBaseUrl;
   String get byokRedactedPreview => _byokRedactedPreview;
@@ -155,6 +163,11 @@ class StudioSettingsController extends ChangeNotifier {
   }
 
   static int clampWhisperThreads(int threads) => threads.clamp(1, 16);
+  static int clampExportThreads(int threads) => threads.clamp(0, 32);
+  static String normalizeEmojiSearchLanguage(String raw) {
+    final String c = raw.trim().toLowerCase();
+    return c.isEmpty ? 'auto' : c;
+  }
 
   static String validateWhisperModel(String model) {
     final String c = model.trim().toLowerCase();
@@ -296,6 +309,8 @@ class StudioSettingsController extends ChangeNotifier {
     if (isDebugConsoleLocked) return;
     _update(_enableDebugConsole, value, (bool v) => _enableDebugConsole = v);
   }
+  void setEmojiSearchLanguage(String code) => _update(_emojiSearchLanguage, normalizeEmojiSearchLanguage(code), (String v) => _emojiSearchLanguage = v);
+  void setExportThreads(int threads) => _update(_exportThreads, clampExportThreads(threads), (int v) => _exportThreads = v);
   void setAiProvider(String provider) => _update(_aiProvider, validateAiProvider(provider), (String v) => _aiProvider = v);
   void setOllamaBaseUrl(String rawUrl) => _update(_ollamaBaseUrl, validateLoopbackUrl(rawUrl), (String v) => _ollamaBaseUrl = v);
   void setByokSecret(String rawSecret) => _update(_byokRedactedPreview, redactSecret(rawSecret), (String v) => _byokRedactedPreview = v);
@@ -332,6 +347,8 @@ class StudioSettingsController extends ChangeNotifier {
     'alwaysAskExportPath': _alwaysAskExportPath,
     'autoSaveEnabled': _autoSaveEnabled,
     'enableDebugConsole': _enableDebugConsole,
+    'emojiSearchLanguage': _emojiSearchLanguage,
+    'exportThreads': _exportThreads,
     'aiProvider': _aiProvider,
     'ollamaBaseUrl': _ollamaBaseUrl,
     'byokRedactedPreview': _byokRedactedPreview,
@@ -356,6 +373,8 @@ class StudioSettingsController extends ChangeNotifier {
     _alwaysAskExportPath = json['alwaysAskExportPath'] is bool ? json['alwaysAskExportPath']! as bool : false;
     _autoSaveEnabled = json['autoSaveEnabled'] is bool ? json['autoSaveEnabled']! as bool : true;
     _enableDebugConsole = json['enableDebugConsole'] is bool ? json['enableDebugConsole']! as bool : false;
+    _emojiSearchLanguage = normalizeEmojiSearchLanguage(json['emojiSearchLanguage'] is String ? json['emojiSearchLanguage']! as String : 'auto');
+    _exportThreads = json['exportThreads'] is int ? clampExportThreads(json['exportThreads']! as int) : 0;
     _aiProvider = validateAiProvider(json['aiProvider'] is String ? json['aiProvider']! as String : 'ollama');
     _ollamaBaseUrl = validateLoopbackUrl(json['ollamaBaseUrl'] is String ? json['ollamaBaseUrl']! as String : kDefaultOllamaUrl);
     _byokRedactedPreview = normalizeRedactedPreview(json['byokRedactedPreview'] is String ? json['byokRedactedPreview']! as String : '');

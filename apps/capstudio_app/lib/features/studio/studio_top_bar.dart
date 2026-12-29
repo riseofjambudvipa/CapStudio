@@ -32,6 +32,7 @@ class StudioTopBar extends StatelessWidget {
     this.onOpenSettings,
     required this.onOpenDiagnostics,
     required this.onExport,
+    this.onSave,
   });
 
   final bool inEditor;
@@ -46,6 +47,7 @@ class StudioTopBar extends StatelessWidget {
   final VoidCallback? onOpenSettings;
   final VoidCallback onOpenDiagnostics;
   final VoidCallback onExport;
+  final VoidCallback? onSave;
 
   @override
   Widget build(BuildContext context) {
@@ -163,9 +165,38 @@ class StudioTopBar extends StatelessWidget {
           _actionIcon(const Key('top_bar_diagnostics_btn'), 'Diagnostics & Bug Report', Icons.bug_report_outlined, g.textSecondary, g, onOpenDiagnostics),
         ]),
       ),
+      if (onSave != null && inEditor && w >= 860) ...<Widget>[
+        SizedBox(width: wide ? 8 : 6),
+        _saveBtn(g, compact: !wide),
+      ],
       SizedBox(width: wide ? 8 : 6),
       _exportBtn(g, compact: !wide, iconOnly: false),
     ]);
+  }
+
+  Widget _saveBtn(StudioGlassTheme g, {required bool compact}) {
+    final bool dirty = hasUnsavedChanges;
+    return Tooltip(
+      message: dirty ? 'Save Project (Ctrl+S)' : 'All changes saved',
+      child: InkWell(
+        key: const Key('top_bar_save_btn'),
+        onTap: dirty ? onSave : null,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 11, vertical: 6),
+          decoration: BoxDecoration(
+            color: dirty ? g.accent.withValues(alpha: 0.16) : g.elevatedSurface,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: dirty ? g.accent.withValues(alpha: 0.6) : g.borderGlass, width: 0.9),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+            Icon(dirty ? Icons.save_rounded : Icons.check_rounded, size: 13.5, color: dirty ? g.accent : g.textMuted),
+            const SizedBox(width: 5),
+            Text(dirty ? 'Save' : 'Saved', style: TextStyle(color: dirty ? g.textPrimary : g.textMuted, fontSize: 11.5, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      ),
+    );
   }
 
   Widget _brandText(StudioGlassTheme g, double size) => Text('CapStudio', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: g.textPrimary, fontWeight: FontWeight.w700, fontSize: size, letterSpacing: -0.2));

@@ -7,10 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/capstudio_l10n.dart';
 import '../../core/theme/studio_glass.dart';
 import '../../core/theme/studio_glass_theme.dart';
-import '../../core/theme/studio_palettes.dart';
 import 'mcp_telemetry_card.dart';
 import 'settings_controller.dart';
 import 'settings_screen.dart';
+import 'settings_visual_cards.dart';
 
 
 part 'settings_mcp_about_sections.dart';
@@ -102,30 +102,13 @@ Widget buildGeneralSettingsSection(StudioSettingsController ctrl, StudioGlassThe
         ),
       ),
       SizedBox(height: isMicro ? 6 : 10),
-      SettingsGlassCard(
-        title: l10n.t('palette_label'),
+      buildVisualThemeCard(
+        ctrl: ctrl,
         glass: glass,
         isMicro: isMicro,
-        child: Column(
+        togglesColumn: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: StudioPalettes.all
-                  .map(
-                    (StudioPalette p) => SettingsPillChip(
-                      key: Key('settings_palette_${p.id.name}'),
-                      label: p.name,
-                      selected: ctrl.paletteId == p.id,
-                      onTap: () => ctrl.setPaletteId(p.id),
-                      glass: glass,
-                      isMicro: isMicro,
-                    ),
-                  )
-                  .toList(growable: false),
-            ),
-            SizedBox(height: isMicro ? 6 : 10),
             _toggleRow(
               switchKey: const Key('settings_reduce_transparency_switch'),
               label: l10n.t('settings_reduce_transparency'),
@@ -146,6 +129,8 @@ Widget buildGeneralSettingsSection(StudioSettingsController ctrl, StudioGlassThe
           ],
         ),
       ),
+      SizedBox(height: isMicro ? 6 : 10),
+      buildEmojiPacksCard(ctrl: ctrl, glass: glass, isMicro: isMicro),
       SizedBox(height: isMicro ? 6 : 10),
       SettingsGlassCard(
         title: 'Debug Logs & Diagnostics',
@@ -259,6 +244,22 @@ Widget buildTranscriptionSettingsSection(
               onChanged: ctrl.setAlwaysAskExportPath,
               glass: glass,
               isMicro: isMicro,
+            ),
+            SizedBox(height: isMicro ? 6 : 8),
+            Text(
+              'Export CPU Threads: ${ctrl.exportThreads == 0 ? 'Auto' : '${ctrl.exportThreads}'}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: glass.textSecondary, fontSize: isMicro ? 10 : 12, fontWeight: FontWeight.w600),
+            ),
+            Slider(
+              key: const Key('settings_export_threads_slider'),
+              min: 0,
+              max: 16,
+              divisions: 16,
+              value: ctrl.exportThreads.clamp(0, 16).toDouble(),
+              activeColor: StudioTokens.accentAmber,
+              onChanged: (double v) => ctrl.setExportThreads(v.round()),
             ),
           ],
         ),

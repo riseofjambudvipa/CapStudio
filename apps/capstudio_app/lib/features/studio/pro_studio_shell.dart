@@ -91,6 +91,8 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   double _timelineTrackHeight = 112.0;
   bool _showShortcutsOverlay = false;
   bool _isFullscreenPreview = false;
+  BoxFit _videoFit = BoxFit.cover;
+  bool _isMuted = false;
   bool _mobileShowStage = false;
   Mp4ProbeResult? _importedMedia;
 
@@ -396,6 +398,11 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       onTogglePlay: _togglePlayPause,
       isFullscreen: _isFullscreenPreview,
       onToggleFullscreen: _toggleFullscreenPreview,
+      videoFit: _videoFit,
+      onVideoFitChanged: (BoxFit f) => setState(() => _videoFit = f),
+      onPlaybackRateChanged: (double r) => setState(() => _shuttleRate = r),
+      isMuted: _isMuted,
+      onToggleMute: () => setState(() => _isMuted = !_isMuted),
     );
   }
 
