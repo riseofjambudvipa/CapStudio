@@ -113,7 +113,14 @@ pub fn parse_asset_map_xml(xml: &str) -> Result<ImfAssetMap> {
                     match tag {
                         "Id" => map.id = val,
                         "Creator" => map.creator = val,
-                        "VolumeCount" => map.volume_count = parse_u64("VolumeCount", &val)? as u32,
+                        "VolumeCount" => {
+                            let v = parse_u64("VolumeCount", &val)?;
+                            map.volume_count = u32::try_from(v).map_err(|_| {
+                                InterchangeError::ImfParse(format!(
+                                    "VolumeCount {v} exceeds u32::MAX"
+                                ))
+                            })?;
+                        }
                         "IssueDate" => map.issue_date = val,
                         "Issuer" => map.issuer = val,
                         _ => {}
@@ -157,7 +164,8 @@ pub fn emit_asset_map_xml(map: &ImfAssetMap) -> Result<String> {
 }
 
 fn read_hash_alg(e: &BytesStart<'_>, a: &mut ImfPklAsset) -> Result<()> {
-    for attr in e.attributes().flatten() {
+    for attr in e.attributes() {
+        let attr = attr?;
         if local_name(attr.key.as_ref()) == "Algorithm" {
             a.hash_algorithm = ImfHashAlgorithm::from_xml_uri(attr.value.as_ref())?;
         }
@@ -383,4 +391,26 @@ pub fn emit_cpl_xml(cpl: &ImfCompositionPlaylist) -> Result<String> {
     }
     for tag in ["SegmentList", "CompositionPlaylist"] { w.write_event(Event::End(BytesEnd::new(tag)))?; }
     finish_xml(w)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn asset_map_rejects_volume_count_u32_overflow() {
+        let xml = r#"<AssetMap><Id>urn:uuid:1</Id><Creator>c</Creator><VolumeCount>4294967296</VolumeCount><IssueDate>2026-01-01T00:00:00Z</IssueDate><Issuer>i</Issuer><AssetList/></AssetMap>"#;
+        let err = parse_asset_map_xml(xml).unwrap_err();
+        assert!(
+            err.to_string().contains("u32::MAX"),
+            "unexpected error: {err}"
+        );
+    }
+
+    #[test]
+    fn asset_map_accepts_valid_volume_count() {
+        let xml = r#"<AssetMap><Id>urn:uuid:1</Id><Creator>c</Creator><VolumeCount>1</VolumeCount><IssueDate>2026-01-01T00:00:00Z</IssueDate><Issuer>i</Issuer><AssetList/></AssetMap>"#;
+        let map = parse_asset_map_xml(xml).expect("valid AssetMap should parse");
+        assert_eq!(map.volume_count, 1);
+    }
 }

@@ -55,7 +55,20 @@ impl RationalTime {
     }
 
     pub fn validate(&self) -> Result<()> {
-        expect_schema(schema::RATIONAL_TIME, &self.otio_schema)
+        expect_schema(schema::RATIONAL_TIME, &self.otio_schema)?;
+        if !self.rate.is_finite() || self.rate <= 0.0 {
+            return Err(InterchangeError::InvalidRationalTime(format!(
+                "OTIO RationalTime rate must be finite and > 0.0, got {}",
+                self.rate
+            )));
+        }
+        if !self.value.is_finite() {
+            return Err(InterchangeError::InvalidRationalTime(format!(
+                "OTIO RationalTime value must be finite, got {}",
+                self.value
+            )));
+        }
+        Ok(())
     }
 }
 
@@ -268,4 +281,18 @@ pub(crate) fn validate_markers(markers: &[Marker]) -> Result<()> {
         marker.validate()?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rational_time_rejects_non_positive_or_non_finite_values() {
+        assert!(RationalTime::new(10.0, 24.0).validate().is_ok());
+        assert!(RationalTime::new(10.0, 0.0).validate().is_err());
+        assert!(RationalTime::new(10.0, -24.0).validate().is_err());
+        assert!(RationalTime::new(10.0, f64::NAN).validate().is_err());
+        assert!(RationalTime::new(f64::INFINITY, 24.0).validate().is_err());
+    }
 }

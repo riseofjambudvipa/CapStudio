@@ -67,6 +67,46 @@ mod tests {
             unpack_and_verify(&tampered, ArchiveLimits::default()).unwrap_err(),
             PackagingError::ChecksumMismatch { .. }
         ));
+
+        // Tamper with manifest.project_id without updating archive_digest_hex -> ChecksumMismatch
+        let mut bad_proj_manifest = manifest_a.clone();
+        bad_proj_manifest.project_id = "proj-evil".to_owned();
+        let bad_proj_bytes = rebuild_with_manifest(&bytes_a, &bad_proj_manifest);
+        assert!(matches!(
+            unpack_and_verify(&bad_proj_bytes, ArchiveLimits::default()).unwrap_err(),
+            PackagingError::ChecksumMismatch { .. }
+        ));
+
+        // Tamper with manifest.archive_digest_hex -> ChecksumMismatch
+        let mut bad_digest_manifest = manifest_a.clone();
+        bad_digest_manifest.archive_digest_hex = "0".repeat(64);
+        let bad_digest_bytes = rebuild_with_manifest(&bytes_a, &bad_digest_manifest);
+        assert!(matches!(
+            unpack_and_verify(&bad_digest_bytes, ArchiveLimits::default()).unwrap_err(),
+            PackagingError::ChecksumMismatch { .. }
+        ));
+
+        // Unsupported format_version -> InvalidArchive
+        let mut bad_ver_manifest = manifest_a;
+        bad_ver_manifest.format_version = "99.0".to_owned();
+        let bad_ver_bytes = rebuild_with_manifest(&bytes_a, &bad_ver_manifest);
+        assert!(matches!(
+            unpack_and_verify(&bad_ver_bytes, ArchiveLimits::default()).unwrap_err(),
+            PackagingError::InvalidArchive { .. }
+        ));
+    }
+
+    fn rebuild_with_manifest(original: &[u8], manifest: &CapStudioArchiveManifest) -> Vec<u8> {
+        let orig_len =
+            u32::from_be_bytes([original[8], original[9], original[10], original[11]]) as usize;
+        let payload = &original[12 + orig_len..];
+        let json = serde_json::to_vec(manifest).unwrap();
+        let mut out = Vec::with_capacity(12 + json.len() + payload.len());
+        out.extend_from_slice(ARCHIVE_MAGIC);
+        out.extend_from_slice(&(json.len() as u32).to_be_bytes());
+        out.extend_from_slice(&json);
+        out.extend_from_slice(payload);
+        out
     }
 
     #[test]

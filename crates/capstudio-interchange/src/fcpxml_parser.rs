@@ -18,7 +18,34 @@ type XmlReader<'a> = Reader<&'a [u8]>;
 type AttrMap = HashMap<String, String>;
 type ParsedChildren = (Vec<SpineItem>, Vec<FcpxmlMarker>, Vec<ChapterMarker>);
 
+/// Maximum permitted byte length for an FCPXML document (`16 MiB`).
+const MAX_FCPXML_BYTES: usize = 16 * 1024 * 1024;
+/// Maximum permitted XML element nesting depth inside `<spine>` / clip trees.
+const MAX_FCPXML_DEPTH: usize = 64;
+
+fn precheck_fcpxml(xml: &str) -> Result<()> {
+    if xml.len() > MAX_FCPXML_BYTES {
+        return Err(InterchangeError::FcpxmlParse(format!(
+            "FCPXML size {} exceeds limit of {MAX_FCPXML_BYTES} bytes",
+            xml.len()
+        )));
+    }
+    if xml.as_bytes().contains(&0) {
+        return Err(InterchangeError::FcpxmlParse(
+            "NUL byte forbidden in FCPXML".to_owned(),
+        ));
+    }
+    let up = xml.to_ascii_uppercase();
+    if up.contains("<!ENTITY") || (up.contains("<!DOCTYPE") && up.contains('[')) {
+        return Err(InterchangeError::FcpxmlParse(
+            "DTD internal subset or ENTITY declaration forbidden".to_owned(),
+        ));
+    }
+    Ok(())
+}
+
 pub(crate) fn parse_fcpxml(xml: &str) -> Result<FcpxmlDocument> {
+    precheck_fcpxml(xml)?;
     let mut r = Reader::from_str(xml);
     r.config_mut().trim_text(true);
     let mut buf = Vec::new();
@@ -39,7 +66,7 @@ pub(crate) fn parse_fcpxml(xml: &str) -> Result<FcpxmlDocument> {
                 }
                 "sequence" => {
                     let a = read_attrs(&e, &r)?;
-                    sequence = Some(parse_sequence(&mut r, &a)?);
+                    sequence = Some(parse_sequence(&mut r, &a, 0)?);
                 }
                 _ => {}
             },
@@ -170,7 +197,7 @@ fn parse_media(r: &mut XmlReader<'_>, a: &AttrMap) -> Result<MediaResource> {
         match r.read_event_into(&mut buf)? {
             Event::Start(e) if e.name().as_ref() == "sequence" => {
                 let sa = read_attrs(&e, r)?;
-                seq = Some(parse_sequence(r, &sa)?);
+                seq = Some(parse_sequence(r, &sa, 1)?);
             }
             Event::End(e) if e.name().as_ref() == "media" => break,
             Event::Eof => break,
@@ -187,13 +214,18 @@ fn parse_media(r: &mut XmlReader<'_>, a: &AttrMap) -> Result<MediaResource> {
     })
 }
 
-fn parse_sequence(r: &mut XmlReader<'_>, a: &AttrMap) -> Result<Sequence> {
+fn parse_sequence(r: &mut XmlReader<'_>, a: &AttrMap, depth: usize) -> Result<Sequence> {
+    if depth > MAX_FCPXML_DEPTH {
+        return Err(InterchangeError::FcpxmlParse(format!(
+            "FCPXML nesting depth exceeds limit of {MAX_FCPXML_DEPTH}"
+        )));
+    }
     let mut spine = Vec::new();
     let mut buf = Vec::new();
     loop {
         match r.read_event_into(&mut buf)? {
             Event::Start(e) if e.name().as_ref() == "spine" => {
-                spine = parse_spine_items(r, "spine")?.0;
+                spine = parse_spine_items(r, "spine", depth + 1)?.0;
             }
             Event::End(e) if e.name().as_ref() == "sequence" => break,
             Event::Eof => break,
@@ -214,7 +246,16 @@ fn parse_sequence(r: &mut XmlReader<'_>, a: &AttrMap) -> Result<Sequence> {
     })
 }
 
-fn parse_spine_items(r: &mut XmlReader<'_>, end_tag: &str) -> Result<ParsedChildren> {
+fn parse_spine_items(
+    r: &mut XmlReader<'_>,
+    end_tag: &str,
+    depth: usize,
+) -> Result<ParsedChildren> {
+    if depth > MAX_FCPXML_DEPTH {
+        return Err(InterchangeError::FcpxmlParse(format!(
+            "FCPXML nesting depth exceeds limit of {MAX_FCPXML_DEPTH}"
+        )));
+    }
     let mut items = Vec::new();
     let mut markers = Vec::new();
     let mut chapters = Vec::new();
@@ -224,7 +265,7 @@ fn parse_spine_items(r: &mut XmlReader<'_>, end_tag: &str) -> Result<ParsedChild
             Event::Start(e) => {
                 let tag = e.name().as_ref().to_owned();
                 let a = read_attrs(&e, r)?;
-                let (children, m, cm) = parse_spine_items(r, &tag)?;
+                let (children, m, cm) = parse_spine_items(r, &tag, depth + 1)?;
                 if let Some(item) = build_item(&tag, &a, children, m, cm)? {
                     items.push(item);
                 }
@@ -323,4 +364,47 @@ fn build_item(
         _ => return Ok(None),
     };
     Ok(Some(item))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_excessive_nesting_depth_nul_and_entity_declarations() {
+        let mut deep = String::from(
+            r#"<fcpxml version="1.11"><resources/><library><event name="e"><project name="p"><sequence format="r1" duration="1s"><spine>"#,
+        );
+        for _ in 0..80 {
+            deep.push_str("<gap duration=\"1s\">");
+        }
+        for _ in 0..80 {
+            deep.push_str("</gap>");
+        }
+        deep.push_str("</spine></sequence></project></event></library></fcpxml>");
+        let err = parse_fcpxml(&deep).unwrap_err();
+        assert!(
+            err.to_string().contains("nesting depth"),
+            "unexpected error: {err}"
+        );
+
+        let nul_xml = "<fcpxml version=\"1.11\">\0</fcpxml>";
+        assert!(parse_fcpxml(nul_xml).unwrap_err().to_string().contains("NUL"));
+
+        let xxe_xml = r#"<!DOCTYPE fcpxml [<!ENTITY xxe "boom">]><fcpxml version="1.11"/>"#;
+        assert!(
+            parse_fcpxml(xxe_xml)
+                .unwrap_err()
+                .to_string()
+                .contains("ENTITY")
+        );
+    }
+
+    #[test]
+    fn accepts_valid_bare_doctype_and_shallow_fcpxml() {
+        let ok = r#"<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE fcpxml><fcpxml version="1.11"><resources/><library><event name="e"><project name="p"><sequence format="r1" duration="2s"><spine><gap duration="2s"/></spine></sequence></project></event></library></fcpxml>"#;
+        let doc = parse_fcpxml(ok).expect("valid FCPXML with bare doctype should parse");
+        assert_eq!(doc.version, "1.11");
+        assert_eq!(doc.sequence.spine.len(), 1);
+    }
 }

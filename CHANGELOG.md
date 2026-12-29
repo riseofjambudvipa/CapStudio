@@ -2,6 +2,10 @@
 
 ## [Unreleased] — 0.1.0 (Security Hardening, Zero-Ignore `deny.toml`, Flutter Web 6/6 & Flagship Docs Suite, 2026-12-29)
 ### Security & Fixed
+- **Deep Security Hunt — Archive Integrity & Interchange Parser Hardening (`capstudio-packaging`, `capstudio-interchange`):**
+  - Enforced Merkle `archive_digest_hex`, `format_version == "1.0"`, and non-empty entry validation during `unpack_and_verify` in `capstudio-packaging` (`archive.rs`), blocking tampered archive manifests.
+  - Added 16 MiB input ceiling, NUL-byte / `<!ENTITY` / DTD internal-subset rejection, and max XML nesting depth (`64`) to `parse_fcpxml` in `capstudio-interchange` (`fcpxml_parser.rs`), closing stack-overflow DoS and DTD/XXE vectors.
+  - Replaced truncating `VolumeCount as u32` cast with checked `u32::try_from` and propagated attribute parse errors in `imf_xml.rs`; enforced finite positive `rate` and finite `value` in `RationalTime::validate` (`otio_types.rs`).
 - **Deep Security Hunt — Path Traversal, SSRF & HTTP Smuggling/OOM Fixes (`capstudio-container`, `capstudio-notify`, `capstudio-mcp`):**
   - Enforced canonical `chunk_{index:06}.m4s` filename and index validation on `checkpoint.json` resume in `capstudio-container`, blocking arbitrary local file inclusion via absolute or `..` chunk paths.
   - Hardened Telegram loopback base URL authority validation and strict `<digits>:<alnum_- >` bot-token checks in `capstudio-notify`, closing `http://localhost.evil.com` / `@` userinfo SSRF and URL path injection.

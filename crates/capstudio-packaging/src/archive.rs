@@ -136,33 +136,33 @@ impl PortableArchivePackager {
         }
 
         let mut records = Vec::with_capacity(self.entries.len());
-        let mut merkle_hasher = Sha256::new();
-        merkle_hasher.update(b"capstudio.archive.v1:");
-        merkle_hasher.update(self.project_id.as_bytes());
-        merkle_hasher.update(b"\n");
+        let mut digest_entries = Vec::with_capacity(self.entries.len());
 
         for (path, bytes) in &self.entries {
             let digest = sha256_hex(bytes);
-            merkle_hasher.update(path.as_str().as_bytes());
-            merkle_hasher.update(b":");
-            merkle_hasher.update((bytes.len() as u64).to_be_bytes());
-            merkle_hasher.update(b":");
-            merkle_hasher.update(digest.as_bytes());
-            merkle_hasher.update(b"\n");
+            let size_bytes = bytes.len() as u64;
+            digest_entries.push((path.as_str().to_owned(), size_bytes, digest.clone()));
 
             records.push(ArchiveEntryRecord {
                 path: path.clone(),
-                size_bytes: bytes.len() as u64,
+                size_bytes,
                 sha256_hex: digest,
             });
         }
+
+        let archive_digest_hex = compute_archive_digest(
+            &self.project_id,
+            digest_entries
+                .iter()
+                .map(|(p, s, d)| (p.as_str(), *s, d.as_str())),
+        );
 
         let manifest = CapStudioArchiveManifest {
             format_version: "1.0".to_owned(),
             project_id: self.project_id.clone(),
             created_by: "CapStudio 0.1.0".to_owned(),
             entries: records,
-            archive_digest_hex: hex_encode(&merkle_hasher.finalize()),
+            archive_digest_hex,
         };
 
         let manifest_json = serde_json::to_vec(&manifest)
@@ -209,6 +209,21 @@ pub fn unpack_and_verify(bytes: &[u8], limits: ArchiveLimits) -> PackagingResult
 
     let manifest: CapStudioArchiveManifest = serde_json::from_slice(&bytes[12..manifest_end])
         .map_err(|e| PackagingError::Serialization(e.to_string()))?;
+
+    if manifest.format_version != "1.0" {
+        return Err(PackagingError::InvalidArchive {
+            reason: format!(
+                "unsupported archive format_version `{}`",
+                manifest.format_version
+            ),
+        });
+    }
+
+    if manifest.entries.is_empty() {
+        return Err(PackagingError::InvalidArchive {
+            reason: "archive manifest contains no entries".to_owned(),
+        });
+    }
 
     if manifest.entries.len() > limits.max_entries {
         return Err(PackagingError::SizeLimitExceeded {
@@ -288,7 +303,41 @@ pub fn unpack_and_verify(bytes: &[u8], limits: ArchiveLimits) -> PackagingResult
         });
     }
 
+    let expected_digest = compute_archive_digest(
+        &manifest.project_id,
+        manifest
+            .entries
+            .iter()
+            .map(|r| (r.path.as_str(), r.size_bytes, r.sha256_hex.as_str())),
+    );
+    if manifest.archive_digest_hex != expected_digest {
+        return Err(PackagingError::ChecksumMismatch {
+            path: "<archive-manifest>".to_owned(),
+            expected: manifest.archive_digest_hex,
+            actual: expected_digest,
+        });
+    }
+
     Ok(UnpackedArchive { manifest, files })
+}
+
+fn compute_archive_digest<'a>(
+    project_id: &str,
+    entries: impl Iterator<Item = (&'a str, u64, &'a str)>,
+) -> String {
+    let mut merkle_hasher = Sha256::new();
+    merkle_hasher.update(b"capstudio.archive.v1:");
+    merkle_hasher.update(project_id.as_bytes());
+    merkle_hasher.update(b"\n");
+    for (path, size_bytes, digest_hex) in entries {
+        merkle_hasher.update(path.as_bytes());
+        merkle_hasher.update(b":");
+        merkle_hasher.update(size_bytes.to_be_bytes());
+        merkle_hasher.update(b":");
+        merkle_hasher.update(digest_hex.as_bytes());
+        merkle_hasher.update(b"\n");
+    }
+    hex_encode(&merkle_hasher.finalize())
 }
 
 /// Computes lowercase hex SHA-256 of `data`.
