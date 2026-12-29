@@ -26,7 +26,7 @@
 | `crates/capstudio-plugin-wasm` | 4 | Zero-JIT 6-platform `wasmi 2.0.6` `.vskill` WASM plugin sandbox (SHA-256 verification, deterministic fuel traps, 64 MiB `ResourceLimiter`, deny-by-default host ABI) |
 | `crates/capstudio-plugin-sdk` | 4 | Zero-dependency `#![no_std]` guest ABI SDK crate (`VskillDescriptor`, `CapabilityFlag`, `PluginStatus`, reference caption emphasis kernel) |
 | `crates/capstudio-qa` | 4 | Automated perceptual visual regression (`ssimulacra2` + `image-compare` `rgba_hybrid_compare`), ITU-R BT.1359 A/V sync analyzer, deterministic CPU `bench_suite`, and `dhat` zero-leak heap CI gate |
-| `crates/capstudio-cli` | 4 | Headless CLI (`info`, `providers`, `demo-tx`, `export-sample`, `probe`, `c2pa-sign`, `c2pa-verify`, `interchange-export`, `interchange-verify`, `bench`, `qa-audit`) with live binary E2E tests |
+| `crates/capstudio-cli` | 4 | Headless CLI (50+ subcommands including `info`, `providers`, `demo-tx`, `export-sample`, `probe`, `c2pa-sign`, `c2pa-verify`, `interchange-export`, `interchange-verify`, `bench`, `qa-audit`, and domain probes) with live binary E2E tests |
 | `crates/capstudio-mcp` | 4 | Live loopback `127.0.0.1` HTTP/1.1 MCP (`2026-07-28`, 16 tools), RFC 6902 `json-patch` dry-run diff, Ed25519 `.vskill` verifier |
 | `crates/capstudio-skills` | 4 | `.vskill` / `SKILL.md` / `Motion.md` loader, Zero-GPL allowlist, Ed25519 signature verifier, sandboxed registry |
 | `crates/capstudio-diagnostics` | 4 | `ADR-004` zero-silent-telemetry opt-in redacted bug report builder and pre-filled GitHub Issue URL exporter |
@@ -37,18 +37,18 @@
 | `crates/capstudio-upload-youtube` | 4 | Official YouTube Data API v3 resumable uploader (`containsSyntheticMedia`, 256 KiB chunk resume) |
 | `crates/capstudio-upload-social` | 4 | Official IG/FB Reels, TikTok (`is_aigc`), X, and LinkedIn adapters with mandatory human approval gate |
 | `crates/capstudio-c2pa` | 4 | C2PA 2.4/2.5 `c2pa.hash.bmff.v3` ISO-BMFF hard-binding hasher, JUMBF embedder, Ed25519 signer/verifier |
-| `crates/capstudio-bridge` | 4 | Compiled `cdylib`/`staticlib` C-ABI FFI router (`158/158` `capstudio_*` symbols: timeline, media/probe, preview/waveforms/async export, Pro NLE FX, M18 time-remap/HSL/EQ/tracking/C2PA/interchange/WASM), Android `SurfaceProducerRegistry`, and 6-platform OS compliance guards |
+| `crates/capstudio-bridge` | 4 | Compiled `cdylib`/`staticlib` C-ABI FFI router (`158/158` `capstudio_*` symbols spanning timeline, media/probe, preview/waveforms/async export, Pro NLE FX, broadcast QC, offline AI, CRDT, and perceptual rate control), Android `SurfaceProducerRegistry`, and 6-platform OS compliance guards |
 
 ## 6-Platform Flutter Application (`apps/capstudio_app`)
 
 | Module | Responsibility |
 |---|---|
-| `lib/main.dart` & `lib/core/` | Thin Material 3 Liquid Glass shell (`package:material_ui/material_ui.dart`), `50 MiB` (`200` entries) `ImageCache` cap, 6 WCAG-AA palettes, 12-lang L10n/RTL, pure-Dart `dart:ffi` bridge, and FIPS 180-4 SHA-256 `AssetManifestHealer` (`229` Zero-GPL assets) |
+| `lib/main.dart` & `lib/core/` | Thin Material 3 Liquid Glass shell (`package:material_ui/material_ui.dart`), `50 MiB` (`200` entries) `ImageCache` cap, 6 WCAG-AA palettes, 12-lang L10n/RTL, pure-Dart `dart:ffi` bridge, and FIPS 180-4 SHA-256 `AssetManifestHealer` (`230` Zero-GPL assets) |
 | `lib/features/studio/` | Apple/macOS Liquid Glass `StudioHomeDashboard`, `ProStudioWorkspace` 3-pane NLE (resizable splitters, 5-platform safe-zone silhouettes, magnetic snap, keyboard shortcuts), and 4-tab `ProM7Inspector` |
 | `lib/features/editor/` | `EditorStudioScreen` (`141/141` kinetic caption styles + live customizer), `WordPanelScreen` (word CRUD, quality score, Auto-SFX, AI emoji, YouTube chapters) |
 | `lib/features/editor_panels/` | Multi-track B-Roll CRUD, offline/stock media picker, 12 transitions, 8 camera zooms, Hook Title safe-zone editor, and WGSL color/FX sliders |
 | `lib/features/exporter/` | `ExportStudioScreen` (4K60, LUFS mastering & ducking, Auto-Reframe, `.srt`/`.vtt`/`.ass`, `.capstudio` bundle validator, Batch Export queue) |
-| `lib/features/content_tools/` | 16 Viral Creator Content Tools with deterministic dry-run execution and 12-language RTL preview |
+| `lib/features/content_tools/` | 74 Viral Creator Content Tools with deterministic dry-run execution and 12-language RTL preview |
 | `lib/features/studio_manager/` & `lib/features/plugins/` | Onboarding & asset recovery checklist, Downloadable Pack Manager, `.vskill` Ed25519 manager, timestamped collaboration comments, and `WasmPluginManagerScreen` (SHA-256, capability badges, fuel/RAM telemetry) |
 | `lib/features/{timeline,code_studio,ai_studio,autopilot,diagnostics}/` | `120fps` `RepaintBoundary` timeline, Code-to-Video studio, OpenRouter/Ollama AI studio with dry-run diff & 1-click Undo, Autopilot dashboard, and `ADR-004` opt-in `BugReportPreviewDialog` |
 

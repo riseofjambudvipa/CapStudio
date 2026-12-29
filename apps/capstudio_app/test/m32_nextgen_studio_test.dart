@@ -59,7 +59,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Pro Studio Labs (M28–M32)'), findsOneWidget);
+      expect(find.text('Pro Studio Labs'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
   });

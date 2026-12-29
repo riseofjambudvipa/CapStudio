@@ -55,30 +55,32 @@ fn apply_randomized_edits(
                 let start_us = (rng.gen_range(120) as i64) * 100_000;
                 let source_in_us = (rng.gen_range(20) as i64) * 50_000;
                 let duration_us = ((rng.gen_range(40) + 1) as i64) * 100_000;
-                if let Ok(clip_id) = doc.insert_clip(
-                    track,
-                    &format!("{peer_tag}_clip_{step}"),
-                    &format!("asset_{}", rng.gen_range(16)),
-                    start_us,
-                    source_in_us,
-                    duration_us,
-                ) {
-                    known_clips.push(clip_id);
-                }
+                let clip_id = doc
+                    .insert_clip(
+                        track,
+                        &format!("{peer_tag}_clip_{step}"),
+                        &format!("asset_{}", rng.gen_range(16)),
+                        start_us,
+                        source_in_us,
+                        duration_us,
+                    )
+                    .expect("insert_clip must succeed in CRDT stress test");
+                known_clips.push(clip_id);
             }
             // Insert compound clip on a random track.
             2 => {
                 let track = &track_ids[rng.gen_range(track_ids.len())];
                 let start_us = (rng.gen_range(60) as i64) * 100_000;
                 let duration_us = ((rng.gen_range(30) + 5) as i64) * 100_000;
-                if let Ok(compound_id) = doc.insert_compound_clip(
-                    track,
-                    &format!("{peer_tag}_compound_{step}"),
-                    start_us,
-                    duration_us,
-                ) {
-                    known_clips.push(compound_id);
-                }
+                let compound_id = doc
+                    .insert_compound_clip(
+                        track,
+                        &format!("{peer_tag}_compound_{step}"),
+                        start_us,
+                        duration_us,
+                    )
+                    .expect("insert_compound_clip must succeed in CRDT stress test");
+                known_clips.push(compound_id);
             }
             // Trim an existing clip.
             3 => {

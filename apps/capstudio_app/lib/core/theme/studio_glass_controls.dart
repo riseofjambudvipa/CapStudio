@@ -189,7 +189,7 @@ class StudioGradientButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (icon != null) ...<Widget>[
-                Icon(icon, size: compact ? 13 : 15, color: Colors.white),
+                Icon(icon, size: compact ? 13 : 15, color: const Color(0xFF141414)),
                 const SizedBox(width: 6),
               ],
               Flexible(
@@ -198,8 +198,8 @@ class StudioGradientButton extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF141414),
+                    fontWeight: FontWeight.w700,
                     fontSize: compact ? 11 : 12.5,
                     letterSpacing: 0.15,
                   ),

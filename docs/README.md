@@ -3,7 +3,7 @@
 Central index for CapStudio's architecture, API specifications, Architecture Decision Records (ADRs), milestone research, and compliance guides.
 
 ## Architecture & Engineering Specs
-- [Architecture Overview](architecture/README.md) — 5-layer workspace design, dependency rules, and core invariants
+- [Architecture Overview](../ARCHITECTURE.md) — 5-layer workspace design, dependency rules, and core invariants
 - [Software API & FFI Specification](api/README.md) — `capstudio-api` contracts and full `158/158` C-ABI FFI registry
 - [Modules & Crates Registry](modules/README.md) — All 34 Rust workspace crates and Flutter feature modules
 - [Flutter App Guide](../apps/capstudio_app/README.md) — Cross-platform Flutter 3.50.3 UI, conditional Web/FFI runtime, and L10n
@@ -21,4 +21,4 @@ Central index for CapStudio's architecture, API specifications, Architecture Dec
 - [Changelog](../CHANGELOG.md) — Detailed milestone-by-milestone history
 
 ## Milestone Research & Audits
-- Browse `docs/RESEARCH_M*.md` for deep technical specifications covering M18–M40 (optical flow, ACES 2.0, dotLottie v2.0, ADM EAR, rolling-shutter rectification, Dugan automixer, tetrahedral LUTs, and perceptual rate control).
+- Browse `docs/RESEARCH_M*.md` for M18–M40 technical specs and [Next-Gen Local Studio Research Blueprint (2026–2027)](RESEARCH_NEXTGEN_STUDIO_2027.md) for post-M40 roadmap pillars.

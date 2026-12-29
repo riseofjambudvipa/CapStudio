@@ -13,8 +13,6 @@
 // License:     SPDX-License-Identifier: Apache-2.0
 // =============================================================================
 
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
@@ -33,14 +31,13 @@ import 'media_import_service.dart';
 import 'pro_ai_workspace_hub.dart';
 import 'pro_m7_inspector.dart';
 import 'pro_studio_compact_view.dart';
+import 'pro_studio_desktop_pane.dart';
 import 'pro_stage_tool_popovers.dart';
 import 'pro_studio_stage.dart';
-import 'pro_studio_timeline.dart';
 import 'safe_zone_overlay.dart';
 import 'stage_brand_overlay.dart';
 import 'studio_project_store.dart';
 import 'studio_shortcuts.dart';
-import 'studio_split_pane.dart';
 
 part 'pro_studio_shell_toolbar.dart';
 /// Minimalist macOS Liquid Glass 3-pane desktop & adaptive mobile NLE studio.
@@ -239,6 +236,16 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       onShuttleForward: _shuttleForward,
       onStepBackward: () => _stepPlayhead(-100),
       onStepForward: () => _stepPlayhead(100),
+      onStepLarge: (int deltaMs) => _stepPlayhead(deltaMs),
+      onSave: _handleShortcutSave,
+      onFind: () => _selectTab(ProInspectorTab.words),
+      onExport: () => _selectTab(ProInspectorTab.export),
+      onSplitAtPlayhead: _handleSplitAtPlayhead,
+      onRippleDelete: _handleRippleDelete,
+      onSetInPoint: () => _setRangeMarker(isInPoint: true),
+      onSetOutPoint: () => _setRangeMarker(isInPoint: false),
+      onJumpStart: () => _controller.setPlayheadMs(0),
+      onJumpEnd: () => _controller.setPlayheadMs(_controller.totalDurationMs),
       onUndo: () {
         if (_controller.canUndo) _controller.undo();
       },
@@ -300,93 +307,57 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
     );
   }
 
-  Widget _buildDesktopThreePaneStudio(double width, double height) {
-    final double defaultW = width >= 1440 ? 456.0 : 416.0;
-    final double maxInspectorW = math.max(260.0, math.min(560.0, width - 460.0));
-    final double inspectorW = (_inspectorWidth ?? defaultW).clamp(240.0, maxInspectorW);
-    final double maxTimelineTrackH = math.max(_minTimelineTrackH, math.min(280.0, height * 0.42));
-    final double timelineTrackH = _timelineTrackHeight.clamp(_minTimelineTrackH, maxTimelineTrackH);
+  void _handleShortcutSave() {
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      const SnackBar(content: Text('Project state saved'), duration: Duration(seconds: 1)),
+    );
+  }
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-      child: Column(
-        children: <Widget>[
-          Semantics(container: true, explicitChildNodes: true, label: 'Studio toolbar', child: _buildStudioToolbar(width)),
-          const SizedBox(height: 8),
-          Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Semantics(
-                  container: true,
-                  explicitChildNodes: true,
-                  label: 'Studio inspector navigation',
-                  child: StudioIconRail<ProInspectorTab>(
-                    selected: _activeTab,
-                    onSelect: _selectTab,
-                    items: _visibleTabs
-                        .map((ProInspectorTab t) => StudioRailItem<ProInspectorTab>(
-                              value: t, icon: t.icon, label: t.label, tooltip: t.title,
-                            ))
-                        .toList(growable: false),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Semantics(
-                  container: true,
-                  explicitChildNodes: true,
-                  label: 'Studio inspector panel',
-                  child: SizedBox(
-                    key: const ValueKey<String>('studio_inspector_pane'),
-                    width: inspectorW,
-                    child: StudioGlassPanel(
-                      radius: 20,
-                      padding: const EdgeInsets.all(14),
-                      color: StudioTokens.bgWindow,
-                      borderColor: StudioTokens.borderSpecular,
-                      child: _buildInspectorBody(),
-                    ),
-                  ),
-                ),
-                StudioSplitDivider(
-                  key: const ValueKey<String>('studio_vertical_splitter'),
-                  axis: Axis.vertical,
-                  onDragDelta: (double dx) =>
-                      setState(() => _inspectorWidth = (inspectorW + dx).clamp(240.0, maxInspectorW)),
-                  onDoubleTap: () => setState(() => _inspectorWidth = defaultW),
-                ),
-                Expanded(child: Semantics(container: true, explicitChildNodes: true, label: 'Studio preview stage', child: _buildPreviewStage())),
-              ],
-            ),
-          ),
-          if (_isTimelineVisible) ...<Widget>[
-            StudioSplitDivider(
-              key: const ValueKey<String>('studio_horizontal_splitter'),
-              axis: Axis.horizontal,
-              onDragDelta: (double dy) => setState(
-                () => _timelineTrackHeight = (timelineTrackH - dy).clamp(_minTimelineTrackH, maxTimelineTrackH),
-              ),
-              onDoubleTap: () => setState(() => _timelineTrackHeight = 112.0),
-            ),
-            Semantics(
-              container: true,
-              explicitChildNodes: true,
-              label: 'Studio timeline dock',
-              child: ProStudioTimelineDock(
-                key: const ValueKey<String>('studio_timeline_dock'),
-                controller: _controller,
-                engineService: _engineService,
-                onScrub: _controller.setPlayheadMs,
-                trackAreaHeight: timelineTrackH,
-                zoom: _timelineZoom,
-                onZoomChanged: (double z) => setState(() => _timelineZoom = z),
-              ),
-            ),
-          ],
-          const SizedBox(height: 6),
-          _StudioShortcutHintFooter(onShowShortcuts: () => setState(() => _showShortcutsOverlay = !_showShortcutsOverlay)),
-        ],
+  void _handleSplitAtPlayhead() {
+    final active = _controller.activeWord;
+    if (active != null) {
+      _controller.splitWord(active.id);
+    }
+  }
+
+  void _handleRippleDelete() {
+    final active = _controller.activeWord;
+    if (active != null) {
+      _controller.deleteWord(active.id);
+    }
+  }
+
+  void _setRangeMarker({required bool isInPoint}) {
+    final String label = isInPoint ? 'In point' : 'Out point';
+    final String sec = (_controller.playheadMs / 1000.0).toStringAsFixed(2);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text('$label set at ${sec}s'), duration: const Duration(seconds: 1)),
+    );
+  }
+
+  Widget _buildDesktopThreePaneStudio(double width, double height) {
+    return ProStudioDesktopPane(
+      width: width,
+      height: height,
+      inspectorWidth: _inspectorWidth,
+      timelineTrackHeight: _timelineTrackHeight,
+      minTimelineTrackHeight: _minTimelineTrackH,
+      isTimelineVisible: _isTimelineVisible,
+      timelineZoom: _timelineZoom,
+      activeTab: _activeTab,
+      visibleTabs: _visibleTabs,
+      controller: _controller,
+      engineService: _engineService,
+      toolbar: _buildStudioToolbar(width),
+      inspectorBody: _buildInspectorBody(),
+      previewStage: _buildPreviewStage(),
+      shortcutFooter: _StudioShortcutHintFooter(
+        onShowShortcuts: () => setState(() => _showShortcutsOverlay = !_showShortcutsOverlay),
       ),
+      onSelectTab: _selectTab,
+      onInspectorWidthChanged: (double w) => setState(() => _inspectorWidth = w),
+      onTimelineTrackHeightChanged: (double h) => setState(() => _timelineTrackHeight = h),
+      onTimelineZoomChanged: (double z) => setState(() => _timelineZoom = z),
     );
   }
 

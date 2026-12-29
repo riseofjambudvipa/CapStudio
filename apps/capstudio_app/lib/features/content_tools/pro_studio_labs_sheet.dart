@@ -46,10 +46,10 @@ class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
     'Transitions v2',
     'Voice & Foley',
     'Brush Canvas',
-    'M34–M37 Suite',
-    'M38 Next-Gen',
-    'M39 Pro Studio',
-    'M40 Next-Gen',
+    'Broadcast & QA Suite',
+    'Review & Motion',
+    'Optics & Delivery',
+    'Neural & Perceptual',
   ];
 
   @override
@@ -67,7 +67,7 @@ class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(
-            'Pro Studio Labs (M28–M32)',
+            'Pro Studio Labs',
             style: TextStyle(
               color: p.secondaryText,
               fontWeight: FontWeight.w700,

@@ -93,16 +93,24 @@ class ProStudioCompactView extends StatelessWidget {
                   child: Row(
                     children: visibleTabs.map((ProInspectorTab tab) {
                       final bool active = tab == activeTab;
-                      return InkWell(
-                        key: ValueKey<String>('micro_tab_${tab.name}'),
-                        onTap: () => onSelectTab(tab),
-                        borderRadius: BorderRadius.circular(8),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                          child: Icon(
-                            tab.icon,
-                            size: 14,
-                            color: active ? StudioTokens.accentCyan : StudioTokens.textMuted,
+                      return Semantics(
+                        button: true,
+                        selected: active,
+                        label: tab.title,
+                        child: Tooltip(
+                          message: tab.title,
+                          child: InkWell(
+                            key: ValueKey<String>('micro_tab_${tab.name}'),
+                            onTap: () => onSelectTab(tab),
+                            borderRadius: BorderRadius.circular(8),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                              child: Icon(
+                                tab.icon,
+                                size: 14,
+                                color: active ? StudioTokens.accentCyan : StudioTokens.textMuted,
+                              ),
+                            ),
                           ),
                         ),
                       );
@@ -191,16 +199,24 @@ class ProStudioCompactView extends StatelessWidget {
               child: Row(
                 children: visibleTabs.map((ProInspectorTab tab) {
                   final bool active = tab == activeTab && !mobileShowStage;
-                  return InkWell(
-                    key: ValueKey<String>('mobile_tab_${tab.name}'),
-                    onTap: () => onSelectTab(tab),
-                    borderRadius: BorderRadius.circular(10),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      child: Icon(
-                        tab.icon,
-                        size: 19,
-                        color: active ? StudioTokens.accentCyan : StudioTokens.textMuted,
+                  return Semantics(
+                    button: true,
+                    selected: active,
+                    label: tab.title,
+                    child: Tooltip(
+                      message: tab.title,
+                      child: InkWell(
+                        key: ValueKey<String>('mobile_tab_${tab.name}'),
+                        onTap: () => onSelectTab(tab),
+                        borderRadius: BorderRadius.circular(10),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          child: Icon(
+                            tab.icon,
+                            size: 19,
+                            color: active ? StudioTokens.accentCyan : StudioTokens.textMuted,
+                          ),
+                        ),
                       ),
                     ),
                   );

@@ -88,6 +88,7 @@ class BatchExportQueueCard extends StatelessWidget {
                         ),
                         IconButton(
                           key: Key('export_batch_remove_${job.id}'),
+                          tooltip: 'Remove from batch queue',
                           icon: const Icon(Icons.delete_outline_rounded, size: 16),
                           visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
@@ -160,10 +161,12 @@ Future<void> showBatchExportQueueSheet(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
                               IconButton(
+                                tooltip: 'Move job up',
                                 icon: const Icon(Icons.arrow_upward_rounded, size: 18),
                                 onPressed: index > 0 ? () => controller.moveBatchJob(index, index - 1) : null,
                               ),
                               IconButton(
+                                tooltip: 'Remove job',
                                 icon: const Icon(Icons.close_rounded, size: 18),
                                 onPressed: () => controller.removeBatchJob(job.id),
                               ),
