@@ -2,11 +2,11 @@
 // Copyright (c) 2026 CapStudio Contributors
 
 // =============================================================================
-// CapStudio — Apple / macOS Liquid Glass Creator Home Dashboard
+// CapStudio — v1.0-Parity Obsidian Amber Creator Home Dashboard
 // Module:      apps/capstudio_app/lib/features/studio/studio_home_dashboard.dart
-// Purpose:     Polished macOS Liquid Glass studio landing with instant launch
-//              into Editor, Word Panel, Export, and Content Tools, plus visual
-//              SQLite WAL persisted project cards with create/delete support.
+// Purpose:     Emoji packs banner, 5-card CREATE NEW PROJECT row, quick action
+//              pills (all 7 StudioHomeAction destinations), Active/Archive,
+//              Sort, Search, Folders, and SQLite WAL persisted project cards.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  package:material_ui/material_ui.dart only; zero RenderFlex overflow.
 // License:     SPDX-License-Identifier: Apache-2.0
@@ -15,6 +15,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_palettes.dart';
+import '../onboarding/studio_onboarding_wizard.dart';
+import 'studio_home_filter_bar.dart';
 import 'studio_project_store.dart';
 
 part 'studio_home_cards.dart';
@@ -22,8 +25,8 @@ part 'studio_home_cards.dart';
 /// Quick-launch studio action destinations from the Creator Home.
 enum StudioHomeAction { openEditor, openWords, openBRollFx, openAiTools, openStoryStudio, openExport, openPacks }
 
-/// Minimalist macOS Liquid Glass Creator Home for CapStudio.
-class StudioHomeDashboard extends StatelessWidget {
+/// Obsidian Amber Creator Home Dashboard with v1.0 5-card layout & filters.
+class StudioHomeDashboard extends StatefulWidget {
   const StudioHomeDashboard({super.key, required this.onAction, this.projectStore, this.onOpenProject});
 
   final ValueChanged<StudioHomeAction> onAction;
@@ -31,8 +34,20 @@ class StudioHomeDashboard extends StatelessWidget {
   final ValueChanged<StudioProjectSummary>? onOpenProject;
 
   @override
+  State<StudioHomeDashboard> createState() => _StudioHomeDashboardState();
+}
+
+class _StudioHomeDashboardState extends State<StudioHomeDashboard> {
+  bool _packsBannerDismissed = false;
+  bool _isArchive = false;
+  HomeProjectSort _sortOption = HomeProjectSort.newest;
+  String _searchQuery = '';
+  final List<String> _folders = <String>['All Projects'];
+  String _selectedFolder = 'All Projects';
+
+  @override
   Widget build(BuildContext context) {
-    final StudioProjectStore? store = projectStore;
+    final StudioProjectStore? store = widget.projectStore;
     if (store == null) return _buildLayout(context, null);
     return AnimatedBuilder(animation: store, builder: (BuildContext ctx, Widget? _) => _buildLayout(ctx, store));
   }
@@ -41,99 +56,65 @@ class StudioHomeDashboard extends StatelessWidget {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final bool isMicro = constraints.maxWidth < 260;
-        final bool isWide = constraints.maxWidth >= 820;
-        final double usableW = constraints.maxWidth.clamp(100, 1140);
+        final double usableW = constraints.maxWidth.clamp(100, 1220);
+        final int totalProjects = store?.projects.length ?? 3;
         return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: isMicro ? 6 : 28, vertical: isMicro ? 8 : 22),
+          padding: EdgeInsets.symmetric(horizontal: isMicro ? 6 : 24, vertical: isMicro ? 8 : 16),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1140),
+              constraints: const BoxConstraints(maxWidth: 1220),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  _buildLiquidHero(isMicro: isMicro, isWide: isWide),
-                  SizedBox(height: isMicro ? 10 : 24),
-                  _sectionHeader(
-                    title: isMicro ? 'Workspace' : 'Quick Launch',
-                    subtitle: isMicro ? null : 'Jump straight into any studio panel',
+                  if (!_packsBannerDismissed && !isMicro) ...<Widget>[
+                    _buildEmojiPacksBanner(
+                      onManage: () => widget.onAction(StudioHomeAction.openPacks),
+                      onDismiss: () => setState(() => _packsBannerDismissed = true),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                  _buildCreateNewProjectHeader(
                     isMicro: isMicro,
+                    onAction: widget.onAction,
+                    onOpenOnboarding: () => _showOnboardingDialog(context),
                   ),
                   SizedBox(height: isMicro ? 6 : 12),
-                  _buildWorkspaceDock(isMicro: isMicro, maxWidth: usableW),
-                  SizedBox(height: isMicro ? 10 : 24),
-                  _buildProjectsHeader(isMicro: isMicro, store: store),
-                  SizedBox(height: isMicro ? 6 : 12),
-                  _buildProjectCards(isMicro: isMicro, maxWidth: usableW, store: store),
+                  _buildFiveCreationCards(isMicro: isMicro, maxWidth: usableW, onAction: widget.onAction),
+                  SizedBox(height: isMicro ? 10 : 18),
+                  StudioHomeFilterBar(
+                    isMicro: isMicro,
+                    totalCount: totalProjects,
+                    store: store,
+                    isArchive: _isArchive,
+                    sortOption: _sortOption,
+                    searchQuery: _searchQuery,
+                    folders: _folders,
+                    selectedFolder: _selectedFolder,
+                    onCreateProject: () => store != null ? _createProject(store) : widget.onAction(StudioHomeAction.openEditor),
+                    onImportProject: () => widget.onAction(StudioHomeAction.openEditor),
+                    onArchiveChanged: (bool arch) => setState(() => _isArchive = arch),
+                    onSortChanged: (HomeProjectSort s) => setState(() => _sortOption = s),
+                    onSearchChanged: (String q) => setState(() => _searchQuery = q),
+                    onSelectFolder: (String f) => setState(() => _selectedFolder = f),
+                    onAddFolder: () => _promptNewFolder(context),
+                  ),
+                  SizedBox(height: isMicro ? 8 : 14),
+                  _buildProjectCards(
+                    isMicro: isMicro,
+                    maxWidth: usableW,
+                    store: store,
+                    searchQuery: _searchQuery,
+                    sortOption: _sortOption,
+                    isArchive: _isArchive,
+                    onAction: widget.onAction,
+                    onOpenProject: widget.onOpenProject,
+                  ),
                 ],
               ),
             ),
           ),
         );
       },
-    );
-  }
-
-  Widget _sectionHeader({required String title, String? subtitle, required bool isMicro}) {
-    return Row(
-      children: <Widget>[
-        Flexible(
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: StudioTokens.textPrimary, fontSize: isMicro ? 12 : 15, fontWeight: FontWeight.w600, letterSpacing: -0.2),
-          ),
-        ),
-        if (subtitle != null) ...<Widget>[
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: StudioTokens.textMuted, fontSize: 12)),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildProjectsHeader({required bool isMicro, required StudioProjectStore? store}) {
-    if (store == null) {
-      return _sectionHeader(
-        title: isMicro ? 'Projects' : 'Recent Projects',
-        subtitle: isMicro ? null : 'Pick up right where you left off',
-        isMicro: isMicro,
-      );
-    }
-    return Wrap(
-      spacing: 8,
-      runSpacing: 6,
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: <Widget>[
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: <Widget>[
-            Text(
-              isMicro ? 'Projects' : 'Recent Projects',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: StudioTokens.textPrimary, fontSize: isMicro ? 12 : 15, fontWeight: FontWeight.w600, letterSpacing: -0.2),
-            ),
-            StudioBadgePill(
-              key: ValueKey<String>(store.isNativeActive ? 'home_sqlite_wal_badge' : 'home_in_memory_badge'),
-              label: store.storageBackendLabel,
-              accent: store.isNativeActive ? StudioTokens.accentMint : StudioTokens.accentAmber,
-              icon: store.isNativeActive ? Icons.storage_rounded : Icons.memory_rounded,
-            ),
-          ],
-        ),
-        StudioGlassActionChip(
-          key: const ValueKey<String>('home_new_project_btn'),
-          icon: Icons.add_rounded,
-          label: isMicro ? 'New' : 'New Project',
-          onTap: () => _createProject(store),
-        ),
-      ],
     );
   }
 
@@ -149,102 +130,42 @@ class StudioHomeDashboard extends StatelessWidget {
     );
   }
 
-  Widget _buildLiquidHero({required bool isMicro, required bool isWide}) {
-    return StudioGlassPanel(
-      radius: isMicro ? 12 : 22,
-      padding: EdgeInsets.all(isMicro ? 10 : 24),
-      color: StudioTokens.bgWindow,
-      borderColor: StudioTokens.borderSpecular,
-      glow: true,
-      blurSigma: isMicro ? 0 : 20,
-      child: Wrap(
-        spacing: 24,
-        runSpacing: 16,
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: <Widget>[
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: isWide ? 560 : 460),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    CapStudioBrandMark(size: isMicro ? 22 : 34, radius: 10),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: StudioBadgePill(
-                        label: isMicro ? 'Studio' : 'Pro NLE · Local Engine',
-                        accent: StudioTokens.accentCyan,
-                        icon: Icons.bolt_rounded,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: isMicro ? 8 : 14),
-                Text(
-                  isMicro ? 'Pro Studio' : 'Cinema-grade captions,\ncrafted effortlessly.',
-                  style: TextStyle(color: StudioTokens.textPrimary, fontSize: isMicro ? 14 : 26, fontWeight: FontWeight.w700, letterSpacing: -0.6, height: 1.14),
-                ),
-                if (!isMicro) ...<Widget>[
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Kinetic typography, word-locked timeline editing, multi-track B-Roll, and 4K60 mastering on your machine.',
-                    style: TextStyle(color: StudioTokens.textSecondary, fontSize: 13, height: 1.45),
-                  ),
-                ],
-                SizedBox(height: isMicro ? 10 : 18),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: <Widget>[
-                    StudioGradientButton(
-                      key: const ValueKey<String>('home_open_editor_cta'),
-                      label: isMicro ? 'Editor' : 'Open Pro Editor',
-                      icon: Icons.play_arrow_rounded,
-                      compact: isMicro,
-                      onPressed: () => onAction(StudioHomeAction.openEditor),
-                    ),
-                    if (!isMicro) ...<Widget>[
-                      StudioGlassActionChip(key: const ValueKey<String>('home_words_cta'), icon: Icons.notes_rounded, label: 'Word Panel', onTap: () => onAction(StudioHomeAction.openWords)),
-                      StudioGlassActionChip(key: const ValueKey<String>('home_ai_cta'), icon: Icons.auto_awesome_outlined, label: 'Content Tools', onTap: () => onAction(StudioHomeAction.openAiTools)),
-                      StudioGlassActionChip(key: const ValueKey<String>('home_export_cta'), icon: Icons.ios_share_rounded, label: 'Export', onTap: () => onAction(StudioHomeAction.openExport)),
-                    ],
-                  ],
-                ),
-              ],
-            ),
-          ),
-          if (isWide)
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () => onAction(StudioHomeAction.openEditor),
-                borderRadius: BorderRadius.circular(18),
-                child: Container(
-                  width: 256,
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: StudioTokens.borderSpecular, width: 0.9),
-                  ),
-                  child: const Column(
-                    children: <Widget>[
-                      Icon(Icons.add_circle_outline_rounded, color: StudioTokens.accentCyan, size: 30),
-                      SizedBox(height: 10),
-                      Text('Import Media', style: TextStyle(color: StudioTokens.textPrimary, fontWeight: FontWeight.w600, fontSize: 13)),
-                      SizedBox(height: 4),
-                      Text('MP4 · MOV · WAV · SRT · .capstudio', style: TextStyle(color: StudioTokens.textMuted, fontSize: 11)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+  Future<void> _promptNewFolder(BuildContext context) async {
+    final TextEditingController ctrl = TextEditingController();
+    final String? name = await showDialog<String>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        backgroundColor: StudioTokens.bgWindow,
+        title: const Text('New Project Folder', style: TextStyle(color: StudioTokens.textPrimary, fontSize: 15)),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          style: const TextStyle(color: StudioTokens.textPrimary),
+          decoration: const InputDecoration(hintText: 'e.g. YouTube Shorts'),
+        ),
+        actions: <Widget>[
+          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          ElevatedButton(onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()), child: const Text('Create')),
         ],
+      ),
+    );
+    ctrl.dispose();
+    if (name != null && name.isNotEmpty && !_folders.contains(name)) {
+      setState(() {
+        _folders.add(name);
+        _selectedFolder = name;
+      });
+    }
+  }
+
+  Future<void> _showOnboardingDialog(BuildContext context) async {
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(12),
+        child: StudioOnboardingWizard(onComplete: () => Navigator.of(ctx).pop()),
       ),
     );
   }
 }
-
