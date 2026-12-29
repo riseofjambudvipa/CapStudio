@@ -12,7 +12,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_models_m24.dart';
 
-/// Mixin exposing the 5 Milestone 24.6 C-ABI FFI endpoints on [CapStudioEngineService].
+/// Mixin exposing the 5 lens distortion, guided matte, phase vocoder, reconform diff, and BWF/iXML C-ABI FFI endpoints on [CapStudioEngineService].
 mixin CapStudioEngineM24Mixin on ChangeNotifier {
   /// Provided by the host service to confirm native library readiness.
   bool get isNativeLoaded;

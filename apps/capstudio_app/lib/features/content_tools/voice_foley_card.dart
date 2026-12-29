@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Milestone 30.5 — Responsive Voice FX & 3-Layer S-Roll Auto-Foley Card.
+// Responsive Voice FX & 3-Layer S-Roll Auto-Foley Card.
 
 import 'package:material_ui/material_ui.dart';
 

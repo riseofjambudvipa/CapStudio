@@ -37,6 +37,7 @@ import 'pro_stage_tool_popovers.dart';
 import 'pro_studio_stage.dart';
 import 'pro_studio_timeline.dart';
 import 'safe_zone_overlay.dart';
+import 'stage_brand_overlay.dart';
 import 'studio_project_store.dart';
 import 'studio_shortcuts.dart';
 import 'studio_split_pane.dart';
@@ -99,6 +100,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   bool _isCaptionsVisible = true;
   bool _cleanAudioEnabled = false;
   StageColorAdjustments _colorAdjustments = StageColorAdjustments.neutral;
+  StageBrandOverlayConfig _brandOverlayConfig = StageBrandOverlayConfig.empty;
   bool _mobileShowStage = false;
   Mp4ProbeResult? _importedMedia;
 
@@ -422,16 +424,22 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       onCleanAudioChanged: (bool v) => setState(() => _cleanAudioEnabled = v),
       colorAdjustments: _colorAdjustments,
       onColorAdjustmentsChanged: (StageColorAdjustments c) => setState(() => _colorAdjustments = c),
-      onStageToolAction: (String action) {
-        if (action == 'add_music') {
-          _selectTab(ProInspectorTab.broll);
-        } else if (action.startsWith('thumbnail')) {
-          _selectTab(ProInspectorTab.aiTools);
-        } else {
-          _selectTab(ProInspectorTab.packs);
-        }
-      },
+      brandOverlayLayer: StageBrandOverlayLayer(config: _brandOverlayConfig),
+      onStageToolAction: _handleStageToolAction,
     );
+  }
+
+  Future<void> _handleStageToolAction(String action) async {
+    if (action == 'brand_logo' || action == 'brand_text') {
+      final StageBrandOverlayConfig? next = await showStageBrandOverlayDialog(context, current: _brandOverlayConfig);
+      if (mounted && next != null) setState(() => _brandOverlayConfig = next);
+    } else if (action == 'add_music') {
+      _selectTab(ProInspectorTab.broll);
+    } else if (action.startsWith('thumbnail')) {
+      _selectTab(ProInspectorTab.aiTools);
+    } else {
+      _selectTab(ProInspectorTab.packs);
+    }
   }
 
   Widget _buildStudioToolbar(double width) {

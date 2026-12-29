@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-/// Typed response models for the 5 Milestone 22.6 C-ABI FFI endpoints.
+/// Typed response models for the 5 ASC-CDL/RGC, planar homography, Ambisonics FOA, script-to-timeline, and HDR10+ EDL C-ABI FFI endpoints.
 class AscCdlRgcFfiResult {
   const AscCdlRgcFfiResult({
     required this.ok,

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Milestone 30.5 — Responsive Transitions Gallery v2, Speed Ramp & 9:16 Safe-Zone Card.
+// Responsive Transitions Gallery v2, Speed Ramp & 9:16 Safe-Zone Card.
 
 import 'package:material_ui/material_ui.dart';
 

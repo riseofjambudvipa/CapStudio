@@ -13,7 +13,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_models_m29.dart';
 
-/// Mixin exposing the 3 Milestone 29 C-ABI FFI endpoints (`#112–#114`)
+/// Mixin exposing the 3 multi-roll plan, temporal magic erase, and viral FX pack C-ABI FFI endpoints (`#112–#114`)
 /// on [CapStudioEngineService] with deterministic offline fallback.
 mixin CapStudioEngineM29Mixin on ChangeNotifier {
   /// Provided by the host service to confirm native library readiness.

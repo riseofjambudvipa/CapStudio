@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'content_tools_catalog.dart';
 
-/// Milestone 33.5 extended creator tools (4 tools), bringing
+/// Spring motion graphics, TTML chapters, batch repurpose, and deflicker tools (4 tools), bringing
 /// [ContentToolsCatalog.allTools] from 42 to 46 tools.
 const List<ContentToolDefinition> kM33ExtendedContentTools =
     <ContentToolDefinition>[

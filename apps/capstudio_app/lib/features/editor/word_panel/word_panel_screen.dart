@@ -28,6 +28,7 @@ import 'emoji_pack_picker_dialog.dart';
 import 'filler_find_replace.dart';
 import 'transition_badge.dart';
 import 'word_panel_engine.dart';
+import 'word_panel_search_bar.dart';
 import 'word_panel_widgets.dart';
 
 part 'word_panel_word_crud_card.dart';
@@ -220,6 +221,16 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: <Widget>[
+                              WordPanelSearchBar(
+                                key: const ValueKey<String>('word_panel_search_bar'),
+                                controller: _controller,
+                                isMicro: false,
+                                onMutated: (String msg) => setState(() {
+                                  _statusBanner = msg;
+                                  _regenerateChapters();
+                                }),
+                              ),
+                              const SizedBox(height: 8),
                               _buildWordCrudCard(context, isMicro: false),
                               const SizedBox(height: 10),
                               _buildDualTeleprompterBox(isMicro: false),
@@ -280,6 +291,16 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
                       ],
                     )
                   else ...<Widget>[
+                    WordPanelSearchBar(
+                      key: const ValueKey<String>('word_panel_search_bar'),
+                      controller: _controller,
+                      isMicro: isMicro,
+                      onMutated: (String msg) => setState(() {
+                        _statusBanner = msg;
+                        _regenerateChapters();
+                      }),
+                    ),
+                    const SizedBox(height: 8),
                     _buildSectionSwitcher(isMicro: isMicro),
                     const SizedBox(height: 8),
                     _buildCompactBody(context, quality, isMicro: isMicro),

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-/// Typed response models for the 5 Milestone 24.6 C-ABI FFI endpoints (`#87–#91`).
+/// Typed response models for the 5 lens distortion, guided matte, phase vocoder, reconform diff, and BWF/iXML C-ABI FFI endpoints (`#87–#91`).
 class LensDistortionFfiResult {
   const LensDistortionFfiResult({
     required this.ok,

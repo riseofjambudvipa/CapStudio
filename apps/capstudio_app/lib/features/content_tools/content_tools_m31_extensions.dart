@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'content_tools_catalog.dart';
 
-/// Milestone 31.4 extended creator tools (4 tools), bringing
+/// Depth bokeh, face retouch, auto-reframe, and magic erase brush creator tools (4 tools), bringing
 /// [ContentToolsCatalog.allTools] from 34 to 38 tools.
 const List<ContentToolDefinition> kM31ExtendedContentTools =
     <ContentToolDefinition>[

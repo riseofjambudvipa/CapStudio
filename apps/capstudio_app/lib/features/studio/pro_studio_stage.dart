@@ -25,6 +25,7 @@ import '../../core/theme/studio_glass.dart';
 import '../editor/editor_studio_controller.dart';
 import 'caption_style_cards.dart';
 import 'pro_stage_tool_popovers.dart';
+import 'pro_studio_stage_canvas.dart';
 import 'pro_studio_stage_overlay.dart';
 import 'safe_zone_overlay.dart';
 import 'studio_split_pane.dart';
@@ -46,41 +47,25 @@ enum StudioAspectRatio {
 class ProStudioPreviewStage extends StatefulWidget {
   const ProStudioPreviewStage({
     super.key,
-    required this.controller,
-    required this.selectedPreset,
-    required this.aspectRatio,
-    this.showSafeZone = true,
-    this.safeZonePlatform,
-    required this.isPlaying,
-    this.shuttleRate = 1.0,
-    required this.onSelectAspectRatio,
-    this.onToggleSafeZone,
-    this.onSelectSafeZonePlatform,
+    required this.controller, required this.selectedPreset, required this.aspectRatio,
+    this.showSafeZone = true, this.safeZonePlatform,
+    required this.isPlaying, this.shuttleRate = 1.0,
+    required this.onSelectAspectRatio, this.onToggleSafeZone, this.onSelectSafeZonePlatform,
     required this.onTogglePlay,
-    this.isFullscreen = false,
-    this.onToggleFullscreen,
-    this.videoFit = BoxFit.cover,
-    this.onVideoFitChanged,
+    this.isFullscreen = false, this.onToggleFullscreen,
+    this.videoFit = BoxFit.cover, this.onVideoFitChanged,
     this.onPlaybackRateChanged,
-    this.isMuted = false,
-    this.onToggleMute,
-    this.captionVerticalPosition = 0.62,
-    this.captionHorizontalPosition = 0.5,
-    this.onCaptionPositionChanged,
-    this.onCaptionHorizontalPositionChanged,
+    this.isMuted = false, this.onToggleMute,
+    this.captionVerticalPosition = 0.62, this.captionHorizontalPosition = 0.5,
+    this.onCaptionPositionChanged, this.onCaptionHorizontalPositionChanged,
     this.engineService,
-    this.isTimelineVisible = true,
-    this.onToggleTimeline,
-    this.volume = 1.0,
-    this.onVolumeChanged,
+    this.isTimelineVisible = true, this.onToggleTimeline,
+    this.volume = 1.0, this.onVolumeChanged,
     this.onReplaceVideo,
-    this.isCaptionsVisible = true,
-    this.onToggleCaptionsVisible,
-    this.cleanAudioEnabled = false,
-    this.onCleanAudioChanged,
-    this.colorAdjustments = StageColorAdjustments.neutral,
-    this.onColorAdjustmentsChanged,
-    this.onStageToolAction,
+    this.isCaptionsVisible = true, this.onToggleCaptionsVisible,
+    this.cleanAudioEnabled = false, this.onCleanAudioChanged,
+    this.colorAdjustments = StageColorAdjustments.neutral, this.onColorAdjustmentsChanged,
+    this.onStageToolAction, this.brandOverlayLayer,
   });
 
   final EditorStudioController controller;
@@ -88,36 +73,21 @@ class ProStudioPreviewStage extends StatefulWidget {
   final StudioAspectRatio aspectRatio;
   final bool showSafeZone;
   final SafeZonePlatform? safeZonePlatform;
-  final bool isPlaying;
-  final double shuttleRate;
+  final bool isPlaying, isFullscreen, isMuted, isTimelineVisible, isCaptionsVisible, cleanAudioEnabled;
+  final double shuttleRate, captionVerticalPosition, captionHorizontalPosition, volume;
   final ValueChanged<StudioAspectRatio> onSelectAspectRatio;
-  final VoidCallback? onToggleSafeZone;
+  final VoidCallback? onToggleSafeZone, onToggleFullscreen, onToggleMute, onToggleTimeline, onReplaceVideo, onToggleCaptionsVisible;
   final ValueChanged<SafeZonePlatform>? onSelectSafeZonePlatform;
   final VoidCallback onTogglePlay;
-  final bool isFullscreen;
-  final VoidCallback? onToggleFullscreen;
   final BoxFit videoFit;
   final ValueChanged<BoxFit>? onVideoFitChanged;
-  final ValueChanged<double>? onPlaybackRateChanged;
-  final bool isMuted;
-  final VoidCallback? onToggleMute;
-  final double captionVerticalPosition;
-  final double captionHorizontalPosition;
-  final ValueChanged<double>? onCaptionPositionChanged;
-  final ValueChanged<double>? onCaptionHorizontalPositionChanged;
+  final ValueChanged<double>? onPlaybackRateChanged, onCaptionPositionChanged, onCaptionHorizontalPositionChanged, onVolumeChanged;
   final CapStudioEngineService? engineService;
-  final bool isTimelineVisible;
-  final VoidCallback? onToggleTimeline;
-  final double volume;
-  final ValueChanged<double>? onVolumeChanged;
-  final VoidCallback? onReplaceVideo;
-  final bool isCaptionsVisible;
-  final VoidCallback? onToggleCaptionsVisible;
-  final bool cleanAudioEnabled;
   final ValueChanged<bool>? onCleanAudioChanged;
   final StageColorAdjustments colorAdjustments;
   final ValueChanged<StageColorAdjustments>? onColorAdjustmentsChanged;
   final ValueChanged<String>? onStageToolAction;
+  final Widget? brandOverlayLayer;
 
   @override
   State<ProStudioPreviewStage> createState() => _ProStudioPreviewStageState();
@@ -357,10 +327,23 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
               key: const ValueKey<String>('pro_studio_stage_repaint_boundary'),
               child: AspectRatio(
                 aspectRatio: widget.aspectRatio.value,
-                child: _buildCanvasFrame(
-                  progress: curMs / maxMs, phrase: phrase, activeEmoji: activeWord?.emoji ?? '',
+                child: ProStageCanvasFrame(
+                  progress: curMs / maxMs, resolutionLabel: widget.aspectRatio.resolution,
+                  phrase: phrase, activeEmoji: activeWord?.emoji ?? '',
                   activePhraseIdx: activeIdx < 0 ? 0 : activeIdx,
                   emojiScale: 1.0 + 0.24 * bounceWave, emojiLift: -6.0 * bounceWave,
+                  isLiveRust: _rustFrameActive && _rustFrameImage != null,
+                  rustFrameImage: _rustFrameImage, videoFit: widget.videoFit,
+                  activeSafeZone: _activeSafeZone, selectedPreset: widget.selectedPreset,
+                  captionX: _captionX, captionY: _captionY,
+                  isDraggingCaption: _isDraggingCaption, snappedX: _snappedX, snappedY: _snappedY,
+                  isCaptionsVisible: widget.isCaptionsVisible,
+                  cleanAudioEnabled: widget.cleanAudioEnabled,
+                  colorAdjustments: widget.colorAdjustments,
+                  onStartCaptionDrag: _startCaptionDrag,
+                  onUpdateCaptionDrag: _handleCaptionDrag,
+                  onEndCaptionDrag: _endCaptionDrag,
+                  brandOverlayLayer: widget.brandOverlayLayer,
                 ),
               ),
             ),
@@ -369,8 +352,7 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
         const SizedBox(height: 10),
         LayoutBuilder(builder: (BuildContext _, BoxConstraints c) {
           final Widget bar = Semantics(
-            container: true,
-            explicitChildNodes: true,
+            container: true, explicitChildNodes: true,
             label: widget.isPlaying ? 'Playback transport controls (Playing)' : 'Playback transport controls (Paused)',
             child: StudioStageTransportBar(
               isPlaying: widget.isPlaying, shuttleRate: widget.shuttleRate, curMs: curMs, maxMs: maxMs,
@@ -393,106 +375,5 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
         }),
       ]),
     );
-  }
-
-  Widget _buildCanvasFrame({
-    required double progress, required List<CaptionWord> phrase, required String activeEmoji,
-    required int activePhraseIdx, required double emojiScale, required double emojiLift,
-  }) {
-    final List<String> displayWords = phrase.isEmpty
-        ? const <String>['Build', 'viral', 'captions']
-        : phrase.map((CaptionWord w) => w.text).toList(growable: false);
-    final bool isLiveRust = _rustFrameActive && _rustFrameImage != null;
-
-    return Container(
-      decoration: BoxDecoration(
-        gradient: StudioTokens.stageBackdrop, borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: StudioTokens.borderSpecular, width: 1.1),
-        boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x52000000), blurRadius: 34, offset: Offset(0, 14))],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(21),
-        child: LayoutBuilder(builder: (BuildContext _, BoxConstraints box) {
-          final double w = box.maxWidth;
-          final double h = box.maxHeight;
-          final double overlayTop = (_captionY * h - 48).clamp(24.0, math.max(24.0, h - 108.0));
-          final double horizShift = (_captionX - 0.5) * w * 0.65;
-          final Widget modePill = _isDraggingCaption
-              ? Semantics(
-                  excludeSemantics: true,
-                  label: 'Caption position X ${(_captionX * 100).round()}% Y ${(_captionY * 100).round()}%',
-                  child: StageHudPill(
-                    label: 'X ${(_captionX * 100).round()}% · Y ${(_captionY * 100).round()}%${(_snappedX || _snappedY) ? ' · SNAP' : ''}',
-                  ),
-                )
-              : Semantics(
-                  excludeSemantics: true,
-                  label: 'Renderer mode: ${isLiveRust ? 'Rust GPU' : 'Fallback'}',
-                  child: StageHudPill(
-                    key: const ValueKey<String>('stage_render_mode_badge'),
-                    label: isLiveRust ? 'Rust GPU' : 'Fallback',
-                    dotColor: isLiveRust ? StudioTokens.accentMint : StudioTokens.accentAmber,
-                  ),
-                );
-          return Stack(fit: StackFit.expand, children: <Widget>[
-            _wrapColorGrade(isLiveRust
-                ? RawImage(key: const ValueKey<String>('stage_rust_preview_image'), image: _rustFrameImage, fit: widget.videoFit, filterQuality: FilterQuality.medium)
-                : Stack(fit: StackFit.expand, children: <Widget>[
-                    StageAmbientOrb(top: -40, right: -30, size: 170, color: StudioTokens.accentAmber.withValues(alpha: 0.14)),
-                    StageAmbientOrb(bottom: -50, left: -30, size: 190, color: StudioTokens.accentViolet.withValues(alpha: 0.10)),
-                  ])),
-            Positioned(
-              top: 0, left: 0, right: 0,
-              child: Semantics(
-                label: 'Playback progress',
-                child: LinearProgressIndicator(
-                  value: progress, minHeight: 2.5, backgroundColor: Colors.white12,
-                  valueColor: const AlwaysStoppedAnimation<Color>(StudioTokens.accentAmber),
-                ),
-              ),
-            ),
-            SafeZoneOverlay(platform: _activeSafeZone),
-            MagneticSnapGuidesOverlay(
-              showVerticalCenter: _isDraggingCaption && _snappedX,
-              showHorizontalCenter: _isDraggingCaption && _snappedY,
-            ),
-            Positioned(
-              top: 10, left: 10, right: 10,
-              child: w < 230
-                  ? SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[StageHudPill(label: widget.aspectRatio.resolution), const SizedBox(width: 4), modePill]),
-                    )
-                  : Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: <Widget>[StageHudPill(label: widget.aspectRatio.resolution), modePill]),
-            ),
-            Positioned(bottom: 10, left: 10, right: 10, child: StageAudioColorStatusBadges(cleanAudioEnabled: widget.cleanAudioEnabled, colorAdjustments: widget.colorAdjustments)),
-            if (widget.isCaptionsVisible) Positioned(
-              left: 10, right: 10, top: overlayTop,
-              child: Transform.translate(
-                offset: Offset(horizShift, 0),
-                child: ProStageCaptionOverlay(
-                  selectedPreset: widget.selectedPreset,
-                  displayWords: displayWords,
-                  activeEmoji: activeEmoji,
-                  activePhraseIdx: activePhraseIdx,
-                  emojiScale: emojiScale,
-                  emojiLift: emojiLift,
-                  isDragging: _isDraggingCaption,
-                  onPanStart: (_) => _startCaptionDrag(),
-                  onPanUpdate: (DragUpdateDetails d) => _handleCaptionDrag(d, Size(w, h)),
-                  onPanEnd: (_) => _endCaptionDrag(),
-                  onPanCancel: _endCaptionDrag,
-                ),
-              ),
-            ),
-          ]);
-        }),
-      ),
-    );
-  }
-
-  Widget _wrapColorGrade(Widget child) {
-    final ColorFilter? cf = widget.colorAdjustments.toColorFilter();
-    return cf == null ? child : ColorFiltered(key: const ValueKey<String>('stage_color_filter'), colorFilter: cf, child: child);
   }
 }

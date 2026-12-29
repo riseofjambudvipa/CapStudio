@@ -36,6 +36,9 @@ class StudioHomeDashboard extends StatefulWidget {
     this.onOpenApiMcp,
     this.onOpen16Tools,
     this.onOpenEmojiPackManager,
+    this.onDemoMode,
+    this.onOpenBrandKits,
+    this.onOpenAiThumbnails,
   });
 
   final ValueChanged<StudioHomeAction> onAction;
@@ -44,6 +47,9 @@ class StudioHomeDashboard extends StatefulWidget {
   final VoidCallback? onOpenApiMcp;
   final VoidCallback? onOpen16Tools;
   final VoidCallback? onOpenEmojiPackManager;
+  final VoidCallback? onDemoMode;
+  final VoidCallback? onOpenBrandKits;
+  final VoidCallback? onOpenAiThumbnails;
 
   @override
   State<StudioHomeDashboard> createState() => _StudioHomeDashboardState();
@@ -91,6 +97,9 @@ class _StudioHomeDashboardState extends State<StudioHomeDashboard> {
                     onOpenOnboarding: () => _showOnboardingDialog(context),
                     onOpenApiMcp: widget.onOpenApiMcp,
                     onOpen16Tools: widget.onOpen16Tools,
+                    onDemoMode: widget.onDemoMode,
+                    onOpenBrandKits: widget.onOpenBrandKits,
+                    onOpenAiThumbnails: widget.onOpenAiThumbnails,
                   ),
                   SizedBox(height: isMicro ? 6 : 12),
                   _buildFiveCreationCards(isMicro: isMicro, maxWidth: usableW, onAction: widget.onAction),
@@ -120,6 +129,8 @@ class _StudioHomeDashboardState extends State<StudioHomeDashboard> {
                     searchQuery: _searchQuery,
                     sortOption: _sortOption,
                     isArchive: _isArchive,
+                    selectedFolder: _selectedFolder,
+                    onResetFolder: () => setState(() => _selectedFolder = 'All Projects'),
                     onAction: widget.onAction,
                     onOpenProject: widget.onOpenProject,
                   ),

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-/// Typed response models for the 5 Milestone 23.6 C-ABI FFI endpoints.
+/// Typed response models for the 5 multicam sync, CIE LUT, gyro stabilize, dynamic EQ isolate, and caption compliance C-ABI FFI endpoints.
 class MulticamSyncFfiResult {
   const MulticamSyncFfiResult({
     required this.ok,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-/// Typed response models for the 5 Milestone 20.6 C-ABI FFI endpoints.
+/// Typed response models for the 5 camera IDT/LUT, compound clip, spatial binaural, scene cut, and 2.5D parallax C-ABI FFI endpoints.
 class CameraIdtLutPreviewResult {
   const CameraIdtLutPreviewResult({
     required this.ok,

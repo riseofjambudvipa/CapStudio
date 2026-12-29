@@ -12,7 +12,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_bindings_m36.dart';
 
-/// Milestone 36.5 Writing Intelligence & Toon Horror Studio FFI mixin (`#140–#143`).
+/// Writing Intelligence & Toon Horror Studio FFI mixin (`#140–#143`).
 mixin CapStudioEngineM36Mixin on ChangeNotifier {
   bool get isNativeLoaded;
   CapStudioEngineInfo get engineInfo;

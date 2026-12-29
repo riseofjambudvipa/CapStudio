@@ -12,7 +12,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_models_m22.dart';
 
-/// Mixin exposing the 5 Milestone 22.6 C-ABI FFI endpoints on [CapStudioEngineService].
+/// Mixin exposing the 5 ASC-CDL/RGC, planar homography, Ambisonics FOA, script-to-timeline, and HDR10+ EDL C-ABI FFI endpoints on [CapStudioEngineService].
 mixin CapStudioEngineM22Mixin on ChangeNotifier {
   /// Provided by the host service to confirm native library readiness.
   bool get isNativeLoaded;

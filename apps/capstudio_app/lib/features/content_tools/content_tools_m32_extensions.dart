@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'content_tools_catalog.dart';
 
-/// Milestone 32.6 extended creator tools (4 tools), bringing
+/// Split-wipe exposure assist, gaze fix, dialogue polish, and highlight AI tools (4 tools), bringing
 /// [ContentToolsCatalog.allTools] from 38 to 42 tools.
 const List<ContentToolDefinition> kM32ExtendedContentTools =
     <ContentToolDefinition>[

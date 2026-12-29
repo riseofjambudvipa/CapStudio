@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-/// Typed response models for the 5 Milestone 25.6 C-ABI FFI endpoints (`#92–#96`).
+/// Typed response models for the 5 hue curves, Bezier roto mask, FDN reverb, take comping, and ALE dailies C-ABI FFI endpoints (`#92–#96`).
 class HueCurvesGradeFfiResult {
   const HueCurvesGradeFfiResult({
     required this.ok,

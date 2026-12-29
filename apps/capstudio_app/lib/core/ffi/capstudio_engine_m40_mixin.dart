@@ -12,7 +12,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_bindings_m40.dart';
 
-/// Milestone 40.5 Motion-Compensated Temporal Denoise + 3D Tetrahedral LUT,
+/// Motion-Compensated Temporal Denoise + 3D Tetrahedral LUT,
 /// Dugan Automixer + Dubbing Isochrony, Retention Pacing Repair, and Pure-Rust
 /// Perceptual Quality (SSIMULACRA2/XPSNR) + 2-Pass Rate-Control mixin (`#155–#158`).
 mixin CapStudioEngineM40Mixin on ChangeNotifier {

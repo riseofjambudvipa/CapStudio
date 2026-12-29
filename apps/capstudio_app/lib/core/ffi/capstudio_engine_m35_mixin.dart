@@ -12,7 +12,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_bindings_m35.dart';
 
-/// Milestone 35.5 Code2Video Archetypes & Word-Sync Shorts FFI mixin (`#137–#139`).
+/// Code2Video Archetypes & Word-Sync Shorts FFI mixin (`#137–#139`).
 mixin CapStudioEngineM35Mixin on ChangeNotifier {
   bool get isNativeLoaded;
   CapStudioEngineInfo get engineInfo;

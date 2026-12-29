@@ -62,7 +62,7 @@ mixin _CapStudioEngineAiOpsMixin {
   Map<String, Object?> colorMatchOklab(Map<String, Object?> req) =>
       _requireBridge().colorMatchOklab(req);
 
-  /// Dispatches one of the Milestone 18.5 C-ABI JSON ops via Rust FFI.
+  /// Dispatches one of the pro pipeline C-ABI JSON ops via Rust FFI.
   Map<String, Object?> dispatchM18Json(String op, Map<String, Object?> req) =>
       _requireBridge().callAiOfflineSymbol(op, req);
 

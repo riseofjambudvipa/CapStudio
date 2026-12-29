@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-/// Typed response models for the 5 Milestone 28.4 C-ABI FFI endpoints (`#107–#111`).
+/// Typed response models for the 5 story blueprint, viral auto-edit, SEO pack, audiogram, and source-to-video C-ABI FFI endpoints (`#107–#111`).
 class StoryBeatSpec {
   const StoryBeatSpec({
     required this.index,

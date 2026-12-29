@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-/// Typed response models for the 4 Milestone 19.5 C-ABI FFI endpoints.
+/// Typed response models for the 4 film emulation, overlay, multiband dynamics, and smart cache C-ABI FFI endpoints.
 class FilmEmulationPreviewResult {
   const FilmEmulationPreviewResult({
     required this.ok,

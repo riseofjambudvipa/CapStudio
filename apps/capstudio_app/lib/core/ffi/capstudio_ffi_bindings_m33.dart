@@ -8,13 +8,13 @@ import 'capstudio_ffi_bindings.dart';
 /// M33.5 C-ABI symbol bindings (`#129–#132`), bringing total Dart-bound C-ABI
 /// symbols from 128 to 132/132 with zero regressions.
 class CapStudioFfiBindingsM33 {
-  /// Number of C-ABI symbols added in Milestone 33.
+  /// Number of spring motion, TTML chapters, batch repurpose, and deflicker PiP C-ABI symbols.
   static const int m33SymbolCount = 4;
 
   /// Total C-ABI symbols bound across CapStudio (`128 + 4 = 132`).
   static const int totalSymbolCount = 132;
 
-  /// Ordered list of the 4 Milestone 33 C-ABI symbol names.
+  /// Ordered list of the 4 spring motion, TTML chapters, batch repurpose, and deflicker PiP C-ABI symbol names.
   static const List<String> symbolNames = <String>[
     'capstudio_spring_motion_json',
     'capstudio_ttml_chapters_json',

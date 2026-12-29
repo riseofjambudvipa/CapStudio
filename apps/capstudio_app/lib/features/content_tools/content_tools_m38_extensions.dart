@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'content_tools_catalog.dart';
 
-/// Milestone 38.5 creator tools extending [ContentToolsCatalog.allTools]
+/// CRDT review, dotLottie v2 reactive shader, beat-sync music, and ADM EAR QC tools extending [ContentToolsCatalog.allTools]
 /// from 62 to 66 unique tools (1 per category).
 const List<ContentToolDefinition> kM38ExtendedContentTools =
     <ContentToolDefinition>[

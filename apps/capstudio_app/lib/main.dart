@@ -383,6 +383,14 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
                           onOpenApiMcp: () => setState(() => _homeTab = StudioHomeNavTab.integrations),
                           onOpen16Tools: () => setState(() => _homeTab = StudioHomeNavTab.tools),
                           onOpenEmojiPackManager: _openEmojiPackManager,
+                          onDemoMode: () => setState(() {
+                            _activeProjectRecord = null;
+                            _projectTitle = 'CapStudio_Demo_Reel_9x16.capstudio';
+                            _inspectorTab = ProInspectorTab.styles;
+                            _inEditor = true;
+                          }),
+                          onOpenBrandKits: () => _handleHomeAction(StudioHomeAction.openEditor),
+                          onOpenAiThumbnails: () => _handleHomeAction(StudioHomeAction.openAiTools),
                         ),
                         StudioHomeNavTab.tools => ProAiWorkspaceHub(initialTab: _initialAiTab),
                         StudioHomeNavTab.integrations => const ApiIntegrationsScreen(),

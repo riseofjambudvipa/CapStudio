@@ -12,7 +12,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_bindings_m37.dart';
 
-/// Milestone 37.5 VIDEO.md IR, MCP Two-Pass Verifier & Canvas QA FFI mixin (`#144–#146`).
+/// VIDEO.md IR, MCP Two-Pass Verifier & Canvas QA FFI mixin (`#144–#146`).
 mixin CapStudioEngineM37Mixin on ChangeNotifier {
   bool get isNativeLoaded;
   CapStudioEngineInfo get engineInfo;

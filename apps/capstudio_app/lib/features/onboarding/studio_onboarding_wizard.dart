@@ -37,9 +37,39 @@ class _StudioOnboardingWizardState extends State<StudioOnboardingWizard> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    widget.settingsController?.addListener(_onSettingsChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant StudioOnboardingWizard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.settingsController != widget.settingsController) {
+      oldWidget.settingsController?.removeListener(_onSettingsChanged);
+      widget.settingsController?.addListener(_onSettingsChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.settingsController?.removeListener(_onSettingsChanged);
+    super.dispose();
+  }
+
+  void _onSettingsChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _completeOnboarding() {
+    widget.settingsController?.setOnboardingCompleted(true);
+    widget.onComplete();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final StudioGlassTheme glass = StudioGlassTheme.of(context);
-    final Color amber = StudioTokens.accentAmber;
+    final Color amber = widget.settingsController?.palette.accent ?? StudioTokens.accentAmber;
     final Color amberInk = highContrastInkFor(amber);
 
     return LayoutBuilder(
@@ -127,6 +157,7 @@ class _StudioOnboardingWizardState extends State<StudioOnboardingWizard> {
 
   Widget _buildStepIndicator(bool isMicro, Color amber, Color amberInk) {
     return SingleChildScrollView(
+      key: const ValueKey<String>('onboarding_step_indicator'),
       scrollDirection: Axis.horizontal,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -194,6 +225,13 @@ class _StudioOnboardingWizardState extends State<StudioOnboardingWizard> {
             child: const Text('Back'),
           ),
           const SizedBox(width: 8),
+        ] else if (!isMicro) ...<Widget>[
+          TextButton(
+            key: const ValueKey<String>('onboarding_skip_btn'),
+            onPressed: _completeOnboarding,
+            child: const Text('Skip'),
+          ),
+          const SizedBox(width: 8),
         ],
         Expanded(
           child: SizedBox(
@@ -208,7 +246,7 @@ class _StudioOnboardingWizardState extends State<StudioOnboardingWizard> {
               ),
               onPressed: () {
                 if (isLast) {
-                  widget.onComplete();
+                  _completeOnboarding();
                 } else {
                   setState(() => _step += 1);
                 }

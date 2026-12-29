@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'content_tools_catalog.dart';
 
-/// Milestone 28.4 extended creator tools (8 tools, 2 per category),
+/// Extended story, viral auto-edit, SEO, and podcast creator tools (8 tools, 2 per category),
 /// bringing [ContentToolsCatalog.allTools] from 16 to 24 (6 per category).
 const List<ContentToolDefinition> kM28ExtendedContentTools =
     <ContentToolDefinition>[

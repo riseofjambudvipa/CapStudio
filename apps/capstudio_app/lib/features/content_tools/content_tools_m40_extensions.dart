@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'content_tools_catalog.dart';
 
-/// Milestone 40.5 creator tools extending [ContentToolsCatalog.allTools]
+/// Temporal denoise, Dugan automixer, retention pacing, and perceptual QC tools extending [ContentToolsCatalog.allTools]
 /// from 70 to 74 unique tools (1 per category).
 const List<ContentToolDefinition> kM40ExtendedContentTools =
     <ContentToolDefinition>[

@@ -12,7 +12,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_models_m25.dart';
 
-/// Mixin exposing the 5 Milestone 25.6 C-ABI FFI endpoints on [CapStudioEngineService].
+/// Mixin exposing the 5 hue curves, Bezier roto mask, FDN reverb, take comping, and ALE dailies C-ABI FFI endpoints on [CapStudioEngineService].
 mixin CapStudioEngineM25Mixin on ChangeNotifier {
   /// Provided by the host service to confirm native library readiness.
   bool get isNativeLoaded;

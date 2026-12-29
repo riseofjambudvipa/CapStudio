@@ -164,7 +164,7 @@ class CapStudioFfiBindings {
     chromaKeyPreviewJson = _jsonFn(lib, 'capstudio_chroma_key_preview_json');
     colorMatchOklabJson = _jsonFn(lib, 'capstudio_color_match_oklab_json');
 
-    // 55-62: M18.5 Wave 1 Core Engines & Pro Pipeline Wiring
+    // 55-62: Core Engines & Pro Pipeline Wiring
     timeRemapPlanJson = _jsonFn(lib, 'capstudio_time_remap_plan_json');
     hslPowerWindowJson = _jsonFn(lib, 'capstudio_hsl_power_window_json');
     audioEqDeEsserJson = _jsonFn(lib, 'capstudio_audio_eq_deesser_json');

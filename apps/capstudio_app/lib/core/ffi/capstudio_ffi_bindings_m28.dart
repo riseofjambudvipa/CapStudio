@@ -8,10 +8,10 @@ import 'capstudio_ffi_bindings.dart';
 /// M28.4 C-ABI symbol bindings (`#107–#111`) separated from
 /// `capstudio_ffi_bindings.dart` to keep every file compact and readable.
 class CapStudioFfiBindingsM28 {
-  /// Number of C-ABI symbols added in Milestone 28.4.
+  /// Number of story blueprint, viral auto-edit, SEO pack, audiogram, and source-to-video C-ABI symbols.
   static const int m28SymbolCount = 5;
 
-  /// Ordered list of the 5 Milestone 28.4 C-ABI symbol names.
+  /// Ordered list of the 5 story blueprint, viral auto-edit, SEO pack, audiogram, and source-to-video C-ABI symbol names.
   static const List<String> symbolNames = <String>[
     'capstudio_story_blueprint_json',
     'capstudio_viral_auto_edit_json',

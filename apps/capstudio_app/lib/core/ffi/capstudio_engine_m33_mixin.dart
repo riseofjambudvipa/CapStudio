@@ -12,7 +12,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_bindings_m33.dart';
 
-/// Milestone 33.5 Motion Graphics & Broadcast Finishing FFI mixin (`#129–#132`).
+/// Motion Graphics & Broadcast Finishing FFI mixin (`#129–#132`).
 mixin CapStudioEngineM33Mixin on ChangeNotifier {
   /// Whether the native Rust library is loaded on this platform.
   bool get isNativeLoaded;

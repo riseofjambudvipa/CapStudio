@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-/// Typed response models for the 5 Milestone 21.6 C-ABI FFI endpoints.
+/// Typed response models for the 5 optical flow, loudness compliance, audio-reactive FFT, trim, and proxy relink C-ABI FFI endpoints.
 class OpticalFlowWarpResult {
   const OpticalFlowWarpResult({
     required this.ok,

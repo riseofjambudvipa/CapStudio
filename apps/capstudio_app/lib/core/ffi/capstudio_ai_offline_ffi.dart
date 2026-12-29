@@ -3,7 +3,7 @@
 
 import 'capstudio_native_bridge.dart';
 
-/// Typed Dart helpers for Milestone 15.6, 16, and 17 C-ABI JSON exports.
+/// Typed Dart helpers for offline AI, vision, and audio C-ABI JSON exports.
 extension CapStudioAiOfflineBridge on CapStudioNativeBridge {
   /// Plans Whisper tier/threads and decodes Whisper timestamp tokens into cues.
   Map<String, Object?> whisperPlanDecode(Map<String, Object?> request) =>

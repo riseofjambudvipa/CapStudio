@@ -14,7 +14,7 @@ import 'capstudio_native_bridge.dart';
 export 'capstudio_ffi_bindings_m31.dart';
 export 'capstudio_ffi_models_m31.dart';
 
-/// Mixin exposing the 5 Milestone 31 C-ABI FFI endpoints (`#120–#124`)
+/// Mixin exposing the 5 depth bokeh, face retouch, OneEuro reframe, vision registry, and erase brush C-ABI FFI endpoints (`#120–#124`)
 /// on [CapStudioEngineService] with deterministic offline fallback.
 mixin CapStudioEngineM31Mixin on ChangeNotifier {
   /// Provided by the host service to confirm native library readiness.

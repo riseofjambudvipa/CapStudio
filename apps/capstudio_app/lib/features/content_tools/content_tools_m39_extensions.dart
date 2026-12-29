@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'content_tools_catalog.dart';
 
-/// Milestone 39.5 creator tools extending [ContentToolsCatalog.allTools]
+/// Rolling-shutter halation, podcast auto-cam, spectral voice, and C2PA/ABR QC tools extending [ContentToolsCatalog.allTools]
 /// from 66 to 70 unique tools (1 per category).
 const List<ContentToolDefinition> kM39ExtendedContentTools =
     <ContentToolDefinition>[

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-/// Typed response models for the 5 Milestone 26.6 C-ABI FFI endpoints (`#97–#101`).
+/// Typed response models for the 5 color wheels, Telea inpaint, audio restore, tempo map, and IMF validation C-ABI FFI endpoints (`#97–#101`).
 class ColorWheelsGradeResult {
   const ColorWheelsGradeResult({
     required this.ok,

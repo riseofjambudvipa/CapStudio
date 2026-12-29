@@ -12,7 +12,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_bindings_m34.dart';
 
-/// Milestone 34.5 Broadcast QC, ACES 2.0/Dolby Vision & Conform FFI mixin (`#133–#136`).
+/// Broadcast QC, ACES 2.0/Dolby Vision & Conform FFI mixin (`#133–#136`).
 mixin CapStudioEngineM34Mixin on ChangeNotifier {
   bool get isNativeLoaded;
   CapStudioEngineInfo get engineInfo;

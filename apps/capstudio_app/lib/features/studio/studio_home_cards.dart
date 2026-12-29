@@ -91,6 +91,9 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
     required VoidCallback onOpenOnboarding,
     VoidCallback? onOpenApiMcp,
     VoidCallback? onOpen16Tools,
+    VoidCallback? onDemoMode,
+    VoidCallback? onOpenBrandKits,
+    VoidCallback? onOpenAiThumbnails,
   }) {
     return Wrap(
       spacing: 6,
@@ -110,6 +113,9 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
           onStartTour: onOpenOnboarding,
           onOpenApiMcp: onOpenApiMcp,
           onOpen16Tools: onOpen16Tools,
+          onDemoMode: onDemoMode,
+          onOpenBrandKits: onOpenBrandKits,
+          onOpenAiThumbnails: onOpenAiThumbnails,
         ),
       ],
     );
@@ -171,14 +177,8 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
                         if (s.badge != null && !isMicro) ...<Widget>[
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: s.accent.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                            child: Text(
-                              s.badge!,
-                              style: TextStyle(color: s.accent, fontSize: 9.5, fontWeight: FontWeight.w800),
-                            ),
+                            decoration: BoxDecoration(color: s.accent.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(5)),
+                            child: Text(s.badge!, style: TextStyle(color: s.accent, fontSize: 9.5, fontWeight: FontWeight.w800)),
                           ),
                           const SizedBox(width: 4),
                         ],
@@ -186,24 +186,10 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
                       ],
                     ),
                     SizedBox(height: isMicro ? 5 : 12),
-                    Text(
-                      s.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: StudioTokens.textPrimary,
-                        fontSize: isMicro ? 10.5 : 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    Text(s.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioTokens.textPrimary, fontSize: isMicro ? 10.5 : 13, fontWeight: FontWeight.w700)),
                     if (!isMicro) ...<Widget>[
                       const SizedBox(height: 3),
-                      Text(
-                        s.subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: StudioTokens.textMuted, fontSize: 11),
-                      ),
+                      Text(s.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: StudioTokens.textMuted, fontSize: 11)),
                     ],
                   ],
                 ),
@@ -222,6 +208,40 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
     return (maxWidth - 4).clamp(150, 520);
   }
 
+  static bool _matchesFolder(String folder, String title, [String? tag]) {
+    if (folder == 'All Projects') return true;
+    final String f = folder.trim().toLowerCase();
+    return f.isEmpty || title.toLowerCase().contains(f) || (tag != null && tag.toLowerCase().contains(f));
+  }
+
+  Widget _emptyProjectsPanel({required bool isMicro, required String selectedFolder, VoidCallback? onResetFolder}) {
+    final bool inFolder = selectedFolder != 'All Projects';
+    final String msg = isMicro
+        ? 'No projects'
+        : (inFolder ? 'No projects in "$selectedFolder".' : 'No projects found. Tap "Quick Create" to start a new project.');
+    return StudioGlassPanel(
+      key: const ValueKey<String>('home_empty_projects_panel'),
+      radius: 16,
+      padding: EdgeInsets.all(isMicro ? 8 : 22),
+      blurSigma: isMicro ? 0 : 14,
+      child: Column(
+        children: <Widget>[
+          Icon(inFolder ? Icons.folder_open_outlined : Icons.video_library_outlined, size: isMicro ? 20 : 36, color: StudioTokens.textMuted),
+          const SizedBox(height: 8),
+          Text(msg, textAlign: TextAlign.center, style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 12)),
+          if (inFolder && onResetFolder != null) ...<Widget>[
+            const SizedBox(height: 10),
+            TextButton(
+              key: const ValueKey<String>('home_show_all_projects_btn'),
+              onPressed: onResetFolder,
+              child: const Text('Show All Projects'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildProjectCards({
     required bool isMicro,
     required double maxWidth,
@@ -229,6 +249,8 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
     required String searchQuery,
     required HomeProjectSort sortOption,
     required bool isArchive,
+    required String selectedFolder,
+    VoidCallback? onResetFolder,
     required ValueChanged<StudioHomeAction> onAction,
     required ValueChanged<StudioProjectSummary>? onOpenProject,
   }) {
@@ -241,6 +263,8 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
         searchQuery: searchQuery,
         sortOption: sortOption,
         isArchive: isArchive,
+        selectedFolder: selectedFolder,
+        onResetFolder: onResetFolder,
         onAction: onAction,
         onOpenProject: onOpenProject,
       );
@@ -253,23 +277,22 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
     ];
     final String q = searchQuery.trim().toLowerCase();
     final List<_ProjectCardSpec> filtered = projects
-        .where((_ProjectCardSpec p) => !isArchive && (q.isEmpty || p.title.toLowerCase().contains(q)))
+        .where((_ProjectCardSpec p) => !isArchive && (q.isEmpty || p.title.toLowerCase().contains(q)) && _matchesFolder(selectedFolder, p.title, p.styleTag))
         .toList(growable: false);
+    if (filtered.isEmpty) return _emptyProjectsPanel(isMicro: isMicro, selectedFolder: selectedFolder, onResetFolder: onResetFolder);
 
     return Wrap(
       spacing: 12,
       runSpacing: 12,
-      children: filtered.map((_ProjectCardSpec p) {
-        return _projectCardFrame(
-          width: cardWidth,
-          isMicro: isMicro,
-          accent: p.accent,
-          title: p.title,
-          subtitle: '${p.ratio} · ${p.duration}',
-          badgeLabel: p.styleTag,
-          onTap: () => onAction(p.action),
-        );
-      }).toList(growable: false),
+      children: filtered.map((_ProjectCardSpec p) => _projectCardFrame(
+        width: cardWidth,
+        isMicro: isMicro,
+        accent: p.accent,
+        title: p.title,
+        subtitle: '${p.ratio} · ${p.duration}',
+        badgeLabel: p.styleTag,
+        onTap: () => onAction(p.action),
+      )).toList(growable: false),
     );
   }
 
@@ -280,35 +303,19 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
     required String searchQuery,
     required HomeProjectSort sortOption,
     required bool isArchive,
+    required String selectedFolder,
+    VoidCallback? onResetFolder,
     required ValueChanged<StudioHomeAction> onAction,
     required ValueChanged<StudioProjectSummary>? onOpenProject,
   }) {
     final String q = searchQuery.trim().toLowerCase();
     final List<StudioProjectSummary> saved = store.projects
-        .where((StudioProjectSummary p) => !isArchive && (q.isEmpty || p.name.toLowerCase().contains(q)))
+        .where((StudioProjectSummary p) => !isArchive && (q.isEmpty || p.name.toLowerCase().contains(q)) && _matchesFolder(selectedFolder, p.name))
         .toList();
     if (sortOption == HomeProjectSort.nameAz) {
       saved.sort((StudioProjectSummary a, StudioProjectSummary b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     }
-    if (saved.isEmpty) {
-      return StudioGlassPanel(
-        key: const ValueKey<String>('home_empty_projects_panel'),
-        radius: 16,
-        padding: EdgeInsets.all(isMicro ? 8 : 22),
-        blurSigma: isMicro ? 0 : 14,
-        child: Column(
-          children: <Widget>[
-            Icon(Icons.video_library_outlined, size: isMicro ? 20 : 36, color: StudioTokens.textMuted),
-            const SizedBox(height: 8),
-            Text(
-              isMicro ? 'No projects' : 'No projects found. Tap "Quick Create" to start a new project.',
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 12),
-            ),
-          ],
-        ),
-      );
-    }
+    if (saved.isEmpty) return _emptyProjectsPanel(isMicro: isMicro, selectedFolder: selectedFolder, onResetFolder: onResetFolder);
 
     const List<Color> accents = <Color>[StudioTokens.accentAmber, StudioTokens.accentCyan, StudioTokens.accentMint, StudioTokens.accentViolet];
     return Wrap(
@@ -324,18 +331,12 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
           title: p.name,
           subtitle: _formatUpdatedTimestamp(p.updatedAtEpochMs),
           badgeLabel: store.storageBackendLabel,
-          onTap: () {
-            onOpenProject?.call(p);
-            onAction(StudioHomeAction.openEditor);
-          },
+          onTap: () { onOpenProject?.call(p); onAction(StudioHomeAction.openEditor); },
           trailing: InkWell(
             key: ValueKey<String>('home_delete_project_${p.id}'),
             onTap: () => store.deleteProject(p.id),
             borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: Icon(Icons.delete_outline_rounded, size: isMicro ? 14 : 18, color: StudioTokens.textMuted),
-            ),
+            child: Padding(padding: const EdgeInsets.all(4), child: Icon(Icons.delete_outline_rounded, size: isMicro ? 14 : 18, color: StudioTokens.textMuted)),
           ),
         );
       }),

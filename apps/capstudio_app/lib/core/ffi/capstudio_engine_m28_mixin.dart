@@ -13,7 +13,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_models_m28.dart';
 
-/// Mixin exposing the 5 Milestone 28.4 C-ABI FFI endpoints (`#107–#111`)
+/// Mixin exposing the 5 story blueprint, viral auto-edit, SEO pack, audiogram, and source-to-video C-ABI FFI endpoints (`#107–#111`)
 /// on [CapStudioEngineService] with deterministic offline fallback.
 mixin CapStudioEngineM28Mixin on ChangeNotifier {
   /// Provided by the host service to confirm native library readiness.

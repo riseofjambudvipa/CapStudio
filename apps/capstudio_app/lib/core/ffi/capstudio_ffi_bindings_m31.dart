@@ -8,13 +8,13 @@ import 'capstudio_ffi_bindings.dart';
 /// M31.4 C-ABI symbol bindings (`#120–#124`), bringing total Dart-bound C-ABI
 /// symbols from 119 to 124/124 with zero regressions.
 class CapStudioFfiBindingsM31 {
-  /// Number of C-ABI symbols added in Milestone 31.
+  /// Number of depth bokeh, face retouch, OneEuro reframe, vision registry, and erase brush C-ABI symbols.
   static const int m31SymbolCount = 5;
 
   /// Total C-ABI symbols bound across CapStudio (`119 + 5 = 124`).
   static const int totalSymbolCount = 124;
 
-  /// Ordered list of the 5 Milestone 31 C-ABI symbol names.
+  /// Ordered list of the 5 depth bokeh, face retouch, OneEuro reframe, vision registry, and erase brush C-ABI symbol names.
   static const List<String> symbolNames = <String>[
     'capstudio_bg_depth_fx_eval',
     'capstudio_face_retouch_apply',

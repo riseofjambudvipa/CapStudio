@@ -8,10 +8,10 @@ import 'capstudio_ffi_bindings.dart';
 /// M27.6 C-ABI symbol bindings (`#102–#106`) separated from
 /// `capstudio_ffi_bindings.dart` to keep both files compact and readable.
 class CapStudioFfiBindingsM27 {
-  /// Number of C-ABI symbols added in Milestone 27.6.
+  /// Number of anamorphic glow, Kalman track, true-peak limiter, chapter sync, and ADM BWF C-ABI symbols.
   static const int m27SymbolCount = 5;
 
-  /// Ordered list of the 5 Milestone 27.6 C-ABI symbol names.
+  /// Ordered list of the 5 anamorphic glow, Kalman track, true-peak limiter, chapter sync, and ADM BWF C-ABI symbol names.
   static const List<String> symbolNames = <String>[
     'capstudio_anamorphic_glow_blur_json',
     'capstudio_kalman_box_track_json',

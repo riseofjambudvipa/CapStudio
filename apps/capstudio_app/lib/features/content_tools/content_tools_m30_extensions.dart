@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'content_tools_catalog.dart';
 
-/// Milestone 30.5 extended creator tools (4 tools), bringing
+/// Transitions Gallery v2, speed-ramp, safe-zone, and voice foley creator tools (4 tools), bringing
 /// [ContentToolsCatalog.allTools] from 30 to 34 tools.
 const List<ContentToolDefinition> kM30ExtendedContentTools =
     <ContentToolDefinition>[

@@ -10,6 +10,11 @@ import 'package:capstudio_app/features/exporter/export_studio_controller.dart';
 import 'package:capstudio_app/features/exporter/export_studio_screen.dart';
 import 'package:capstudio_app/features/editor/editor_studio_controller.dart';
 import 'package:capstudio_app/features/settings/settings_screen.dart';
+import 'package:capstudio_app/features/editor/word_panel/word_panel_search_bar.dart';
+import 'package:capstudio_app/features/onboarding/studio_onboarding_wizard.dart';
+import 'package:capstudio_app/features/settings/settings_controller.dart';
+import 'package:capstudio_app/features/studio/stage_brand_overlay.dart';
+import 'package:capstudio_app/features/studio/studio_home_dashboard.dart';
 import 'package:capstudio_app/features/studio/caption_style_cards.dart';
 import 'package:capstudio_app/features/studio/pro_stage_tool_popovers.dart';
 import 'package:capstudio_app/features/studio/pro_studio_stage.dart';
@@ -189,6 +194,104 @@ void main() {
     await tester.tap(btn);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('emoji_pack_manager_dialog')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('StageBrandOverlayLayer renders brand logo and watermark badges cleanly', (WidgetTester tester) async {
+    const StageBrandOverlayConfig cfg = StageBrandOverlayConfig(
+      showLogo: true,
+      logoText: 'CS',
+      showWatermark: true,
+      watermarkText: '@capstudio',
+      opacity: 0.85,
+      corner: BrandOverlayCorner.topRight,
+    );
+    await tester.pumpWidget(
+      wrapTheme(
+        const SizedBox(
+          width: 320,
+          height: 520,
+          child: Stack(children: <Widget>[StageBrandOverlayLayer(config: cfg)]),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('stage_brand_logo_overlay')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('stage_watermark_overlay')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('WordPanelSearchBar filters matches and shifts timing safely', (WidgetTester tester) async {
+    final EditorStudioController ctrl = EditorStudioController();
+    addTearDown(ctrl.dispose);
+    final int initialStart = ctrl.words.first.startMs;
+
+    await tester.pumpWidget(
+      wrapTheme(
+        SizedBox(
+          width: 480,
+          child: WordPanelSearchBar(
+            controller: ctrl,
+            isMicro: false,
+            onQueryChanged: (_) {},
+            onMutated: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('word_panel_search_input')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('word_panel_shift_plus_100')));
+    await tester.pumpAndSettle();
+    expect(ctrl.words.first.startMs, initialStart + 100);
+    await tester.tap(find.byKey(const ValueKey<String>('word_panel_replace_toggle')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('word_panel_replace_all_btn')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('StudioOnboardingWizard persists onboardingCompleted on skip', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final StudioSettingsController settings = StudioSettingsController();
+    addTearDown(settings.dispose);
+    bool done = false;
+
+    await tester.pumpWidget(
+      wrapTheme(
+        StudioOnboardingWizard(
+          settingsController: settings,
+          onComplete: () => done = true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(settings.onboardingCompleted, isFalse);
+    await tester.tap(find.byKey(const ValueKey<String>('onboarding_skip_btn')));
+    await tester.pumpAndSettle();
+    expect(done, isTrue);
+    expect(settings.onboardingCompleted, isTrue);
+  });
+
+  testWidgets('StudioHomeDashboard Demo Mode callback fires cleanly', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    bool demoTapped = false;
+
+    await tester.pumpWidget(
+      wrapTheme(
+        StudioHomeDashboard(
+          onAction: (_) {},
+          onDemoMode: () => demoTapped = true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final Finder demoPill = find.byKey(const Key('home_pill_demo_mode'));
+    await tester.ensureVisible(demoPill);
+    await tester.tap(demoPill);
+    await tester.pumpAndSettle();
+    expect(demoTapped, isTrue);
     expect(tester.takeException(), isNull);
   });
 }

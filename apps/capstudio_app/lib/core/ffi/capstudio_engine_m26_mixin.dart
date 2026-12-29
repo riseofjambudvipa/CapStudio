@@ -13,7 +13,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_models_m26.dart';
 
-/// Mixin exposing the 5 Milestone 26.6 C-ABI FFI endpoints (`#97–#101`)
+/// Mixin exposing the 5 color wheels, inpaint, audio restore, tempo map, and IMF C-ABI FFI endpoints (`#97–#101`)
 /// on [CapStudioEngineService] with deterministic offline fallback.
 mixin CapStudioEngineM26Mixin on ChangeNotifier {
   /// Provided by the host service to confirm native library readiness.

@@ -8,10 +8,10 @@ import 'capstudio_ffi_bindings.dart';
 /// M29.4 C-ABI symbol bindings (`#112–#114`), bringing total Dart-bound C-ABI
 /// symbols to 114/114 with zero regressions.
 class CapStudioFfiBindingsM29 {
-  /// Number of C-ABI symbols added in Milestone 29.
+  /// Number of multi-roll plan, temporal magic erase, and viral FX pack C-ABI symbols.
   static const int m29SymbolCount = 3;
 
-  /// Ordered list of the 3 Milestone 29 C-ABI symbol names.
+  /// Ordered list of the 3 multi-roll plan, temporal magic erase, and viral FX pack C-ABI symbol names.
   static const List<String> symbolNames = <String>[
     'capstudio_multi_roll_plan_json',
     'capstudio_temporal_magic_erase_json',

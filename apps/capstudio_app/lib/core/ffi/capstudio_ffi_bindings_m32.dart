@@ -8,13 +8,13 @@ import 'capstudio_ffi_bindings.dart';
 /// M32.5 C-ABI symbol bindings (`#125–#128`), bringing total Dart-bound C-ABI
 /// symbols from 124 to 128/128 with zero regressions.
 class CapStudioFfiBindingsM32 {
-  /// Number of C-ABI symbols added in Milestone 32.
+  /// Number of split-wipe Kawase, gaze MLS warp, dialogue polish, and viral highlights C-ABI symbols.
   static const int m32SymbolCount = 4;
 
   /// Total C-ABI symbols bound across CapStudio (`124 + 4 = 128`).
   static const int totalSymbolCount = 128;
 
-  /// Ordered list of the 4 Milestone 32 C-ABI symbol names.
+  /// Ordered list of the 4 split-wipe Kawase, gaze MLS warp, dialogue polish, and viral highlights C-ABI symbol names.
   static const List<String> symbolNames = <String>[
     'capstudio_split_wipe_kawase_json',
     'capstudio_gaze_mls_warp_json',

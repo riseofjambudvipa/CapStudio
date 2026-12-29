@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Milestone 30.5 — Typed Dart Models for M30 Transitions, Speed Ramp, V-Roll & S-Roll.
+// Typed Dart Models for Transitions, Speed Ramp, V-Roll & S-Roll.
 
 class ProTransitionEvalResult {
   const ProTransitionEvalResult({

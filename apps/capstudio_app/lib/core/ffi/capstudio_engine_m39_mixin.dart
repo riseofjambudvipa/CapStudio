@@ -12,7 +12,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_bindings_m39.dart';
 
-/// Milestone 39.5 Rolling-Shutter Rectifier + Film Halation Optics, Podcast
+/// Rolling-Shutter Rectifier + Film Halation Optics, Podcast
 /// Auto-Cam Switcher + Lip-Sync Viseme, STFT COLA Spectral Voice Mastering,
 /// and C2PA 2.5 Lineage + WIT Plugin ABI + 2026 ABR Validator FFI mixin (`#151–#154`).
 mixin CapStudioEngineM39Mixin on ChangeNotifier {

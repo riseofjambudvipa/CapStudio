@@ -4,7 +4,7 @@
 import 'capstudio_engine_service.dart';
 import 'capstudio_native_bridge.dart';
 
-/// Typed Dart bridge extensions for the 8 Milestone 18.5 C-ABI FFI endpoints.
+/// Typed Dart bridge extensions for the 8 core pro pipeline C-ABI FFI endpoints.
 extension CapStudioM18Bridge on CapStudioNativeBridge {
   /// Plans speed-ramp curves, Gauss-Legendre source times, and audio tempo segments.
   TimeRemapPlanResult timeRemapPlan(Map<String, Object?> request) =>
@@ -55,7 +55,7 @@ extension CapStudioM18Bridge on CapStudioNativeBridge {
       );
 }
 
-/// High-level [CapStudioEngineService] facade methods for Milestone 18.5.
+/// High-level [CapStudioEngineService] facade methods for core pro pipeline endpoints.
 extension CapStudioM18Service on CapStudioEngineService {
   TimeRemapPlanResult timeRemapPlan(Map<String, Object?> request) =>
       TimeRemapPlanResult.fromJson(

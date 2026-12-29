@@ -12,7 +12,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_models_m20.dart';
 
-/// Mixin exposing the 5 Milestone 20.6 C-ABI FFI endpoints on [CapStudioEngineService].
+/// Mixin exposing the 5 camera IDT/LUT, compound clip, spatial binaural, scene cut, and 2.5D parallax C-ABI FFI endpoints on [CapStudioEngineService].
 mixin CapStudioEngineM20Mixin on ChangeNotifier {
   /// Provided by the host service to confirm native library readiness.
   bool get isNativeLoaded;

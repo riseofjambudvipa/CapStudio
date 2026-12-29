@@ -12,7 +12,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_bindings_m32.dart';
 
-/// Milestone 32.5 Next-Gen Pro Studio FFI mixin (`#125–#128`).
+/// Next-Gen Pro Studio FFI mixin (`#125–#128`).
 mixin CapStudioEngineM32Mixin on ChangeNotifier {
   /// Whether the native Rust library is loaded on this platform.
   bool get isNativeLoaded;

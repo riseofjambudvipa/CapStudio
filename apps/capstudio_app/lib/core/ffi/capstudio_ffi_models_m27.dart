@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-/// Typed response models for the 5 Milestone 27.6 C-ABI FFI endpoints (`#102–#106`).
+/// Typed response models for the 5 anamorphic glow, Kalman tracking, true-peak limiter, marker chapter sync, and ADM BWF C-ABI FFI endpoints (`#102–#106`).
 class AnamorphicGlowBlurResult {
   const AnamorphicGlowBlurResult({
     required this.ok,

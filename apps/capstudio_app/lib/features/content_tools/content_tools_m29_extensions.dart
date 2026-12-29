@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'content_tools_catalog.dart';
 
-/// Milestone 29.5 extended creator tools (6 tools), bringing
+/// Multi-roll director, temporal erase, viral FX, and speed-ramp creator tools (6 tools), bringing
 /// [ContentToolsCatalog.allTools] from 24 to 30 tools.
 const List<ContentToolDefinition> kM29ExtendedContentTools =
     <ContentToolDefinition>[

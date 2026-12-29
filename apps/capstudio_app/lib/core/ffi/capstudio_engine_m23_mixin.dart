@@ -12,7 +12,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_models_m23.dart';
 
-/// Mixin exposing the 5 Milestone 23.6 C-ABI FFI endpoints on [CapStudioEngineService].
+/// Mixin exposing the 5 multicam sync, CIE LUT, gyro stabilize, dynamic EQ isolate, and caption compliance C-ABI FFI endpoints on [CapStudioEngineService].
 mixin CapStudioEngineM23Mixin on ChangeNotifier {
   /// Provided by the host service to confirm native library readiness.
   bool get isNativeLoaded;

@@ -12,7 +12,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_models_m21.dart';
 
-/// Mixin exposing the 5 Milestone 21.6 C-ABI FFI endpoints on [CapStudioEngineService].
+/// Mixin exposing the 5 optical flow, loudness compliance, audio-reactive FFT, trim, and proxy relink C-ABI FFI endpoints on [CapStudioEngineService].
 mixin CapStudioEngineM21Mixin on ChangeNotifier {
   /// Provided by the host service to confirm native library readiness.
   bool get isNativeLoaded;

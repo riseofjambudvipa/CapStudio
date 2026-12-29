@@ -12,7 +12,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_bindings_m38.dart';
 
-/// Milestone 38.5 CRDT Review Loop, dotLottie v2.0 + Reactive Shader Graph,
+/// CRDT Review Loop, dotLottie v2.0 + Reactive Shader Graph,
 /// Beat-Synchronous Music Retargeting, and ADM EAR + BT.2446/ΔE_ITP FFI mixin (`#147–#150`).
 mixin CapStudioEngineM38Mixin on ChangeNotifier {
   bool get isNativeLoaded;

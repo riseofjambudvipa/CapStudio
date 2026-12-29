@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-/// Typed response models for the 8 Milestone 18.5 C-ABI FFI endpoints.
+/// Typed response models for the 8 core pro pipeline (time remap, HSL, EQ, track, VFX, C2PA, conform, WASM) C-ABI FFI endpoints.
 class TimeRemapPlanResult {
   const TimeRemapPlanResult({
     required this.ok,

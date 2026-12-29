@@ -28,6 +28,7 @@ class StudioSettingsController extends ChangeNotifier {
     String localeCode = 'en',
     StudioPaletteId paletteId = StudioPaletteId.obsidianPro,
     bool reduceTransparency = false,
+    bool onboardingCompleted = false,
     String whisperModel = 'base',
     int whisperThreads = 4,
     bool useVad = true,
@@ -50,6 +51,7 @@ class StudioSettingsController extends ChangeNotifier {
   }) : _localeCode = CapStudioL10n.normalizeLocale(localeCode),
        _paletteId = StudioPalettes.byId(paletteId).id,
        _reduceTransparency = reduceTransparency == true,
+       _onboardingCompleted = onboardingCompleted == true,
        _whisperModel = validateWhisperModel(whisperModel),
        _whisperThreads = clampWhisperThreads(whisperThreads),
        _useVad = useVad == true,
@@ -95,6 +97,7 @@ class StudioSettingsController extends ChangeNotifier {
   String _localeCode;
   StudioPaletteId _paletteId;
   bool _reduceTransparency;
+  bool _onboardingCompleted;
   String _whisperModel;
   int _whisperThreads;
   bool _useVad;
@@ -121,6 +124,7 @@ class StudioSettingsController extends ChangeNotifier {
   String get localeCode => _localeCode;
   StudioPaletteId get paletteId => _paletteId;
   bool get reduceTransparency => _reduceTransparency;
+  bool get onboardingCompleted => _onboardingCompleted;
   String get whisperModel => _whisperModel;
   int get whisperThreads => _whisperThreads;
   bool get useVad => _useVad;
@@ -299,6 +303,7 @@ class StudioSettingsController extends ChangeNotifier {
   void setLocaleCode(String code) => _update(_localeCode, CapStudioL10n.normalizeLocale(code), (String v) => _localeCode = v);
   void setPaletteId(StudioPaletteId id) => _update(_paletteId, id, (StudioPaletteId v) => _paletteId = v);
   void setReduceTransparency(bool value) => _update(_reduceTransparency, value, (bool v) => _reduceTransparency = v);
+  void setOnboardingCompleted(bool value) => _update(_onboardingCompleted, value, (bool v) => _onboardingCompleted = v);
   void setWhisperModel(String model) => _update(_whisperModel, validateWhisperModel(model), (String v) => _whisperModel = v);
   void setWhisperThreads(int threads) => _update(_whisperThreads, clampWhisperThreads(threads), (int v) => _whisperThreads = v);
   void setUseVad(bool value) => _update(_useVad, value, (bool v) => _useVad = v);
@@ -340,6 +345,7 @@ class StudioSettingsController extends ChangeNotifier {
     'localeCode': _localeCode,
     'paletteId': _paletteId.name,
     'reduceTransparency': _reduceTransparency,
+    'onboardingCompleted': _onboardingCompleted,
     'whisperModel': _whisperModel,
     'whisperThreads': _whisperThreads,
     'useVad': _useVad,
@@ -366,6 +372,7 @@ class StudioSettingsController extends ChangeNotifier {
     _localeCode = CapStudioL10n.normalizeLocale(json['localeCode'] is String ? json['localeCode']! as String : 'en');
     _paletteId = _parsePaletteId(json['paletteId']);
     _reduceTransparency = json['reduceTransparency'] is bool ? json['reduceTransparency']! as bool : false;
+    _onboardingCompleted = json['onboardingCompleted'] is bool ? json['onboardingCompleted']! as bool : false;
     _whisperModel = validateWhisperModel(json['whisperModel'] is String ? json['whisperModel']! as String : 'base');
     _whisperThreads = json['whisperThreads'] is int ? clampWhisperThreads(json['whisperThreads']! as int) : 4;
     _useVad = json['useVad'] is bool ? json['useVad']! as bool : true;

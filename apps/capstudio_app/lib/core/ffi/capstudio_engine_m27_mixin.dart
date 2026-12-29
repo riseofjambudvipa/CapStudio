@@ -13,7 +13,7 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_models_m27.dart';
 
-/// Mixin exposing the 5 Milestone 27.6 C-ABI FFI endpoints (`#102–#106`)
+/// Mixin exposing the 5 anamorphic glow, Kalman tracking, true-peak limiter, chapter sync, and ADM BWF C-ABI FFI endpoints (`#102–#106`)
 /// on [CapStudioEngineService] with deterministic offline fallback.
 mixin CapStudioEngineM27Mixin on ChangeNotifier {
   /// Provided by the host service to confirm native library readiness.

@@ -14,7 +14,7 @@ import 'capstudio_native_bridge.dart';
 export 'capstudio_ffi_bindings_m30.dart';
 export 'capstudio_ffi_models_m30.dart';
 
-/// Mixin exposing the 5 Milestone 30 C-ABI FFI endpoints (`#115–#119`)
+/// Mixin exposing the 5 transitions, speed ramp, V-Roll safe-zone, voice FX, and S-Roll foley C-ABI FFI endpoints (`#115–#119`)
 /// on [CapStudioEngineService] with deterministic offline fallback.
 mixin CapStudioEngineM30Mixin on ChangeNotifier {
   /// Provided by the host service to confirm native library readiness.

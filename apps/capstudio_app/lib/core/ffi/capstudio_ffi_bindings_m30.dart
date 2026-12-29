@@ -8,10 +8,10 @@ import 'capstudio_ffi_bindings.dart';
 /// M30.5 C-ABI symbol bindings (`#115–#119`), bringing total Dart-bound C-ABI
 /// symbols to 119/119 with zero regressions.
 class CapStudioFfiBindingsM30 {
-  /// Number of C-ABI symbols added in Milestone 30.
+  /// Number of transitions, speed ramp, V-Roll safe-zone, voice FX, and S-Roll foley C-ABI symbols.
   static const int m30SymbolCount = 5;
 
-  /// Ordered list of the 5 Milestone 30 C-ABI symbol names.
+  /// Ordered list of the 5 transitions, speed ramp, V-Roll safe-zone, voice FX, and S-Roll foley C-ABI symbol names.
   static const List<String> symbolNames = <String>[
     'capstudio_pro_transition_eval',
     'capstudio_speed_ramp_eval',

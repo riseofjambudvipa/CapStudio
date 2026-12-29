@@ -8,10 +8,10 @@ import 'capstudio_ffi_bindings.dart';
 /// M26.6 C-ABI symbol bindings (`#97–#101`) separated from
 /// `capstudio_ffi_bindings.dart` to keep both files compact and readable.
 class CapStudioFfiBindingsM26 {
-  /// Number of C-ABI symbols added in Milestone 26.6.
+  /// Number of color wheels, inpaint, audio restore, tempo map, and IMF C-ABI symbols.
   static const int m26SymbolCount = 5;
 
-  /// Ordered list of the 5 Milestone 26.6 C-ABI symbol names.
+  /// Ordered list of the 5 color wheels, inpaint, audio restore, tempo map, and IMF C-ABI symbol names.
   static const List<String> symbolNames = <String>[
     'capstudio_color_wheels_grade_json',
     'capstudio_telea_inpaint_json',
