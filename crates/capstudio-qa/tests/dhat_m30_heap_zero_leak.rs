@@ -22,14 +22,14 @@ fn run_m30_cycle() {
     let u = ProTransitionUniforms::default();
     let _ = eval_pro_transition_rgba8(ProTransitionKind::InkBleed, &a, &b, 8, 8, &u);
 
-    if let Ok(dur) = RationalTime::new(2000, 1000) {
-        if let Ok(eng) = SpeedRampEngine::from_preset(
+    if let Ok(dur) = RationalTime::new(2000, 1000)
+        && let Ok(eng) = SpeedRampEngine::from_preset(
             SpeedRampPreset::Boomerang,
             dur,
             ShutterBlurConfig::default(),
-        ) {
-            let _ = eng.sample_curve(17);
-        }
+        )
+    {
+        let _ = eng.sample_curve(17);
     }
 
     let _ = clamp_rect_to_vroll_safe_zone(NormalizedRect { x: 0.08, y: 0.72, w: 0.84, h: 0.16 });

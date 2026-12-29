@@ -7,7 +7,9 @@ all-features = false
 [advisories]
 version = 2
 yanked = "deny"
-ignore = []
+ignore = [
+    { id = "RUSTSEC-2026-0249", reason = "rhai 1.27 still lists smartstring non-optionally even with compact_str enabled; CapStudio does not call smartstring APIs directly" },
+]
 
 [licenses]
 version = 2
@@ -26,6 +28,7 @@ allow = [
     "CC0-1.0",
     "Unlicense",
     "MPL-2.0",
+    "MPL-2.0+",
 ]
 
 [bans]

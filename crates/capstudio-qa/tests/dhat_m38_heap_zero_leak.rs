@@ -28,18 +28,18 @@ use serde_json::json;
 static ALLOC: dhat::Alloc = dhat::Alloc;
 
 fn run_m38_cycle() {
-    if let Ok(doc) = ReviewSyncDoc::with_peer_id(7, "dhat") {
-        if let Ok(tid) = doc.add_thread("qa", "Check cut", RationalFrameTime { value: 24, rate: 24.0 }) {
-            let _ = doc.add_annotation(
-                &tid,
-                "#FF6B00",
-                0.01,
-                &[NormalizedPoint { x: 0.1, y: 0.1 }, NormalizedPoint { x: 0.9, y: 0.9 }],
-                0.01,
-            );
-            let _ = doc.export_snapshot();
-            let _ = doc.materialize();
-        }
+    if let Ok(doc) = ReviewSyncDoc::with_peer_id(7, "dhat")
+        && let Ok(tid) = doc.add_thread("qa", "Check cut", RationalFrameTime { value: 24, rate: 24.0 })
+    {
+        let _ = doc.add_annotation(
+            &tid,
+            "#FF6B00",
+            0.01,
+            &[NormalizedPoint { x: 0.1, y: 0.1 }, NormalizedPoint { x: 0.9, y: 0.9 }],
+            0.01,
+        );
+        let _ = doc.export_snapshot();
+        let _ = doc.materialize();
     }
     let rec = vec![ReviewMarkerRecord {
         id: "r1".into(),
@@ -70,13 +70,11 @@ fn run_m38_cycle() {
             resolved: false,
             patch_receipt: None,
         }],
-    ) {
-        if let Ok(patch) = serde_json::from_value::<JsonPatch>(json!([
-            {"op":"replace","path":"/clips/0/gain_db","value":-1.5}
-        ])) {
-            let _ = lp.propose_patch("r1", &patch);
-            let _ = lp.resolve_with_receipt("r1", &patch, "ok");
-        }
+    ) && let Ok(patch) = serde_json::from_value::<JsonPatch>(json!([
+        {"op":"replace","path":"/clips/0/gain_db","value":-1.5}
+    ])) {
+        let _ = lp.propose_patch("r1", &patch);
+        let _ = lp.resolve_with_receipt("r1", &patch, "ok");
     }
 
     if let Ok(lab) = hex_to_oklab("#FF6B00") {
