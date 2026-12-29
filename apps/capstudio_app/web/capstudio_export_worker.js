@@ -141,10 +141,15 @@
   function commitSegmentBytes(session, segmentBytes) {
     if (session.cancelled) return;
     session.sequenceNumber += 1;
+    const MAX_FALLBACK_BYTES = 256 * 1024 * 1024;
     if (session.syncHandle) {
       session.syncHandle.write(segmentBytes, { at: session.bytesWritten });
       session.syncHandle.flush();
     } else {
+      if (session.bytesWritten + segmentBytes.byteLength > MAX_FALLBACK_BYTES) {
+        session.cancelled = true;
+        throw new Error("Fallback in-memory export exceeded 256 MiB safety cap");
+      }
       session.fallbackChunks.push(segmentBytes);
     }
     session.bytesWritten += segmentBytes.byteLength;
@@ -158,6 +163,9 @@
   }
 
   async function startSession(msg) {
+    if (activeSession) {
+      throw new Error("An export session is already active; cancel or finalize it first");
+    }
     const { outputFilename, width, height, bitrate = 6_000_000, framerate = 30,
       videoCodec = "avc1.640028", audioCodec = "mp4a.40.2", audioSampleRate = 48_000, audioChannels = 2 } = msg;
     if (!isValidOpfsFilename(outputFilename)) {
@@ -174,19 +182,10 @@
       fallbackChunks: [],
     };
     if (probe.mode !== "singleThreadWasmSimdFallback" && probe.hasOpfsSyncAccessHandle) {
-      session.syncHandle = await openOpfsSyncHandle(outputFilename);
-      session.canvas = new OffscreenCanvas(width, height);
-      session.videoEncoder = new VideoEncoder({
-        output: (chunk) => {
-          const buf = new Uint8Array(chunk.byteLength);
-          chunk.copyTo(buf);
-          commitSegmentBytes(session, wrapFmp4MediaChunk(session.sequenceNumber + 1, buf));
-        },
-        error: (err) => workerScope.postMessage({ type: "error", message: String(err) }),
-      });
-      session.videoEncoder.configure({ codec: videoCodec, width, height, bitrate, framerate });
-      if (probe.hasAudioEncoder) {
-        session.audioEncoder = new AudioEncoder({
+      try {
+        session.syncHandle = await openOpfsSyncHandle(outputFilename);
+        session.canvas = new OffscreenCanvas(width, height);
+        session.videoEncoder = new VideoEncoder({
           output: (chunk) => {
             const buf = new Uint8Array(chunk.byteLength);
             chunk.copyTo(buf);
@@ -194,9 +193,25 @@
           },
           error: (err) => workerScope.postMessage({ type: "error", message: String(err) }),
         });
-        session.audioEncoder.configure({
-          codec: audioCodec, sampleRate: audioSampleRate, numberOfChannels: audioChannels, bitrate: 128_000,
-        });
+        session.videoEncoder.configure({ codec: videoCodec, width, height, bitrate, framerate });
+        if (probe.hasAudioEncoder) {
+          session.audioEncoder = new AudioEncoder({
+            output: (chunk) => {
+              const buf = new Uint8Array(chunk.byteLength);
+              chunk.copyTo(buf);
+              commitSegmentBytes(session, wrapFmp4MediaChunk(session.sequenceNumber + 1, buf));
+            },
+            error: (err) => workerScope.postMessage({ type: "error", message: String(err) }),
+          });
+          session.audioEncoder.configure({
+            codec: audioCodec, sampleRate: audioSampleRate, numberOfChannels: audioChannels, bitrate: 128_000,
+          });
+        }
+      } catch (err) {
+        try { if (session.videoEncoder) session.videoEncoder.close(); } catch (_) {}
+        try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
+        try { if (session.syncHandle) session.syncHandle.close(); } catch (_) {}
+        throw err;
       }
     }
     activeSession = session;

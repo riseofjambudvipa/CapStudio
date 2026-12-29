@@ -165,15 +165,20 @@ class TimelineAudioWaveformPainter extends CustomPainter {
     final double midY = size.height / 2;
     final List<double>? live = peaks;
     final bool useLive = live != null && live.isNotEmpty;
+    final Paint playedPaint = Paint()
+      ..color = StudioTokens.accentMint
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+    final Paint unplayedPaint = Paint()
+      ..color = StudioTokens.accentMint.withValues(alpha: 0.42)
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
     for (int i = 0; i < bars; i++) {
       final double env = useLive
           ? live[((i / bars) * live.length).floor().clamp(0, live.length - 1)].clamp(0.08, 1.0)
           : (math.sin(i * 0.68).abs() * 0.65) + (math.cos(i * 1.37).abs() * 0.35);
       final double barH = (size.height * 0.78 * env).clamp(3.0, size.height - 4);
-      final Paint p = Paint()
-        ..color = (i / bars) <= playheadRatio ? StudioTokens.accentMint : StudioTokens.accentMint.withValues(alpha: 0.42)
-        ..strokeWidth = 2.0
-        ..strokeCap = StrokeCap.round;
+      final Paint p = (i / bars) <= playheadRatio ? playedPaint : unplayedPaint;
       final double x = i * step + step * 0.5;
       canvas.drawLine(Offset(x, midY - barH / 2), Offset(x, midY + barH / 2), p);
     }

@@ -121,8 +121,9 @@ jobs:
           python3 - << 'PY'
           import subprocess, zipfile, tempfile, pathlib
           apk = pathlib.Path("apps/capstudio_app/build/app/outputs/flutter-apk/app-release.apk")
-          if apk.exists():
-              with tempfile.TemporaryDirectory() as td:
+          assert apk.exists(), f"Missing release APK for 16KB ELF alignment check: {apk}"
+          with tempfile.TemporaryDirectory() as td:
+              if True:
                   with zipfile.ZipFile(apk) as zf:
                       sos = [n for n in zf.namelist() if n.startswith("lib/arm64-v8a/") and n.endswith(".so")]
                       for name in sos:

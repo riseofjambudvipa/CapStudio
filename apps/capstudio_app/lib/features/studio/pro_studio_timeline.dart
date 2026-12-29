@@ -273,7 +273,7 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
           behavior: HitTestBehavior.opaque,
           onTapDown: (TapDownDetails d) => _scrubFromLocalDx(d.localPosition.dx, trackWidth, maxMs),
           onHorizontalDragUpdate: (DragUpdateDetails d) => _scrubFromLocalDx(d.localPosition.dx, trackWidth, maxMs),
-          child: SizedBox(height: 18, child: CustomPaint(painter: TimelineTimecodeRulerPainter(maxMs: maxMs, zoom: _zoom))),
+          child: SizedBox(height: 18, child: RepaintBoundary(child: CustomPaint(painter: TimelineTimecodeRulerPainter(maxMs: maxMs, zoom: _zoom)))),
         ),
         Expanded(
           child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: <Widget>[
@@ -368,9 +368,11 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(5.5),
-          child: CustomPaint(
-            key: ValueKey<String>(hasLivePeaks ? 'timeline_audio_waveform_live' : 'timeline_audio_waveform_fallback'),
-            painter: TimelineAudioWaveformPainter(playheadRatio: playheadRatio, peaks: peaks),
+          child: RepaintBoundary(
+            child: CustomPaint(
+              key: ValueKey<String>(hasLivePeaks ? 'timeline_audio_waveform_live' : 'timeline_audio_waveform_fallback'),
+              painter: TimelineAudioWaveformPainter(playheadRatio: playheadRatio, peaks: peaks),
+            ),
           ),
         ),
       ),

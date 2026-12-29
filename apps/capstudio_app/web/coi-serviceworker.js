@@ -49,11 +49,16 @@ if (typeof window === 'undefined') {
     navigator.serviceWorker
       .register(swUrl)
       .then((registration) => {
-        registration.addEventListener('updatefound', () => {
+        const reloadOnce = () => {
+          try {
+            if (window.sessionStorage.getItem('capstudio_coi_reloaded') === '1') return;
+            window.sessionStorage.setItem('capstudio_coi_reloaded', '1');
+          } catch (_) {}
           window.location.reload();
-        });
+        };
+        registration.addEventListener('updatefound', reloadOnce);
         if (registration.active && !navigator.serviceWorker.controller) {
-          window.location.reload();
+          reloadOnce();
         }
       })
       .catch(() => {

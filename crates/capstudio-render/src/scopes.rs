@@ -282,74 +282,80 @@ where
     let (mut peak_luma, mut peak_saturation, mut sum_luma) = (f32::NEG_INFINITY, 0.0_f32, 0.0_f64);
     let vs_scale = (vs_size - 1) as f32;
 
-    for idx in 0..total_pixels {
-        let [r, g, b] = pixel_rgb(idx);
-        let (y, cb, cr) = cfg.color_space.rgb_to_ycbcr(r, g, b);
+    // Precompute column membership per x so waveform & RGB parade fold into a single row-major pass.
+    let cols = cfg.columns;
+    let buckets = cols.min(w);
+    let mut col_min_y = vec![f32::INFINITY; buckets];
+    let mut col_max_y = vec![f32::NEG_INFINITY; buckets];
+    let mut col_sum_y = vec![0.0_f64; buckets];
+    let mut col_sum_r = vec![0.0_f64; buckets];
+    let mut col_sum_g = vec![0.0_f64; buckets];
+    let mut col_sum_b = vec![0.0_f64; buckets];
+    let mut col_peak_r = vec![f32::NEG_INFINITY; buckets];
+    let mut col_peak_g = vec![f32::NEG_INFINITY; buckets];
+    let mut col_peak_b = vec![f32::NEG_INFINITY; buckets];
+    let mut col_count = vec![0_u64; buckets];
+    let x_to_bucket: Vec<usize> = (0..w).map(|x| ((x * buckets) / w).min(buckets - 1)).collect();
 
-        r_counts[value_to_bin(r, bins)] += 1;
-        g_counts[value_to_bin(g, bins)] += 1;
-        b_counts[value_to_bin(b, bins)] += 1;
-        luma_counts[value_to_bin(y, bins)] += 1;
+    for y_row in 0..h {
+        let row_base = y_row * w;
+        for (x, &bkt) in x_to_bucket.iter().enumerate() {
+            let [r, g, b] = pixel_rgb(row_base + x);
+            let (y, cb, cr) = cfg.color_space.rgb_to_ycbcr(r, g, b);
 
-        let gx = (((cb + 0.5).clamp(0.0, 1.0) * vs_scale).round() as usize).min(vs_size - 1);
-        let gy = (((0.5 - cr).clamp(0.0, 1.0) * vs_scale).round() as usize).min(vs_size - 1);
-        density_grid[gy * vs_size + gx] += 1;
+            r_counts[value_to_bin(r, bins)] += 1;
+            g_counts[value_to_bin(g, bins)] += 1;
+            b_counts[value_to_bin(b, bins)] += 1;
+            luma_counts[value_to_bin(y, bins)] += 1;
 
-        let chroma_mag = cb.hypot(cr);
-        peak_saturation = peak_saturation.max(chroma_mag * 2.0);
-        if chroma_mag >= CHROMA_ACTIVITY_THRESHOLD {
-            chroma_pixels += 1;
-            let angle_deg = cr.atan2(cb).to_degrees().rem_euclid(360.0);
-            if angular_diff_deg(angle_deg, SKIN_TONE_I_LINE_DEG) <= SKIN_TONE_TOLERANCE_DEG {
-                skin_aligned += 1;
+            let gx = (((cb + 0.5).clamp(0.0, 1.0) * vs_scale).round() as usize).min(vs_size - 1);
+            let gy = (((0.5 - cr).clamp(0.0, 1.0) * vs_scale).round() as usize).min(vs_size - 1);
+            density_grid[gy * vs_size + gx] += 1;
+
+            let chroma_mag = cb.hypot(cr);
+            peak_saturation = peak_saturation.max(chroma_mag * 2.0);
+            if chroma_mag >= CHROMA_ACTIVITY_THRESHOLD {
+                chroma_pixels += 1;
+                let angle_deg = cr.atan2(cb).to_degrees().rem_euclid(360.0);
+                if angular_diff_deg(angle_deg, SKIN_TONE_I_LINE_DEG) <= SKIN_TONE_TOLERANCE_DEG {
+                    skin_aligned += 1;
+                }
             }
+            if r < cfg.legal_range_min || g < cfg.legal_range_min || b < cfg.legal_range_min || y < cfg.legal_range_min {
+                below_legal += 1;
+            }
+            if r > cfg.legal_range_max || g > cfg.legal_range_max || b > cfg.legal_range_max || y > cfg.legal_range_max {
+                above_legal += 1;
+            }
+            peak_luma = peak_luma.max(y);
+            sum_luma += f64::from(y);
+
+            col_min_y[bkt] = col_min_y[bkt].min(y);
+            col_max_y[bkt] = col_max_y[bkt].max(y);
+            col_sum_y[bkt] += f64::from(y);
+            col_sum_r[bkt] += f64::from(r);
+            col_sum_g[bkt] += f64::from(g);
+            col_sum_b[bkt] += f64::from(b);
+            col_peak_r[bkt] = col_peak_r[bkt].max(r);
+            col_peak_g[bkt] = col_peak_g[bkt].max(g);
+            col_peak_b[bkt] = col_peak_b[bkt].max(b);
+            col_count[bkt] += 1;
         }
-        if r < cfg.legal_range_min || g < cfg.legal_range_min || b < cfg.legal_range_min || y < cfg.legal_range_min {
-            below_legal += 1;
-        }
-        if r > cfg.legal_range_max || g > cfg.legal_range_max || b > cfg.legal_range_max || y > cfg.legal_range_max {
-            above_legal += 1;
-        }
-        peak_luma = peak_luma.max(y);
-        sum_luma += f64::from(y);
     }
 
-    let mut luma_waveform = Vec::with_capacity(cfg.columns);
+    let mut luma_waveform = Vec::with_capacity(cols);
     let (mut parade_r, mut parade_g, mut parade_b) = (
-        Vec::with_capacity(cfg.columns),
-        Vec::with_capacity(cfg.columns),
-        Vec::with_capacity(cfg.columns),
+        Vec::with_capacity(cols),
+        Vec::with_capacity(cols),
+        Vec::with_capacity(cols),
     );
-    for col in 0..cfg.columns {
-        let x_start = (col * w) / cfg.columns;
-        let x_end = (((col + 1) * w) / cfg.columns).max(x_start + 1).min(w);
-        let (mut min_y, mut max_y) = (f32::INFINITY, f32::NEG_INFINITY);
-        let (mut sum_y, mut sum_r, mut sum_g, mut sum_b) = (0.0_f64, 0.0_f64, 0.0_f64, 0.0_f64);
-        let (mut peak_r, mut peak_g, mut peak_b) = (f32::NEG_INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY);
-        let mut count = 0_u64;
-
-        for y_row in 0..h {
-            let row_base = y_row * w;
-            for x in x_start..x_end {
-                let [r, g, b] = pixel_rgb(row_base + x);
-                let (luma, _, _) = cfg.color_space.rgb_to_ycbcr(r, g, b);
-                min_y = min_y.min(luma);
-                max_y = max_y.max(luma);
-                sum_y += f64::from(luma);
-                sum_r += f64::from(r);
-                sum_g += f64::from(g);
-                sum_b += f64::from(b);
-                peak_r = peak_r.max(r);
-                peak_g = peak_g.max(g);
-                peak_b = peak_b.max(b);
-                count += 1;
-            }
-        }
-        let inv_n = 1.0 / (count.max(1) as f64);
-        luma_waveform.push(WaveformColumn { min_ire: min_y * 100.0, max_ire: max_y * 100.0, avg_ire: (sum_y * inv_n) as f32 * 100.0 });
-        parade_r.push(ParadeColumn { avg: (sum_r * inv_n) as f32, peak: peak_r });
-        parade_g.push(ParadeColumn { avg: (sum_g * inv_n) as f32, peak: peak_g });
-        parade_b.push(ParadeColumn { avg: (sum_b * inv_n) as f32, peak: peak_b });
+    for col in 0..cols {
+        let bkt = if w >= cols { col } else { ((col * w) / cols).min(buckets - 1) };
+        let inv_n = 1.0 / (col_count[bkt].max(1) as f64);
+        luma_waveform.push(WaveformColumn { min_ire: col_min_y[bkt] * 100.0, max_ire: col_max_y[bkt] * 100.0, avg_ire: (col_sum_y[bkt] * inv_n) as f32 * 100.0 });
+        parade_r.push(ParadeColumn { avg: (col_sum_r[bkt] * inv_n) as f32, peak: col_peak_r[bkt] });
+        parade_g.push(ParadeColumn { avg: (col_sum_g[bkt] * inv_n) as f32, peak: col_peak_g[bkt] });
+        parade_b.push(ParadeColumn { avg: (col_sum_b[bkt] * inv_n) as f32, peak: col_peak_b[bkt] });
     }
 
     let inv_total = 1.0 / (total_pixels as f32);

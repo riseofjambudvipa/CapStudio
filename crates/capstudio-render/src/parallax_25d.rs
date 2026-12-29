@@ -281,47 +281,47 @@ fn bytes_to_f32_rgba(bytes: &[u8]) -> Vec<f32> {
 
 fn separable_box_blur_rgba(bytes: &[u8], width: usize, height: usize, radius: usize) -> Vec<f32> {
     let src = bytes_to_f32_rgba(bytes);
+    if width == 0 || height == 0 || radius == 0 {
+        return src;
+    }
     let mut horiz = vec![0.0_f32; src.len()];
     let mut out = vec![0.0_f32; src.len()];
-    let k = (radius * 2 + 1) as f32;
-    let inv_k = 1.0 / k;
+    let inv_k = 1.0 / (radius * 2 + 1) as f32;
+    let max_x = width - 1;
+    let max_y = height - 1;
 
+    // Horizontal O(W*H) running-sum sliding window.
     for y in 0..height {
         let row = y * width;
+        let mut sum = [0.0_f32; 4];
+        for dx in 0..=(radius * 2) {
+            let sx = dx.saturating_sub(radius).min(max_x);
+            let idx = (row + sx) * 4;
+            for c in 0..4 { sum[c] += src[idx + c]; }
+        }
         for x in 0..width {
-            let mut sum = [0.0_f32; 4];
-            for dx in 0..=(radius * 2) {
-                let sx = (x + dx)
-                    .saturating_sub(radius)
-                    .min(width.saturating_sub(1));
-                let idx = (row + sx) * 4;
-                for c in 0..4 {
-                    sum[c] += src[idx + c];
-                }
-            }
             let out_idx = (row + x) * 4;
-            for c in 0..4 {
-                horiz[out_idx + c] = sum[c] * inv_k;
-            }
+            for c in 0..4 { horiz[out_idx + c] = sum[c] * inv_k; }
+            let sub_idx = (row + x.saturating_sub(radius)) * 4;
+            let add_idx = (row + (x + radius + 1).min(max_x)) * 4;
+            for c in 0..4 { sum[c] += src[add_idx + c] - src[sub_idx + c]; }
         }
     }
 
-    for y in 0..height {
-        for x in 0..width {
-            let mut sum = [0.0_f32; 4];
-            for dy in 0..=(radius * 2) {
-                let sy = (y + dy)
-                    .saturating_sub(radius)
-                    .min(height.saturating_sub(1));
-                let idx = (sy * width + x) * 4;
-                for c in 0..4 {
-                    sum[c] += horiz[idx + c];
-                }
-            }
+    // Vertical O(W*H) running-sum sliding window.
+    for x in 0..width {
+        let mut sum = [0.0_f32; 4];
+        for dy in 0..=(radius * 2) {
+            let sy = dy.saturating_sub(radius).min(max_y);
+            let idx = (sy * width + x) * 4;
+            for c in 0..4 { sum[c] += horiz[idx + c]; }
+        }
+        for y in 0..height {
             let out_idx = (y * width + x) * 4;
-            for c in 0..4 {
-                out[out_idx + c] = sum[c] * inv_k;
-            }
+            for c in 0..4 { out[out_idx + c] = sum[c] * inv_k; }
+            let sub_idx = (y.saturating_sub(radius) * width + x) * 4;
+            let add_idx = ((y + radius + 1).min(max_y) * width + x) * 4;
+            for c in 0..4 { sum[c] += horiz[add_idx + c] - horiz[sub_idx + c]; }
         }
     }
     out

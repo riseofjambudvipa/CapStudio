@@ -365,16 +365,18 @@ pub fn restore_audio_f32(
                 config.declip.min_plateau_samples,
             );
             report.long_bursts_skipped += skipped;
-            let snapshot = chan_buf.clone();
-            for (start, end) in runs {
-                let (repaired, used_hermite) =
-                    repair_gap_lsar(&snapshot, &ar_a, start, end, declip_overshoot)?;
-                if used_hermite {
-                    report.hermite_fallbacks += 1;
+            if !runs.is_empty() {
+                let snapshot = chan_buf.clone();
+                for (start, end) in runs {
+                    let (repaired, used_hermite) =
+                        repair_gap_lsar(&snapshot, &ar_a, start, end, declip_overshoot)?;
+                    if used_hermite {
+                        report.hermite_fallbacks += 1;
+                    }
+                    chan_buf[start..end].copy_from_slice(&repaired);
+                    report.clipped_regions_detected += 1;
+                    report.clipped_samples_repaired += end - start;
                 }
-                chan_buf[start..end].copy_from_slice(&repaired);
-                report.clipped_regions_detected += 1;
-                report.clipped_samples_repaired += end - start;
             }
         }
 
@@ -387,16 +389,18 @@ pub fn restore_audio_f32(
                 config.declick.max_click_run,
             );
             report.long_bursts_skipped += skipped;
-            let snapshot = chan_buf.clone();
-            for (start, end) in runs {
-                let (repaired, used_hermite) =
-                    repair_gap_lsar(&snapshot, &ar_a, start, end, declick_overshoot)?;
-                if used_hermite {
-                    report.hermite_fallbacks += 1;
+            if !runs.is_empty() {
+                let snapshot = chan_buf.clone();
+                for (start, end) in runs {
+                    let (repaired, used_hermite) =
+                        repair_gap_lsar(&snapshot, &ar_a, start, end, declick_overshoot)?;
+                    if used_hermite {
+                        report.hermite_fallbacks += 1;
+                    }
+                    chan_buf[start..end].copy_from_slice(&repaired);
+                    report.clicks_detected += 1;
+                    report.clicks_repaired_samples += end - start;
                 }
-                chan_buf[start..end].copy_from_slice(&repaired);
-                report.clicks_detected += 1;
-                report.clicks_repaired_samples += end - start;
             }
         }
 
