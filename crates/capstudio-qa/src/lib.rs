@@ -14,6 +14,7 @@ pub mod av_sync;
 pub mod bench_suite;
 pub mod delta_e_itp_qc;
 pub mod error;
+pub mod perceptual_quality;
 pub mod pse_qc;
 pub mod visual;
 
@@ -34,6 +35,10 @@ pub use delta_e_itp_qc::{
     linear_bt2020_to_ictcp,
 };
 pub use error::{QaError, QaResult};
+pub use perceptual_quality::{
+    ColorRange, IDENTITY_PERCEPTUAL_SCORE, MAX_PERCEPTUAL_DIM, MatrixCoefficients,
+    PerceptualQualityReport, evaluate_perceptual_quality_rgba8,
+};
 pub use pse_qc::{
     EBU_R103_MAX_BAD_PIXEL_FRACTION, EbuR103GamutReport, MAX_DARKER_STATE_NITS,
     MAX_FLASHES_PER_SECOND, MIN_FLASH_AREA_FRACTION, MIN_FLASH_DELTA_NITS, PseFrameSample,

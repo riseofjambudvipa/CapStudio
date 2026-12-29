@@ -259,6 +259,7 @@ pub unsafe extern "C" fn capstudio_color_match_oklab_json(
         if request_json.is_null() {
             return error_json("null request_json pointer");
         }
+        // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
         let raw = unsafe { CStr::from_ptr(request_json) };
         let Ok(text) = raw.to_str() else {
             return error_json("request_json is not valid UTF-8");

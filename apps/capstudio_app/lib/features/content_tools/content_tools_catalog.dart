@@ -12,6 +12,7 @@ import 'content_tools_m33_extensions.dart';
 import 'content_tools_m34_m37_extensions.dart';
 import 'content_tools_m38_extensions.dart';
 import 'content_tools_m39_extensions.dart';
+import 'content_tools_m40_extensions.dart';
 
 /// Functional category for the 24 CapStudio Viral Creator Content Tools.
 enum ContentToolCategory {
@@ -367,6 +368,7 @@ class ContentToolsCatalog {
     ...kM34M37ExtendedContentTools,
     ...kM38ExtendedContentTools,
     ...kM39ExtendedContentTools,
+    ...kM40ExtendedContentTools,
   ];
 
   /// Filters tools by optional search [query], [category], and [offlineOnly].

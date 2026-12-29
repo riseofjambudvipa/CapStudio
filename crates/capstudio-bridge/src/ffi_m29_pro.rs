@@ -115,6 +115,7 @@ fn read_input(raw_json: *const c_char) -> Result<String, String> {
     if raw_json.is_null() {
         return Err("request JSON pointer is null".to_owned());
     }
+    // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
     let bytes = unsafe { CStr::from_ptr(raw_json) }.to_bytes();
     if bytes.is_empty() {
         return Err("request JSON payload is empty".to_owned());

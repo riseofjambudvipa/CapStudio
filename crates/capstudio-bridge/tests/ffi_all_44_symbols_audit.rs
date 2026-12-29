@@ -30,7 +30,7 @@ use capstudio_bridge::{
     ffi_m26_pro::*, ffi_m27_pro::*, ffi_m28_pro::*, ffi_m29_pro::*, ffi_m29_rolls::*,
     ffi_m30_transitions_audio::*, ffi_m31_vision_fx::*, ffi_m34_broadcast_qc::*,
     ffi_m35_code2video_shorts::*, ffi_m36_studio_writing::*, ffi_m37_agent_qa::*,
-    ffi_m38_nextgen_studio::*, ffi_m39_pro_vfx_delivery::*, ffi_media::*, ffi_preview::*, ffi_pro_nle::*, ffi_settings::*,
+    ffi_m38_nextgen_studio::*, ffi_m39_pro_vfx_delivery::*, ffi_m40_nextgen_studio::*, ffi_media::*, ffi_preview::*, ffi_pro_nle::*, ffi_settings::*,
     ffi_stem_mixer::*, ffi_storage::*, ffi_studio_pro::*, ffi_subtitles::*,
 };
 use capstudio_bridge::surface_lifecycle::{
@@ -45,7 +45,7 @@ mod m24_m29_smoke;
 
 use ffi_audit_helpers::{TempAuditDir, cstr, take_json, write_sine_wav};
 
-const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 154;
+const EXPECTED_C_ABI_SYMBOL_COUNT: usize = 158;
 
 #[test]
 fn all_44_c_abi_symbols_null_and_malformed_json_fail_closed() {
@@ -199,6 +199,8 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
         ("capstudio_music_retarget_ambience_json", capstudio_music_retarget_ambience_json as *const ()), ("capstudio_adm_ear_bt2446_qc_json", capstudio_adm_ear_bt2446_qc_json as *const ()),
         ("capstudio_rolling_shutter_halation_json", capstudio_rolling_shutter_halation_json as *const ()), ("capstudio_podcast_multicam_lipsync_json", capstudio_podcast_multicam_lipsync_json as *const ()),
         ("capstudio_spectral_voice_master_json", capstudio_spectral_voice_master_json as *const ()), ("capstudio_c2pa_wit_abr_delivery_json", capstudio_c2pa_wit_abr_delivery_json as *const ()),
+        ("capstudio_temporal_denoise_lut_json", capstudio_temporal_denoise_lut_json as *const ()), ("capstudio_dugan_dubbing_dsp_json", capstudio_dugan_dubbing_dsp_json as *const ()),
+        ("capstudio_retention_pacing_repair_json", capstudio_retention_pacing_repair_json as *const ()), ("capstudio_perceptual_rate_control_json", capstudio_perceptual_rate_control_json as *const ()),
     ];
     let unique_names: BTreeSet<&str> = inventory.iter().map(|(n, _)| *n).collect();
     assert_eq!(unique_names.len(), EXPECTED_C_ABI_SYMBOL_COUNT);
@@ -428,4 +430,8 @@ fn all_44_c_abi_symbols_symbol_inventory_and_roundtrip_smoke() {
     assert_eq!(take_json(capstudio_gaze_mls_warp_json(empty_obj.as_ptr()), "gaze_mls")["ok"], true);
     assert_eq!(take_json(capstudio_dialogue_polish_json(empty_obj.as_ptr()), "dialogue_polish")["ok"], true);
     assert_eq!(take_json(capstudio_viral_highlights_json(empty_obj.as_ptr()), "viral_highlights")["ok"], true);
+    assert_eq!(take_json(capstudio_temporal_denoise_lut_json(empty_obj.as_ptr()), "m40_denoise_lut")["ok"], true);
+    assert_eq!(take_json(capstudio_dugan_dubbing_dsp_json(empty_obj.as_ptr()), "m40_dugan_dub")["ok"], true);
+    assert_eq!(take_json(capstudio_retention_pacing_repair_json(empty_obj.as_ptr()), "m40_retention")["ok"], true);
+    assert_eq!(take_json(capstudio_perceptual_rate_control_json(empty_obj.as_ptr()), "m40_perceptual")["ok"], true);
 }

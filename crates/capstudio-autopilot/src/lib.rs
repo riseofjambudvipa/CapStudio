@@ -9,6 +9,7 @@ pub mod multi_roll_director;
 pub mod multi_roll_types;
 pub mod pipeline;
 pub mod podcast_multicam;
+pub mod retention_pacing;
 pub mod aspect_repurpose;
 pub mod short_blueprint_bridge;
 pub mod studio_shot_bridge;
@@ -29,6 +30,12 @@ pub use multi_roll_director::{
 pub use pipeline::{
     AutopilotJobRunner, AutopilotJobSpec, DeterministicDryRunExecutor, JobLifecycleState,
     PipelineStage, PipelineStageExecutor, StageCheckpoint,
+};
+pub use retention_pacing::{
+    analyze_retention_and_plan_repairs, locale_caption_cps_cap, motion_entropy_32bin,
+    DeadSegment, PacingRepairOp, PatternInterruptKind, RetentionFeatureBin,
+    RetentionPacingConfig, RetentionPacingReport, MAX_REPAIRS_PER_MINUTE, MAX_RETENTION_BINS,
+    REPAIR_COOLDOWN_SECS, RETENTION_BIN_SECS,
 };
 pub use podcast_multicam::{
     plan_podcast_multicam, CameraShotTarget, MulticamCutSegment, PodcastCamConfig,

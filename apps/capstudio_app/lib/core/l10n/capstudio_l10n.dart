@@ -17,6 +17,7 @@ import 'capstudio_l10n_m31_strings.dart';
 import 'capstudio_l10n_m34_m37_strings.dart';
 import 'capstudio_l10n_m38_strings.dart';
 import 'capstudio_l10n_m39_strings.dart';
+import 'capstudio_l10n_m40_strings.dart';
 import 'capstudio_l10n_strings.dart';
 
 /// Metadata for a supported CapStudio UI locale.
@@ -63,7 +64,6 @@ class CapStudioL10n {
     'tr',
     'zh',
   ];
-
   /// Metadata for each supported locale.
   static const List<CapStudioLocaleInfo> localeInfos = <CapStudioLocaleInfo>[
     CapStudioLocaleInfo(
@@ -229,7 +229,7 @@ class CapStudioL10n {
           ...?kCapStudioL10nM28Strings[entry.key],
           ...?kCapStudioL10nM29Strings[entry.key],
           ...?kCapStudioL10nM30Strings[entry.key],
-          ...?kCapStudioL10nM31Strings[entry.key], ...?kCapStudioL10nM34M37Strings[entry.key], ...?kCapStudioL10nM38Strings[entry.key], ...?kCapStudioL10nM39Strings[entry.key],
+          ...?kCapStudioL10nM31Strings[entry.key], ...?kCapStudioL10nM34M37Strings[entry.key], ...?kCapStudioL10nM38Strings[entry.key], ...?kCapStudioL10nM39Strings[entry.key], ...?kCapStudioL10nM40Strings[entry.key],
           },
       };
 
@@ -238,8 +238,8 @@ class CapStudioL10n {
         'en': <String, String>{
           'app_title': 'CapStudio',
           'tools_title': 'Creator Content Tools',
-          'tools_subtitle': '70 viral production utilities with offline dry-run',
-          'search_hint': 'Search 70 creator tools...',
+          'tools_subtitle': '74 viral production utilities with offline dry-run',
+          'search_hint': 'Search 74 creator tools...',
           'category_all': 'All',
           'category_creation': 'Creation',
           'category_editing': 'Editing',
@@ -290,8 +290,8 @@ class CapStudioL10n {
         'hi': <String, String>{
           'app_title': 'कैपस्टूडियो',
           'tools_title': 'क्रिएटर कंटेंट टूल्स',
-          'tools_subtitle': 'ऑफ़लाइन ड्राई-रन के साथ 70 वायरल क्रिएटर टूल',
-          'search_hint': '70 क्रिएटर टूल खोजें...',
+          'tools_subtitle': 'ऑफ़लाइन ड्राई-रन के साथ 74 वायरल क्रिएटर टूल',
+          'search_hint': '74 क्रिएटर टूल खोजें...',
           'category_all': 'सभी',
           'category_creation': 'निर्माण',
           'category_editing': 'संपादन',
@@ -342,8 +342,8 @@ class CapStudioL10n {
         'ar': <String, String>{
           'app_title': 'كاب ستوديو',
           'tools_title': 'أدوات صناعة المحتوى',
-          'tools_subtitle': '70 أداة إنتاج احترافية مع تشغيل تجريبي محلي',
-          'search_hint': 'ابحث في 70 أداة محتوى...',
+          'tools_subtitle': '74 أداة إنتاج احترافية مع تشغيل تجريبي محلي',
+          'search_hint': 'ابحث في 74 أداة محتوى...',
           'category_all': 'الكل',
           'category_creation': 'إنشاء',
           'category_editing': 'تحرير',
@@ -394,8 +394,8 @@ class CapStudioL10n {
         'de': <String, String>{
           'app_title': 'CapStudio',
           'tools_title': 'Creator-Content-Tools',
-          'tools_subtitle': '70 virale Studio-Werkzeuge mit Offline-Testlauf',
-          'search_hint': '70 Creator-Tools durchsuchen...',
+          'tools_subtitle': '74 virale Studio-Werkzeuge mit Offline-Testlauf',
+          'search_hint': '74 Creator-Tools durchsuchen...',
           'category_all': 'Alle',
           'category_creation': 'Erstellung',
           'category_editing': 'Schnitt',

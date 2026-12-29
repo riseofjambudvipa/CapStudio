@@ -40,6 +40,7 @@ fn ok_json(data: Value) -> *mut c_char {
     into_c_string(&json!({ "ok": true, "data": data }).to_string())
 }
 
+// SAFETY: FFI pointer invariants (non-null, alignment, lifetime) are validated before dereference.
 unsafe fn parse_c_json<T: for<'de> Deserialize<'de>>(
     ptr: *const c_char,
     field: &str,
@@ -81,6 +82,7 @@ pub unsafe extern "C" fn capstudio_storage_set_setting_json(
     req_json: *const c_char,
 ) -> *mut c_char {
     let result = catch_unwind(AssertUnwindSafe(|| {
+        // SAFETY: FFI pointer invariants (non-null, alignment, lifetime) are validated before dereference.
         let req: SetSettingRequest = match unsafe { parse_c_json(req_json, "req_json") } {
             Ok(r) => r,
             Err(e) => return error_json(&e),
@@ -129,6 +131,7 @@ pub unsafe extern "C" fn capstudio_storage_get_setting_json(
     req_json: *const c_char,
 ) -> *mut c_char {
     let result = catch_unwind(AssertUnwindSafe(|| {
+        // SAFETY: FFI pointer invariants (non-null, alignment, lifetime) are validated before dereference.
         let req: GetSettingRequest = match unsafe { parse_c_json(req_json, "req_json") } {
             Ok(r) => r,
             Err(e) => return error_json(&e),

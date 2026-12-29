@@ -29,6 +29,8 @@ pub mod marker_ops;
 pub mod multicam;
 /// Atomic Undo/Redo music remix transaction (M38.3).
 pub mod music_remix_cmd;
+/// Atomic Undo/Redo pacing repair transaction (M40.3).
+pub mod pacing_repair_cmd;
 /// Myers O((N+M)D) picture-lock timeline reconform diff engine.
 pub mod reconform_diff;
 mod reconform_myers;

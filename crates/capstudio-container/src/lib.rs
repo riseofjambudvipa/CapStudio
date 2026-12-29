@@ -16,11 +16,17 @@ pub mod mp4_init;
 pub mod mp4_pipeline;
 pub mod probe;
 pub mod proxy_pipeline;
+pub mod rate_control_planner;
 pub mod streaming_mp4;
 pub mod streaming_mp4_reader;
 pub mod web_streaming_export;
 
 pub use proxy_pipeline::*;
+pub use rate_control_planner::{
+    AbrRungTarget, MAX_PROBES_PER_SCENE, PlannedAbrRung, RateControlCodec,
+    SceneProbePoint, SceneRateControlInput, SceneRateControlPlan,
+    plan_perceptual_abr_ladder, select_highest_sad_frame,
+};
 
 pub use checkpoint::{
     CHECKPOINT_SCHEMA_VERSION, CheckpointState, ChunkRecord, ChunkedExportSession, ExportJobConfig,

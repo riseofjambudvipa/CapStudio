@@ -50,6 +50,7 @@ pub mod ffi_m36_studio_writing;
 pub mod ffi_m37_agent_qa;
 pub mod ffi_m38_nextgen_studio;
 pub mod ffi_m39_pro_vfx_delivery;
+pub mod ffi_m40_nextgen_studio;
 pub use ffi_m31_vision_fx::{capstudio_bg_depth_fx_eval, capstudio_face_retouch_apply, capstudio_magic_erase_brush_mask_eval, capstudio_one_euro_reframe_track, capstudio_vision_model_registry_probe};
 pub use ffi_m32_nextgen::{
     capstudio_dialogue_polish_json, capstudio_gaze_mls_warp_json,
@@ -65,6 +66,7 @@ pub use ffi_m36_studio_writing::{capstudio_studio_shot_bridge_json, capstudio_to
 pub use ffi_m37_agent_qa::{capstudio_canvas_film_qa_json, capstudio_chat_edit_verifier_json, capstudio_video_md_ir_json};
 pub use ffi_m38_nextgen_studio::{capstudio_adm_ear_bt2446_qc_json, capstudio_dotlottie_reactive_graph_json, capstudio_music_retarget_ambience_json, capstudio_review_loop_sync_json};
 pub use ffi_m39_pro_vfx_delivery::{capstudio_c2pa_wit_abr_delivery_json, capstudio_podcast_multicam_lipsync_json, capstudio_rolling_shutter_halation_json, capstudio_spectral_voice_master_json};
+pub use ffi_m40_nextgen_studio::{capstudio_dugan_dubbing_dsp_json, capstudio_perceptual_rate_control_json, capstudio_retention_pacing_repair_json, capstudio_temporal_denoise_lut_json};
 pub mod ffi_studio_pro;
 pub mod ffi_storage;
 pub mod ffi_subtitles;

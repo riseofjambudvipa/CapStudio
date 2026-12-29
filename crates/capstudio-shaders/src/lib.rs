@@ -37,11 +37,24 @@ mod lut_cube_cie_colorimetry;
 pub mod optical_flow;
 mod optical_flow_solver;
 pub mod registry;
+pub mod temporal_denoise;
+pub mod tetrahedral_lut;
 pub mod transitions;
 pub mod uniforms;
 pub mod viral_fx_pack;
 pub mod viral_fx_types;
 
+pub use temporal_denoise::{
+    MAX_TEMPORAL_DENOISE_DIM, MOBILE_TEMPORAL_VRAM_CAP_BYTES, TEMPORAL_DENOISE_WGSL,
+    TemporalDenoiseConfig, TemporalDenoiseReport, apply_temporal_denoise_rgba8,
+    temporal_denoise_vram_bytes, validate_temporal_denoise_wgsl,
+};
+pub use tetrahedral_lut::{
+    MAX_CLF_PROCESS_NODES, MAX_CLF_XML_DEPTH, MAX_CUBE_LINE_BYTES,
+    MAX_LUT_FILE_BYTES, MAX_SHAPER_1D_SIZE, TETRAHEDRAL_LUT_WGSL, TetrahedralLut3D,
+    TetrahedralLutConfig, apply_tetrahedral_lut_rgba8, oklab_highlight_rolloff,
+    validate_tetrahedral_lut_wgsl,
+};
 pub use aces2_dv_trim::{
     ACES2_OUTPUT_WGSL, ALLOWED_DOVI_L0_TIDS, Aces2OutputConfig, DolbyVisionTrimMetadata,
     DolbyVisionValidationReport, apply_aces2_output_rgba8, validate_aces2_output_wgsl,

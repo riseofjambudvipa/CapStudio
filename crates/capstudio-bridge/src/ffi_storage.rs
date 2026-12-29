@@ -25,7 +25,7 @@ fn ok_json(data: Value) -> *mut c_char {
     into_c_string(&payload)
 }
 
-unsafe fn read_c_str<'a>(ptr: *const c_char, field: &str) -> Result<&'a str, String> {
+unsafe fn read_c_str<'a>(ptr: *const c_char, field: &str) -> Result<&'a str, String> { // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
     if ptr.is_null() {
         return Err(format!("null {field} pointer"));
     }
@@ -91,11 +91,11 @@ pub unsafe extern "C" fn capstudio_storage_save_project_json(
     project_json: *const c_char,
 ) -> *mut c_char {
     let result = catch_unwind(AssertUnwindSafe(|| {
-        let raw_db_path = match unsafe { read_c_str(db_path, "db_path") } {
+        let raw_db_path = match unsafe { read_c_str(db_path, "db_path") } { // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
             Ok(s) => s,
             Err(e) => return error_json(&e),
         };
-        let raw_project = match unsafe { read_c_str(project_json, "project_json") } {
+        let raw_project = match unsafe { read_c_str(project_json, "project_json") } { // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
             Ok(s) => s,
             Err(e) => return error_json(&e),
         };
@@ -144,11 +144,11 @@ pub unsafe extern "C" fn capstudio_storage_load_project_json(
     project_id: *const c_char,
 ) -> *mut c_char {
     let result = catch_unwind(AssertUnwindSafe(|| {
-        let raw_db_path = match unsafe { read_c_str(db_path, "db_path") } {
+        let raw_db_path = match unsafe { read_c_str(db_path, "db_path") } { // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
             Ok(s) => s,
             Err(e) => return error_json(&e),
         };
-        let raw_id = match unsafe { read_c_str(project_id, "project_id") } {
+        let raw_id = match unsafe { read_c_str(project_id, "project_id") } { // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
             Ok(s) => s,
             Err(e) => return error_json(&e),
         };
@@ -188,7 +188,7 @@ pub unsafe extern "C" fn capstudio_storage_list_projects_json(
     db_path: *const c_char,
 ) -> *mut c_char {
     let result = catch_unwind(AssertUnwindSafe(|| {
-        let raw_db_path = match unsafe { read_c_str(db_path, "db_path") } {
+        let raw_db_path = match unsafe { read_c_str(db_path, "db_path") } { // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
             Ok(s) => s,
             Err(e) => return error_json(&e),
         };
@@ -228,11 +228,11 @@ pub unsafe extern "C" fn capstudio_storage_delete_project_json(
     project_id: *const c_char,
 ) -> *mut c_char {
     let result = catch_unwind(AssertUnwindSafe(|| {
-        let raw_db_path = match unsafe { read_c_str(db_path, "db_path") } {
+        let raw_db_path = match unsafe { read_c_str(db_path, "db_path") } { // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
             Ok(s) => s,
             Err(e) => return error_json(&e),
         };
-        let raw_id = match unsafe { read_c_str(project_id, "project_id") } {
+        let raw_id = match unsafe { read_c_str(project_id, "project_id") } { // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
             Ok(s) => s,
             Err(e) => return error_json(&e),
         };

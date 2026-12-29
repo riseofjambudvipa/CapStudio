@@ -65,6 +65,7 @@ fn ok_json(data: Value) -> *mut c_char {
     into_c_string(&json!({ "ok": true, "data": data }).to_string())
 }
 
+// SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
 unsafe fn read_c_str<'a>(ptr: *const c_char, field: &str) -> Result<&'a str, String> {
     if ptr.is_null() {
         return Err(format!("null {field} pointer"));
@@ -211,10 +212,12 @@ pub unsafe extern "C" fn capstudio_subtitles_export_json(
     output_path: *const c_char,
 ) -> *mut c_char {
     let result = catch_unwind(AssertUnwindSafe(|| {
+        // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
         let raw_words = match unsafe { read_c_str(words_json, "words_json") } {
             Ok(s) => s,
             Err(e) => return error_json(&e),
         };
+        // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
         let raw_format = match unsafe { read_c_str(format, "format") } {
             Ok(s) => s,
             Err(e) => return error_json(&e),
@@ -227,6 +230,7 @@ pub unsafe extern "C" fn capstudio_subtitles_export_json(
         let target_path = if output_path.is_null() {
             None
         } else {
+            // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
             let raw_out = match unsafe { read_c_str(output_path, "output_path") } {
                 Ok(s) => s,
                 Err(e) => return error_json(&e),
@@ -289,10 +293,12 @@ pub unsafe extern "C" fn capstudio_subtitles_import_json(
     format: *const c_char,
 ) -> *mut c_char {
     let result = catch_unwind(AssertUnwindSafe(|| {
+        // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
         let raw_text = match unsafe { read_c_str(subtitle_text, "subtitle_text") } {
             Ok(s) => s,
             Err(e) => return error_json(&e),
         };
+        // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
         let raw_format = match unsafe { read_c_str(format, "format") } {
             Ok(s) => s,
             Err(e) => return error_json(&e),

@@ -42,6 +42,7 @@ fn read_input(raw: *const c_char) -> Result<Value, String> {
     if raw.is_null() {
         return Err("null request_json pointer".to_string());
     }
+    // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
     let cstr = unsafe { CStr::from_ptr(raw) };
     let bytes = cstr.to_bytes();
     if bytes.is_empty() {

@@ -32,6 +32,8 @@ pub mod beat_sync;
 pub mod broadcast_r128_guard;
 pub mod caption_sfx;
 pub mod crossfade;
+pub mod dubbing_isochrony;
+pub mod dugan_automixer;
 pub mod dynamic_eq_isolate;
 pub mod error;
 pub mod fdn_filters;

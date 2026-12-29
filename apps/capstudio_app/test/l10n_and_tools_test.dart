@@ -207,16 +207,20 @@ void main() {
       'Podcast Auto-Cam & Lip-Sync Viseme',
       'STFT COLA Spectral Voice Mastering',
       'C2PA 2.5, WIT Plugin ABI & 2026 ABR QC',
+      'Temporal Denoise & 3D Tetrahedral LUT',
+      'Dugan Automixer & Dubbing Isochrony',
+      'Retention Drop-Off & Auto Pacing Repair',
+      'SSIMULACRA2 / XPSNR & 2-Pass Rate Control',
     ];
 
     test('contains all 30 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(70));
+      expect(ContentToolsCatalog.allTools.length, equals(74));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(70),
+        equals(74),
       );
       expect(
         ContentToolsCatalog.allTools

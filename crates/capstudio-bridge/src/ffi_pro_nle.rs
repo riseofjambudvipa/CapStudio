@@ -85,6 +85,7 @@ const fn default_reframe_dt() -> f32 {
     DEFAULT_REFRAME_DT_SECS
 }
 
+// SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
 unsafe fn read_c_str<'a>(ptr: *const c_char, field: &str) -> Result<&'a str, String> {
     if ptr.is_null() {
         return Err(format!("null {field} pointer"));
@@ -134,6 +135,7 @@ pub unsafe extern "C" fn capstudio_eval_keyframe_curve_json(
     spec_json: *const c_char,
 ) -> *mut c_char {
     let result = catch_unwind(AssertUnwindSafe(|| {
+        // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
         let raw = match unsafe { read_c_str(spec_json, "spec_json") } {
             Ok(s) => s,
             Err(e) => return error_json(&e),
@@ -179,6 +181,7 @@ pub unsafe extern "C" fn capstudio_eval_keyframe_curve_json(
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn capstudio_validate_cube_lut_json(cube_text: *const c_char) -> *mut c_char {
     let result = catch_unwind(AssertUnwindSafe(|| {
+        // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
         let raw = match unsafe { read_c_str(cube_text, "cube_text") } {
             Ok(s) => s,
             Err(e) => return error_json(&e),
@@ -246,6 +249,7 @@ pub unsafe extern "C" fn capstudio_master_audio_preview_json(
     spec_json: *const c_char,
 ) -> *mut c_char {
     let result = catch_unwind(AssertUnwindSafe(|| {
+        // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
         let raw = match unsafe { read_c_str(spec_json, "spec_json") } {
             Ok(s) => s,
             Err(e) => return error_json(&e),
@@ -303,6 +307,7 @@ pub unsafe extern "C" fn capstudio_auto_reframe_preview_json(
     spec_json: *const c_char,
 ) -> *mut c_char {
     let result = catch_unwind(AssertUnwindSafe(|| {
+        // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
         let raw = match unsafe { read_c_str(spec_json, "spec_json") } {
             Ok(s) => s,
             Err(e) => return error_json(&e),
