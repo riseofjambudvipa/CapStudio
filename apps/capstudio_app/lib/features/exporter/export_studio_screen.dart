@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-import 'dart:io';
+import '../../core/platform/platform_fs.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -66,8 +66,8 @@ class _ExportStudioScreenState extends State<ExportStudioScreen> {
   String _resolveOutputPath(String fileName) {
     final String dir = (widget.exportDirectoryPath?.trim().isNotEmpty ?? false)
         ? widget.exportDirectoryPath!.trim()
-        : Directory.systemTemp.path;
-    final String sep = Platform.pathSeparator;
+        : platformSystemTempPath;
+    final String sep = platformPathSeparator;
     return dir.endsWith(sep) ? '$dir$fileName' : '$dir$sep$fileName';
   }
 

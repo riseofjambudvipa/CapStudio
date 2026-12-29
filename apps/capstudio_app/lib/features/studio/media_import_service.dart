@@ -13,7 +13,7 @@
 // License:     SPDX-License-Identifier: Apache-2.0
 // =============================================================================
 
-import 'dart:io';
+import '../../core/platform/platform_fs.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -24,7 +24,7 @@ import '../../core/theme/studio_glass.dart';
 
 part 'media_import_dialog.dart';
 /// Injectable process runner signature for native desktop file-picker helpers.
-typedef NativeProcessRunner = Future<ProcessResult> Function(
+typedef NativeProcessRunner = Future<PlatformProcessResult> Function(
   String executable,
   List<String> arguments,
 );
@@ -114,7 +114,7 @@ class MediaImportService {
     NativeProcessRunner? processRunner,
   })  : _ownsEngine = engineService == null,
         _engine = engineService ?? CapStudioEngineService(),
-        _processRunner = processRunner ?? Process.run;
+        _processRunner = processRunner ?? platformRunProcess;
 
   final bool _ownsEngine;
   final CapStudioEngineService _engine;
@@ -142,8 +142,7 @@ class MediaImportService {
     if (validationError != null) return Mp4ProbeResult.failure(path: rawPath, error: validationError);
 
     final String cleanPath = rawPath.trim();
-    final File file = File(cleanPath);
-    if (!file.existsSync()) {
+    if (!platformFileExistsSync(cleanPath)) {
       return Mp4ProbeResult.failure(path: cleanPath, error: 'Media file not found: $cleanPath');
     }
     if (!ensureEngineReady()) {
@@ -152,7 +151,7 @@ class MediaImportService {
         error: _engine.lastError ?? 'Native CapStudio media engine is unavailable.',
       );
     }
-    if (cleanPath.toLowerCase().endsWith('.wav')) return _importWav(cleanPath, file, waveformBuckets);
+    if (cleanPath.toLowerCase().endsWith('.wav')) return _importWav(cleanPath, waveformBuckets);
 
     final MediaProbeResult probe = await _engine.probeMedia(cleanPath);
     if (!probe.ok) {
@@ -197,7 +196,7 @@ class MediaImportService {
       targetPath = outputPath.trim();
     } else {
       final int stamp = DateTime.now().microsecondsSinceEpoch;
-      targetPath = '${Directory.systemTemp.path}${Platform.pathSeparator}capstudio_sample_$stamp.mp4';
+      targetPath = '$platformSystemTempPath${platformPathSeparator}capstudio_sample_$stamp.mp4';
     }
     if (!ensureEngineReady()) {
       return SampleMp4ExportResult(
@@ -244,9 +243,9 @@ class MediaImportService {
   /// Attempts native desktop file picker (`zenity`/`kdialog` on Linux, `osascript` on macOS).
   Future<String?> pickMediaFilePath() async {
     if (!allowNativePicker) return null;
-    if (Platform.isLinux) {
-      final bool hasDisplay = (Platform.environment['DISPLAY'] ?? '').isNotEmpty ||
-          (Platform.environment['WAYLAND_DISPLAY'] ?? '').isNotEmpty;
+    if (platformIsLinux) {
+      final bool hasDisplay = platformEnv('DISPLAY').isNotEmpty ||
+          platformEnv('WAYLAND_DISPLAY').isNotEmpty;
       if (!hasDisplay) return null;
       final String? zenityPath = await _tryPicker('zenity', const <String>[
         '--file-selection',
@@ -256,7 +255,7 @@ class MediaImportService {
       if (zenityPath != null) return zenityPath;
       return _tryPicker('kdialog', const <String>['--getopenfilename', '.', '*.mp4 *.mov *.m4v *.wav|Media files']);
     }
-    if (Platform.isMacOS) {
+    if (platformIsMacOS) {
       return _tryPicker('osascript', const <String>[
         '-e',
         'POSIX path of (choose file of type {"public.movie","public.audio"} with prompt "Import Media")',
@@ -269,7 +268,7 @@ class MediaImportService {
     if (_ownsEngine) _engine.dispose();
   }
 
-  Future<Mp4ProbeResult> _importWav(String cleanPath, File file, int waveformBuckets) async {
+  Future<Mp4ProbeResult> _importWav(String cleanPath, int waveformBuckets) async {
     final WaveformPeaksResult waveform =
         await _engine.extractWaveformPeaks(cleanPath, bucketCount: waveformBuckets);
     if (!waveform.ok) {
@@ -283,7 +282,7 @@ class MediaImportService {
       audioCodec: 'pcm',
       durationMs: waveform.durationMs,
       frameCount: waveform.frameCount,
-      fileSizeBytes: file.lengthSync(),
+      fileSizeBytes: platformFileLengthSync(cleanPath),
       waveform: waveform,
     );
   }
@@ -299,7 +298,7 @@ class MediaImportService {
 
   Future<String?> _tryPicker(String executable, List<String> args) async {
     try {
-      final ProcessResult result = await _processRunner(executable, args);
+      final PlatformProcessResult result = await _processRunner(executable, args);
       if (result.exitCode != 0) return null;
       final String selected = (result.stdout as String? ?? '').trim();
       return (selected.isEmpty || validateMediaPath(selected) != null) ? null : selected;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import 'dart:io';
+import '../../core/platform/platform_fs.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -179,10 +179,10 @@ class DualLanguageCaptionController extends ChangeNotifier {
   /// Imports a subtitle file from disk with fail-closed path traversal protection.
   SubtitleImportResult importSubtitleFile({required String filePath, SubtitleFfiBridge? bridge}) {
     if (!isSafeSubtitlePath(filePath)) return _failImport('Blocked unsafe subtitle path.');
-    final File file = File(filePath.trim());
-    if (!file.existsSync()) return _failImport('Subtitle file not found.');
-    if (file.lengthSync() > maxSubtitleBytes) return _failImport('Subtitle file exceeds 4 MiB limit.');
-    return importSubtitleText(content: file.readAsStringSync(), format: filePath.trim().split('.').last.toLowerCase(), bridge: bridge);
+    final String cleanPath = filePath.trim();
+    if (!platformFileExistsSync(cleanPath)) return _failImport('Subtitle file not found.');
+    if (platformFileLengthSync(cleanPath) > maxSubtitleBytes) return _failImport('Subtitle file exceeds 4 MiB limit.');
+    return importSubtitleText(content: platformReadFileAsStringSync(cleanPath), format: cleanPath.split('.').last.toLowerCase(), bridge: bridge);
   }
 
   SubtitleFfiBridge? _resolveBridge() {

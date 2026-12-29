@@ -2,7 +2,7 @@
 // Copyright (c) 2026 CapStudio Contributors
 
 import 'dart:convert';
-import 'dart:io';
+import '../../core/platform/platform_fs.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -252,14 +252,14 @@ class ExportStudioController extends ChangeNotifier {
     _isRealExportRunning = false;
     _activeExportJobId = null;
     if (latest.state == ExportJobState.completed) {
-      final File outFile = File(latest.outputPath.isNotEmpty ? latest.outputPath : outputPath);
-      if (!outFile.existsSync() || outFile.lengthSync() <= 0) {
+      final String resolvedOutPath = latest.outputPath.isNotEmpty ? latest.outputPath : outputPath;
+      if (!platformFileExistsSync(resolvedOutPath) || platformFileLengthSync(resolvedOutPath) <= 0) {
         return _failRealExport('Exported MP4 file missing or empty on disk', jobId: latest.jobId);
       }
       _realExportProgress = 1.0;
-      _lastExportedMp4Path = outFile.path;
-      _lastExportedMp4Bytes = outFile.lengthSync();
-      _realExportStatus = 'Exported MP4 ($_lastExportedMp4Bytes B): ${outFile.path}';
+      _lastExportedMp4Path = resolvedOutPath;
+      _lastExportedMp4Bytes = platformFileLengthSync(resolvedOutPath);
+      _realExportStatus = 'Exported MP4 ($_lastExportedMp4Bytes B): $resolvedOutPath';
       _safeNotify();
       return latest;
     }

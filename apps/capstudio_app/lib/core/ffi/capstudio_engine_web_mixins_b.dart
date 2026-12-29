@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 CapStudio Contributors
+
+import 'package:flutter/foundation.dart';
+
+import 'capstudio_ffi_models_m29.dart';
+import 'capstudio_ffi_models_m30.dart';
+import 'capstudio_ffi_models_m31.dart';
+
+export 'capstudio_ffi_models_m29.dart';
+export 'capstudio_ffi_models_m30.dart';
+export 'capstudio_ffi_models_m31.dart';
+
+/// Pure-Dart Web fallback mixin for CapStudioEngineWebMixinsB.
+mixin CapStudioEngineWebMixinsB on ChangeNotifier {
+  Never _webMixinUnsupported(String op) => throw UnsupportedError(
+    'Native CapStudio FFI endpoint "$op" is unavailable on Web.',
+  );
+
+  MultiRollPlanResult planMultiRoll(Map<String, Object?> request) => _webMixinUnsupported('planMultiRoll');
+  TemporalMagicEraseResult runTemporalMagicErase(Map<String, Object?> request) => _webMixinUnsupported('runTemporalMagicErase');
+  ViralFxPackResult previewViralFxPack(Map<String, Object?> request) => _webMixinUnsupported('previewViralFxPack');
+  ProTransitionEvalResult evaluateProTransition({ String preset = 'zoom_through', double progress = 0.5, }) => _webMixinUnsupported('evaluateProTransition');
+  SpeedRampEvalResult evaluateSpeedRamp({ String preset = 'hero_time', int durationMs = 4000, double fps = 30.0, }) => _webMixinUnsupported('evaluateSpeedRamp');
+  VRollSafeZoneResult validateVRollSafeZone({ double x = 0.08, double y = 0.72, double width = 0.84, double height = 0.16, String platform = 'reels_shorts_tiktok', }) => _webMixinUnsupported('validateVRollSafeZone');
+  VoiceFxResult applyVoiceFx({ String preset = 'podcast_warm', int sampleRateHz = 48000, }) => _webMixinUnsupported('applyVoiceFx');
+  SRollFoleyResult renderSRollFoley({ int durationMs = 1000, double lpfCutoffHz = 12000.0, }) => _webMixinUnsupported('renderSRollFoley');
+  BgDepthFxEvalResult evaluateBgDepthFx({ double bokehRadiusPx = 8.0, double lightWrapStrength = 0.25, double decontamStrength = 0.35, }) => _webMixinUnsupported('evaluateBgDepthFx');
+  FaceRetouchApplyResult applyFaceRetouch({ double smoothStrength = 0.45, double texturePreserveAlpha = 0.75, bool protectEyesAndLips = true, }) => _webMixinUnsupported('applyFaceRetouch');
+  OneEuroReframeTrackResult trackOneEuroReframe({ int frameWidth = 1920, int frameHeight = 1080, int frameCount = 24, double fps = 30.0, }) => _webMixinUnsupported('trackOneEuroReframe');
+  VisionRegistryProbeResult probeVisionModelRegistry({ String deviceTier = 'mobile', }) => _webMixinUnsupported('probeVisionModelRegistry');
+  MagicEraseBrushEvalResult evaluateMagicEraseBrushMask({ required List<Map<String, Object?>> strokes, bool useTemporalNeighbor = true, }) => _webMixinUnsupported('evaluateMagicEraseBrushMask');
+  Map<String, Object?> evalSplitWipeKawase({ double wipePosX = 0.5, double wipeAngleDeg = 0.0, int kawasePasses = 2, String overlayMode = 'none', bool exportMode = false, }) => _webMixinUnsupported('evalSplitWipeKawase');
+  Map<String, Object?> applyGazeMlsWarp({ double shiftXPx = 3.0, double shiftYPx = -1.0, double strength = 0.75, double headYawDeg = 0.0, double openness = 0.8, }) => _webMixinUnsupported('applyGazeMlsWarp');
+  Map<String, Object?> runDialoguePolish({ double targetLufs = -16.0, double clickSuppress = 0.75, double breathAttenuationDb = 9.0, bool fillRoomTone = true, }) => _webMixinUnsupported('runDialoguePolish');
+  Map<String, Object?> selectViralHighlights([ Map<String, Object?>? customRequest, ]) => _webMixinUnsupported('selectViralHighlights');
+  Map<String, Object?> evalSpringMotion({ String kind = 'safe_lower_third', double stiffness = 100.0, double damping = 12.0, double timeSec = 0.25, double shutterAngleDeg = 180.0, }) => _webMixinUnsupported('evalSpringMotion');
+  Map<String, Object?> encodeTtmlChapters({ String language = 'en', String captionText = 'CapStudio Broadcast', }) => _webMixinUnsupported('encodeTtmlChapters');
+  Map<String, Object?> planBatchRepurpose({ int sourceWidth = 1920, int sourceHeight = 1080, int maxClips = 2, }) => _webMixinUnsupported('planBatchRepurpose');
+  Map<String, Object?> applyDeflickerPip({ int width = 16, int height = 16, bool enabled = true, }) => _webMixinUnsupported('applyDeflickerPip');
+  Map<String, Object?> evalPseGamutQc({double fps = 24.0}) => _webMixinUnsupported('evalPseGamutQc');
+  Map<String, Object?> evalAces2DvTrim({double peakNits = 1000.0}) => _webMixinUnsupported('evalAces2DvTrim');
+  Map<String, Object?> evalBroadcastR128Guard({double targetLufs = -23.0}) => _webMixinUnsupported('evalBroadcastR128Guard');
+  Map<String, Object?> auditProxyConform({String sourceFps = '24'}) => _webMixinUnsupported('auditProxyConform');
+  Map<String, Object?> planCode2VideoArchetype({ String archetype = 'explainer', String topic = 'CapStudio Engine', }) => _webMixinUnsupported('planCode2VideoArchetype');
+  Map<String, Object?> planGameplayStoryBlueprint({ String topic = 'Night Shift Run', }) => _webMixinUnsupported('planGameplayStoryBlueprint');
+  Map<String, Object?> bridgeWordSyncShort({double durationSec = 15.0}) => _webMixinUnsupported('bridgeWordSyncShort');
+  Map<String, Object?> analyzeWritingIntelligence({ String script = 'Short punchy hook. Real stakes keep viewers watching.', }) => _webMixinUnsupported('analyzeWritingIntelligence');
+  Map<String, Object?> planToonHorrorStudio({ String title = 'Midnight Subway', }) => _webMixinUnsupported('planToonHorrorStudio');
+  Map<String, Object?> planToonHorrorArchetype({ String archetype = 'creepypasta', }) => _webMixinUnsupported('planToonHorrorArchetype');
+  Map<String, Object?> bridgeStudioShot({String shotId = 'shot_01'}) => _webMixinUnsupported('bridgeStudioShot');
+  Map<String, Object?> compileVideoMdIr({String title = 'Studio Demo Cut'}) => _webMixinUnsupported('compileVideoMdIr');
+  Map<String, Object?> verifyChatEditTwoPass({String mode = 'ripple'}) => _webMixinUnsupported('verifyChatEditTwoPass');
+  Map<String, Object?> auditCanvasFilmQa({int totalFrames = 120}) => _webMixinUnsupported('auditCanvasFilmQa');
+  Map<String, Object?> syncReviewLoop({String branch = 'cut_v3'}) => _webMixinUnsupported('syncReviewLoop');
+  Map<String, Object?> evalDotLottieReactiveGraph({ double bass = 0.8, double onset = 0.5, }) => _webMixinUnsupported('evalDotLottieReactiveGraph');
+  Map<String, Object?> retargetMusicAmbience({ double targetDurationSecs = 5.05, }) => _webMixinUnsupported('retargetMusicAmbience');
+  Map<String, Object?> auditAdmEarBt2446Qc({bool invertPhase = false}) => _webMixinUnsupported('auditAdmEarBt2446Qc');
+  Map<String, Object?> evalRollingShutterHalation({ double readoutMs = 15.0, double halationStrength = 0.35, }) => _webMixinUnsupported('evalRollingShutterHalation');
+  Map<String, Object?> evalPodcastMulticamLipsync({ int cameraCount = 3, double minShotSecs = 2.0, }) => _webMixinUnsupported('evalPodcastMulticamLipsync');
+  Map<String, Object?> masterSpectralVoice({ double targetLufs = -14.0, double deEssDb = 4.5, }) => _webMixinUnsupported('masterSpectralVoice');
+  Map<String, Object?> validateC2paWitAbrDelivery({ String profile = 'abr_2026', }) => _webMixinUnsupported('validateC2paWitAbrDelivery');
+  Map<String, Object?> evalTemporalDenoiseLut({ int width = 1920, int height = 1080, double blendAlpha = 0.25, }) => _webMixinUnsupported('evalTemporalDenoiseLut');
+  Map<String, Object?> evalDuganDubbingDsp({ int channels = 4, double targetDurationMs = 1000.0, }) => _webMixinUnsupported('evalDuganDubbingDsp');
+  Map<String, Object?> evalRetentionPacingRepair({ int durationMs = 20000, bool autoTrimDeadZones = true, }) => _webMixinUnsupported('evalRetentionPacingRepair');
+  Map<String, Object?> evalPerceptualRateControl({ double targetSsimulacra2 = 85.0, double maxBitrateKbps = 8000.0, }) => _webMixinUnsupported('evalPerceptualRateControl');
+}

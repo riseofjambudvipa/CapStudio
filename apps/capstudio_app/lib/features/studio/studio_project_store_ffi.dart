@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-part of 'studio_project_store.dart';
+import 'dart:convert';
+import 'dart:ffi';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'studio_project_store.dart';
 
 typedef _TwoStrNative = Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>);
 typedef _TwoStrDart = Pointer<Uint8> Function(Pointer<Uint8>, Pointer<Uint8>);
@@ -16,48 +21,48 @@ typedef _BytesFreeDart = void Function(Pointer<Uint8>, int);
 
 /// Direct C-ABI bindings to the 4 SQLite WAL storage exports + string/byte
 /// memory lifecycle symbols in `libcapstudio_bridge`.
-class _NativeStorageBindings {
-  _NativeStorageBindings(DynamicLibrary lib, this.loadedLibraryPath)
-      : saveProjectJson = lib
+class NativeStorageBindings {
+  NativeStorageBindings(DynamicLibrary lib, this.loadedLibraryPath)
+      : _saveProjectJson = lib
             .lookup<NativeFunction<_TwoStrNative>>(
               'capstudio_storage_save_project_json',
             )
             .asFunction<_TwoStrDart>(),
-        loadProjectJson = lib
+        _loadProjectJson = lib
             .lookup<NativeFunction<_TwoStrNative>>(
               'capstudio_storage_load_project_json',
             )
             .asFunction<_TwoStrDart>(),
-        listProjectsJson = lib
+        _listProjectsJson = lib
             .lookup<NativeFunction<_OneStrNative>>(
               'capstudio_storage_list_projects_json',
             )
             .asFunction<_OneStrDart>(),
-        deleteProjectJson = lib
+        _deleteProjectJson = lib
             .lookup<NativeFunction<_TwoStrNative>>(
               'capstudio_storage_delete_project_json',
             )
             .asFunction<_TwoStrDart>(),
-        stringFree = lib
+        _stringFree = lib
             .lookup<NativeFunction<_StringFreeNative>>('capstudio_string_free')
             .asFunction<_StringFreeDart>(),
-        bytesAlloc = lib
+        _bytesAlloc = lib
             .lookup<NativeFunction<_BytesAllocNative>>('capstudio_bytes_alloc')
             .asFunction<_BytesAllocDart>(),
-        bytesFree = lib
+        _bytesFree = lib
             .lookup<NativeFunction<_BytesFreeNative>>('capstudio_bytes_free')
             .asFunction<_BytesFreeDart>();
 
   final String loadedLibraryPath;
-  final _TwoStrDart saveProjectJson;
-  final _TwoStrDart loadProjectJson;
-  final _OneStrDart listProjectsJson;
-  final _TwoStrDart deleteProjectJson;
-  final _StringFreeDart stringFree;
-  final _BytesAllocDart bytesAlloc;
-  final _BytesFreeDart bytesFree;
+  final _TwoStrDart _saveProjectJson;
+  final _TwoStrDart _loadProjectJson;
+  final _OneStrDart _listProjectsJson;
+  final _TwoStrDart _deleteProjectJson;
+  final _StringFreeDart _stringFree;
+  final _BytesAllocDart _bytesAlloc;
+  final _BytesFreeDart _bytesFree;
 
-  static _NativeStorageBindings? tryOpen({String? libraryPath}) {
+  static NativeStorageBindings? tryOpen({String? libraryPath}) {
     final List<String> candidates = libraryPath != null && libraryPath.isNotEmpty
         ? <String>[libraryPath]
         : _defaultCandidates();
@@ -65,7 +70,7 @@ class _NativeStorageBindings {
     for (final String path in candidates) {
       try {
         final DynamicLibrary lib = DynamicLibrary.open(path);
-        return _NativeStorageBindings(lib, path);
+        return NativeStorageBindings(lib, path);
       } catch (_) {
         // Try next candidate library or fall back to in-memory storage.
       }
@@ -74,7 +79,7 @@ class _NativeStorageBindings {
     if ((libraryPath == null || libraryPath.isEmpty) &&
         (Platform.isIOS || Platform.isMacOS)) {
       try {
-        return _NativeStorageBindings(DynamicLibrary.process(), 'process');
+        return NativeStorageBindings(DynamicLibrary.process(), 'process');
       } catch (_) {
         return null;
       }
@@ -99,11 +104,16 @@ class _NativeStorageBindings {
     ];
   }
 
-  Map<String, Object?> callOne(_OneStrDart fn, String arg0) {
+  Map<String, Object?> listProjects(String dbPath) => _callOne(_listProjectsJson, dbPath);
+  Map<String, Object?> saveProject(String dbPath, String payloadJson) => _callTwo(_saveProjectJson, dbPath, payloadJson);
+  Map<String, Object?> loadProject(String dbPath, String id) => _callTwo(_loadProjectJson, dbPath, id);
+  Map<String, Object?> deleteProject(String dbPath, String id) => _callTwo(_deleteProjectJson, dbPath, id);
+
+  Map<String, Object?> _callOne(_OneStrDart fn, String arg0) {
     return _withCString(arg0, (Pointer<Uint8> p0) => _decodeEnvelope(fn(p0)));
   }
 
-  Map<String, Object?> callTwo(_TwoStrDart fn, String arg0, String arg1) {
+  Map<String, Object?> _callTwo(_TwoStrDart fn, String arg0, String arg1) {
     return _withCString(arg0, (Pointer<Uint8> p0) {
       return _withCString(arg1, (Pointer<Uint8> p1) {
         return _decodeEnvelope(fn(p0, p1));
@@ -114,7 +124,7 @@ class _NativeStorageBindings {
   T _withCString<T>(String value, T Function(Pointer<Uint8>) action) {
     final Uint8List encoded = utf8.encode(value);
     final int len = encoded.length + 1;
-    final Pointer<Uint8> ptr = bytesAlloc(len);
+    final Pointer<Uint8> ptr = _bytesAlloc(len);
     if (ptr == nullptr) {
       throw StateError('capstudio_bytes_alloc failed for $len bytes');
     }
@@ -124,7 +134,7 @@ class _NativeStorageBindings {
       view[encoded.length] = 0;
       return action(ptr);
     } finally {
-      bytesFree(ptr, len);
+      _bytesFree(ptr, len);
     }
   }
 
@@ -141,7 +151,7 @@ class _NativeStorageBindings {
       final Uint8List bytes = Uint8List.fromList(ptr.asTypedList(length));
       raw = utf8.decode(bytes);
     } finally {
-      stringFree(ptr);
+      _stringFree(ptr);
     }
     final Object? decoded = jsonDecode(raw);
     if (decoded is! Map<String, Object?>) {

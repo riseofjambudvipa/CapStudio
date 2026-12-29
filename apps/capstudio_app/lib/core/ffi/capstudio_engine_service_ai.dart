@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
 
-part of 'capstudio_engine_service.dart';
+part of 'capstudio_engine_service_native.dart';
 
 mixin _CapStudioEngineAiOpsMixin {
   CapStudioNativeBridge _requireBridge();

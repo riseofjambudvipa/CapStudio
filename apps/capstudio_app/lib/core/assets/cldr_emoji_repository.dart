@@ -2,7 +2,7 @@
 // Copyright (c) 2026 CapStudio Contributors
 
 import 'dart:convert';
-import 'dart:io';
+import '../platform/platform_fs.dart';
 import 'dart:typed_data';
 
 /// Metadata for one of the 153 supported CLDR emoji locales.
@@ -47,13 +47,10 @@ class CldrEmojiRepository {
   final Map<String, Map<String, _CldrRawEntry>> _langCache = {};
 
   /// Creates a filesystem-backed repository rooted at [appRoot] (for CLI/tests/desktop).
-  factory CldrEmojiRepository.fromDirectory(Directory appRoot) {
+  factory CldrEmojiRepository.fromDirectory(Object appRoot) {
+    final String rootPath = platformDirPath(appRoot);
     return CldrEmojiRepository(
-      byteLoader: (assetPath) async {
-        final file = File('${appRoot.path}/$assetPath');
-        if (!await file.exists()) return null;
-        return file.readAsBytes();
-      },
+      byteLoader: (assetPath) => platformReadFileBytes('$rootPath/$assetPath'),
     );
   }
 
@@ -142,7 +139,7 @@ class CldrEmojiRepository {
     final gzBytes = await byteLoader('assets/emojis/langs/$safeCode.json.gz');
     if (gzBytes == null) return const {};
 
-    final jsonBytes = gzip.decode(gzBytes);
+    final jsonBytes = platformGzipDecode(gzBytes);
     final decoded = jsonDecode(utf8.decode(jsonBytes)) as Map<String, dynamic>;
     final parsed = <String, _CldrRawEntry>{};
     decoded.forEach((codepoint, raw) {

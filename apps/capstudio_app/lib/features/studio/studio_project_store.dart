@@ -15,12 +15,12 @@
 // =============================================================================
 
 import 'dart:convert';
-import 'dart:ffi';
-import 'dart:io';
+import '../../core/platform/platform_fs.dart';
+import 'studio_project_store_ffi.dart'
+    if (dart.library.js_interop) 'studio_project_store_ffi_web.dart';
 
 import 'package:flutter/foundation.dart';
 
-part 'studio_project_store_ffi.dart';
 
 /// Exception thrown when the native SQLite WAL storage layer rejects an
 /// operation (for example, path traversal or invalid project payload).
@@ -115,7 +115,7 @@ class StudioProjectStore extends ChangeNotifier {
     String? libraryPath,
     bool autoLoad = true,
   })  : dbPath = dbPath ?? resolveDefaultDbPath(),
-        _native = _NativeStorageBindings.tryOpen(libraryPath: libraryPath) {
+        _native = NativeStorageBindings.tryOpen(libraryPath: libraryPath) {
     if (autoLoad) {
       try {
         loadProjects();
@@ -127,24 +127,24 @@ class StudioProjectStore extends ChangeNotifier {
 
   /// Resolves the cross-platform user data directory path for `projects.db`.
   static String resolveDefaultDbPath() {
-    final String sep = Platform.pathSeparator;
-    final String xdgData = (Platform.environment['XDG_DATA_HOME'] ?? '').trim();
+    final String sep = platformPathSeparator;
+    final String xdgData = platformEnv('XDG_DATA_HOME').trim();
     if (xdgData.isNotEmpty) {
       return '$xdgData${sep}capstudio${sep}projects.db';
     }
-    final String home = (Platform.environment['HOME'] ?? '').trim();
+    final String home = platformEnv('HOME').trim();
     if (home.isNotEmpty) {
       return '$home$sep.local${sep}share${sep}capstudio${sep}projects.db';
     }
-    final String appData = (Platform.environment['APPDATA'] ?? '').trim();
+    final String appData = platformEnv('APPDATA').trim();
     if (appData.isNotEmpty) {
       return '$appData${sep}capstudio${sep}projects.db';
     }
-    return '${Directory.systemTemp.path}${sep}capstudio${sep}projects.db';
+    return '$platformSystemTempPath${sep}capstudio${sep}projects.db';
   }
 
   final String dbPath;
-  final _NativeStorageBindings? _native;
+  final NativeStorageBindings? _native;
   final Map<String, StudioProjectRecord> _memoryRecords =
       <String, StudioProjectRecord>{};
 
@@ -178,7 +178,7 @@ class StudioProjectStore extends ChangeNotifier {
 
   /// Loads all project summaries ordered from most recently updated to oldest.
   List<StudioProjectSummary> loadProjects() {
-    final _NativeStorageBindings? native = _native;
+    final NativeStorageBindings? native = _native;
     if (native == null) {
       final List<StudioProjectSummary> list = _memoryRecords.values
           .map((StudioProjectRecord r) => r.toSummary())
@@ -193,10 +193,7 @@ class StudioProjectStore extends ChangeNotifier {
       return projects;
     }
 
-    final Map<String, Object?> env = native.callOne(
-      native.listProjectsJson,
-      dbPath,
-    );
+    final Map<String, Object?> env = native.listProjects(dbPath);
     final Map<String, Object?> data = _requireOkData(env);
     final List<Object?> rawList =
         (data['projects'] as List<Object?>?) ?? const <Object?>[];
@@ -226,7 +223,7 @@ class StudioProjectStore extends ChangeNotifier {
       updatedAtEpochMs: nowMs,
     );
 
-    final _NativeStorageBindings? native = _native;
+    final NativeStorageBindings? native = _native;
     if (native == null) {
       if (record.name.trim().isEmpty) {
         const StudioStorageException err = StudioStorageException(
@@ -240,11 +237,7 @@ class StudioProjectStore extends ChangeNotifier {
       return record;
     }
 
-    final Map<String, Object?> env = native.callTwo(
-      native.saveProjectJson,
-      dbPath,
-      jsonEncode(record.toJson()),
-    );
+    final Map<String, Object?> env = native.saveProject(dbPath, jsonEncode(record.toJson()));
     final Map<String, Object?> data = _requireOkData(env);
     _journalMode = data['journal_mode'] as String?;
     _schemaVersion = (data['schema_version'] as num?)?.toInt();
@@ -254,16 +247,12 @@ class StudioProjectStore extends ChangeNotifier {
 
   /// Loads a full [StudioProjectRecord] by [id], or returns `null` if missing.
   StudioProjectRecord? loadProjectById(String id) {
-    final _NativeStorageBindings? native = _native;
+    final NativeStorageBindings? native = _native;
     if (native == null) {
       return _memoryRecords[id];
     }
 
-    final Map<String, Object?> env = native.callTwo(
-      native.loadProjectJson,
-      dbPath,
-      id,
-    );
+    final Map<String, Object?> env = native.loadProject(dbPath, id);
     if (env['ok'] != true) {
       final String err = (env['error'] as String?) ?? 'unknown storage error';
       if (err.toLowerCase().contains('not found')) {
@@ -283,7 +272,7 @@ class StudioProjectStore extends ChangeNotifier {
   /// Atomically deletes a project by [id]. Returns `true` if deleted, `false`
   /// if no project existed with [id].
   bool deleteProject(String id) {
-    final _NativeStorageBindings? native = _native;
+    final NativeStorageBindings? native = _native;
     if (native == null) {
       final bool removed = _memoryRecords.remove(id) != null;
       if (removed) {
@@ -292,11 +281,7 @@ class StudioProjectStore extends ChangeNotifier {
       return removed;
     }
 
-    final Map<String, Object?> env = native.callTwo(
-      native.deleteProjectJson,
-      dbPath,
-      id,
-    );
+    final Map<String, Object?> env = native.deleteProject(dbPath, id);
     if (env['ok'] != true) {
       final String err = (env['error'] as String?) ?? 'unknown storage error';
       if (err.toLowerCase().contains('not found')) {

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 CapStudio Contributors
 
 import 'dart:convert';
-import 'dart:io';
+import '../platform/platform_fs.dart';
 import 'dart:typed_data';
 
 import 'package:capstudio_app/core/assets/sha256_util.dart';
@@ -223,12 +223,12 @@ class AssetManifestHealer {
   /// Verifies every entry in [manifest] directly against files under [appRoot].
   Future<AssetIntegrityReport> verifyDirectory(
     StudioAssetManifest manifest,
-    Directory appRoot,
+    Object appRoot,
   ) {
-    return verifyWithLoader(manifest, (assetPath) async {
-      final file = File('${appRoot.path}/$assetPath');
-      if (!await file.exists()) return null;
-      return file.readAsBytes();
-    });
+    final String rootPath = platformDirPath(appRoot);
+    return verifyWithLoader(
+      manifest,
+      (assetPath) => platformReadFileBytes('$rootPath/$assetPath'),
+    );
   }
 }
