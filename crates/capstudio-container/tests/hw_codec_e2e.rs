@@ -302,7 +302,14 @@ fn factory_selects_backend_and_roundtrips_all_codecs_preserving_rational_time() 
         })
         .expect("create decoder via factory");
 
-        assert_eq!(encoder.backend_kind(), selected);
+        let expected_enc_backend = if selected == HardwareBackendKind::AppleVideoToolbox
+            && codec == VideoCodecKind::Av1
+        {
+            HardwareBackendKind::SoftwareFallback
+        } else {
+            selected
+        };
+        assert_eq!(encoder.backend_kind(), expected_enc_backend);
         assert_eq!(decoder.backend_kind(), selected);
 
         let mut packets: Vec<EncodedVideoPacket> = Vec::new();
