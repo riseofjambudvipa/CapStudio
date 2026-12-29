@@ -2,14 +2,54 @@
 // Copyright (c) 2026 CapStudio Contributors
 
 use std::io::{Read, Write};
-use std::net::TcpListener;
+use std::net::{Shutdown, TcpListener};
 use std::thread;
 use std::time::Duration;
 
 use capstudio_ai_provider::{HttpLlmClient, LocalOpenAiCompatibleProvider, LocalSecretRedactor};
 use capstudio_api::{ApiError, ChatMessage, ChatRole, LlmRequest};
 
-fn spawn_one_shot_http_server(status_line: &'static str, body: String) -> (String, thread::JoinHandle<String>) {
+fn read_full_http_request(stream: &mut std::net::TcpStream) -> String {
+    let mut raw = Vec::with_capacity(4096);
+    let mut chunk = [0_u8; 2048];
+    let mut header_end: Option<usize> = None;
+    let mut content_len: usize = 0;
+
+    loop {
+        match stream.read(&mut chunk) {
+            Ok(0) => break,
+            Ok(n) => {
+                raw.extend_from_slice(&chunk[..n]);
+                if header_end.is_none()
+                    && let Some(pos) = raw.windows(4).position(|w| w == b"\r\n\r\n")
+                {
+                    let end = pos + 4;
+                    header_end = Some(end);
+                    let headers = String::from_utf8_lossy(&raw[..end]);
+                    for line in headers.lines() {
+                        if let Some((k, v)) = line.split_once(':')
+                            && k.trim().eq_ignore_ascii_case("content-length")
+                        {
+                            content_len = v.trim().parse().unwrap_or(0);
+                        }
+                    }
+                }
+                if let Some(end) = header_end
+                    && raw.len() >= end + content_len
+                {
+                    break;
+                }
+            }
+            Err(_) => break,
+        }
+    }
+    String::from_utf8_lossy(&raw).to_string()
+}
+
+fn spawn_one_shot_http_server(
+    status_line: &'static str,
+    body: String,
+) -> (String, thread::JoinHandle<String>) {
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback");
     let addr = listener.local_addr().expect("local addr");
     let handle = thread::spawn(move || {
@@ -17,15 +57,17 @@ fn spawn_one_shot_http_server(status_line: &'static str, body: String) -> (Strin
         stream
             .set_read_timeout(Some(Duration::from_secs(3)))
             .expect("set timeout");
-        let mut buf = [0_u8; 8192];
-        let n = stream.read(&mut buf).unwrap_or(0);
-        let received = String::from_utf8_lossy(&buf[..n]).to_string();
+        let received = read_full_http_request(&mut stream);
 
         let resp = format!(
             "HTTP/1.1 {status_line}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
             body.len()
         );
         stream.write_all(resp.as_bytes()).expect("write response");
+        let _ = stream.flush();
+        let _ = stream.shutdown(Shutdown::Write);
+        let mut drain = [0_u8; 64];
+        while stream.read(&mut drain).unwrap_or(0) > 0 {}
         received
     });
     (format!("http://127.0.0.1:{}/v1", addr.port()), handle)
