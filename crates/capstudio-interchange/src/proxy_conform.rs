@@ -149,18 +149,23 @@ pub fn audit_proxy_to_master_conform(
         let proxy_in = parse_tc_frames(&p.source_in_tc, p.fps_num, p.fps_den, p.drop_frame)?;
         let master_start =
             parse_tc_frames(&master.start_tc, master.fps_num, master.fps_den, master.drop_frame)?;
-        let offset = proxy_in as i64 - master_start as i64;
-        let end_needed = offset.saturating_add(p.duration_frames as i64);
+        let offset_i128 = i128::from(proxy_in) - i128::from(master_start);
+        let offset = i64::try_from(offset_i128).unwrap_or(i64::MIN);
+        let out_of_bounds = proxy_in < master_start
+            || (proxy_in - master_start)
+                .checked_add(p.duration_frames)
+                .is_none_or(|end| end > master.total_frames);
 
-        if offset < 0 || end_needed > master.total_frames as i64 {
+        if out_of_bounds {
             mismatch_count += 1;
+            let end_i128 = offset_i128.saturating_add(i128::from(p.duration_frames));
             diffs.push(ConformClipDiff {
                 clip_id: p.clip_id.clone(),
                 master_uri: Some(master.master_uri.clone()),
                 status: ConformMatchStatus::DriftOrMismatch,
                 master_offset_frames: Some(offset),
                 diagnostic: Some(format!(
-                    "frame range [{offset}, {end_needed}) exceeds master bounds [0, {})",
+                    "frame range [{offset_i128}, {end_i128}) exceeds master bounds [0, {})",
                     master.total_frames
                 )),
             });

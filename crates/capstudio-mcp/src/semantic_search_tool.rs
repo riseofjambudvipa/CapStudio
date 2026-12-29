@@ -194,9 +194,14 @@ pub fn execute_semantic_search(req: &SemanticSearchRequest, state: &Value) -> Va
         .and_then(Value::as_array)
         .unwrap_or(&empty);
 
-    let mut scored: Vec<(f64, usize, Value)> = Vec::new();
+    let mut scored: Vec<(f64, usize)> = Vec::new();
     let mut scanned = 0usize;
     for (idx, item) in entries.iter().enumerate() {
+        if let Some(entry_pid) = item.get("project_id").and_then(Value::as_str)
+            && entry_pid != req.project_id
+        {
+            continue;
+        }
         let media_id = item
             .get("media_id")
             .and_then(Value::as_str)
@@ -239,7 +244,7 @@ pub fn execute_semantic_search(req: &SemanticSearchRequest, state: &Value) -> Va
             rrf += fts_w / (SEMANTIC_RRF_K + 1.0 + (query_tokens.len().saturating_sub(fts_hits)) as f64);
         }
         if rrf > 0.0 && rrf >= req.min_rrf_score {
-            scored.push((rrf, idx, item.clone()));
+            scored.push((rrf, idx));
         }
     }
 
@@ -249,7 +254,8 @@ pub fn execute_semantic_search(req: &SemanticSearchRequest, state: &Value) -> Va
     let results: Vec<Value> = scored
         .iter()
         .enumerate()
-        .map(|(i, (score, _, item))| {
+        .filter_map(|(i, (score, idx))| entries.get(*idx).map(|item| (i, *score, item)))
+        .map(|(i, score, item)| {
             json!({
                 "rank": i + 1,
                 "media_id": item.get("media_id").and_then(Value::as_str).unwrap_or(""),

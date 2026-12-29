@@ -111,8 +111,12 @@ pub fn validate_asr_license_and_model_id(
         return Err(OfflineAiError::InvalidArgument("ASR model_id must not be empty".to_string()));
     }
     let id_lower = id_trimmed.to_ascii_lowercase();
+    let id_compact = crate::multimodal_embedding_registry::normalize_model_token(id_trimmed);
     for banned in BANNED_ASR_MODEL_PATTERNS {
-        if id_lower.contains(banned) {
+        let banned_compact = crate::multimodal_embedding_registry::normalize_model_token(banned);
+        if id_lower.contains(banned)
+            || (!banned_compact.is_empty() && id_compact.contains(&banned_compact))
+        {
             return Err(OfflineAiError::DisallowedLicense {
                 model_id: id_trimmed.to_string(),
                 license: format!("banned ASR model pattern `{banned}`"),

@@ -18,6 +18,8 @@ use crate::scene_cut_detector::{SceneCutConfig, SceneCutKind, detect_scene_cuts_
 
 /// Maximum frames propagated in a single shot (`600` frames ~= 20 s @ 30 fps).
 pub const MAX_PROPAGATE_FRAMES: usize = 600;
+/// Maximum cumulative R8 alpha bytes allocated in a single propagation batch (64 MiB).
+pub const MAX_PROPAGATE_TOTAL_ALPHA_BYTES: usize = 64 * 1024 * 1024;
 
 /// Upper bound for forward-backward cycle-consistency threshold in pixels.
 pub const MAX_FB_THRESHOLD_PX: f32 = 16.0;
@@ -146,8 +148,14 @@ impl AlphaStripMemoryCache {
         self.entries.get(key)
     }
 
-    /// Insert an immutable strip, clearing oldest overflow cleanly if at capacity.
+    /// Insert an immutable strip, rejecting malformed dimensions/length and clearing oldest overflow.
     pub fn insert(&mut self, strip: R8AlphaStrip) {
+        let Some(expected_len) = (strip.width as usize).checked_mul(strip.height as usize) else {
+            return;
+        };
+        if strip.width == 0 || strip.height == 0 || strip.data.len() != expected_len {
+            return;
+        }
         if self.entries.len() >= self.max_entries
             && !self.entries.contains_key(&strip.key_sha256)
             && let Some(first_key) = self.entries.keys().next().copied()
@@ -242,7 +250,17 @@ pub fn propagate_prompt_masks(
 
     let w = width as usize;
     let h = height as usize;
-    let pixel_count = w * h;
+    let pixel_count = w
+        .checked_mul(h)
+        .ok_or(VfxError::InvalidConfig { reason: "frame pixel count overflow" })?;
+    let total_alpha_bytes = pixel_count
+        .checked_mul(frames_rgba8.len())
+        .ok_or(VfxError::InvalidConfig { reason: "propagation byte budget overflow" })?;
+    if total_alpha_bytes > MAX_PROPAGATE_TOTAL_ALPHA_BYTES {
+        return Err(VfxError::InvalidConfig {
+            reason: "propagation batch exceeds 64 MiB cumulative R8 alpha memory budget",
+        });
+    }
     let mut out_frames = Vec::with_capacity(frames_rgba8.len());
     let mut reinvocation_count = 0usize;
     let mut cache_hits = 0usize;
@@ -258,7 +276,10 @@ pub fn propagate_prompt_masks(
             mask_cfg,
             "prompt-mask-v1",
         );
-        if let Some(hit) = cache.get(&key) {
+        if let Some(hit) = cache
+            .get(&key)
+            .filter(|h| h.width == width && h.height == height && h.data.len() == pixel_count)
+        {
             cache_hits += 1;
             out_frames.push(PropagatedFrameMask {
                 frame_index: frame_u32,
@@ -335,7 +356,13 @@ pub fn propagate_prompt_masks(
                 let by = bwd_flow[p][1];
                 let px = x as f32 + bx;
                 let py = y as f32 + by;
-                if px < 0.0 || py < 0.0 || px >= w as f32 || py >= h as f32 {
+                if !bx.is_finite()
+                    || !by.is_finite()
+                    || px < 0.0
+                    || py < 0.0
+                    || px >= w as f32
+                    || py >= h as f32
+                {
                     occluded += 1;
                     warped[p] = prev_alpha[p];
                     continue;
@@ -345,6 +372,11 @@ pub fn propagate_prompt_masks(
                 let q = iy * w + ix;
                 let fx = fwd_flow[q][0];
                 let fy = fwd_flow[q][1];
+                if !fx.is_finite() || !fy.is_finite() {
+                    occluded += 1;
+                    warped[p] = prev_alpha[p];
+                    continue;
+                }
                 let err_sq = (bx + fx) * (bx + fx) + (by + fy) * (by + fy);
                 let err_px = err_sq.sqrt();
                 fb_err_sum += f64::from(err_px);

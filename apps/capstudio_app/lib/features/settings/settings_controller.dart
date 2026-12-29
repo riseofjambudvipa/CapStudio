@@ -208,22 +208,31 @@ class StudioSettingsController extends ChangeNotifier {
   }
 
   static String sanitizeExportFolder(String rawFolder) {
-    if (rawFolder.contains('..')) return kDefaultExportFolder;
     final String c = rawFolder.replaceAll(RegExp(r'[\x00-\x1F\x7F]'), '').trim();
-    return c.isEmpty || c == '/' || c == r'\' ? kDefaultExportFolder : c;
+    final String lower = c.toLowerCase();
+    if (c.isEmpty ||
+        c.contains('..') ||
+        lower.contains('%2e') ||
+        c.startsWith('/') ||
+        c.startsWith(r'\') ||
+        RegExp(r'^[a-zA-Z]:').hasMatch(c) ||
+        c.contains('://')) {
+      return kDefaultExportFolder;
+    }
+    return c;
   }
 
   static String redactSecret(String rawSecret) {
     final String c = rawSecret.trim();
     if (c.isEmpty) return '';
-    if (c.length <= 8) return '****${c.substring(c.length > 2 ? c.length - 2 : 0)}';
-    return '${c.substring(0, 4)}...${c.substring(c.length - 4)}';
+    if (c.length < 16) return '****';
+    return '****${c.substring(c.length - 4)}';
   }
 
   static String normalizeRedactedPreview(String raw) {
     final String c = raw.trim();
     if (c.isEmpty) return '';
-    return (c.contains('...') && c.length <= 16) ? c : redactSecret(c);
+    return ((c.startsWith('****') && c.length <= 8) || (c.contains('...') && c.length <= 16)) ? c : redactSecret(c);
   }
 
   /// Hydrates settings from the Rust SQLite WAL `app_settings` table.

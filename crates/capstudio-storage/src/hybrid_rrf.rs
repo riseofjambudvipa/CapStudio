@@ -146,26 +146,30 @@ pub fn quantize_l2_int8(values: &[f32]) -> StorageResult<QuantizedInt8Vector> {
 /// Fast pure-Rust INT8 dot product for two L2-normalized quantized vectors.
 #[inline]
 pub fn dot_int8_normalized(a: &[u8], scale_a: f32, b: &[u8], scale_b: f32) -> f64 {
-    if a.len() != b.len() || a.is_empty() {
+    if a.len() != b.len() || a.is_empty() || !scale_a.is_finite() || !scale_b.is_finite() {
         return 0.0;
     }
-    let mut acc0: i32 = 0;
-    let mut acc1: i32 = 0;
-    let mut acc2: i32 = 0;
-    let mut acc3: i32 = 0;
+    let mut acc0: i64 = 0;
+    let mut acc1: i64 = 0;
+    let mut acc2: i64 = 0;
+    let mut acc3: i64 = 0;
     let (chunks_a, rem_a) = a.as_chunks::<4>();
     let (chunks_b, rem_b) = b.as_chunks::<4>();
     for (ca, cb) in chunks_a.iter().zip(chunks_b.iter()) {
-        acc0 += i32::from(ca[0] as i8) * i32::from(cb[0] as i8);
-        acc1 += i32::from(ca[1] as i8) * i32::from(cb[1] as i8);
-        acc2 += i32::from(ca[2] as i8) * i32::from(cb[2] as i8);
-        acc3 += i32::from(ca[3] as i8) * i32::from(cb[3] as i8);
+        acc0 += i64::from(ca[0] as i8) * i64::from(cb[0] as i8);
+        acc1 += i64::from(ca[1] as i8) * i64::from(cb[1] as i8);
+        acc2 += i64::from(ca[2] as i8) * i64::from(cb[2] as i8);
+        acc3 += i64::from(ca[3] as i8) * i64::from(cb[3] as i8);
     }
-    let mut acc = i64::from(acc0) + i64::from(acc1) + i64::from(acc2) + i64::from(acc3);
+    let mut acc = acc0 + acc1 + acc2 + acc3;
     for (&x, &y) in rem_a.iter().zip(rem_b.iter()) {
-        acc += i64::from(i32::from(x as i8) * i32::from(y as i8));
+        acc += i64::from(x as i8) * i64::from(y as i8);
     }
-    (acc as f64 * f64::from(scale_a) * f64::from(scale_b)).clamp(-1.0, 1.0)
+    let raw = acc as f64 * f64::from(scale_a) * f64::from(scale_b);
+    if !raw.is_finite() {
+        return 0.0;
+    }
+    raw.clamp(-1.0, 1.0)
 }
 
 /// Encode an L2-normalized `f32` vector into little-endian IEEE 754 binary16 bytes.
@@ -209,6 +213,9 @@ pub fn dot_fp16_normalized(query_l2: &[f32], fp16_bytes: &[u8]) -> f64 {
         let bits = u16::from_le_bytes(chunk);
         acc += f64::from(q) * f64::from(f16_bits_to_f32(bits));
     }
+    if !acc.is_finite() {
+        return 0.0;
+    }
     acc.clamp(-1.0, 1.0)
 }
 
@@ -240,7 +247,10 @@ pub fn fuse_hybrid_rrf(
         ));
     }
 
-    let mut vis_sorted: Vec<&VisualRankEntry> = visual_hits.iter().collect();
+    let mut vis_sorted: Vec<&VisualRankEntry> = visual_hits
+        .iter()
+        .filter(|v| v.cosine_similarity.is_finite())
+        .collect();
     vis_sorted.sort_by(|a, b| {
         b.cosine_similarity
             .total_cmp(&a.cosine_similarity)
@@ -248,7 +258,10 @@ pub fn fuse_hybrid_rrf(
             .then_with(|| a.timestamp_ms.cmp(&b.timestamp_ms))
     });
 
-    let mut fts_sorted: Vec<&TranscriptRankEntry> = transcript_hits.iter().collect();
+    let mut fts_sorted: Vec<&TranscriptRankEntry> = transcript_hits
+        .iter()
+        .filter(|t| t.bm25_score.is_finite())
+        .collect();
     fts_sorted.sort_by(|a, b| {
         a.bm25_score
             .total_cmp(&b.bm25_score)

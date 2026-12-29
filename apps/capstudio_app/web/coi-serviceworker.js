@@ -63,7 +63,14 @@ if (typeof window === 'undefined') {
           } catch (_) {}
           window.location.reload();
         };
-        registration.addEventListener('updatefound', reloadOnce);
+        navigator.serviceWorker.addEventListener('controllerchange', reloadOnce);
+        registration.addEventListener('updatefound', () => {
+          const installing = registration.installing;
+          if (!installing) return;
+          installing.addEventListener('statechange', () => {
+            if (installing.state === 'activated') reloadOnce();
+          });
+        });
         if (registration.active && !navigator.serviceWorker.controller) {
           reloadOnce();
         }

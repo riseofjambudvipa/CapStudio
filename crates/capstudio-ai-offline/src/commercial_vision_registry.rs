@@ -76,8 +76,12 @@ pub fn validate_commercial_vision_model_id(model_id: &str) -> OfflineAiResult<()
         ));
     }
     let lowered = trimmed.to_ascii_lowercase();
+    let compact = crate::multimodal_embedding_registry::normalize_model_token(trimmed);
     for banned in BANNED_COMMERCIAL_VISION_PATTERNS {
-        if lowered.contains(banned) {
+        let banned_compact = crate::multimodal_embedding_registry::normalize_model_token(banned);
+        if lowered.contains(banned)
+            || (!banned_compact.is_empty() && compact.contains(&banned_compact))
+        {
             return Err(OfflineAiError::DisallowedLicense {
                 model_id: trimmed.to_string(),
                 license: format!("banned non-commercial/GPL vision model pattern `{banned}`"),

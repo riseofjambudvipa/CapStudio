@@ -321,6 +321,16 @@ pub fn validate_and_fix_captions(req: &CaptionComplianceRequest) -> Result<Capti
     let mut fixed = req.cues.clone();
     fixed.sort_by(|a, b| a.start_ms.total_cmp(&b.start_ms));
 
+    let sorted_shots: Vec<f64> = if req.standard == CaptionStandard::NetflixTimedText
+        && !req.shot_changes_ms.is_empty()
+    {
+        let mut s: Vec<f64> = req.shot_changes_ms.iter().copied().filter(|v| v.is_finite()).collect();
+        s.sort_by(f64::total_cmp);
+        s
+    } else {
+        Vec::new()
+    };
+
     for cue in &mut fixed {
         let orig_dur = cue.end_ms - cue.start_ms;
         if orig_dur <= 0.0 {
@@ -359,9 +369,8 @@ pub fn validate_and_fix_captions(req: &CaptionComplianceRequest) -> Result<Capti
 
         check_cps(req, cue, &mut violations);
 
-        if req.standard == CaptionStandard::NetflixTimedText && !req.shot_changes_ms.is_empty() {
-            let mut shots: Vec<f64> = req.shot_changes_ms.iter().copied().filter(|s| s.is_finite()).collect();
-            shots.sort_by(f64::total_cmp);
+        if !sorted_shots.is_empty() {
+            let shots = &sorted_shots;
             let win = snap_window_ms + FLOAT_EPS;
             let s_lo = shots.partition_point(|&s| s < cue.start_ms - win);
             let s_hi = cue.start_ms + win;

@@ -8,17 +8,17 @@
 //! `MobileCLIP`, `EdgeSAM`, `Depth Anything V2 Base/Large/Giant`,
 //! `Video Depth Anything Base/Large`, `MMAudio`, and non-permissive licenses.
 
-use std::fs;
+use std::fs::File;
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
 use crate::error::{OfflineAiError, OfflineAiResult};
 use crate::multimodal_embedding_registry::{
-    commercial_safe_multimodal_models, to_onnx_descriptor, validate_commercial_multimodal_model,
+    commercial_safe_multimodal_models, normalize_model_token, to_onnx_descriptor, validate_commercial_multimodal_model,
 };
 use crate::onnx_manager::{
-    ExecutionProvider, OnnxModelDescriptor, OnnxSessionManager, sha256_hex,
+    ExecutionProvider, OnnxModelDescriptor, OnnxSessionManager, stream_sha256_file_bounded,
 };
 use crate::whisper_onnx::is_onnx_runtime_compiled;
 
@@ -124,6 +124,13 @@ impl NextGenVisionAdapterConfig {
         kind: NextGenVisionModelKind,
     ) -> OfflineAiResult<NextGenExecutionBackend> {
         validate_commercial_multimodal_model(&self.model_id, &self.license_spdx)?;
+        if normalize_model_token(&self.model_id) != normalize_model_token(kind.model_id()) {
+            return Err(OfflineAiError::InvalidArgument(format!(
+                "model_id `{}` does not match expected adapter `{}`",
+                self.model_id,
+                kind.model_id()
+            )));
+        }
         let required_mb = kind.estimated_ram_mb();
         if self.max_ram_mb < required_mb {
             return Err(OfflineAiError::MemoryBudgetExceeded {
@@ -133,26 +140,26 @@ impl NextGenVisionAdapterConfig {
             });
         }
         if let Some(path) = &self.model_path {
-            let meta = fs::metadata(path).map_err(|err| {
-                OfflineAiError::InvalidArgument(format!("unable to read model file: {err}"))
+            let file = File::open(path).map_err(|err| {
+                OfflineAiError::InvalidArgument(format!("unable to open model file: {err}"))
             })?;
-            if meta.len() == 0 || meta.len() > MAX_VISION_ONNX_FILE_BYTES {
+            let meta = file.metadata().map_err(|err| {
+                OfflineAiError::InvalidArgument(format!("unable to stat model file: {err}"))
+            })?;
+            if !meta.is_file() || meta.len() == 0 || meta.len() > MAX_VISION_ONNX_FILE_BYTES {
                 return Err(OfflineAiError::InvalidArgument(format!(
-                    "model file size {} out of bounds (1..={})",
-                    meta.len(),
-                    MAX_VISION_ONNX_FILE_BYTES
+                    "model file invalid or size {} out of bounds (1..={})",
+                    meta.len(), MAX_VISION_ONNX_FILE_BYTES
                 )));
             }
             if let Some(expected) = &self.expected_sha256_hex {
-                let bytes = fs::read(path).map_err(|err| {
-                    OfflineAiError::InvalidArgument(format!("unable to read model bytes: {err}"))
-                })?;
-                let actual = sha256_hex(&bytes);
-                if actual != expected.to_ascii_lowercase() {
+                if expected.len() != 64 || !expected.bytes().all(|b| b.is_ascii_hexdigit()) {
+                    return Err(OfflineAiError::InvalidArgument("expected_sha256_hex must be 64 hex chars".into()));
+                }
+                let actual = stream_sha256_file_bounded(file, MAX_VISION_ONNX_FILE_BYTES)?;
+                if !actual.eq_ignore_ascii_case(expected) {
                     return Err(OfflineAiError::IntegrityMismatch {
-                        model_id: self.model_id.clone(),
-                        expected: expected.clone(),
-                        actual,
+                        model_id: self.model_id.clone(), expected: expected.clone(), actual,
                     });
                 }
             }

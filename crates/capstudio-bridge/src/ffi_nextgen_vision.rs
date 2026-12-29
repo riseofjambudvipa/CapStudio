@@ -57,8 +57,11 @@ where
 }
 
 /// `#159` — CineFocus Real-Time Depth-of-Field Rack Focus & 12-Tap Vogel Bokeh Evaluator.
+///
+/// # Safety
+/// `request_json` must be null or a valid, NUL-terminated C string for the duration of the call.
 #[unsafe(no_mangle)]
-pub extern "C" fn capstudio_cine_focus_json(request_json: *const c_char) -> *mut c_char {
+pub unsafe extern "C" fn capstudio_cine_focus_json(request_json: *const c_char) -> *mut c_char {
     run_guarded(request_json, |req| {
         validate_cine_focus_wgsl().map_err(|e| e.to_string())?;
         let width = 32_u32;
@@ -78,6 +81,9 @@ pub extern "C" fn capstudio_cine_focus_json(request_json: *const c_char) -> *mut
             .or_else(|| req.get("max_coc_radius_px"))
             .and_then(Value::as_f64)
             .unwrap_or(14.0) as f32;
+        if !focus_depth.is_finite() || !aperture_fstop.is_finite() || !max_coc_px.is_finite() {
+            return Err("focus_depth, aperture_fstop, and max_coc_px must be finite f32 values".to_string());
+        }
         let bypass = req.get("bypass").and_then(Value::as_bool).unwrap_or(false);
 
         let cfg = CineFocusConfig {
@@ -125,8 +131,11 @@ pub extern "C" fn capstudio_cine_focus_json(request_json: *const c_char) -> *mut
 }
 
 /// `#160` — IntelliSearch Local Hybrid RRF (SigLIP 2 Apache-2.0 + SQLite FTS5) Search Evaluator.
+///
+/// # Safety
+/// `request_json` must be null or a valid, NUL-terminated C string for the duration of the call.
 #[unsafe(no_mangle)]
-pub extern "C" fn capstudio_intelli_search_json(request_json: *const c_char) -> *mut c_char {
+pub unsafe extern "C" fn capstudio_intelli_search_json(request_json: *const c_char) -> *mut c_char {
     run_guarded(request_json, |req| {
         let query = req
             .get("query")
@@ -225,11 +234,17 @@ pub extern "C" fn capstudio_intelli_search_json(request_json: *const c_char) -> 
 }
 
 /// `#161` — Prompt-to-Mask Interactive Segmentation & Bidirectional Optical-Flow Propagation.
+///
+/// # Safety
+/// `request_json` must be null or a valid, NUL-terminated C string for the duration of the call.
 #[unsafe(no_mangle)]
-pub extern "C" fn capstudio_prompt_to_mask_json(request_json: *const c_char) -> *mut c_char {
+pub unsafe extern "C" fn capstudio_prompt_to_mask_json(request_json: *const c_char) -> *mut c_char {
     run_guarded(request_json, |req| {
         let px = req.get("point_x_norm").and_then(Value::as_f64).unwrap_or(0.5) as f32;
         let py = req.get("point_y_norm").and_then(Value::as_f64).unwrap_or(0.5) as f32;
+        if !px.is_finite() || !py.is_finite() {
+            return Err("point_x_norm and point_y_norm must be finite f32 values".to_string());
+        }
         let frames_count = req
             .get("frames")
             .and_then(Value::as_u64)
@@ -315,9 +330,9 @@ mod tests {
 
     use super::*;
 
-    fn call_and_parse(f: extern "C" fn(*const c_char) -> *mut c_char, payload: &str) -> Value {
+    fn call_and_parse(f: unsafe extern "C" fn(*const c_char) -> *mut c_char, payload: &str) -> Value {
         let cstr = CString::new(payload).expect("valid cstr");
-        let ptr = f(cstr.as_ptr());
+        let ptr = unsafe { f(cstr.as_ptr()) };
         assert!(!ptr.is_null());
         // SAFETY: `ptr` was allocated by `into_c_string` in `f` and is freed below.
         let text = unsafe { CStr::from_ptr(ptr) }
@@ -354,7 +369,8 @@ mod tests {
         assert_eq!(r3["data"]["frames_propagated"], 3);
 
         // Null pointer fails closed.
-        let null_ptr = capstudio_cine_focus_json(std::ptr::null());
+        // SAFETY: Passing a null pointer tests the explicit fail-closed null guard.
+        let null_ptr = unsafe { capstudio_cine_focus_json(std::ptr::null()) };
         // SAFETY: `null_ptr` is an error JSON CString returned by `error_json`.
         let err_text = unsafe { CStr::from_ptr(null_ptr) }.to_str().expect("utf8").to_owned();
         // SAFETY: `null_ptr` was returned by `error_json` above and has not been freed.

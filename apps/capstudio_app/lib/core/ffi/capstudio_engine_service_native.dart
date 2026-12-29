@@ -431,6 +431,11 @@ class CapStudioEngineService extends ChangeNotifier
 
   @override
   void dispose() {
+    final int? surfaceId = _activeSurfaceId;
+    if (surfaceId != null && _bridge != null) {
+      _bridge!.releaseSurface(surfaceId);
+      _activeSurfaceId = null;
+    }
     _activeSession?.dispose();
     _activeSession = null;
     super.dispose();

@@ -90,21 +90,30 @@ pub fn commercial_safe_multimodal_models() -> Vec<MultimodalModelSpec> {
     ]
 }
 
+/// Strip non-ASCII-alphanumeric separators and lowercase for separator-resistant firewall matching.
+pub(crate) fn normalize_model_token(raw: &str) -> String {
+    raw.bytes()
+        .filter(u8::is_ascii_alphanumeric)
+        .map(|b| b.to_ascii_lowercase() as char)
+        .collect()
+}
+
 /// Verify a candidate model ID and SPDX license against the Zero-GPL & commercial firewall.
 pub fn validate_commercial_multimodal_model(
     model_id: &str,
     license_spdx: &str,
 ) -> OfflineAiResult<()> {
     let lower = model_id.trim().to_ascii_lowercase();
-    if lower.is_empty() {
+    let compact = normalize_model_token(model_id);
+    if lower.is_empty() || compact.is_empty() {
         return Err(OfflineAiError::InvalidArgument(
             "model_id must be non-empty".to_string(),
         ));
     }
-    if BANNED_NONCOMMERCIAL_MODELS
-        .iter()
-        .any(|pat| lower.contains(pat))
-    {
+    if BANNED_NONCOMMERCIAL_MODELS.iter().any(|pat| {
+        let pat_compact = normalize_model_token(pat);
+        lower.contains(pat) || (!pat_compact.is_empty() && compact.contains(&pat_compact))
+    }) {
         return Err(OfflineAiError::DisallowedLicense {
             model_id: model_id.to_string(),
             license: format!("blocked non-commercial model ({license_spdx})"),

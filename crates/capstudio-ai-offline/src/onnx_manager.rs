@@ -131,6 +131,10 @@ impl OnnxSessionManager {
                 license: desc.license_spdx,
             });
         }
+        crate::multimodal_embedding_registry::validate_commercial_multimodal_model(
+            &desc.model_id,
+            &desc.license_spdx,
+        )?;
         if desc.sha256_hex.len() != 64
             || !desc.sha256_hex.bytes().all(|b| b.is_ascii_hexdigit())
         {
@@ -145,6 +149,7 @@ impl OnnxSessionManager {
             ));
         }
 
+        self.unload_session(&desc.model_id);
         self.registry.insert(desc.model_id.clone(), desc);
         Ok(())
     }
@@ -274,6 +279,44 @@ fn is_permissive_spdx(spdx: &str) -> bool {
         norm,
         "Apache-2.0" | "MIT" | "BSD-2-Clause" | "BSD-3-Clause" | "CC0-1.0" | "ISC" | "MIT OR Apache-2.0" | "Apache-2.0 OR MIT"
     )
+}
+
+/// Streams up to `max_bytes` from an already-opened regular file into SHA-256 without loading it into RAM.
+pub(crate) fn stream_sha256_file_bounded(
+    file: std::fs::File,
+    max_bytes: u64,
+) -> OfflineAiResult<String> {
+    use std::io::Read;
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut reader = file.take(max_bytes.saturating_add(1));
+    let mut hasher = Sha256::new();
+    let mut buf = [0u8; 65_536];
+    let mut total = 0u64;
+    loop {
+        let n = reader
+            .read(&mut buf)
+            .map_err(|e| OfflineAiError::InvalidArgument(format!("unable to read model bytes: {e}")))?;
+        if n == 0 {
+            break;
+        }
+        total = total.saturating_add(n as u64);
+        if total > max_bytes {
+            return Err(OfflineAiError::InvalidArgument(
+                "model file grew past maximum size cap".to_string(),
+            ));
+        }
+        hasher.update(&buf[..n]);
+    }
+    if total == 0 {
+        return Err(OfflineAiError::InvalidArgument("model file is empty".to_string()));
+    }
+    let digest = hasher.finalize();
+    let mut out = String::with_capacity(64);
+    for &b in &digest {
+        out.push(HEX[(b >> 4) as usize] as char);
+        out.push(HEX[(b & 0x0f) as usize] as char);
+    }
+    Ok(out)
 }
 
 /// Computes lowercase hex-encoded SHA-256 digest of `bytes`.

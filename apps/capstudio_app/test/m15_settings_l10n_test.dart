@@ -77,7 +77,7 @@ void main() {
       expect(restored.mcpPort, equals(49100));
       expect(restored.mcpEnabled, isTrue);
       expect(restored.mcpTokenGeneration, equals(2));
-      expect(restored.byokRedactedPreview, equals('sk-o...abcd'));
+      expect(restored.byokRedactedPreview, equals('****abcd'));
       expect(encoded.toString(), isNot(contains('supersecret')));
       expect(restored.toString(), isNot(contains('supersecret')));
     });
@@ -113,7 +113,7 @@ void main() {
       expect(ctrl.mcpEnabled, isFalse);
       expect(ctrl.mcpPort, equals(StudioSettingsController.kDefaultMcpPort));
       expect(ctrl.mcpTokenGeneration, equals(1));
-      expect(ctrl.byokRedactedPreview, equals('sk-l...xyz9'));
+      expect(ctrl.byokRedactedPreview, equals('****xyz9'));
       expect(ctrl.byokRedactedPreview, isNot(contains('plaintext')));
 
       ctrl.clearKeys();
@@ -418,7 +418,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('settings_save_key_button')));
       await tester.pumpAndSettle();
-      expect(ctrl.byokRedactedPreview, equals('sk-o...7890'));
+      expect(ctrl.byokRedactedPreview, equals('****7890'));
       await tester.tap(find.byKey(const Key('settings_clear_keys_button')));
       await tester.pumpAndSettle();
       expect(ctrl.hasByokKey, isFalse);

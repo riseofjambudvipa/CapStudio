@@ -29,6 +29,12 @@ pub struct LinkMetadata {
 /// Validates that `url` is a public `http://` or `https://` URL and blocks SSRF targets.
 pub fn validate_public_http_url(url: &str) -> IngestResult<String> {
     let trimmed = url.trim();
+    if trimmed.bytes().any(|b| b < 0x20 || b == 0x7f) {
+        return Err(IngestError::UnsafeUrl {
+            url: trimmed.to_string(),
+            reason: "URL contains ASCII control characters".to_string(),
+        });
+    }
     let rest = trimmed
         .strip_prefix("https://")
         .or_else(|| trimmed.strip_prefix("http://"))
@@ -281,7 +287,10 @@ fn is_non_global_ip(ip: std::net::IpAddr) -> bool {
             }
             let segs = v6.segments();
             let seg0 = segs[0];
-            let is_nat64 = segs[0] == 0x0064 && segs[1] == 0xff9b && segs[2] == 0 && segs[3] == 0 && segs[4] == 0 && segs[5] == 0;
+            let is_nat64 = segs[0] == 0x0064 && segs[1] == 0xff9b && ((segs[2] == 0 && segs[3] == 0 && segs[4] == 0 && segs[5] == 0) || segs[2] == 0x0001);
+            let is_discard = segs[0] == 0x0100 && segs[1] == 0 && segs[2] == 0 && segs[3] == 0;
+            let is_benchmark = segs[0] == 0x2001 && segs[1] == 0x0002 && segs[2] == 0;
+            let is_site_local = (seg0 & 0xffc0) == 0xfec0;
             let is_6to4 = segs[0] == 0x2002;
             let is_teredo = segs[0] == 0x2001 && segs[1] == 0x0000;
             let is_doc_v6 = segs[0] == 0x2001 && segs[1] == 0x0db8;
@@ -292,7 +301,10 @@ fn is_non_global_ip(ip: std::net::IpAddr) -> bool {
                 || v6.is_multicast()
                 || (seg0 & 0xfe00) == 0xfc00
                 || (seg0 & 0xffc0) == 0xfe80
+                || is_site_local
                 || is_nat64
+                || is_discard
+                || is_benchmark
                 || is_6to4
                 || is_teredo
                 || is_doc_v6

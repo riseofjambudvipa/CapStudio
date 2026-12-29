@@ -264,6 +264,26 @@ pub unsafe extern "C" fn capstudio_export_job_start(request_json: *const c_char)
 
         match registry().lock() {
             Ok(mut map) => {
+                let terminal_ids: Vec<u64> = map
+                    .iter()
+                    .filter_map(|(&id, e)| {
+                        e.status.lock().ok().and_then(|s| {
+                            matches!(
+                                s.state,
+                                ExportJobState::Completed
+                                    | ExportJobState::Failed
+                                    | ExportJobState::Cancelled
+                            )
+                            .then_some(id)
+                        })
+                    })
+                    .collect();
+                if terminal_ids.len() >= 64 {
+                    let drop_n = terminal_ids.len() - 63;
+                    for old_id in terminal_ids.into_iter().take(drop_n) {
+                        map.remove(&old_id);
+                    }
+                }
                 map.insert(job_id, Arc::clone(&entry));
             }
             Err(_) => return error_json("export job registry lock poisoned"),
@@ -275,10 +295,9 @@ pub unsafe extern "C" fn capstudio_export_job_start(request_json: *const c_char)
             .name(format!("capstudio-export-{job_id}"))
             .spawn(move || run_export_job(worker_entry, safe_path, worker_params))
         {
-            update_status(&entry, |s| {
-                s.state = ExportJobState::Failed;
-                s.error = Some(format!("failed to spawn export thread: {err}"));
-            });
+            if let Ok(mut map) = registry().lock() {
+                map.remove(&job_id);
+            }
             return error_json(&format!("failed to spawn export thread: {err}"));
         }
 

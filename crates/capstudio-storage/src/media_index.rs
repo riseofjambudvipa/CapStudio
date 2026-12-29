@@ -296,10 +296,14 @@ impl ProjectStore {
             }
         }
 
+        if config.top_k == 0 || config.top_k > 50 {
+            return Err(StorageError::InvalidInput("top_k must be in 1..=50".to_string()));
+        }
         let mut transcript_hits = Vec::new();
         if let Some(raw_q) = query_text {
             let fts_match = sanitize_fts5_query(raw_q)?;
-            let limit = (config.top_k.saturating_mul(4)).max(200) as i64;
+            let limit = i64::try_from((config.top_k.saturating_mul(4)).max(200))
+                .map_err(|_| StorageError::InvalidInput("top_k limit overflow".to_string()))?;
             let mut stmt = self.conn.prepare(
                 r#"
                 SELECT t.media_id, t.start_ms, t.end_ms, t.text_content,
@@ -338,24 +342,23 @@ impl ProjectStore {
                 "alpha strip dimensions must be positive".to_string(),
             ));
         }
-        let expected_bytes = (record.width as usize).saturating_mul(record.height as usize);
+        let expected_bytes = (record.width as usize)
+            .checked_mul(record.height as usize)
+            .ok_or_else(|| StorageError::InvalidInput("alpha strip size overflow".to_string()))?;
+        let byte_len_i64 = i64::try_from(expected_bytes)
+            .map_err(|_| StorageError::InvalidInput("alpha strip exceeds i64".to_string()))?;
+        if let Some(ref p) = record.blob_path {
+            let pt = p.trim();
+            if pt.is_empty() || pt.contains('\0') || pt.contains("..") || pt.starts_with('/') || pt.starts_with('\\') || (pt.len() >= 2 && pt.as_bytes()[1] == b':') {
+                return Err(StorageError::InvalidInput("unsafe blob_path rejected".to_string()));
+            }
+        }
         if let Some(ref blob) = record.alpha_blob {
-            if blob.len() != expected_bytes {
-                return Err(StorageError::InvalidInput(format!(
-                    "alpha_blob len {} != width*height {}",
-                    blob.len(),
-                    expected_bytes
-                )));
+            if blob.len() != expected_bytes || blob.len() > MAX_INLINE_ALPHA_BYTES {
+                return Err(StorageError::InvalidInput("invalid or oversized inline alpha_blob".to_string()));
             }
-            if blob.len() > MAX_INLINE_ALPHA_BYTES {
-                return Err(StorageError::InvalidInput(format!(
-                    "inline alpha_blob exceeds {MAX_INLINE_ALPHA_BYTES} bytes; spill to blob_path"
-                )));
-            }
-        } else if record.blob_path.as_deref().is_none_or(|p| p.trim().is_empty()) {
-            return Err(StorageError::InvalidInput(
-                "either alpha_blob or blob_path must be provided".to_string(),
-            ));
+        } else if record.blob_path.is_none() {
+            return Err(StorageError::InvalidInput("either alpha_blob or blob_path must be provided".to_string()));
         }
         let tx = self.conn.transaction()?;
         tx.execute(
@@ -372,7 +375,7 @@ impl ProjectStore {
                 record.frame_index,
                 record.width,
                 record.height,
-                expected_bytes as i64,
+                byte_len_i64,
                 record.blob_path,
                 record.alpha_blob,
                 record.created_at_ms,

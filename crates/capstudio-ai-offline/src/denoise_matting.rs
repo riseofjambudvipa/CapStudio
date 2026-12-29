@@ -83,8 +83,12 @@ pub fn validate_denoise_matting_model_id(model_id: &str) -> OfflineAiResult<()> 
         return Err(OfflineAiError::InvalidArgument("model_id cannot be empty".to_string()));
     }
     let lowered = trimmed.to_ascii_lowercase();
+    let compact = crate::multimodal_embedding_registry::normalize_model_token(trimmed);
     for banned in BANNED_DENOISE_MATTING_MODELS {
-        if lowered.contains(banned) {
+        let banned_compact = crate::multimodal_embedding_registry::normalize_model_token(banned);
+        if lowered.contains(banned)
+            || (!banned_compact.is_empty() && compact.contains(&banned_compact))
+        {
             return Err(OfflineAiError::DisallowedLicense {
                 model_id: trimmed.to_string(),
                 license: format!("banned non-commercial/GPL model pattern `{banned}`"),

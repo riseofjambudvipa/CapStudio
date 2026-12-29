@@ -168,6 +168,20 @@
   }
 
   let sessionStarting = false;
+  let cancelRequestedWhileStarting = false;
+
+  function safeCommitEncodedChunk(session, chunk) {
+    if (session.cancelled) return;
+    try {
+      const buf = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(buf);
+      commitSegmentBytes(session, wrapFmp4MediaChunk(session.sequenceNumber + 1, buf));
+    } catch (err) {
+      session.cancelled = true;
+      workerScope.postMessage({ type: "error", message: err instanceof Error ? err.message : String(err) });
+      void cancelSession();
+    }
+  }
 
   async function startSession(msg) {
     if (activeSession || sessionStarting) {
@@ -182,33 +196,29 @@
       throw new Error("Invalid export video dimensions");
     }
     sessionStarting = true;
+    cancelRequestedWhileStarting = false;
     const probe = probeWorkerCapabilities();
     const session = {
       outputFilename, width, height, mode: probe.mode,
-      cancelled: false, sequenceNumber: 0, bytesWritten: 0,
+      cancelled: false, finalizing: false, sequenceNumber: 0, bytesWritten: 0,
       syncHandle: null, canvas: null, videoEncoder: null, audioEncoder: null,
       fallbackChunks: [],
     };
     if (probe.mode !== "singleThreadWasmSimdFallback" && probe.hasOpfsSyncAccessHandle) {
       try {
         session.syncHandle = await openOpfsSyncHandle(outputFilename);
+        if (cancelRequestedWhileStarting) {
+          throw new Error("Export session cancelled during startup");
+        }
         session.canvas = new OffscreenCanvas(width, height);
         session.videoEncoder = new VideoEncoder({
-          output: (chunk) => {
-            const buf = new Uint8Array(chunk.byteLength);
-            chunk.copyTo(buf);
-            commitSegmentBytes(session, wrapFmp4MediaChunk(session.sequenceNumber + 1, buf));
-          },
+          output: (chunk) => safeCommitEncodedChunk(session, chunk),
           error: (err) => workerScope.postMessage({ type: "error", message: String(err) }),
         });
         session.videoEncoder.configure({ codec: videoCodec, width, height, bitrate, framerate });
         if (probe.hasAudioEncoder) {
           session.audioEncoder = new AudioEncoder({
-            output: (chunk) => {
-              const buf = new Uint8Array(chunk.byteLength);
-              chunk.copyTo(buf);
-              commitSegmentBytes(session, wrapFmp4MediaChunk(session.sequenceNumber + 1, buf));
-            },
+            output: (chunk) => safeCommitEncodedChunk(session, chunk),
             error: (err) => workerScope.postMessage({ type: "error", message: String(err) }),
           });
           session.audioEncoder.configure({
@@ -217,13 +227,24 @@
         }
       } catch (err) {
         sessionStarting = false;
+        const wasCancelled = cancelRequestedWhileStarting;
+        cancelRequestedWhileStarting = false;
         try { if (session.videoEncoder) session.videoEncoder.close(); } catch (_) {}
         try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
         try { if (session.syncHandle) session.syncHandle.close(); } catch (_) {}
+        if (wasCancelled) {
+          workerScope.postMessage({ type: "cancelled", segmentsWritten: 0 });
+          return;
+        }
         throw err;
       }
     }
     sessionStarting = false;
+    if (cancelRequestedWhileStarting) {
+      cancelRequestedWhileStarting = false;
+      workerScope.postMessage({ type: "cancelled", segmentsWritten: 0 });
+      return;
+    }
     activeSession = session;
     workerScope.postMessage({ type: "started", mode: session.mode, probe });
   }
@@ -231,16 +252,19 @@
   async function finalizeSession() {
     if (!activeSession) throw new Error("No active export session");
     const session = activeSession;
+    if (session.finalizing || session.cancelled) return;
+    session.finalizing = true;
     try {
       if (session.videoEncoder) { await session.videoEncoder.flush(); }
       if (session.audioEncoder) { await session.audioEncoder.flush(); }
-      if (session.syncHandle) { session.syncHandle.flush(); }
+      if (session.syncHandle && !session.cancelled) { session.syncHandle.flush(); }
     } finally {
       try { if (session.videoEncoder) session.videoEncoder.close(); } catch (_) {}
       try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
       try { if (session.syncHandle) session.syncHandle.close(); } catch (_) {}
-      activeSession = null;
+      if (activeSession === session) activeSession = null;
     }
+    if (session.cancelled) return;
     const summary = {
       type: "completed", mode: session.mode, outputFilename: session.outputFilename,
       segmentsWritten: session.sequenceNumber, totalBytesWritten: session.bytesWritten,
@@ -249,8 +273,13 @@
   }
 
   async function cancelSession() {
+    if (sessionStarting && !activeSession) {
+      cancelRequestedWhileStarting = true;
+      return;
+    }
     if (!activeSession) return;
     const session = activeSession;
+    if (session.cancelled) return;
     session.cancelled = true;
     try { if (session.videoEncoder) session.videoEncoder.close(); } catch (_) {}
     try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
@@ -264,7 +293,7 @@
       } catch (_) {}
     }
     const written = session.sequenceNumber;
-    activeSession = null;
+    if (activeSession === session) activeSession = null;
     workerScope.postMessage({ type: "cancelled", segmentsWritten: written });
   }
 

@@ -165,7 +165,20 @@ impl PermissiveAudioModelRegistry {
             return Err(AudioError::InvalidArgument("model_id must not be empty".into()));
         }
         let model_lower = model_id.to_ascii_lowercase();
-        if let Some(banned) = BANNED_MODEL_PATTERNS.iter().find(|p| model_lower.contains(**p)) {
+        let model_compact: String = model_id
+            .bytes()
+            .filter(u8::is_ascii_alphanumeric)
+            .map(|b| b.to_ascii_lowercase() as char)
+            .collect();
+        if let Some(banned) = BANNED_MODEL_PATTERNS.iter().find(|p| {
+            let pat_compact: String = p
+                .bytes()
+                .filter(u8::is_ascii_alphanumeric)
+                .map(|b| b.to_ascii_lowercase() as char)
+                .collect();
+            model_lower.contains(**p)
+                || (!pat_compact.is_empty() && model_compact.contains(&pat_compact))
+        }) {
             return Err(AudioError::InvalidArgument(format!(
                 "model '{}' rejected by weights firewall (banned token '{banned}')",
                 descriptor.model_id
