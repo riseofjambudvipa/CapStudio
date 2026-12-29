@@ -33,6 +33,7 @@ import 'media_import_service.dart';
 import 'pro_ai_workspace_hub.dart';
 import 'pro_m7_inspector.dart';
 import 'pro_studio_compact_view.dart';
+import 'pro_stage_tool_popovers.dart';
 import 'pro_studio_stage.dart';
 import 'pro_studio_timeline.dart';
 import 'safe_zone_overlay.dart';
@@ -93,6 +94,11 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   bool _isFullscreenPreview = false;
   BoxFit _videoFit = BoxFit.cover;
   bool _isMuted = false;
+  double _volume = 1.0;
+  bool _isTimelineVisible = true;
+  bool _isCaptionsVisible = true;
+  bool _cleanAudioEnabled = false;
+  StageColorAdjustments _colorAdjustments = StageColorAdjustments.neutral;
   bool _mobileShowStage = false;
   Mp4ProbeResult? _importedMedia;
 
@@ -351,28 +357,30 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
               ],
             ),
           ),
-          StudioSplitDivider(
-            key: const ValueKey<String>('studio_horizontal_splitter'),
-            axis: Axis.horizontal,
-            onDragDelta: (double dy) => setState(
-              () => _timelineTrackHeight = (timelineTrackH - dy).clamp(_minTimelineTrackH, maxTimelineTrackH),
+          if (_isTimelineVisible) ...<Widget>[
+            StudioSplitDivider(
+              key: const ValueKey<String>('studio_horizontal_splitter'),
+              axis: Axis.horizontal,
+              onDragDelta: (double dy) => setState(
+                () => _timelineTrackHeight = (timelineTrackH - dy).clamp(_minTimelineTrackH, maxTimelineTrackH),
+              ),
+              onDoubleTap: () => setState(() => _timelineTrackHeight = 112.0),
             ),
-            onDoubleTap: () => setState(() => _timelineTrackHeight = 112.0),
-          ),
-          Semantics(
-            container: true,
-            explicitChildNodes: true,
-            label: 'Studio timeline dock',
-            child: ProStudioTimelineDock(
-              key: const ValueKey<String>('studio_timeline_dock'),
-              controller: _controller,
-              engineService: _engineService,
-              onScrub: _controller.setPlayheadMs,
-              trackAreaHeight: timelineTrackH,
-              zoom: _timelineZoom,
-              onZoomChanged: (double z) => setState(() => _timelineZoom = z),
+            Semantics(
+              container: true,
+              explicitChildNodes: true,
+              label: 'Studio timeline dock',
+              child: ProStudioTimelineDock(
+                key: const ValueKey<String>('studio_timeline_dock'),
+                controller: _controller,
+                engineService: _engineService,
+                onScrub: _controller.setPlayheadMs,
+                trackAreaHeight: timelineTrackH,
+                zoom: _timelineZoom,
+                onZoomChanged: (double z) => setState(() => _timelineZoom = z),
+              ),
             ),
-          ),
+          ],
           const SizedBox(height: 6),
           _StudioShortcutHintFooter(onShowShortcuts: () => setState(() => _showShortcutsOverlay = !_showShortcutsOverlay)),
         ],
@@ -403,6 +411,26 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       onPlaybackRateChanged: (double r) => setState(() => _shuttleRate = r),
       isMuted: _isMuted,
       onToggleMute: () => setState(() => _isMuted = !_isMuted),
+      volume: _volume,
+      onVolumeChanged: (double v) => setState(() { _volume = v; if (v > 0 && _isMuted) _isMuted = false; }),
+      onReplaceVideo: _handleImportMedia,
+      isTimelineVisible: _isTimelineVisible,
+      onToggleTimeline: () => setState(() => _isTimelineVisible = !_isTimelineVisible),
+      isCaptionsVisible: _isCaptionsVisible,
+      onToggleCaptionsVisible: () => setState(() => _isCaptionsVisible = !_isCaptionsVisible),
+      cleanAudioEnabled: _cleanAudioEnabled,
+      onCleanAudioChanged: (bool v) => setState(() => _cleanAudioEnabled = v),
+      colorAdjustments: _colorAdjustments,
+      onColorAdjustmentsChanged: (StageColorAdjustments c) => setState(() => _colorAdjustments = c),
+      onStageToolAction: (String action) {
+        if (action == 'add_music') {
+          _selectTab(ProInspectorTab.broll);
+        } else if (action.startsWith('thumbnail')) {
+          _selectTab(ProInspectorTab.aiTools);
+        } else {
+          _selectTab(ProInspectorTab.packs);
+        }
+      },
     );
   }
 

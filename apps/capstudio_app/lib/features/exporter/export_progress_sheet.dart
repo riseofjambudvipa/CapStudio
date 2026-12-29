@@ -26,6 +26,7 @@ class ExportProgressSnapshot {
     required this.fpsSpeed,
     required this.etaSeconds,
     required this.outputPath,
+    this.elapsedSeconds = 0,
     this.isCancelled = false,
     this.isDone = false,
     this.errorMessage,
@@ -36,6 +37,7 @@ class ExportProgressSnapshot {
   final int totalFrames;
   final double fpsSpeed;
   final int etaSeconds;
+  final int elapsedSeconds;
   final String outputPath;
   final bool isCancelled;
   final bool isDone;
@@ -44,6 +46,13 @@ class ExportProgressSnapshot {
   double get clampedProgress => progress01.clamp(0.0, 1.0);
   int get percent => (clampedProgress * 100).round();
   bool get hasError => errorMessage != null && errorMessage!.trim().isNotEmpty;
+
+  String get formattedElapsed {
+    final int clamped = elapsedSeconds < 0 ? 0 : elapsedSeconds;
+    final int mins = clamped ~/ 60;
+    final int secs = clamped % 60;
+    return '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+  }
 
   String get formattedEta {
     if (isDone) return '0s';
@@ -60,6 +69,7 @@ class ExportProgressSnapshot {
     int? totalFrames,
     double? fpsSpeed,
     int? etaSeconds,
+    int? elapsedSeconds,
     String? outputPath,
     bool? isCancelled,
     bool? isDone,
@@ -71,6 +81,7 @@ class ExportProgressSnapshot {
       totalFrames: totalFrames ?? this.totalFrames,
       fpsSpeed: fpsSpeed ?? this.fpsSpeed,
       etaSeconds: etaSeconds ?? this.etaSeconds,
+      elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
       outputPath: outputPath ?? this.outputPath,
       isCancelled: isCancelled ?? this.isCancelled,
       isDone: isDone ?? this.isDone,
@@ -206,7 +217,11 @@ class _ExportProgressSheetState extends State<ExportProgressSheet> {
                 children: <Widget>[
                   StudioBadgePill(label: '${s.framesDone}/${s.totalFrames} f', accent: StudioTokens.accentIndigo, icon: Icons.filter_frames_rounded),
                   StudioBadgePill(label: '${s.fpsSpeed.toStringAsFixed(1)} fps', accent: StudioTokens.accentCyan, icon: Icons.speed_rounded),
-                  StudioBadgePill(label: 'ETA ${s.formattedEta}', accent: accent, icon: Icons.schedule_rounded),
+                  StudioBadgePill(
+                    label: 'Elapsed ${s.formattedElapsed} • ETA ${s.formattedEta}',
+                    accent: accent,
+                    icon: Icons.schedule_rounded,
+                  ),
                 ],
               ),
               if (s.hasError) ...<Widget>[

@@ -7,6 +7,7 @@ import '../../core/ffi/capstudio_engine_service.dart';
 import 'denoise_depth_panel.dart';
 import 'diarization_bgm_broll_panel.dart';
 import 'editor_panels_controller.dart';
+import 'editor_panels_sfx_anims.dart';
 import 'editor_panels_widgets.dart';
 import 'viral_clipper_panel.dart';
 
@@ -259,19 +260,36 @@ class _EditorPanelsScreenState extends State<EditorPanelsScreen> {
           controller: _controller,
           isMicro: isMicro,
         );
+        final Widget quickFxCard = QuickAnimationsSfxCard(
+          controller: _controller,
+          isMicro: isMicro,
+        );
         if (isWide) {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Expanded(child: transitionsCard),
-              SizedBox(width: gap),
-              Expanded(child: zoomsCard),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(child: transitionsCard),
+                  SizedBox(width: gap),
+                  Expanded(child: zoomsCard),
+                ],
+              ),
+              SizedBox(height: gap),
+              quickFxCard,
             ],
           );
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[transitionsCard, SizedBox(height: gap), zoomsCard],
+          children: <Widget>[
+            transitionsCard,
+            SizedBox(height: gap),
+            zoomsCard,
+            SizedBox(height: gap),
+            quickFxCard,
+          ],
         );
 
       case EditorPanelTab.hookTitle:

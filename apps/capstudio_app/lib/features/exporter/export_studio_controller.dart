@@ -48,6 +48,8 @@ class ExportStudioController extends ChangeNotifier {
   double _durationSeconds;
   ExportPreset _preset = ExportPreset.p1080p60;
   CodecProfile _codec = CodecProfile.h264;
+  ExportRenderEngine _renderEngine = ExportRenderEngine.ultraFast;
+  int? _targetFps;
   AutoReframeAspect _aspectRatio = AutoReframeAspect.landscape16x9;
   AutoReframeMode _reframeMode = AutoReframeMode.smartFaceTrack;
   AudioLufsTarget _lufsTarget = AudioLufsTarget.lufsMinus14;
@@ -75,6 +77,8 @@ class ExportStudioController extends ChangeNotifier {
   double get durationSeconds => _durationSeconds;
   ExportPreset get preset => _preset;
   CodecProfile get codec => _codec;
+  ExportRenderEngine get renderEngine => _renderEngine;
+  int get targetFps => _targetFps ?? _preset.fps;
   AutoReframeAspect get aspectRatio => _aspectRatio;
   AutoReframeMode get reframeMode => _reframeMode;
   AudioLufsTarget get lufsTarget => _lufsTarget;
@@ -98,7 +102,7 @@ class ExportStudioController extends ChangeNotifier {
   (int width, int height) get resolvedDimensions => _aspectRatio.resolveDimensions(_preset);
 
   ExportEstimate get currentEstimate => estimateFor(
-        preset: _preset, codec: _codec, aspectRatio: _aspectRatio, durationSeconds: _durationSeconds,
+        preset: _preset, codec: _codec, aspectRatio: _aspectRatio, durationSeconds: _durationSeconds, targetFps: targetFps,
       );
 
   /// Computes deterministic bitrate and file-size estimate for any export config.
@@ -107,6 +111,7 @@ class ExportStudioController extends ChangeNotifier {
     required CodecProfile codec,
     required AutoReframeAspect aspectRatio,
     required double durationSeconds,
+    int? targetFps,
   }) {
     final double clampedDur = durationSeconds.clamp(minDurationSeconds, maxDurationSeconds).toDouble();
     final (int w, int h) = aspectRatio.resolveDimensions(preset);
@@ -116,7 +121,7 @@ class ExportStudioController extends ChangeNotifier {
     final double totalMbps = double.parse((videoMbps + (preset.audioKbps / 1000.0)).toStringAsFixed(2));
     final double sizeMb = double.parse(((totalMbps * clampedDur) / 8.0).toStringAsFixed(2));
     return ExportEstimate(
-      width: w, height: h, fps: preset.fps, videoBitrateMbps: videoMbps,
+      width: w, height: h, fps: targetFps ?? preset.fps, videoBitrateMbps: videoMbps,
       audioBitrateKbps: preset.audioKbps, totalBitrateMbps: totalMbps, estimatedSizeMb: sizeMb,
     );
   }
@@ -139,11 +144,18 @@ class ExportStudioController extends ChangeNotifier {
 
   void setPreset(ExportPreset value) {
     _preset = value;
+    _targetFps = null;
     if (value == ExportPreset.shorts9x16) _aspectRatio = AutoReframeAspect.vertical9x16;
     _safeNotify();
   }
 
   void setCodec(CodecProfile value) { if (_codec != value) { _codec = value; _safeNotify(); } }
+  void setRenderEngine(ExportRenderEngine value) { if (_renderEngine != value) { _renderEngine = value; _safeNotify(); } }
+  void setTargetFps(int value) {
+    if (!kSupportedExportFps.contains(value) || targetFps == value) return;
+    _targetFps = value;
+    _safeNotify();
+  }
   void setAspectRatio(AutoReframeAspect value) { if (_aspectRatio != value) { _aspectRatio = value; _safeNotify(); } }
   void setReframeMode(AutoReframeMode value) { if (_reframeMode != value) { _reframeMode = value; _safeNotify(); } }
   void setLufsTarget(AudioLufsTarget value) { if (_lufsTarget != value) { _lufsTarget = value; _safeNotify(); } }

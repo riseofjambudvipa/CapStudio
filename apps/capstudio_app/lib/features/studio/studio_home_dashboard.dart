@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/studio_glass.dart';
 import '../../core/theme/studio_palettes.dart';
 import '../onboarding/studio_onboarding_wizard.dart';
+import 'studio_home_action_pills.dart';
 import 'studio_home_filter_bar.dart';
 import 'studio_project_store.dart';
 
@@ -27,11 +28,22 @@ enum StudioHomeAction { openEditor, openWords, openBRollFx, openAiTools, openSto
 
 /// Obsidian Amber Creator Home Dashboard with v1.0 5-card layout & filters.
 class StudioHomeDashboard extends StatefulWidget {
-  const StudioHomeDashboard({super.key, required this.onAction, this.projectStore, this.onOpenProject});
+  const StudioHomeDashboard({
+    super.key,
+    required this.onAction,
+    this.projectStore,
+    this.onOpenProject,
+    this.onOpenApiMcp,
+    this.onOpen16Tools,
+    this.onOpenEmojiPackManager,
+  });
 
   final ValueChanged<StudioHomeAction> onAction;
   final StudioProjectStore? projectStore;
   final ValueChanged<StudioProjectSummary>? onOpenProject;
+  final VoidCallback? onOpenApiMcp;
+  final VoidCallback? onOpen16Tools;
+  final VoidCallback? onOpenEmojiPackManager;
 
   @override
   State<StudioHomeDashboard> createState() => _StudioHomeDashboardState();
@@ -68,7 +80,7 @@ class _StudioHomeDashboardState extends State<StudioHomeDashboard> {
                 children: <Widget>[
                   if (!_packsBannerDismissed && !isMicro) ...<Widget>[
                     _buildEmojiPacksBanner(
-                      onManage: () => widget.onAction(StudioHomeAction.openPacks),
+                      onManage: widget.onOpenEmojiPackManager ?? () => widget.onAction(StudioHomeAction.openPacks),
                       onDismiss: () => setState(() => _packsBannerDismissed = true),
                     ),
                     const SizedBox(height: 14),
@@ -77,6 +89,8 @@ class _StudioHomeDashboardState extends State<StudioHomeDashboard> {
                     isMicro: isMicro,
                     onAction: widget.onAction,
                     onOpenOnboarding: () => _showOnboardingDialog(context),
+                    onOpenApiMcp: widget.onOpenApiMcp,
+                    onOpen16Tools: widget.onOpen16Tools,
                   ),
                   SizedBox(height: isMicro ? 6 : 12),
                   _buildFiveCreationCards(isMicro: isMicro, maxWidth: usableW, onAction: widget.onAction),

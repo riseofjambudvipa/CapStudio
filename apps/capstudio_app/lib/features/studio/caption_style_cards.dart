@@ -6,8 +6,9 @@
 // Module:      apps/capstudio_app/lib/features/studio/caption_style_cards.dart
 // Purpose:     Exposes 120 core styles from CaptionStyleRegistry and all 141
 //              unique parity styles (120 + 21 from CaptionStyleParityCatalog)
-//              in a v1.0-inspired 3-column Obsidian Amber grid with rich cards,
-//              light/dark preview surfaces, and quick Edit pill badge.
+//              in a v1.0-inspired 3-column Obsidian Amber grid with top action
+//              strip (Customize, Save Current, Brand Kits, Community), NEW
+//              badge on Kinetic Pop, rich cards, and quick Edit pill badge.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  package:material_ui/material_ui.dart only; zero RenderFlex overflow.
 // License:     SPDX-License-Identifier: Apache-2.0
@@ -19,6 +20,7 @@ import '../../core/theme/studio_glass.dart';
 import '../../core/theme/studio_palettes.dart';
 import '../editor/caption_style_registry.dart';
 import '../editor/editor_studio_controller.dart';
+import 'caption_style_actions_bar.dart';
 import 'caption_style_customizer.dart';
 import 'caption_style_preset_model.dart';
 import 'caption_style_rich_preview.dart';
@@ -50,7 +52,7 @@ class ProCaptionStyleBrowser extends StatefulWidget {
   State<ProCaptionStyleBrowser> createState() => _ProCaptionStyleBrowserState();
 }
 
-/// Alias matching Milestone 6 specification naming while preserving callers.
+/// Type alias for caption style presets preserved for callers.
 typedef ProCaptionStyleGallery = ProCaptionStyleBrowser;
 
 class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
@@ -58,9 +60,13 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
   CaptionStyleCategory? _selectedCategory;
   String _query = '';
   final TextEditingController _searchController = TextEditingController();
+  final List<ProCaptionStylePreset> _savedCustomPresets = <ProCaptionStylePreset>[];
+  final Set<String> _mutedSfxIds = <String>{};
 
-  List<ProCaptionStylePreset> get _catalog =>
-      widget.includeParityStyles ? kProCaptionParityPresets : kProCaptionPresets;
+  List<ProCaptionStylePreset> get _catalog => <ProCaptionStylePreset>[
+        ..._savedCustomPresets,
+        ...(widget.includeParityStyles ? kProCaptionParityPresets : kProCaptionPresets),
+      ];
 
   @override
   void dispose() {
@@ -89,6 +95,33 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
   void _onCategorySelected(CaptionStyleCategory? cat) {
     setState(() => _selectedCategory = cat);
     widget.controller?.setSelectedCategory(cat);
+  }
+
+  Future<void> _handleSaveCurrent() async {
+    final ProCaptionStylePreset? saved = await showSaveCaptionPresetDialog(
+      context,
+      currentPreset: widget.selectedPreset,
+    );
+    if (saved == null || !mounted) return;
+    setState(() => _savedCustomPresets.insert(0, saved));
+    widget.onSelectPreset(saved);
+  }
+
+  Future<void> _handleBrandKits() async {
+    final QuickBrandKit? kit = await showBrandKitsQuickDialog(context);
+    if (kit == null || !mounted) return;
+    final ProCaptionStylePreset branded = widget.selectedPreset.copyWith(
+      highlightColor: kit.highlightColor,
+    );
+    widget.onPresetCustomized?.call(branded);
+    widget.onSelectPreset(branded);
+  }
+
+  Future<void> _handleCommunity() async {
+    final CommunityStylePack? pack = await showCommunityPacksDialog(context);
+    if (pack == null || !mounted) return;
+    _searchController.text = pack.searchQuery;
+    _onQueryChanged(pack.searchQuery);
   }
 
   @override
@@ -123,12 +156,21 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
                   selectedPreset: widget.selectedPreset,
                   controller: widget.controller,
                   onPresetCustomized: widget.onPresetCustomized,
+                  onSaveCurrent: _handleSaveCurrent,
                 ),
               )
             else ...<Widget>[
+              CaptionStyleActionsBar(
+                isMicro: isMicro,
+                onCustomize: () => setState(() => _tab = _GalleryTab.customize),
+                onSaveCurrent: _handleSaveCurrent,
+                onBrandKits: _handleBrandKits,
+                onCommunity: _handleCommunity,
+              ),
+              SizedBox(height: isMicro ? 6 : 8),
               _buildSearchField(isMicro: isMicro, total: total),
               SizedBox(height: isMicro ? 6 : 8),
-              _buildCategoryPills(ctx),
+              _buildCategoryPills(ctx, isMicro: isMicro),
               SizedBox(height: isMicro ? 6 : 8),
               Expanded(child: _buildStyleGrid(ctx, filtered, constraints.maxWidth)),
             ],
@@ -217,34 +259,51 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
     );
   }
 
-  Widget _buildCategoryPills(BuildContext context) {
+  Widget _buildCategoryPills(BuildContext context, {required bool isMicro}) {
     final List<CaptionStyleCategory?> pills = <CaptionStyleCategory?>[null, ...CaptionStyleCategory.values];
     return SizedBox(
       height: 28,
-      child: ListView.separated(
+      child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        itemCount: pills.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 6),
-        itemBuilder: (BuildContext _, int index) {
-          final CaptionStyleCategory? cat = pills[index];
-          final bool active = cat == _selectedCategory;
-          final Color pillBg = active ? StudioTokens.accentAmber : Colors.white.withValues(alpha: 0.045);
-          final Color pillFg = active ? highContrastInkFor(pillBg) : StudioTokens.textSecondary;
-          return InkWell(
-            key: ValueKey<String>('category_pill_${cat == null ? 'all' : cat.slug}'),
-            onTap: () => _onCategorySelected(cat),
-            borderRadius: BorderRadius.circular(999),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: pillBg,
+        child: Row(
+          children: List<Widget>.generate(pills.length, (int index) {
+            final CaptionStyleCategory? cat = pills[index];
+            final bool active = cat == _selectedCategory;
+            final bool showNewBadge = !isMicro && cat == CaptionStyleCategory.kineticPop;
+            final Color pillBg = active ? StudioTokens.accentAmber : Colors.white.withValues(alpha: 0.045);
+            final Color pillFg = active ? highContrastInkFor(pillBg) : StudioTokens.textSecondary;
+            return Padding(
+              padding: EdgeInsets.only(right: index == pills.length - 1 ? 0 : 6),
+              child: InkWell(
+                key: ValueKey<String>('category_pill_${cat == null ? 'all' : cat.slug}'),
+                onTap: () => _onCategorySelected(cat),
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: active ? StudioTokens.accentAmber : StudioTokens.borderGlass, width: 0.85),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: pillBg,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: active ? StudioTokens.accentAmber : StudioTokens.borderGlass, width: 0.85),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(cat == null ? 'All' : cat.label, style: TextStyle(color: pillFg, fontSize: 11, fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
+                      if (showNewBadge) ...<Widget>[
+                        const SizedBox(width: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                          decoration: BoxDecoration(color: const Color(0xFFFF3366), borderRadius: BorderRadius.circular(4)),
+                          child: const Text('NEW', style: TextStyle(color: Colors.white, fontSize: 7.5, fontWeight: FontWeight.w800)),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
-              child: Text(cat == null ? 'All' : cat.label, style: TextStyle(color: pillFg, fontSize: 11, fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
-            ),
-          );
-        },
+            );
+          }),
+        ),
       ),
     );
   }
@@ -286,10 +345,11 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
         final ColorScheme scheme = Theme.of(context).colorScheme;
         final ProCaptionStylePreset preset = filtered[index];
         final bool selected = preset.id == widget.selectedPreset.id;
+        final bool sfxMuted = _mutedSfxIds.contains(preset.id);
         final StyleCardVisualRecipe recipe = StyleCardVisualRecipe.forPreset(preset);
         final Color cardBg = selected ? scheme.primaryContainer : Colors.white.withValues(alpha: 0.035);
         final Color cardFg = selected ? highContrastInkFor(cardBg) : StudioTokens.textSecondary;
-        final Color sfxColor = selected ? highContrastInkFor(cardBg) : StudioTokens.accentAmber;
+        final Color sfxColor = sfxMuted ? StudioTokens.textMuted : (selected ? highContrastInkFor(cardBg) : StudioTokens.accentAmber);
         return InkWell(
           key: ValueKey<String>('style_card_${preset.id}'),
           onTap: () {
@@ -374,7 +434,16 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
                         style: TextStyle(color: cardFg, fontSize: 9.8, fontWeight: FontWeight.w600),
                       ),
                     ),
-                    if (preset.hasSfx) Icon(Icons.volume_up_rounded, size: 10.5, color: sfxColor),
+                    if (preset.hasSfx)
+                      GestureDetector(
+                        key: ValueKey<String>('style_card_sfx_${preset.id}'),
+                        onTap: () => setState(() {
+                          if (!_mutedSfxIds.remove(preset.id)) {
+                            _mutedSfxIds.add(preset.id);
+                          }
+                        }),
+                        child: Icon(sfxMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded, size: 11.5, color: sfxColor),
+                      ),
                   ],
                 ),
               ],

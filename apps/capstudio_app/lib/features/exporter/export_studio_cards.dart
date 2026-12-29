@@ -289,3 +289,96 @@ class _CardHeader extends StatelessWidget {
     );
   }
 }
+
+/// Compact 2-card render engine selector and FPS choice chips with zero overflow.
+class ExportEngineAndFpsSelector extends StatelessWidget {
+  const ExportEngineAndFpsSelector({
+    super.key,
+    required this.controller,
+    required this.isMicro,
+  });
+
+  final ExportStudioController controller;
+  final bool isMicro;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme text = Theme.of(context).textTheme;
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: ExportRenderEngine.values.map((ExportRenderEngine engine) {
+            final bool selected = controller.renderEngine == engine;
+            final Color fg = selected ? colors.onPrimaryContainer : colors.onSurfaceVariant;
+            return InkWell(
+              key: Key('export_engine_${engine.name}'),
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => controller.setRenderEngine(engine),
+              child: Container(
+                constraints: BoxConstraints(maxWidth: isMicro ? 104 : 210),
+                padding: EdgeInsets.symmetric(horizontal: isMicro ? 6 : 10, vertical: isMicro ? 5 : 8),
+                decoration: BoxDecoration(
+                  color: selected ? colors.primaryContainer : colors.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: selected ? colors.primary : colors.outlineVariant,
+                    width: selected ? 1.5 : 1,
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Icon(
+                          engine == ExportRenderEngine.ultraFast ? Icons.bolt_rounded : Icons.high_quality_rounded,
+                          size: isMicro ? 12 : 15,
+                          color: fg,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            engine.label,
+                            style: (isMicro ? text.labelSmall : text.labelMedium)?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: selected ? colors.onPrimaryContainer : colors.onSurface,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (!isMicro) ...<Widget>[
+                      const SizedBox(height: 2),
+                      Text(engine.subtitle, style: text.bodySmall?.copyWith(color: fg), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+        SizedBox(height: isMicro ? 6 : 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: kSupportedExportFps
+              .map((int fps) => ChoiceChip(
+                    key: Key('export_fps_$fps'),
+                    label: Text('${fps}fps'),
+                    selected: controller.targetFps == fps,
+                    onSelected: (_) => controller.setTargetFps(fps),
+                  ))
+              .toList(),
+        ),
+      ],
+    );
+  }
+}

@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/ffi/capstudio_engine_service.dart';
 import 'core/theme/studio_glass_theme.dart';
 import 'core/theme/studio_palettes.dart';
+import 'features/content_tools/api_integrations/api_integrations_screen.dart';
 import 'features/diagnostics/bug_report_dialog.dart';
 import 'features/settings/settings_controller.dart';
 import 'features/settings/settings_screen.dart';
@@ -26,6 +27,9 @@ import 'features/studio/pro_studio_shell.dart';
 import 'features/studio/studio_home_dashboard.dart';
 import 'features/studio/studio_project_store.dart';
 import 'features/studio/studio_top_bar.dart';
+import 'features/studio/studio_top_bar_nav.dart';
+import 'features/studio_manager/emoji_pack_manager_dialog.dart';
+import 'features/studio_manager/studio_manager_controller.dart';
 
 /// Maximum decoded image cache size (50 MiB) for 2-3 GB RAM budget Android.
 const int kMaxImageCacheBytes = 50 << 20;
@@ -190,7 +194,9 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
   late final StudioSettingsController _settingsController;
   late final bool _ownsSettingsController;
   bool _inEditor = false;
+  StudioHomeNavTab _homeTab = StudioHomeNavTab.projects;
   ProInspectorTab _inspectorTab = ProInspectorTab.styles;
+  late final StudioManagerController _packManagerController;
   ProAiHubTab _initialAiTab = ProAiHubTab.contentTools;
   String _projectTitle = 'Launch_Reel_9x16.capstudio';
   StudioProjectRecord? _activeProjectRecord;
@@ -208,10 +214,12 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
           paletteId: widget.activePaletteId,
           reduceTransparency: widget.reduceTransparency,
         );
+    _packManagerController = StudioManagerController();
   }
 
   @override
   void dispose() {
+    _packManagerController.dispose();
     if (_ownsProjectStore) {
       _projectStore.dispose();
     }
@@ -297,6 +305,10 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
     );
   }
 
+  void _openEmojiPackManager() {
+    showEmojiPackManagerDialog(context, controller: _packManagerController);
+  }
+
   void _openDiagnostics() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -322,6 +334,11 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
             children: <Widget>[
               StudioTopBar(
                 inEditor: _inEditor,
+                activeHomeTab: _homeTab,
+                onHomeTabSelected: (StudioHomeNavTab tab) => setState(() {
+                  _inEditor = false;
+                  _homeTab = tab;
+                }),
                 onModeChanged: (bool editor) =>
                     setState(() => _inEditor = editor),
                 projectTitle: _projectTitle,
@@ -358,11 +375,18 @@ class _CapStudioHomeShellState extends State<CapStudioHomeShell> {
                           setState(() => _inspectorTab = t);
                         },
                       )
-                    : StudioHomeDashboard(
-                        onAction: _handleHomeAction,
-                        projectStore: _projectStore,
-                        onOpenProject: _handleOpenProject,
-                      ),
+                    : switch (_homeTab) {
+                        StudioHomeNavTab.projects => StudioHomeDashboard(
+                          onAction: _handleHomeAction,
+                          projectStore: _projectStore,
+                          onOpenProject: _handleOpenProject,
+                          onOpenApiMcp: () => setState(() => _homeTab = StudioHomeNavTab.integrations),
+                          onOpen16Tools: () => setState(() => _homeTab = StudioHomeNavTab.tools),
+                          onOpenEmojiPackManager: _openEmojiPackManager,
+                        ),
+                        StudioHomeNavTab.tools => ProAiWorkspaceHub(initialTab: _initialAiTab),
+                        StudioHomeNavTab.integrations => const ApiIntegrationsScreen(),
+                      },
               ),
             ],
           ),

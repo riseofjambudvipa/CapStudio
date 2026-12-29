@@ -190,14 +190,14 @@ void main() {
       expect(ctrl.filteredStockAssets, isEmpty);
     });
 
-    test('validates 12 transitions, 8 camera zooms, and duration clamping', () {
+    test('validates 17 transitions, 8 camera zooms, and duration clamping', () {
       final EditorPanelsController ctrl = EditorPanelsController();
       addTearDown(ctrl.dispose);
 
-      expect(kTransitionPresets.length, equals(12));
+      expect(kTransitionPresets.length, equals(17));
       expect(
         kTransitionPresets.map((TransitionPreset p) => p.id).toSet().length,
-        equals(12),
+        equals(17),
       );
       expect(kCameraZoomPresets.length, equals(8));
       expect(

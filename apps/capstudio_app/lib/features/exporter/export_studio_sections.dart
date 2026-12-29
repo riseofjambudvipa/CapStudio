@@ -3,6 +3,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'export_studio_cards.dart';
 import 'export_studio_controller.dart';
 
 /// Opens the `.capstudio` bundle manifest inspector and import dialog.
@@ -186,6 +187,8 @@ class ExportPresetCodecCard extends StatelessWidget {
                       ))
                   .toList(),
             ),
+            SizedBox(height: isMicro ? 6 : 8),
+            ExportEngineAndFpsSelector(controller: controller, isMicro: isMicro),
           ],
         ),
       ),

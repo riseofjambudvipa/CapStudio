@@ -70,6 +70,19 @@ enum CodecProfile {
   final double bitrateFactor;
 }
 
+/// Export rendering engine modes for speed vs frame-accurate parity.
+enum ExportRenderEngine {
+  ultraFast('Ultra Fast (~3s)', 'Fast hardware-accelerated export'),
+  pixelPerfect('1:1 Pixel-Perfect', 'Exact frame-accurate parity render');
+
+  const ExportRenderEngine(this.label, this.subtitle);
+  final String label;
+  final String subtitle;
+}
+
+/// Supported target export frame rates (FPS).
+const List<int> kSupportedExportFps = <int>[24, 25, 30, 50, 60];
+
 /// Auto-Reframe target aspect ratios.
 enum AutoReframeAspect {
   landscape16x9(id: '16:9', label: '16:9', ratioW: 16, ratioH: 9),
@@ -151,6 +164,8 @@ class BatchExportJob {
     required this.subtitleFormat,
     required this.burnInSubtitles,
     required this.lufsTarget,
+    this.renderEngine = ExportRenderEngine.ultraFast,
+    this.targetFps,
     this.status = BatchJobStatus.queued,
     this.progress = 0.0,
   });
@@ -163,8 +178,12 @@ class BatchExportJob {
   final SubtitleExportFormat subtitleFormat;
   final bool burnInSubtitles;
   final AudioLufsTarget lufsTarget;
+  final ExportRenderEngine renderEngine;
+  final int? targetFps;
   final BatchJobStatus status;
   final double progress;
+
+  int get effectiveFps => targetFps ?? preset.fps;
 
   BatchExportJob copyWith({
     String? label,
@@ -174,6 +193,8 @@ class BatchExportJob {
     SubtitleExportFormat? subtitleFormat,
     bool? burnInSubtitles,
     AudioLufsTarget? lufsTarget,
+    ExportRenderEngine? renderEngine,
+    int? targetFps,
     BatchJobStatus? status,
     double? progress,
   }) {
@@ -186,6 +207,8 @@ class BatchExportJob {
       subtitleFormat: subtitleFormat ?? this.subtitleFormat,
       burnInSubtitles: burnInSubtitles ?? this.burnInSubtitles,
       lufsTarget: lufsTarget ?? this.lufsTarget,
+      renderEngine: renderEngine ?? this.renderEngine,
+      targetFps: targetFps ?? this.targetFps,
       status: status ?? this.status,
       progress: progress ?? this.progress,
     );

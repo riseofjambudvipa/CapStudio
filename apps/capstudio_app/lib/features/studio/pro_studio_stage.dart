@@ -24,6 +24,7 @@ import '../../core/ffi/capstudio_native_bridge.dart';
 import '../../core/theme/studio_glass.dart';
 import '../editor/editor_studio_controller.dart';
 import 'caption_style_cards.dart';
+import 'pro_stage_tool_popovers.dart';
 import 'pro_studio_stage_overlay.dart';
 import 'safe_zone_overlay.dart';
 import 'studio_split_pane.dart';
@@ -68,6 +69,18 @@ class ProStudioPreviewStage extends StatefulWidget {
     this.onCaptionPositionChanged,
     this.onCaptionHorizontalPositionChanged,
     this.engineService,
+    this.isTimelineVisible = true,
+    this.onToggleTimeline,
+    this.volume = 1.0,
+    this.onVolumeChanged,
+    this.onReplaceVideo,
+    this.isCaptionsVisible = true,
+    this.onToggleCaptionsVisible,
+    this.cleanAudioEnabled = false,
+    this.onCleanAudioChanged,
+    this.colorAdjustments = StageColorAdjustments.neutral,
+    this.onColorAdjustmentsChanged,
+    this.onStageToolAction,
   });
 
   final EditorStudioController controller;
@@ -93,6 +106,18 @@ class ProStudioPreviewStage extends StatefulWidget {
   final ValueChanged<double>? onCaptionPositionChanged;
   final ValueChanged<double>? onCaptionHorizontalPositionChanged;
   final CapStudioEngineService? engineService;
+  final bool isTimelineVisible;
+  final VoidCallback? onToggleTimeline;
+  final double volume;
+  final ValueChanged<double>? onVolumeChanged;
+  final VoidCallback? onReplaceVideo;
+  final bool isCaptionsVisible;
+  final VoidCallback? onToggleCaptionsVisible;
+  final bool cleanAudioEnabled;
+  final ValueChanged<bool>? onCleanAudioChanged;
+  final StageColorAdjustments colorAdjustments;
+  final ValueChanged<StageColorAdjustments>? onColorAdjustmentsChanged;
+  final ValueChanged<String>? onStageToolAction;
 
   @override
   State<ProStudioPreviewStage> createState() => _ProStudioPreviewStageState();
@@ -309,6 +334,20 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
             onSelectAspectRatio: widget.onSelectAspectRatio,
             onToggleSafeZone: widget.onToggleSafeZone,
             onSelectSafeZonePlatform: widget.onSelectSafeZonePlatform,
+            floatingToolsRow: widget.onToggleTimeline == null ? null : ProStageFloatingToolsRow(
+              isTimelineVisible: widget.isTimelineVisible,
+              onToggleTimeline: widget.onToggleTimeline!,
+              cleanAudioEnabled: widget.cleanAudioEnabled,
+              onCleanAudioChanged: widget.onCleanAudioChanged ?? (_) {},
+              videoVolume: widget.volume,
+              onVideoVolumeChanged: widget.onVolumeChanged ?? (_) {},
+              onAddMusic: () => widget.onStageToolAction?.call('add_music'),
+              onThumbnailAction: (String a) => widget.onStageToolAction?.call('thumbnail_$a'),
+              colorAdjustments: widget.colorAdjustments,
+              onColorAdjustmentsChanged: widget.onColorAdjustmentsChanged ?? (_) {},
+              onAddBrandLogo: () => widget.onStageToolAction?.call('brand_logo'),
+              onAddBrandText: () => widget.onStageToolAction?.call('brand_text'),
+            ),
           ),
         ),
         const SizedBox(height: 10),
@@ -343,6 +382,9 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
               videoFit: widget.videoFit, onVideoFitChanged: widget.onVideoFitChanged,
               playbackRate: widget.shuttleRate.abs(), onPlaybackRateChanged: widget.onPlaybackRateChanged,
               isMuted: widget.isMuted, onToggleMute: widget.onToggleMute,
+              volume: widget.volume, onVolumeChanged: widget.onVolumeChanged,
+              onReplaceVideo: widget.onReplaceVideo,
+              isCaptionsVisible: widget.isCaptionsVisible, onToggleCaptionsVisible: widget.onToggleCaptionsVisible,
             ),
           );
           return c.maxWidth < 360
@@ -423,7 +465,7 @@ class _ProStudioPreviewStageState extends State<ProStudioPreviewStage> with Sing
                     )
                   : Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: <Widget>[StageHudPill(label: widget.aspectRatio.resolution), modePill]),
             ),
-            Positioned(
+            if (widget.isCaptionsVisible) Positioned(
               left: 10, right: 10, top: overlayTop,
               child: Transform.translate(
                 offset: Offset(horizShift, 0),

@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/studio_glass_theme.dart';
 import '../../core/theme/studio_palettes.dart';
+import 'studio_ai_title_dialog.dart';
+import 'studio_top_bar_nav.dart';
 
 enum _TopBarAction {
   toggleMode,
@@ -33,6 +35,9 @@ class StudioTopBar extends StatelessWidget {
     required this.onOpenDiagnostics,
     required this.onExport,
     this.onSave,
+    this.activeHomeTab = StudioHomeNavTab.projects,
+    this.onHomeTabSelected,
+    this.captionWords = const <String>[],
   });
 
   final bool inEditor;
@@ -48,6 +53,9 @@ class StudioTopBar extends StatelessWidget {
   final VoidCallback onOpenDiagnostics;
   final VoidCallback onExport;
   final VoidCallback? onSave;
+  final StudioHomeNavTab activeHomeTab;
+  final ValueChanged<StudioHomeNavTab>? onHomeTabSelected;
+  final List<String> captionWords;
 
   @override
   Widget build(BuildContext context) {
@@ -138,14 +146,28 @@ class StudioTopBar extends StatelessWidget {
           flex: 2,
           child: _projectTitlePill(context, g, innerR),
         ),
+        if (inEditor && w >= 980) ...<Widget>[
+          const SizedBox(width: 6),
+          StudioAiTitlePill(compact: w < 1160, onTap: () => _openAiTitleDialog(context)),
+        ],
       ],
       SizedBox(width: wide ? 8 : 6),
       Expanded(
-        flex: 3,
+        flex: 5,
         child: Center(
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: _modeSwitcher(g, compact: !wide, iconOnly: false),
+            child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+              _modeSwitcher(g, compact: !wide, iconOnly: false),
+              if (!inEditor && onHomeTabSelected != null && w >= 900) ...<Widget>[
+                const SizedBox(width: 6),
+                StudioHomeNavTabs(
+                  activeTab: activeHomeTab,
+                  onTabSelected: onHomeTabSelected!,
+                  compact: w < 1500,
+                ),
+              ],
+            ]),
           ),
         ),
       ),
@@ -373,6 +395,17 @@ class StudioTopBar extends StatelessWidget {
       const PopupMenuItem<_TopBarAction>(value: _TopBarAction.export, child: Text('Export Project')),
     ],
   );
+
+  Future<void> _openAiTitleDialog(BuildContext context) async {
+    final String? updated = await showStudioAiTitleDialog(
+      context,
+      currentTitle: projectTitle,
+      captionWords: captionWords,
+    );
+    if (updated != null && updated.isNotEmpty && updated != projectTitle) {
+      onProjectTitleChanged(updated);
+    }
+  }
 
   Future<void> _showRenameDialog(BuildContext context) async {
     final TextEditingController ctrl = TextEditingController(text: projectTitle);

@@ -211,6 +211,11 @@ class StudioStageTransportBar extends StatelessWidget {
     this.onPlaybackRateChanged,
     this.isMuted = false,
     this.onToggleMute,
+    this.onReplaceVideo,
+    this.volume = 1.0,
+    this.onVolumeChanged,
+    this.isCaptionsVisible = true,
+    this.onToggleCaptionsVisible,
   });
 
   final bool isPlaying;
@@ -232,137 +237,203 @@ class StudioStageTransportBar extends StatelessWidget {
   final ValueChanged<double>? onPlaybackRateChanged;
   final bool isMuted;
   final VoidCallback? onToggleMute;
+  final VoidCallback? onReplaceVideo;
+  final double volume;
+  final ValueChanged<double>? onVolumeChanged;
+  final bool isCaptionsVisible;
+  final VoidCallback? onToggleCaptionsVisible;
 
-  static const List<double> _speedOptions = <double>[0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
+  static const List<double> _speedOptions = <double>[0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
+
+  PopupMenuItem<String> _qtItem(String val, IconData icon, String label, bool enabled) =>
+      PopupMenuItem<String>(
+        value: val,
+        enabled: enabled,
+        child: Row(children: <Widget>[Icon(icon, size: 16), const SizedBox(width: 8), Text(label)]),
+      );
+
+  Widget _buildQuickTuneMenu() => PopupMenuButton<String>(
+        key: const ValueKey<String>('stage_quick_tune_menu'),
+        tooltip: 'Quick Tune',
+        onSelected: (String v) {
+          if (v == 'captions') onToggleCaptionsVisible?.call();
+          if (v == 'fit') onVideoFitChanged?.call(videoFit == BoxFit.cover ? BoxFit.contain : BoxFit.cover);
+          if (v == 'replace') onReplaceVideo?.call();
+        },
+        itemBuilder: (BuildContext _) => <PopupMenuEntry<String>>[
+          _qtItem('captions', isCaptionsVisible ? Icons.closed_caption_rounded : Icons.closed_caption_disabled_rounded, 'Toggle Captions', onToggleCaptionsVisible != null),
+          _qtItem('fit', Icons.aspect_ratio_rounded, 'Toggle Crop/Fit', onVideoFitChanged != null),
+          _qtItem('replace', Icons.sync_rounded, 'Replace Video', onReplaceVideo != null),
+        ],
+        child: Container(
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: StudioTokens.borderGlass, width: 0.8),
+          ),
+          child: const Icon(Icons.tune_rounded, size: 15, color: StudioTokens.textPrimary),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
     final bool showShuttleBadge = isPlaying && shuttleRate != 1.0;
-    return StudioGlassPanel(
-      radius: 999,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      color: StudioTokens.bgWindow,
-      borderColor: StudioTokens.borderSpecular,
-      blurSigma: 14,
-      child: Row(
-        children: <Widget>[
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              key: const ValueKey<String>('stage_play_pause_btn'),
-              onTap: onTogglePlay,
-              borderRadius: BorderRadius.circular(999),
-              child: Container(
-                width: 30,
-                height: 30,
-                decoration: const BoxDecoration(gradient: StudioTokens.primaryGradient, shape: BoxShape.circle),
-                child: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 17, color: Colors.white),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            timecodeText,
-            key: const ValueKey<String>('stage_timecode_text'),
-            style: const TextStyle(
-              color: StudioTokens.textSecondary,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
-            ),
-          ),
-          if (showShuttleBadge) ...<Widget>[
-            const SizedBox(width: 6),
-            StudioBadgePill(
-              key: const ValueKey<String>('stage_shuttle_badge'),
-              label: '${shuttleRate.toStringAsFixed(0)}×',
-              accent: shuttleRate < 0 ? StudioTokens.accentAmber : StudioTokens.accentCyan,
-            ),
-          ],
-          const SizedBox(width: 8),
-          Expanded(
-            child: SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                trackHeight: 2.5,
-                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5),
-                overlayShape: const RoundSliderOverlayShape(overlayRadius: 11),
-              ),
-              child: Slider(
-                value: curMs.toDouble(),
-                min: 0,
-                max: maxMs.toDouble(),
-                activeColor: StudioTokens.accentCyan,
-                inactiveColor: Colors.white12,
-                onChanged: (double v) => onScrubMs(v.round()),
-              ),
-            ),
-          ),
-          if (onVideoFitChanged != null) ...<Widget>[
-            StudioGlassActionChip(
-              key: ValueKey<String>(videoFit == BoxFit.cover ? 'stage_fit_crop' : 'stage_fit_contain'),
-              icon: videoFit == BoxFit.cover ? Icons.crop_rounded : Icons.fit_screen_rounded,
-              label: videoFit == BoxFit.cover ? 'Crop' : 'Fit',
-              tooltip: 'Toggle Crop / Fit',
-              active: videoFit == BoxFit.cover,
-              onTap: () => onVideoFitChanged!(videoFit == BoxFit.cover ? BoxFit.contain : BoxFit.cover),
-            ),
-            const SizedBox(width: 4),
-          ],
-          if (onToggleMute != null) ...<Widget>[
-            StudioGlassActionChip(
-              key: const ValueKey<String>('stage_mute_btn'),
-              icon: isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-              tooltip: isMuted ? 'Unmute Preview' : 'Mute Preview',
-              active: isMuted,
-              onTap: onToggleMute,
-            ),
-            const SizedBox(width: 4),
-          ],
-          if (onPlaybackRateChanged != null) ...<Widget>[
-            PopupMenuButton<double>(
-              key: const ValueKey<String>('stage_speed_menu'),
-              tooltip: 'Playback Speed',
-              onSelected: onPlaybackRateChanged,
-              itemBuilder: (BuildContext _) => _speedOptions
-                  .map((double r) => PopupMenuItem<double>(value: r, child: Text('${r}x')))
-                  .toList(growable: false),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.06),
+    final bool hasQuickTune =
+        onToggleCaptionsVisible != null || onVideoFitChanged != null || onReplaceVideo != null;
+    final SliderThemeData sliderTheme = SliderTheme.of(context).copyWith(
+      trackHeight: 2.5,
+      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5),
+      overlayShape: const RoundSliderOverlayShape(overlayRadius: 11),
+    );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double w = constraints.maxWidth;
+        return StudioGlassPanel(
+          radius: 999,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          color: StudioTokens.bgWindow,
+          borderColor: StudioTokens.borderSpecular,
+          blurSigma: 14,
+          child: Row(
+            children: <Widget>[
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  key: const ValueKey<String>('stage_play_pause_btn'),
+                  onTap: onTogglePlay,
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: StudioTokens.borderGlass, width: 0.8),
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: const BoxDecoration(gradient: StudioTokens.primaryGradient, shape: BoxShape.circle),
+                    child: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 17, color: Colors.white),
+                  ),
                 ),
-                child: Text('${playbackRate}x', style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 10.5, fontWeight: FontWeight.w700)),
               ),
-            ),
-            const SizedBox(width: 4),
-          ],
-          StudioGlassActionChip(
-            icon: Icons.undo_rounded,
-            tooltip: 'Undo',
-            enabled: canUndo,
-            onTap: canUndo ? onUndo : null,
+              SizedBox(width: w >= 220 ? 10 : 6),
+              Flexible(
+                flex: 0,
+                child: Text(
+                  timecodeText,
+                  key: const ValueKey<String>('stage_timecode_text'),
+                  overflow: TextOverflow.clip,
+                  softWrap: false,
+                  style: const TextStyle(
+                    color: StudioTokens.textSecondary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+              if (showShuttleBadge && w >= 200) ...<Widget>[
+                const SizedBox(width: 6),
+                StudioBadgePill(
+                  key: const ValueKey<String>('stage_shuttle_badge'),
+                  label: '${shuttleRate.toStringAsFixed(0)}×',
+                  accent: shuttleRate < 0 ? StudioTokens.accentAmber : StudioTokens.accentCyan,
+                ),
+              ],
+              if (w >= 170) ...<Widget>[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SliderTheme(
+                    data: sliderTheme,
+                    child: Slider(
+                      value: curMs.toDouble(),
+                      min: 0,
+                      max: maxMs.toDouble(),
+                      activeColor: StudioTokens.accentCyan,
+                      inactiveColor: Colors.white12,
+                      onChanged: (double v) => onScrubMs(v.round()),
+                    ),
+                  ),
+                ),
+              ],
+              if (onReplaceVideo != null && w >= 1120) ...<Widget>[
+                StudioGlassActionChip(key: const ValueKey<String>('stage_replace_video_btn'), icon: Icons.sync_rounded, label: 'Replace Video', tooltip: 'Replace Video', onTap: onReplaceVideo),
+                const SizedBox(width: 4),
+              ],
+              if (onVideoFitChanged != null && w >= 560) ...<Widget>[
+                StudioGlassActionChip(
+                  key: ValueKey<String>(videoFit == BoxFit.cover ? 'stage_fit_crop' : 'stage_fit_contain'),
+                  icon: videoFit == BoxFit.cover ? Icons.crop_rounded : Icons.fit_screen_rounded,
+                  label: videoFit == BoxFit.cover ? 'Crop' : 'Fit',
+                  tooltip: 'Toggle Crop / Fit',
+                  active: videoFit == BoxFit.cover,
+                  onTap: () => onVideoFitChanged!(videoFit == BoxFit.cover ? BoxFit.contain : BoxFit.cover),
+                ),
+                const SizedBox(width: 4),
+              ],
+              if (onToggleMute != null && w >= 220) ...<Widget>[
+                StudioGlassActionChip(
+                  key: const ValueKey<String>('stage_mute_btn'),
+                  icon: isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                  tooltip: isMuted ? 'Unmute Preview' : 'Mute Preview',
+                  active: isMuted,
+                  onTap: onToggleMute,
+                ),
+                const SizedBox(width: 4),
+              ],
+              if (onVolumeChanged != null && w >= 920) ...<Widget>[
+                SizedBox(
+                  width: 56,
+                  child: SliderTheme(
+                    data: sliderTheme,
+                    child: Slider(
+                      key: const ValueKey<String>('stage_volume_slider'),
+                      value: isMuted ? 0.0 : volume.clamp(0.0, 1.0),
+                      min: 0.0,
+                      max: 1.0,
+                      activeColor: StudioTokens.accentCyan,
+                      inactiveColor: Colors.white12,
+                      onChanged: onVolumeChanged,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+              ],
+              if (onPlaybackRateChanged != null && w >= 310) ...<Widget>[
+                PopupMenuButton<double>(
+                  key: const ValueKey<String>('stage_speed_menu'),
+                  tooltip: 'Playback Speed',
+                  onSelected: onPlaybackRateChanged,
+                  itemBuilder: (BuildContext _) => _speedOptions
+                      .map((double r) => PopupMenuItem<double>(value: r, child: Text('${r}x')))
+                      .toList(growable: false),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: StudioTokens.borderGlass, width: 0.8),
+                    ),
+                    child: Text('${playbackRate}x', style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 10.5, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+                const SizedBox(width: 4),
+              ],
+              if (hasQuickTune && w >= 360) ...<Widget>[_buildQuickTuneMenu(), const SizedBox(width: 4)],
+              if (w >= 380) ...<Widget>[
+                StudioGlassActionChip(icon: Icons.undo_rounded, tooltip: 'Undo', enabled: canUndo, onTap: canUndo ? onUndo : null),
+                const SizedBox(width: 4),
+                StudioGlassActionChip(icon: Icons.redo_rounded, tooltip: 'Redo', enabled: canRedo, onTap: canRedo ? onRedo : null),
+              ],
+              if (onToggleFullscreen != null && w >= 150) ...<Widget>[
+                const SizedBox(width: 4),
+                StudioGlassActionChip(
+                  key: const ValueKey<String>('stage_fullscreen_btn'),
+                  icon: isFullscreen ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,
+                  tooltip: isFullscreen ? 'Exit Fullscreen (Esc / F)' : 'Fullscreen Preview (F)',
+                  active: isFullscreen,
+                  onTap: onToggleFullscreen,
+                ),
+              ],
+            ],
           ),
-          const SizedBox(width: 4),
-          StudioGlassActionChip(
-            icon: Icons.redo_rounded,
-            tooltip: 'Redo',
-            enabled: canRedo,
-            onTap: canRedo ? onRedo : null,
-          ),
-          if (onToggleFullscreen != null) ...<Widget>[
-            const SizedBox(width: 4),
-            StudioGlassActionChip(
-              key: const ValueKey<String>('stage_fullscreen_btn'),
-              icon: isFullscreen ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,
-              tooltip: isFullscreen ? 'Exit Fullscreen (Esc / F)' : 'Fullscreen Preview (F)',
-              active: isFullscreen,
-              onTap: onToggleFullscreen,
-            ),
-          ],
-        ],
-      ),
+        );
+      },
     );
   }
 }

@@ -29,6 +29,7 @@ class ProStageHeaderBar extends StatelessWidget {
     required this.onSelectAspectRatio,
     this.onToggleSafeZone,
     this.onSelectSafeZonePlatform,
+    this.floatingToolsRow,
   });
 
   final ProCaptionStylePreset selectedPreset;
@@ -37,6 +38,7 @@ class ProStageHeaderBar extends StatelessWidget {
   final ValueChanged<StudioAspectRatio> onSelectAspectRatio;
   final VoidCallback? onToggleSafeZone;
   final ValueChanged<SafeZonePlatform>? onSelectSafeZonePlatform;
+  final Widget? floatingToolsRow;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +62,7 @@ class ProStageHeaderBar extends StatelessWidget {
           ]),
         );
       }
-      return Row(children: <Widget>[
+      final Widget mainRow = Row(children: <Widget>[
         Flexible(
           child: StudioBadgePill(
             label: selectedPreset.name,
@@ -83,6 +85,11 @@ class ProStageHeaderBar extends StatelessWidget {
           ),
         ],
       ]);
+      if (floatingToolsRow == null || tight) return mainRow;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[mainRow, const SizedBox(height: 6), floatingToolsRow!],
+      );
     });
   }
 }

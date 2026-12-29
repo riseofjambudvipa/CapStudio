@@ -78,21 +78,8 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
             border: Border.all(color: StudioTokens.borderGlass),
           ),
           child: stackActions
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    infoRow,
-                    const SizedBox(height: 8),
-                    actions,
-                  ],
-                )
-              : Row(
-                  children: <Widget>[
-                    Expanded(child: infoRow),
-                    const SizedBox(width: 12),
-                    actions,
-                  ],
-                ),
+              ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[infoRow, const SizedBox(height: 8), actions])
+              : Row(children: <Widget>[Expanded(child: infoRow), const SizedBox(width: 12), actions]),
         );
       },
     );
@@ -102,38 +89,9 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
     required bool isMicro,
     required ValueChanged<StudioHomeAction> onAction,
     required VoidCallback onOpenOnboarding,
+    VoidCallback? onOpenApiMcp,
+    VoidCallback? onOpen16Tools,
   }) {
-    Widget pill(Key key, String label, IconData icon, Color accent, VoidCallback onTap) {
-      return InkWell(
-        key: key,
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(7),
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: isMicro ? 5 : 9, vertical: 4.5),
-          decoration: BoxDecoration(
-            color: accent.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(7),
-            border: Border.all(color: accent.withValues(alpha: 0.35), width: 0.8),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(icon, size: isMicro ? 11 : 12.5, color: accent),
-              SizedBox(width: isMicro ? 3 : 5),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: accent, fontSize: isMicro ? 9 : 10.5, fontWeight: FontWeight.w700),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
     return Wrap(
       spacing: 6,
       runSpacing: 6,
@@ -144,22 +102,14 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
           isMicro ? 'CREATE' : 'CREATE NEW PROJECT',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: StudioTokens.textPrimary,
-            fontSize: isMicro ? 10.5 : 12.5,
-            fontWeight: FontWeight.w900,
-            letterSpacing: isMicro ? 0.4 : 1.0,
-          ),
+          style: TextStyle(color: StudioTokens.textPrimary, fontSize: isMicro ? 10.5 : 12.5, fontWeight: FontWeight.w900, letterSpacing: isMicro ? 0.4 : 1.0),
         ),
-        Wrap(
-          spacing: 5,
-          runSpacing: 5,
-          children: <Widget>[
-            pill(const ValueKey<String>('home_action_openPacks'), isMicro ? 'Packs' : 'Packs & Kits', Icons.widgets_outlined, StudioTokens.accentAmber, () => onAction(StudioHomeAction.openPacks)),
-            pill(const ValueKey<String>('home_action_openExport'), isMicro ? 'Export' : 'Export 4K', Icons.ios_share_rounded, StudioTokens.accentMint, () => onAction(StudioHomeAction.openExport)),
-            if (!isMicro)
-              pill(const ValueKey<String>('home_onboarding_tour_btn'), 'Setup Tour', Icons.rocket_launch_outlined, StudioTokens.accentCyan, onOpenOnboarding),
-          ],
+        StudioHomeActionPills(
+          isMicro: isMicro,
+          onAction: onAction,
+          onStartTour: onOpenOnboarding,
+          onOpenApiMcp: onOpenApiMcp,
+          onOpen16Tools: onOpen16Tools,
         ),
       ],
     );

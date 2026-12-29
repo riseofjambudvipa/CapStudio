@@ -109,6 +109,14 @@ mixin _EditorPanelsFxMixin on ChangeNotifier {
     notifyListeners();
   }
 
+  /// Sets WGSL warmth/temperature in `[-1.0, 1.0]`.
+  void setTemperature(double value) {
+    final double? v = _sanitize(value, -1.0, 1.0);
+    if (v == null) return;
+    _wgslEffects = _wgslEffects.copyWith(temperature: v);
+    notifyListeners();
+  }
+
   /// Selects a WGSL LUT preset; returns `false` if not in [kWgslLutPresets].
   bool setLutPreset(String preset) {
     if (!kWgslLutPresets.contains(preset)) return false;
@@ -120,6 +128,31 @@ mixin _EditorPanelsFxMixin on ChangeNotifier {
   /// Resets all WGSL color & effects parameters to neutral defaults.
   void resetWgslEffects() {
     _wgslEffects = const WgslColorEffects();
+    notifyListeners();
+  }
+
+  String _selectedSfxCue = 'whoosh';
+  String _selectedEmphasisAnim = 'punch_in';
+
+  /// Currently selected quick SFX trigger cue ID.
+  String get selectedSfxCue => _selectedSfxCue;
+
+  /// Currently selected emphasis animation preset ID.
+  String get selectedEmphasisAnim => _selectedEmphasisAnim;
+
+  /// Updates the selected quick SFX trigger cue ID.
+  void setSelectedSfxCue(String cue) {
+    final String normalized = cue.trim();
+    if (normalized.isEmpty || normalized == _selectedSfxCue) return;
+    _selectedSfxCue = normalized;
+    notifyListeners();
+  }
+
+  /// Updates the selected emphasis animation preset ID.
+  void setSelectedEmphasisAnim(String anim) {
+    final String normalized = anim.trim();
+    if (normalized.isEmpty || normalized == _selectedEmphasisAnim) return;
+    _selectedEmphasisAnim = normalized;
     notifyListeners();
   }
 }

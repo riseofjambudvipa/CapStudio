@@ -2,11 +2,11 @@
 // Copyright (c) 2026 CapStudio Contributors
 
 // =============================================================================
-// CapStudio — Live Caption Style Customizer Panel (Milestone 6 Wave 2)
+// CapStudio — Live Caption Style Customizer Panel
 // Module:      apps/capstudio_app/lib/features/studio/caption_style_customizer.dart
-// Purpose:     Interactive controls for font scale, stroke width, uppercase,
-//              animation preset, highlight color swatches, and Auto-SFX synced
-//              to EditorStudioController (or local fallback).
+// Purpose:     Interactive controls for font family, font weight, font scale,
+//              position Y, stroke width, shadow mode, background pill, uppercase,
+//              animation preset, highlight color swatches, and Auto-SFX.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  package:material_ui/material_ui.dart only; zero RenderFlex overflow.
 // License:     SPDX-License-Identifier: Apache-2.0
@@ -25,6 +25,15 @@ const List<Color> kCustomizerHighlightSwatches = <Color>[
   Color(0xFFA855F7), Color(0xFFFB923C), Color(0xFFA3E635), Color(0xFFFFFFFF),
 ];
 
+/// Curated offline caption font families matching v1.0 studio options.
+const List<String> kCustomizerFontFamilies = <String>[
+  'System Default', 'Montserrat', 'Inter', 'Bebas Neue',
+  'Poppins', 'Playfair Display', 'JetBrains Mono',
+];
+
+/// Shadow style choices for live caption customization.
+enum CaptionShadowMode { none, soft, hard, extrude3d }
+
 /// Interactive caption style customizer synced to [EditorStudioController] or local state.
 class CaptionStyleCustomizerPanel extends StatefulWidget {
   const CaptionStyleCustomizerPanel({
@@ -32,11 +41,13 @@ class CaptionStyleCustomizerPanel extends StatefulWidget {
     required this.selectedPreset,
     this.controller,
     this.onPresetCustomized,
+    this.onSaveCurrent,
   });
 
   final ProCaptionStylePreset selectedPreset;
   final EditorStudioController? controller;
   final ValueChanged<ProCaptionStylePreset>? onPresetCustomized;
+  final VoidCallback? onSaveCurrent;
 
   @override
   State<CaptionStyleCustomizerPanel> createState() => _CaptionStyleCustomizerPanelState();
@@ -49,6 +60,11 @@ class _CaptionStyleCustomizerPanelState extends State<CaptionStyleCustomizerPane
   late bool _localAutoSfx;
   late CaptionAnimationPreset _animationPreset;
   late Color _highlightColor;
+  String _fontFamily = kCustomizerFontFamilies.first;
+  int _fontWeightValue = 800;
+  double _positionY = 0.78;
+  CaptionShadowMode _shadowMode = CaptionShadowMode.soft;
+  bool _bgPillEnabled = false;
 
   @override
   void initState() {
@@ -70,6 +86,8 @@ class _CaptionStyleCustomizerPanelState extends State<CaptionStyleCustomizerPane
     _localAutoSfx = preset.hasSfx;
     _animationPreset = preset.animationPreset;
     _highlightColor = preset.highlightColor;
+    _fontWeightValue = preset.fontWeight.value;
+    _bgPillEnabled = preset.highlightBg != null;
   }
 
   double get _fontScale => widget.controller?.fontScale ?? _localFontScale;
@@ -129,6 +147,9 @@ class _CaptionStyleCustomizerPanelState extends State<CaptionStyleCustomizerPane
     widget.controller?.resetCustomizer();
     setState(() {
       _localFontScale = 1.0;
+      _fontFamily = kCustomizerFontFamilies.first;
+      _positionY = 0.78;
+      _shadowMode = CaptionShadowMode.soft;
       _syncFromPreset(widget.selectedPreset);
     });
     _emit();
@@ -151,9 +172,25 @@ class _CaptionStyleCustomizerPanelState extends State<CaptionStyleCustomizerPane
         children: <Widget>[
           _buildPreview(previewPreset),
           const SizedBox(height: 10),
+          LayoutBuilder(builder: (_, BoxConstraints bc) => _buildFontSelectors(isMicro: bc.maxWidth < 190)),
+          const SizedBox(height: 8),
           _buildSlider('Font Scale', '${(_fontScale * 100).round()}%', const ValueKey<String>('customizer_font_scale_slider'), _fontScale, 0.6, 2.0, 28, _setFontScale),
           const SizedBox(height: 6),
+          _buildSlider('Position Y', '${(_positionY * 100).round()}%', const ValueKey<String>('customizer_position_y_slider'), _positionY, 0.10, 0.95, 17, (double v) {
+            setState(() => _positionY = v);
+            _emit();
+          }),
+          const SizedBox(height: 6),
           _buildSlider('Stroke Width', '${_strokeWidth.toStringAsFixed(1)}px', const ValueKey<String>('customizer_stroke_width_slider'), _strokeWidth, 0.0, 8.0, 32, _setStrokeWidth),
+          const SizedBox(height: 6),
+          const Text('Shadow Style', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioTokens.textSecondary, fontSize: 11, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 5),
+          _buildShadowChips(),
+          const SizedBox(height: 8),
+          _buildToggle('Background Pill', Icons.rounded_corner_rounded, const ValueKey<String>('customizer_bg_pill_switch'), _bgPillEnabled, (bool v) {
+            setState(() => _bgPillEnabled = v);
+            _emit();
+          }),
           const SizedBox(height: 6),
           _buildToggle('Uppercase', Icons.text_fields_rounded, const ValueKey<String>('customizer_uppercase_switch'), _uppercase, _setUppercase),
           const SizedBox(height: 6),
@@ -167,17 +204,124 @@ class _CaptionStyleCustomizerPanelState extends State<CaptionStyleCustomizerPane
           const SizedBox(height: 6),
           _buildAnimationChips(),
           const SizedBox(height: 12),
-          Align(
-            alignment: Alignment.centerRight,
-            child: StudioGlassActionChip(
-              key: const ValueKey<String>('customizer_reset_btn'),
-              icon: Icons.restart_alt_rounded,
-              label: 'Reset',
-              onTap: _resetAll,
-            ),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 6,
+            runSpacing: 6,
+            children: <Widget>[
+              if (widget.onSaveCurrent != null)
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: StudioGlassActionChip(
+                    key: const ValueKey<String>('customizer_save_as_new_btn'),
+                    icon: Icons.bookmark_add_outlined,
+                    label: 'Save',
+                    onTap: widget.onSaveCurrent!,
+                  ),
+                ),
+              StudioGlassActionChip(
+                key: const ValueKey<String>('customizer_reset_btn'),
+                icon: Icons.restart_alt_rounded,
+                label: 'Reset',
+                onTap: _resetAll,
+              ),
+            ],
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildFontSelectors({bool isMicro = false}) {
+    const List<int> weights = <int>[400, 500, 600, 700, 800, 900];
+    final Widget fontDd = DropdownButtonFormField<String>(
+      key: const ValueKey<String>('customizer_font_family_dropdown'),
+      initialValue: _fontFamily,
+      isExpanded: true,
+      dropdownColor: StudioTokens.bgWindow,
+      style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 11.5),
+      decoration: const InputDecoration(
+        isDense: true,
+        labelText: 'Font',
+        contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      ),
+      items: kCustomizerFontFamilies
+          .map((String f) => DropdownMenuItem<String>(value: f, child: Text(f, maxLines: 1, overflow: TextOverflow.ellipsis)))
+          .toList(growable: false),
+      onChanged: (String? v) {
+        if (v == null) return;
+        setState(() => _fontFamily = v);
+        _emit();
+      },
+    );
+    final Widget weightDd = DropdownButtonFormField<int>(
+      key: const ValueKey<String>('customizer_font_weight_dropdown'),
+      initialValue: weights.contains(_fontWeightValue) ? _fontWeightValue : 800,
+      isExpanded: true,
+      dropdownColor: StudioTokens.bgWindow,
+      style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 11.5),
+      decoration: const InputDecoration(
+        isDense: true,
+        labelText: 'Weight',
+        contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      ),
+      items: weights
+          .map((int w) => DropdownMenuItem<int>(value: w, child: Text('$w', maxLines: 1, overflow: TextOverflow.ellipsis)))
+          .toList(growable: false),
+      onChanged: (int? v) {
+        if (v == null) return;
+        setState(() => _fontWeightValue = v);
+        _emit();
+      },
+    );
+    if (isMicro) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[fontDd, const SizedBox(height: 6), weightDd],
+      );
+    }
+    return Row(
+      children: <Widget>[
+        Expanded(flex: 3, child: fontDd),
+        const SizedBox(width: 6),
+        Expanded(flex: 2, child: weightDd),
+      ],
+    );
+  }
+
+  Widget _buildShadowChips() {
+    const Map<CaptionShadowMode, String> labels = <CaptionShadowMode, String>{
+      CaptionShadowMode.none: 'None',
+      CaptionShadowMode.soft: 'Soft',
+      CaptionShadowMode.hard: 'Hard',
+      CaptionShadowMode.extrude3d: '3D',
+    };
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: CaptionShadowMode.values.map((CaptionShadowMode mode) {
+        final bool active = mode == _shadowMode;
+        return InkWell(
+          key: ValueKey<String>('customizer_shadow_mode_${mode.name}'),
+          onTap: () {
+            setState(() => _shadowMode = mode);
+            _emit();
+          },
+          borderRadius: BorderRadius.circular(999),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+            decoration: BoxDecoration(
+              color: active ? StudioTokens.accentAmber.withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.045),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: active ? StudioTokens.accentAmber : StudioTokens.borderGlass, width: 0.85),
+            ),
+            child: Text(
+              labels[mode]!,
+              style: TextStyle(color: active ? StudioTokens.textPrimary : StudioTokens.textMuted, fontSize: 10.5, fontWeight: active ? FontWeight.w700 : FontWeight.w500),
+            ),
+          ),
+        );
+      }).toList(growable: false),
     );
   }
 

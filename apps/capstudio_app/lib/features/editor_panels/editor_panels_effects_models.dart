@@ -14,6 +14,7 @@ class WgslColorEffects {
     this.saturation = 1.0,
     this.vignette = 0.0,
     this.grain = 0.0,
+    this.temperature = 0.0,
     this.lutPreset = 'None',
   });
 
@@ -22,6 +23,7 @@ class WgslColorEffects {
   final double saturation;
   final double vignette;
   final double grain;
+  final double temperature;
   final String lutPreset;
 
   /// Whether all shader parameters match their neutral default values.
@@ -31,6 +33,7 @@ class WgslColorEffects {
       saturation == 1.0 &&
       vignette == 0.0 &&
       grain == 0.0 &&
+      temperature == 0.0 &&
       lutPreset == 'None';
 
   /// Returns a copy with selectively updated parameters.
@@ -40,6 +43,7 @@ class WgslColorEffects {
     double? saturation,
     double? vignette,
     double? grain,
+    double? temperature,
     String? lutPreset,
   }) {
     return WgslColorEffects(
@@ -48,6 +52,7 @@ class WgslColorEffects {
       saturation: saturation ?? this.saturation,
       vignette: vignette ?? this.vignette,
       grain: grain ?? this.grain,
+      temperature: (temperature ?? this.temperature).clamp(-1.0, 1.0).toDouble(),
       lutPreset: lutPreset ?? this.lutPreset,
     );
   }
@@ -142,6 +147,46 @@ const List<TransitionPreset> kTransitionPresets = <TransitionPreset>[
     description: 'Digital RGB split displacement cut',
     defaultDurationMs: 280,
     icon: Icons.broken_image_outlined,
+  ),
+  TransitionPreset(
+    id: 'fire_wipe',
+    name: 'Fire Wipe',
+    description: 'Flame-edge sweep transition between scenes',
+    defaultDurationMs: 450,
+    icon: Icons.local_fire_department_outlined,
+    isNew: true,
+  ),
+  TransitionPreset(
+    id: 'paper_slide',
+    name: 'Paper Slide',
+    description: 'Tactile layered paper sheet slide',
+    defaultDurationMs: 350,
+    icon: Icons.layers_outlined,
+    isNew: true,
+  ),
+  TransitionPreset(
+    id: 'retro_filter',
+    name: 'Retro Filter',
+    description: 'Vintage analog tint flash transition',
+    defaultDurationMs: 400,
+    icon: Icons.filter_vintage_outlined,
+    isNew: true,
+  ),
+  TransitionPreset(
+    id: 'vhs',
+    name: 'VHS',
+    description: 'Analog tape tracking roll cut',
+    defaultDurationMs: 380,
+    icon: Icons.tv_outlined,
+    isNew: true,
+  ),
+  TransitionPreset(
+    id: 'swipe_light',
+    name: 'Swipe Light',
+    description: 'Directional light leak swipe reveal',
+    defaultDurationMs: 320,
+    icon: Icons.wb_sunny_outlined,
+    isNew: true,
   ),
 ];
 
