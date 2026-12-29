@@ -28,19 +28,19 @@ use serde_json::json;
 static ALLOC: dhat::Alloc = dhat::Alloc;
 
 fn run_m38_cycle() {
-    if let Ok(doc) = ReviewSyncDoc::with_peer_id(7, "dhat")
-        && let Ok(tid) = doc.add_thread("qa", "Check cut", RationalFrameTime { value: 24, rate: 24.0 })
-    {
-        let _ = doc.add_annotation(
-            &tid,
-            "#FF6B00",
-            0.01,
-            &[NormalizedPoint { x: 0.1, y: 0.1 }, NormalizedPoint { x: 0.9, y: 0.9 }],
-            0.01,
-        );
-        let _ = doc.export_snapshot();
-        let _ = doc.materialize();
-    }
+    let doc = ReviewSyncDoc::with_peer_id(7, "dhat").expect("review sync doc");
+    let tid = doc
+        .add_thread("qa", "Check cut", RationalFrameTime { value: 24, rate: 24.0 })
+        .expect("add review thread");
+    let _ = doc.add_annotation(
+        &tid,
+        "#FF6B00",
+        0.01,
+        &[NormalizedPoint { x: 0.1, y: 0.1 }, NormalizedPoint { x: 0.9, y: 0.9 }],
+        0.01,
+    );
+    let _ = doc.export_snapshot();
+    let _ = doc.materialize();
     let rec = vec![ReviewMarkerRecord {
         id: "r1".into(),
         name: "M".into(),
@@ -53,13 +53,11 @@ fn run_m38_cycle() {
         resolved: false,
         annotation_points: vec![[0.1, 0.2], [0.8, 0.7]],
     }];
-    if let Ok(otio) = export_otio_markers_json(&rec) {
-        let _ = import_otio_markers_json(&otio);
-    }
-    if let Ok(fio) = export_frameio_v4_json(&rec) {
-        let _ = import_frameio_v4_json(&fio);
-    }
-    if let Ok(mut lp) = ReviewEditLoop::new(
+    let otio = export_otio_markers_json(&rec).expect("export OTIO markers");
+    let _ = import_otio_markers_json(&otio);
+    let fio = export_frameio_v4_json(&rec).expect("export Frame.io V4 markers");
+    let _ = import_frameio_v4_json(&fio);
+    let mut lp = ReviewEditLoop::new(
         json!({"clips":[{"id":"c1","gain_db":0.0}]}),
         vec![ReviewLoopItem {
             id: "r1".into(),
@@ -70,16 +68,19 @@ fn run_m38_cycle() {
             resolved: false,
             patch_receipt: None,
         }],
-    ) && let Ok(patch) = serde_json::from_value::<JsonPatch>(json!([
+    )
+    .expect("create review edit loop");
+    let patch = serde_json::from_value::<JsonPatch>(json!([
         {"op":"replace","path":"/clips/0/gain_db","value":-1.5}
-    ])) {
+    ]))
+    .expect("parse RFC 6902 patch");
+    {
         let _ = lp.propose_patch("r1", &patch);
         let _ = lp.resolve_with_receipt("r1", &patch, "ok");
     }
 
-    if let Ok(lab) = hex_to_oklab("#FF6B00") {
-        let _ = oklab_to_hex(lab);
-    }
+    let lab = hex_to_oklab("#FF6B00").expect("hex to Oklab");
+    let _ = oklab_to_hex(lab);
     let mut fsm = DotLottieFsm {
         current_state: "idle".into(),
         state_animations: BTreeMap::from([("idle".into(), "a".into()), ("go".into(), "b".into())]),
@@ -164,6 +165,7 @@ fn m38_engines_have_zero_retained_heap_leaks() {
         run_m38_cycle();
     }
     let stats = dhat::HeapStats::get();
+    dhat::assert!(stats.total_blocks > 0);
     dhat::assert_eq!(stats.curr_blocks, 0);
     dhat::assert_eq!(stats.curr_bytes, 0);
 }

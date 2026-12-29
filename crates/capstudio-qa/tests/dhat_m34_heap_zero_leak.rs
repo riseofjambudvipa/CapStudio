@@ -106,6 +106,7 @@ fn m34_engines_have_zero_retained_heap_leaks() {
         run_m34_cycle();
     }
     let stats = dhat::HeapStats::get();
+    dhat::assert!(stats.total_blocks > 0);
     dhat::assert_eq!(stats.curr_blocks, 0);
     dhat::assert_eq!(stats.curr_bytes, 0);
 }

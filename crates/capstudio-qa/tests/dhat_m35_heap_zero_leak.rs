@@ -19,7 +19,7 @@ use capstudio_skills::{
 static ALLOC: dhat::Alloc = dhat::Alloc;
 
 fn run_m35_cycle() {
-    if let Ok(spec) = compile_archetype(&ArchetypeRequest {
+    let spec = compile_archetype(&ArchetypeRequest {
         kind: ArchetypeKind::LockstepGrowthGraph,
         title: "Growth 2026".to_owned(),
         labels: vec!["Q1".to_owned(), "Q2".to_owned()],
@@ -27,9 +27,9 @@ fn run_m35_cycle() {
         duration_sec: 10.0,
         fps: 30,
         accent_hex: "#00E5FF".to_owned(),
-    }) {
-        let _ = sample_contact_sheet(&spec.track, &spec.contact_sheet_times_sec);
-    }
+    })
+    .expect("compile archetype");
+    let _ = sample_contact_sheet(&spec.track, &spec.contact_sheet_times_sec);
     let _ = compile_gameplay_story_blueprint(&GameplayStoryRequest {
         title: "Vault Run".to_owned(),
         hook_formula: "Never pull lever three".to_owned(),
@@ -58,7 +58,7 @@ fn run_m35_cycle() {
     });
     let w_ref = vec![WordTimestamp { word: "boom".to_owned(), start_ms: 0, end_ms: 500 }];
     let w_new = vec![WordTimestamp { word: "boom".to_owned(), start_ms: 0, end_ms: 800 }];
-    if let Ok(bound) = bind_word_action_cues(
+    let bound = bind_word_action_cues(
         &w_ref,
         &[WordActionRule {
             trigger_word: "boom".to_owned(),
@@ -68,7 +68,9 @@ fn run_m35_cycle() {
             duration_ms: 200,
             label: "boom".to_owned(),
         }],
-    ) && let Ok(warp) = warp_cues_to_new_voice(&w_ref, &w_new, &bound)
+    )
+    .expect("bind word action cues");
+    let warp = warp_cues_to_new_voice(&w_ref, &w_new, &bound).expect("warp cues");
     {
         let _ = lower_short_blueprint_to_multi_roll(&ShortToMultiRollRequest {
             title: "Warp".to_owned(),
@@ -100,6 +102,7 @@ fn m35_engines_have_zero_retained_heap_leaks() {
         run_m35_cycle();
     }
     let stats = dhat::HeapStats::get();
+    dhat::assert!(stats.total_blocks > 0);
     dhat::assert_eq!(stats.curr_blocks, 0);
     dhat::assert_eq!(stats.curr_bytes, 0);
 }

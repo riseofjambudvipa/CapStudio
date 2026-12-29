@@ -112,14 +112,14 @@ fn m25_3_fdn_reverb_schroeder_rt60_decorrelation_and_dry_passthrough_gate() {
     let cfg = FdnReverbConfig::from_preset(FdnReverbPreset::StudioPlate, 48_000);
     let (rep, _metrics) = probe_fdn_reverb_impulse(&cfg, 2.0).expect("fdn impulse probe");
     assert_eq!(rep.prime_delay_lengths.len(), 8);
-    if let Some(rt60) = rep.measured_rt60_s {
-        let target = cfg.rt60_low_s;
-        let rel_err = (rt60 - target).abs() / target;
-        assert!(rel_err <= 0.10, "RT60 {rt60} deviated >10% from {target}");
-    }
-    if let Some(corr) = rep.late_tail_lr_correlation {
-        assert!(corr.abs() < 0.35, "L/R late-tail correlation {corr} >= 0.35");
-    }
+    let rt60 = rep.measured_rt60_s.expect("measured RT60 must be present");
+    let target = cfg.rt60_low_s;
+    let rel_err = (rt60 - target).abs() / target;
+    assert!(rel_err <= 0.10, "RT60 {rt60} deviated >10% from {target}");
+    let corr = rep
+        .late_tail_lr_correlation
+        .expect("late-tail L/R correlation must be present");
+    assert!(corr.abs() < 0.35, "L/R late-tail correlation {corr} >= 0.35");
 
     // Bit-exact dry passthrough at wet_mix == 0.0
     let mut dry_cfg = cfg;

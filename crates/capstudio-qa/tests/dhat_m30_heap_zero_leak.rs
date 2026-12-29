@@ -22,15 +22,14 @@ fn run_m30_cycle() {
     let u = ProTransitionUniforms::default();
     let _ = eval_pro_transition_rgba8(ProTransitionKind::InkBleed, &a, &b, 8, 8, &u);
 
-    if let Ok(dur) = RationalTime::new(2000, 1000)
-        && let Ok(eng) = SpeedRampEngine::from_preset(
-            SpeedRampPreset::Boomerang,
-            dur,
-            ShutterBlurConfig::default(),
-        )
-    {
-        let _ = eng.sample_curve(17);
-    }
+    let dur = RationalTime::new(2000, 1000).expect("valid rational duration");
+    let eng = SpeedRampEngine::from_preset(
+        SpeedRampPreset::Boomerang,
+        dur,
+        ShutterBlurConfig::default(),
+    )
+    .expect("boomerang speed ramp preset");
+    let _ = eng.sample_curve(17);
 
     let _ = clamp_rect_to_vroll_safe_zone(NormalizedRect { x: 0.08, y: 0.72, w: 0.84, h: 0.16 });
 
@@ -58,6 +57,7 @@ fn m30_engines_have_zero_retained_heap_leaks() {
     }
 
     let stats = dhat::HeapStats::get();
+    dhat::assert!(stats.total_blocks > 0);
     dhat::assert_eq!(stats.curr_blocks, 0);
     dhat::assert_eq!(stats.curr_bytes, 0);
 }

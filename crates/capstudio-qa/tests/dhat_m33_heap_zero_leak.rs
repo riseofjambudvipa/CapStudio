@@ -40,7 +40,7 @@ fn run_m33_cycle() {
         counter_target: 100.0,
     });
 
-    if let Ok(xml) = emit_ttml_imsc11(&TtmlDocument {
+    let xml = emit_ttml_imsc11(&TtmlDocument {
         language: "en".to_owned(),
         cues: vec![TtmlCue {
             begin_ms: 0,
@@ -48,15 +48,15 @@ fn run_m33_cycle() {
             text: "Broadcast TTML".to_owned(),
             region: "bottom".to_owned(),
         }],
-    }) {
-        let _ = validate_ttml_imsc11(&xml);
-    }
-    if let Ok(chpl) = encode_mp4_chpl_box(&[
+    })
+    .expect("emit TTML IMSC 1.1");
+    let _ = validate_ttml_imsc11(&xml);
+    let chpl = encode_mp4_chpl_box(&[
         Mp4Chapter { start_ms: 0, title: "Intro".to_owned() },
         Mp4Chapter { start_ms: 12_500, title: "Main".to_owned() },
-    ]) {
-        let _ = decode_mp4_chpl_box(&chpl);
-    }
+    ])
+    .expect("encode MP4 chpl box");
+    let _ = decode_mp4_chpl_box(&chpl);
     let _ = encode_tx3g_sample_entry("Inter", 24, 1080, 120);
 
     let _ = plan_batch_repurpose(&BatchRepurposeRequest {
@@ -110,6 +110,7 @@ fn m33_engines_have_zero_retained_heap_leaks() {
     }
 
     let stats = dhat::HeapStats::get();
+    dhat::assert!(stats.total_blocks > 0);
     dhat::assert_eq!(stats.curr_blocks, 0);
     dhat::assert_eq!(stats.curr_bytes, 0);
 }

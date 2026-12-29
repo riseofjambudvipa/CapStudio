@@ -31,10 +31,9 @@ fn run_m31_m32_cycle() {
         8,
         &BgDepthFxUniforms::default(),
     );
-    if let Ok(mask) = rasterize_face_roi_mask(8, 8, &FaceRoiBox { x: 0.1, y: 0.1, width: 0.8, height: 0.8 }, true)
-    {
-        let _ = apply_face_retouch_rgba8(&fg, &mask, 8, 8, &FaceRetouchConfig::default());
-    }
+    let mask = rasterize_face_roi_mask(8, 8, &FaceRoiBox { x: 0.1, y: 0.1, width: 0.8, height: 0.8 }, true)
+        .expect("face ROI mask");
+    let _ = apply_face_retouch_rgba8(&fg, &mask, 8, 8, &FaceRetouchConfig::default());
 
     // M32.1
     let before = vec![40_u8; 16 * 16 * 4];
@@ -112,6 +111,7 @@ fn m31_and_m32_engines_have_zero_retained_heap_leaks() {
     }
 
     let stats = dhat::HeapStats::get();
+    dhat::assert!(stats.total_blocks > 0);
     dhat::assert_eq!(stats.curr_blocks, 0);
     dhat::assert_eq!(stats.curr_bytes, 0);
 }

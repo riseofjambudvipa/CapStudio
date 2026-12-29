@@ -24,9 +24,9 @@ fn run_m36_cycle() {
     let _ = analyze_readability(text, ReadabilityTarget::HookGrade6);
     let _ = lint_anti_ai_writing(text, WritingModality::Spoken);
     let _ = audit_viral_hook(text, HookPlatform::ReelTikTok);
-    if let Ok(dna) = extract_voice_dna("creator_m36", &[text], vec!["delve".to_owned()]) {
-        let _ = enforce_voice_dna(&dna, text, 25.0);
-    }
+    let dna = extract_voice_dna("creator_m36", &[text], vec!["delve".to_owned()])
+        .expect("extract voice DNA");
+    let _ = enforce_voice_dna(&dna, text, 25.0);
     let _ = compile_studio_series_blueprint(&StudioSeriesRequest {
         bible: CharacterBible {
             series_id: "room_404".to_owned(),
@@ -119,6 +119,7 @@ fn m36_engines_have_zero_retained_heap_leaks() {
         run_m36_cycle();
     }
     let stats = dhat::HeapStats::get();
+    dhat::assert!(stats.total_blocks > 0);
     dhat::assert_eq!(stats.curr_blocks, 0);
     dhat::assert_eq!(stats.curr_bytes, 0);
 }

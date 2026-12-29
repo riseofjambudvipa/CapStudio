@@ -356,12 +356,11 @@ fn factory_selects_backend_and_roundtrips_all_codecs_preserving_rational_time() 
             assert_eq!(frame.pts, expected_pts);
             assert_eq!(frame.width, width);
             assert_eq!(frame.height, height);
-            if let Some(ref rgba) = frame.rgba8 {
-                assert_eq!(rgba[0], (idx as u8) * 40 + 10);
-                assert_eq!(rgba[1], 0x55);
-                assert_eq!(rgba[2], 0xAA);
-                assert_eq!(rgba[3], 0xFF);
-            }
+            let rgba = frame.rgba8.as_ref().expect("decoded frame should contain RGBA8 pixels");
+            assert_eq!(rgba[0], (idx as u8) * 40 + 10);
+            assert_eq!(rgba[1], 0x55);
+            assert_eq!(rgba[2], 0xAA);
+            assert_eq!(rgba[3], 0xFF);
         }
     }
 

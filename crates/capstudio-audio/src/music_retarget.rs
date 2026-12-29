@@ -185,7 +185,15 @@ pub fn plan_music_retarget(
     }
     let intro = config.preserve_intro_beats.min(n / 2);
     let outro = config.preserve_outro_beats.min(n.saturating_sub(intro));
-    let total_samples: usize = features.iter().map(|f| f.end_sample - f.start_sample).sum();
+    if features.iter().any(|f| f.end_sample < f.start_sample) {
+        return Err(AudioError::InvalidArgument(
+            "beat feature end_sample must be >= start_sample".into(),
+        ));
+    }
+    let total_samples: usize = features
+        .iter()
+        .map(|f| f.end_sample.saturating_sub(f.start_sample))
+        .sum();
     let mean_beat_secs = (total_samples as f64 / f64::from(config.sample_rate)) / n as f64;
     let min_beats = (intro + outro).max(2);
     let target_beats = ((config.target_duration_secs / mean_beat_secs).round() as usize)
@@ -198,7 +206,7 @@ pub fn plan_music_retarget(
 
     let raw_samples: usize = selected_beats
         .iter()
-        .map(|&b| features[b].end_sample - features[b].start_sample)
+        .map(|&b| features[b].end_sample.saturating_sub(features[b].start_sample))
         .sum();
     let raw_duration_secs = raw_samples as f64 / f64::from(config.sample_rate);
     let max_delta = config.max_residual_stretch_pct / 100.0;
@@ -247,8 +255,8 @@ pub fn render_retargeted_music(
 
     let mut stitched: Vec<f32> = Vec::new();
     for (seg_idx, seg) in plan.segments.iter().enumerate() {
-        let mut start = seg.source_start_sample;
         let end = seg.source_end_sample.min(mono.len());
+        let mut start = seg.source_start_sample.min(end);
         if seg_idx == 0 {
             stitched.extend_from_slice(&mono[start..end]);
             continue;

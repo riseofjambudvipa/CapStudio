@@ -94,7 +94,18 @@ pub(crate) fn myers_ses(
 ) -> Result<(usize, Vec<RawOp>), ReconformError> {
     let n = old_fp.len();
     let m = new_fp.len();
+    if n == 0 && m == 0 {
+        return Ok((0, Vec::new()));
+    }
     let max_d = max_edit_distance.min(n.saturating_add(m));
+    if max_d == 0 {
+        if n == m && old_fp == new_fp {
+            return Ok((0, (0..n).map(|i| RawOp::Equal(i, i)).collect()));
+        }
+        return Err(ReconformError::EditDistanceLimitExceeded {
+            limit: max_edit_distance,
+        });
+    }
     let offset = max_d as isize;
     let width = 2 * max_d + 1;
     let mut v = vec![0usize; width];

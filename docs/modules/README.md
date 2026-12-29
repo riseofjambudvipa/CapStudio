@@ -43,7 +43,7 @@
 
 | Module | Responsibility |
 |---|---|
-| `lib/main.dart` & `lib/core/` | Thin Material 3 Liquid Glass shell (`package:material_ui/material_ui.dart`), `50 MiB` (`200` entries) `ImageCache` cap, 6 WCAG-AA palettes, 12-lang L10n/RTL, pure-Dart `dart:ffi` bridge, and FIPS 180-4 SHA-256 `AssetManifestHealer` (`230` Zero-GPL assets) |
+| `lib/main.dart` & `lib/core/` | Thin Material 3 Liquid Glass shell (`package:material_ui/material_ui.dart`), `50 MiB` (`200` entries) `ImageCache` cap, 6 WCAG-AA palettes, 12-lang L10n/RTL, pure-Dart `dart:ffi` bridge, and FIPS 180-4 SHA-256 `AssetManifestHealer` (`229` Zero-GPL assets) |
 | `lib/features/studio/` | Apple/macOS Liquid Glass `StudioHomeDashboard`, `ProStudioWorkspace` 3-pane NLE (resizable splitters, 5-platform safe-zone silhouettes, magnetic snap, keyboard shortcuts), and 4-tab `ProM7Inspector` |
 | `lib/features/editor/` | `EditorStudioScreen` (`141/141` kinetic caption styles + live customizer), `WordPanelScreen` (word CRUD, quality score, Auto-SFX, AI emoji, YouTube chapters) |
 | `lib/features/editor_panels/` | Multi-track B-Roll CRUD, offline/stock media picker, 12 transitions, 8 camera zooms, Hook Title safe-zone editor, and WGSL color/FX sliders |

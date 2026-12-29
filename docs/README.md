@@ -21,4 +21,4 @@ Central index for CapStudio's architecture, API specifications, Architecture Dec
 - [Changelog](../CHANGELOG.md) — Detailed milestone-by-milestone history
 
 ## Milestone Research & Audits
-- Browse `docs/RESEARCH_M*.md` for M18–M40 technical specs and [Next-Gen Local Studio Research Blueprint (2026–2027)](RESEARCH_NEXTGEN_STUDIO_2027.md) for post-M40 roadmap pillars.
+- Browse `docs/RESEARCH_M*.md` for M12–M40 technical specs and [Next-Gen Local Studio Research Blueprint (2026–2027)](RESEARCH_NEXTGEN_STUDIO_2027.md) for post-M40 roadmap pillars.

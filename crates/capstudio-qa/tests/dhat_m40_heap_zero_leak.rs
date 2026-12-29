@@ -43,9 +43,8 @@ fn run_m40_cycle() {
         8,
         TemporalDenoiseConfig::default(),
     );
-    if let Ok(lut) = TetrahedralLut3D::identity(5) {
-        let _ = apply_tetrahedral_lut_rgba8(&frame, &lut, TetrahedralLutConfig::default());
-    }
+    let lut = TetrahedralLut3D::identity(5).expect("identity tetrahedral LUT");
+    let _ = apply_tetrahedral_lut_rgba8(&frame, &lut, TetrahedralLutConfig::default());
 
     let pcm: Vec<f32> = (0..1_200)
         .map(|i| 0.25 * (TAU * 220.0 * i as f32 / 48_000.0).sin())

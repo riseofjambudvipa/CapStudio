@@ -96,15 +96,35 @@ run_rust_crate() {
 }
 
 ensure_bridge_cdylib() {
-  if [[ ! -f "$CARGO_TARGET_DIR/debug/libcapstudio_bridge.so" \
-     && ! -f "$CARGO_TARGET_DIR/release/libcapstudio_bridge.so" \
-     && ! -f "$CARGO_TARGET_DIR/debug/libcapstudio_bridge.dylib" \
-     && ! -f "$CARGO_TARGET_DIR/release/libcapstudio_bridge.dylib" \
-     && ! -f "$CARGO_TARGET_DIR/debug/capstudio_bridge.dll" \
-     && ! -f "$CARGO_TARGET_DIR/release/capstudio_bridge.dll" ]]; then
+  local candidate=""
+  for path in \
+    "$CARGO_TARGET_DIR/debug/libcapstudio_bridge.so" \
+    "$CARGO_TARGET_DIR/release/libcapstudio_bridge.so" \
+    "$CARGO_TARGET_DIR/debug/libcapstudio_bridge.dylib" \
+    "$CARGO_TARGET_DIR/release/libcapstudio_bridge.dylib" \
+    "$CARGO_TARGET_DIR/debug/capstudio_bridge.dll" \
+    "$CARGO_TARGET_DIR/release/capstudio_bridge.dll"; do
+    if [[ -f "$path" ]]; then
+      candidate="$path"
+      break
+    fi
+  done
+  if [[ -z "$candidate" ]]; then
     ensure_tmp_headroom
     echo "==> Building capstudio-bridge cdylib for live dart:ffi tests"
     cargo build -p capstudio-bridge -j "$CARGO_BUILD_JOBS"
+    for path in \
+      "$CARGO_TARGET_DIR/debug/libcapstudio_bridge.so" \
+      "$CARGO_TARGET_DIR/debug/libcapstudio_bridge.dylib" \
+      "$CARGO_TARGET_DIR/debug/capstudio_bridge.dll"; do
+      if [[ -f "$path" ]]; then
+        candidate="$path"
+        break
+      fi
+    done
+  fi
+  if [[ -n "$candidate" ]]; then
+    export CAPSTUDIO_BRIDGE_LIB="$candidate"
   fi
 }
 

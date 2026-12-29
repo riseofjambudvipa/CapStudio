@@ -182,7 +182,18 @@ pub fn rgba8_to_yuv420p_bt709_tv(frame: &Rgba8Frame) -> RenderResult<Yuv420Frame
     }
     let w = frame.width as usize;
     let h = frame.height as usize;
-    let expected_rgba = w * h * 4;
+    let pixel_count = w.checked_mul(h).ok_or_else(|| RenderError::InvalidDimensions {
+        width: frame.width,
+        height: frame.height,
+        reason: "frame dimensions overflow pixel count".to_string(),
+    })?;
+    let expected_rgba = pixel_count
+        .checked_mul(4)
+        .ok_or_else(|| RenderError::InvalidDimensions {
+            width: frame.width,
+            height: frame.height,
+            reason: "RGBA8 byte size overflow".to_string(),
+        })?;
     if frame.pixels.len() != expected_rgba {
         return Err(RenderError::InvalidDimensions {
             width: frame.width,
@@ -262,7 +273,18 @@ pub fn yuv420p_to_rgba8(yuv: &Yuv420Frame) -> RenderResult<Rgba8Frame> {
     }
     let w = yuv.width as usize;
     let h = yuv.height as usize;
-    let expected_y = w * h;
+    let expected_y = w.checked_mul(h).ok_or_else(|| RenderError::InvalidDimensions {
+        width: yuv.width,
+        height: yuv.height,
+        reason: "YUV420p dimensions overflow pixel count".to_string(),
+    })?;
+    let expected_rgba = expected_y
+        .checked_mul(4)
+        .ok_or_else(|| RenderError::InvalidDimensions {
+            width: yuv.width,
+            height: yuv.height,
+            reason: "RGBA8 output byte size overflow".to_string(),
+        })?;
     let expected_c = (w / 2) * (h / 2);
     if yuv.y_plane.len() != expected_y
         || yuv.u_plane.len() != expected_c
@@ -275,7 +297,7 @@ pub fn yuv420p_to_rgba8(yuv: &Yuv420Frame) -> RenderResult<Rgba8Frame> {
         });
     }
 
-    let mut pixels = vec![0_u8; w * h * 4];
+    let mut pixels = vec![0_u8; expected_rgba];
     for y in 0..h {
         for x in 0..w {
             let y_n = (f32::from(yuv.y_plane[y * w + x]) - 16.0) / 219.0;

@@ -169,4 +169,22 @@ fn fail_closed_guards_reject_excessive_edit_distance_events_and_invalid_clips() 
         compute_reconform_diff(&nan_speed, &[], &ReconformConfig::default()),
         Err(ReconformError::InvalidClip { .. })
     ));
+
+    // Empty timelines and zero edit-distance limit must not panic in Myers SES.
+    let empty_report = compute_reconform_diff(&[], &[], &ReconformConfig::default())
+        .expect("empty timelines should produce empty diff");
+    assert!(empty_report.events.is_empty());
+    assert_eq!(empty_report.myers_distance, 0);
+
+    let zero_limit = ReconformConfig {
+        max_edit_distance: 0,
+        ..ReconformConfig::default()
+    };
+    let identical_zero = compute_reconform_diff(&old, &old, &zero_limit)
+        .expect("identical timelines with zero edit-distance limit");
+    assert_eq!(identical_zero.myers_distance, 0);
+    assert!(matches!(
+        compute_reconform_diff(&old, &new, &zero_limit),
+        Err(ReconformError::EditDistanceLimitExceeded { limit: 0 })
+    ));
 }

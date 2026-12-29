@@ -97,6 +97,9 @@ impl GridDivision {
     /// Returns the division length in exact integer ticks for the given time signature.
     #[must_use]
     pub const fn ticks(self, ts: &TimeSignature) -> i64 {
+        if ts.denominator == 0 {
+            return 0;
+        }
         let beat_ticks = (4 * PPQN) / (ts.denominator as i64);
         match self {
             Self::Bar => beat_ticks * (ts.numerator as i64),
@@ -222,7 +225,15 @@ impl TempoMap {
     /// Returns the active `TimeSignature` for a 1-indexed `bar`.
     #[must_use]
     pub fn time_signature_at_bar(&self, bar: u32) -> &TimeSignature {
-        let mut active = &self.time_signatures[0];
+        static DEFAULT_TIME_SIGNATURE: TimeSignature = TimeSignature {
+            bar: 1,
+            numerator: 4,
+            denominator: 4,
+        };
+        let Some(first) = self.time_signatures.first() else {
+            return &DEFAULT_TIME_SIGNATURE;
+        };
+        let mut active = first;
         for ts in &self.time_signatures {
             if ts.bar <= bar {
                 active = ts;

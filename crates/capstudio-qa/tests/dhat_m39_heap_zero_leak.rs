@@ -69,9 +69,8 @@ fn run_m39_cycle() {
         },
     );
     let cues = text_to_grapheme_cues("hello world", 800);
-    if let Ok(tl) = build_lipsync_timeline(&cues, 20) {
-        let _ = sample_lipsync_at(&tl, 250);
-    }
+    let tl = build_lipsync_timeline(&cues, 20).expect("build lipsync timeline");
+    let _ = sample_lipsync_at(&tl, 250);
 
     let pcm: Vec<f32> = (0..1_024)
         .map(|i| (TAU * 440.0 * i as f32 / 48_000.0).sin() * 0.1)
@@ -136,6 +135,7 @@ fn m39_engines_have_zero_retained_heap_leaks() {
         run_m39_cycle();
     }
     let stats = dhat::HeapStats::get();
+    dhat::assert!(stats.total_blocks > 0);
     dhat::assert_eq!(stats.curr_blocks, 0);
     dhat::assert_eq!(stats.curr_bytes, 0);
 }

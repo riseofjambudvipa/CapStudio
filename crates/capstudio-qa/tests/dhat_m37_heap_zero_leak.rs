@@ -26,13 +26,15 @@ fn run_m37_cycle() {
     det.insert(ShotClass::LiveTalkingHead, 0.9);
     let mut vlm = BTreeMap::new();
     vlm.insert(ShotClass::LiveTalkingHead, 0.9);
-    if let Ok(decision) = fuse_shot_evidence(
+    let decision = fuse_shot_evidence(
         &det,
         &vlm,
         1.0,
         1.0,
         TemporalHardConstraints { frozen: false, planar: false },
-    ) {
+    )
+    .expect("fuse shot evidence");
+    {
         let _ = emit_video_md_bundle(
             "M37",
             b"m37",
@@ -118,6 +120,7 @@ fn m37_engines_have_zero_retained_heap_leaks() {
         run_m37_cycle();
     }
     let stats = dhat::HeapStats::get();
+    dhat::assert!(stats.total_blocks > 0);
     dhat::assert_eq!(stats.curr_blocks, 0);
     dhat::assert_eq!(stats.curr_bytes, 0);
 }
