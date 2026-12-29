@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/capstudio_l10n.dart';
+import '../../core/theme/studio_glass_theme.dart';
 import '../../core/theme/studio_palettes.dart';
 import 'content_tool_widgets.dart';
 import 'content_tools_catalog.dart';
@@ -92,7 +93,10 @@ class _ContentToolsScreenState extends State<ContentToolsScreen> {
     return Directionality(
       textDirection: l10n.textDirection,
       child: Theme(
-        data: palette.toThemeData(),
+        data: buildStudioThemeData(
+          palette,
+          reduceTransparency: MediaQuery.highContrastOf(context),
+        ),
         child: Scaffold(
           backgroundColor: palette.background,
           body: SafeArea(

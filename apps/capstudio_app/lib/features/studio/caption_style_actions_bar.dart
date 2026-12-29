@@ -272,32 +272,55 @@ Future<ProCaptionStylePreset?> showSaveCaptionPresetDialog(
 Future<QuickBrandKit?> showBrandKitsQuickDialog(BuildContext context) {
   return showDialog<QuickBrandKit>(
     context: context,
-    builder: (BuildContext dialogCtx) => AlertDialog(
-      backgroundColor: StudioTokens.bgWindow,
-      title: const Text('Brand Kits', style: TextStyle(color: StudioTokens.textPrimary, fontSize: 15, fontWeight: FontWeight.w700)),
-      content: SizedBox(
-        width: 360,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: kQuickBrandKits.map((QuickBrandKit kit) {
-              return ListTile(
-                key: ValueKey<String>('brand_kit_item_${kit.id}'),
-                dense: true,
-                leading: CircleAvatar(radius: 12, backgroundColor: kit.highlightColor),
-                title: Text(kit.name, style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w700)),
-                subtitle: Text(kit.subtitle, style: const TextStyle(color: StudioTokens.textMuted, fontSize: 10.5)),
-                trailing: const Icon(Icons.chevron_right_rounded, size: 18, color: StudioTokens.textMuted),
-                onTap: () => Navigator.of(dialogCtx).pop(kit),
-              );
-            }).toList(growable: false),
+    builder: (BuildContext dialogCtx) {
+      final bool tight = MediaQuery.sizeOf(dialogCtx).width < 260;
+      return AlertDialog(
+        backgroundColor: StudioTokens.bgWindow,
+        insetPadding: EdgeInsets.symmetric(horizontal: tight ? 6 : 12, vertical: tight ? 6 : 12),
+        titlePadding: EdgeInsets.fromLTRB(tight ? 10 : 20, tight ? 10 : 18, tight ? 10 : 20, 6),
+        contentPadding: EdgeInsets.fromLTRB(tight ? 8 : 16, 4, tight ? 8 : 16, 8),
+        actionsPadding: EdgeInsets.fromLTRB(8, 0, 8, tight ? 4 : 8),
+        title: Text('Brand Kits', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioTokens.textPrimary, fontSize: tight ? 12 : 15, fontWeight: FontWeight.w700)),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: kQuickBrandKits.map((QuickBrandKit kit) {
+                return InkWell(
+                  key: ValueKey<String>('brand_kit_item_${kit.id}'),
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => Navigator.of(dialogCtx).pop(kit),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: tight ? 4 : 8, vertical: tight ? 5 : 8),
+                    child: Row(
+                      children: <Widget>[
+                        CircleAvatar(radius: tight ? 7 : 12, backgroundColor: kit.highlightColor),
+                        SizedBox(width: tight ? 6 : 12),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(kit.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioTokens.textPrimary, fontSize: tight ? 11 : 12.5, fontWeight: FontWeight.w700)),
+                              Text(kit.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: StudioTokens.textMuted, fontSize: 10.5)),
+                            ],
+                          ),
+                        ),
+                        if (!tight) const Icon(Icons.chevron_right_rounded, size: 18, color: StudioTokens.textMuted),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(growable: false),
+            ),
           ),
         ),
-      ),
-      actions: <Widget>[
-        TextButton(onPressed: () => Navigator.of(dialogCtx).pop(), child: const Text('Close')),
-      ],
-    ),
+        actions: <Widget>[
+          TextButton(onPressed: () => Navigator.of(dialogCtx).pop(), child: const Text('Close')),
+        ],
+      );
+    },
   );
 }
 
@@ -305,31 +328,54 @@ Future<QuickBrandKit?> showBrandKitsQuickDialog(BuildContext context) {
 Future<CommunityStylePack?> showCommunityPacksDialog(BuildContext context) {
   return showDialog<CommunityStylePack>(
     context: context,
-    builder: (BuildContext dialogCtx) => AlertDialog(
-      backgroundColor: StudioTokens.bgWindow,
-      title: const Text('Community Style Packs', style: TextStyle(color: StudioTokens.textPrimary, fontSize: 15, fontWeight: FontWeight.w700)),
-      content: SizedBox(
-        width: 360,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: kCommunityStylePacks.map((CommunityStylePack pack) {
-              return ListTile(
-                key: ValueKey<String>('community_pack_${pack.id}'),
-                dense: true,
-                leading: Icon(Icons.auto_awesome_rounded, size: 18, color: pack.accent),
-                title: Text(pack.name, style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w700)),
-                subtitle: Text('${pack.author} • ${pack.styleCount} styles', style: const TextStyle(color: StudioTokens.textMuted, fontSize: 10.5)),
-                trailing: const Icon(Icons.arrow_forward_rounded, size: 16, color: StudioTokens.textMuted),
-                onTap: () => Navigator.of(dialogCtx).pop(pack),
-              );
-            }).toList(growable: false),
+    builder: (BuildContext dialogCtx) {
+      final bool tight = MediaQuery.sizeOf(dialogCtx).width < 260;
+      return AlertDialog(
+        backgroundColor: StudioTokens.bgWindow,
+        insetPadding: EdgeInsets.symmetric(horizontal: tight ? 6 : 12, vertical: tight ? 6 : 12),
+        titlePadding: EdgeInsets.fromLTRB(tight ? 10 : 20, tight ? 10 : 18, tight ? 10 : 20, 6),
+        contentPadding: EdgeInsets.fromLTRB(tight ? 8 : 16, 4, tight ? 8 : 16, 8),
+        actionsPadding: EdgeInsets.fromLTRB(8, 0, 8, tight ? 4 : 8),
+        title: Text('Community Style Packs', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioTokens.textPrimary, fontSize: tight ? 12 : 15, fontWeight: FontWeight.w700)),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: kCommunityStylePacks.map((CommunityStylePack pack) {
+                return InkWell(
+                  key: ValueKey<String>('community_pack_${pack.id}'),
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => Navigator.of(dialogCtx).pop(pack),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: tight ? 4 : 8, vertical: tight ? 5 : 8),
+                    child: Row(
+                      children: <Widget>[
+                        Icon(Icons.auto_awesome_rounded, size: tight ? 14 : 18, color: pack.accent),
+                        SizedBox(width: tight ? 6 : 12),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(pack.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioTokens.textPrimary, fontSize: tight ? 11 : 12.5, fontWeight: FontWeight.w700)),
+                              Text('${pack.author} • ${pack.styleCount} styles', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: StudioTokens.textMuted, fontSize: 10.5)),
+                            ],
+                          ),
+                        ),
+                        if (!tight) const Icon(Icons.arrow_forward_rounded, size: 16, color: StudioTokens.textMuted),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(growable: false),
+            ),
           ),
         ),
-      ),
-      actions: <Widget>[
-        TextButton(onPressed: () => Navigator.of(dialogCtx).pop(), child: const Text('Close')),
-      ],
-    ),
+        actions: <Widget>[
+          TextButton(onPressed: () => Navigator.of(dialogCtx).pop(), child: const Text('Close')),
+        ],
+      );
+    },
   );
 }

@@ -199,10 +199,11 @@ class _StageBrandOverlayDialogState extends State<_StageBrandOverlayDialog> {
     return AlertDialog(
       key: const Key('stage_brand_overlay_dialog'),
       backgroundColor: StudioTokens.cardElevated,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: StudioTokens.borderAccent)),
       title: const Text('Brand Logo & Watermark', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: StudioTokens.textPrimary)),
-      content: SizedBox(
-        width: 360,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,

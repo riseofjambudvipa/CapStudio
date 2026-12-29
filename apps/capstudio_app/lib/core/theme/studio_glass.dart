@@ -15,6 +15,8 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'studio_glass_theme.dart';
+
 export 'studio_glass_controls.dart';
 
 /// Refined Obsidian Amber + Liquid Glass studio tokens aligned with CapStudio.
@@ -34,10 +36,10 @@ class StudioTokens {
 
   static const Color textPrimary = Color(0xFFFAFAFC);
   static const Color textSecondary = Color(0xFFD4D4D8);
-  static const Color textMuted = Color(0xFF8A8A95);
+  static const Color textMuted = Color(0xFF9A9AA6);
 
   static const Color accentIndigo = Color(0xFFF97316);
-  static const Color accentBlue = Color(0xFF3B82F6);
+  static const Color accentBlue = Color(0xFF60A5FA);
   static const Color accentCyan = Color(0xFFFB923C);
   static const Color accentViolet = Color(0xFFA78BFA);
   static const Color accentMint = Color(0xFF34D399);
@@ -148,19 +150,26 @@ class StudioGlassPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
+    final bool opaque = g.reduceTransparency;
+    final double effectiveBlur = opaque ? 0.0 : blurSigma;
     final BorderRadius br = BorderRadius.circular(radius);
+    final Color surfaceColor = opaque
+        ? (color != null ? color!.withValues(alpha: 1.0) : g.cardSurface)
+        : (color ?? g.cardSurface);
     final Widget surface = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: color ?? StudioTokens.cardBg,
-        gradient: StudioTokens.liquidSheen,
+        color: surfaceColor,
+        gradient: opaque ? null : (color != null ? StudioTokens.liquidSheen : g.liquidSheen),
         borderRadius: br,
+        border: opaque ? Border.all(color: borderColor ?? g.borderGlass, width: 1.2) : null,
       ),
       child: child,
     );
-    final Widget glassBody = blurSigma > 0
+    final Widget glassBody = effectiveBlur > 0
         ? BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+            filter: ImageFilter.blur(sigmaX: effectiveBlur, sigmaY: effectiveBlur),
             child: surface,
           )
         : surface;
@@ -168,21 +177,23 @@ class StudioGlassPanel extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: br,
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: glow ? const Color(0x36F97316) : Colors.black.withValues(alpha: 0.36),
-            blurRadius: glow ? 26 : 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        boxShadow: opaque
+            ? const <BoxShadow>[]
+            : <BoxShadow>[
+                BoxShadow(
+                  color: glow ? g.accent.withValues(alpha: 0.22) : g.shadowColor,
+                  blurRadius: glow ? 26 : 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
       ),
       child: ClipRRect(
         borderRadius: br,
         child: CustomPaint(
-          foregroundPainter: specularBorder
+          foregroundPainter: (specularBorder && !opaque)
               ? _SpecularRefractionBorderPainter(
                   radius: radius,
-                  accentTint: borderColor,
+                  accentTint: borderColor ?? g.borderSpecular,
                   glow: glow,
                 )
               : null,

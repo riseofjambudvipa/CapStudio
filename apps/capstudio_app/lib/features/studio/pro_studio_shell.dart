@@ -86,6 +86,9 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   bool _isPlaying = false;
   double _shuttleRate = 1.0;
   double _timelineZoom = 1.0;
+  int? _inPointMs;
+  int? _outPointMs;
+  bool _snapEnabled = true;
   double? _inspectorWidth;
   double _timelineTrackHeight = 112.0;
   bool _showShortcutsOverlay = false;
@@ -236,7 +239,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       onShuttleForward: _shuttleForward,
       onStepBackward: () => _stepPlayhead(-100),
       onStepForward: () => _stepPlayhead(100),
-      onStepLarge: (int deltaMs) => _stepPlayhead(deltaMs),
+      onStepLarge: (int dir) => _stepPlayhead(dir * 1000),
       onSave: _handleShortcutSave,
       onFind: () => _selectTab(ProInspectorTab.words),
       onExport: () => _selectTab(ProInspectorTab.export),
@@ -253,6 +256,9 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
         if (_controller.canRedo) _controller.redo();
       },
       onZoomTimelineToFit: () => setState(() => _timelineZoom = 1.0),
+      onZoomTimelineIn: () => setState(() => _timelineZoom = (_timelineZoom + 0.5).clamp(1.0, 4.0)),
+      onZoomTimelineOut: () => setState(() => _timelineZoom = (_timelineZoom - 0.5).clamp(1.0, 4.0)),
+      onToggleSnap: () => setState(() => _snapEnabled = !_snapEnabled),
       onToggleFullscreen: _toggleFullscreenPreview,
       onToggleShortcutsOverlay: () => setState(() => _showShortcutsOverlay = !_showShortcutsOverlay),
       onDismissShortcutsOverlay: _handleEscapeDismiss,
@@ -328,8 +334,18 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   }
 
   void _setRangeMarker({required bool isInPoint}) {
+    final int ms = _controller.playheadMs.clamp(0, _controller.totalDurationMs);
+    setState(() {
+      if (isInPoint) {
+        _inPointMs = ms;
+        if (_outPointMs != null && _outPointMs! < ms) _outPointMs = null;
+      } else {
+        _outPointMs = ms;
+        if (_inPointMs != null && _inPointMs! > ms) _inPointMs = null;
+      }
+    });
     final String label = isInPoint ? 'In point' : 'Out point';
-    final String sec = (_controller.playheadMs / 1000.0).toStringAsFixed(2);
+    final String sec = (ms / 1000.0).toStringAsFixed(2);
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       SnackBar(content: Text('$label set at ${sec}s'), duration: const Duration(seconds: 1)),
     );
@@ -344,6 +360,11 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       minTimelineTrackHeight: _minTimelineTrackH,
       isTimelineVisible: _isTimelineVisible,
       timelineZoom: _timelineZoom,
+      inPointMs: _inPointMs,
+      outPointMs: _outPointMs,
+      snapEnabled: _snapEnabled,
+      onToggleSnap: () => setState(() => _snapEnabled = !_snapEnabled),
+      onClearRangeMarkers: () => setState(() { _inPointMs = null; _outPointMs = null; }),
       activeTab: _activeTab,
       visibleTabs: _visibleTabs,
       controller: _controller,

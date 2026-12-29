@@ -297,17 +297,24 @@ class StudioStageTransportBar extends StatelessWidget {
           blurSigma: 14,
           child: Row(
             children: <Widget>[
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  key: const ValueKey<String>('stage_play_pause_btn'),
-                  onTap: onTogglePlay,
-                  borderRadius: BorderRadius.circular(999),
-                  child: Container(
-                    width: 30,
-                    height: 30,
-                    decoration: const BoxDecoration(gradient: StudioTokens.primaryGradient, shape: BoxShape.circle),
-                    child: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 17, color: Colors.white),
+              Tooltip(
+                message: isPlaying ? 'Pause (Space)' : 'Play (Space)',
+                child: Semantics(
+                  button: true,
+                  label: isPlaying ? 'Pause' : 'Play',
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      key: const ValueKey<String>('stage_play_pause_btn'),
+                      onTap: onTogglePlay,
+                      borderRadius: BorderRadius.circular(999),
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: const BoxDecoration(gradient: StudioTokens.primaryGradient, shape: BoxShape.circle),
+                        child: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 17, color: Colors.white),
+                      ),
+                    ),
                   ),
                 ),
               ),

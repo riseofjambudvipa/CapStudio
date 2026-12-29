@@ -61,8 +61,11 @@ class _AiStudioScreenState extends State<AiStudioScreen> {
           builder: (context, _) {
             return SingleChildScrollView(
               padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   _buildHeader(theme),
                   const SizedBox(height: 12),
@@ -90,6 +93,8 @@ class _AiStudioScreenState extends State<AiStudioScreen> {
                   const SizedBox(height: 12),
                   _buildHistorySection(theme),
                 ],
+              ),
+                ),
               ),
             );
           },

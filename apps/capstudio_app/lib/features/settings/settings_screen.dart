@@ -293,13 +293,15 @@ class _StudioSettingsScreenState extends State<StudioSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final CapStudioL10n l10n = _controller.l10n;
+    final bool effectiveReduceTransparency =
+        _controller.reduceTransparency || MediaQuery.highContrastOf(context);
     final ThemeData themeData = buildStudioThemeData(
       _controller.palette,
-      reduceTransparency: _controller.reduceTransparency,
+      reduceTransparency: effectiveReduceTransparency,
     );
     final StudioGlassTheme glass = StudioGlassTheme.fromPalette(
       _controller.palette,
-      reduceTransparency: _controller.reduceTransparency,
+      reduceTransparency: effectiveReduceTransparency,
     );
 
     return Directionality(

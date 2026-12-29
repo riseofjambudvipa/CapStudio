@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'studio_glass.dart';
+import 'studio_glass_theme.dart';
 
 /// Option descriptor for [StudioSegmentedControl].
 class StudioSegmentItem<T> {
@@ -31,57 +32,72 @@ class StudioSegmentedControl<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
+    final Color trackBg = g.reduceTransparency
+        ? g.elevatedSurface
+        : (g.isLight ? Colors.black.withValues(alpha: 0.05) : Colors.white.withValues(alpha: 0.05));
+    final Color pillBg = g.reduceTransparency
+        ? g.windowSurface
+        : (g.isLight ? Colors.black.withValues(alpha: 0.10) : Colors.white.withValues(alpha: 0.14));
+    final Color activeIconColor = g.isLight
+        ? Color.lerp(g.accent, const Color(0xFF0F172A), 0.35)!
+        : g.accent;
     return Container(
       padding: const EdgeInsets.all(2.5),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: trackBg,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: StudioTokens.borderGlass, width: 0.8),
+        border: Border.all(color: g.borderGlass, width: g.reduceTransparency ? 1.1 : 0.8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: items.map((StudioSegmentItem<T> item) {
           final bool active = item.value == selected;
-          return Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () => onChanged(item.value),
-              borderRadius: BorderRadius.circular(999),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
-                curve: Curves.easeOutCubic,
-                padding: EdgeInsets.symmetric(
-                  horizontal: compact ? 8 : 11,
-                  vertical: compact ? 3.5 : 5,
-                ),
-                decoration: BoxDecoration(
-                  color: active ? Colors.white.withValues(alpha: 0.14) : Colors.transparent,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: active ? StudioTokens.borderSpecular : Colors.transparent,
-                    width: 0.8,
+          return Semantics(
+            button: true,
+            selected: active,
+            label: item.label,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => onChanged(item.value),
+                borderRadius: BorderRadius.circular(999),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  curve: Curves.easeOutCubic,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 8 : 11,
+                    vertical: compact ? 3.5 : 5,
                   ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    if (item.icon != null) ...<Widget>[
-                      Icon(
-                        item.icon,
-                        size: compact ? 11.5 : 13,
-                        color: active ? StudioTokens.accentCyan : StudioTokens.textMuted,
-                      ),
-                      const SizedBox(width: 4),
-                    ],
-                    Text(
-                      item.label,
-                      style: TextStyle(
-                        color: active ? StudioTokens.textPrimary : StudioTokens.textMuted,
-                        fontSize: compact ? 10 : 11,
-                        fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                      ),
+                  decoration: BoxDecoration(
+                    color: active ? pillBg : Colors.transparent,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: active ? g.borderSpecular : Colors.transparent,
+                      width: g.reduceTransparency ? 1.0 : 0.8,
                     ),
-                  ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      if (item.icon != null) ...<Widget>[
+                        Icon(
+                          item.icon,
+                          size: compact ? 11.5 : 13,
+                          color: active ? activeIconColor : g.textMuted,
+                        ),
+                        const SizedBox(width: 4),
+                      ],
+                      Text(
+                        item.label,
+                        style: TextStyle(
+                          color: active ? g.textPrimary : g.textMuted,
+                          fontSize: compact ? 10 : 11,
+                          fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -115,36 +131,53 @@ class StudioGlassActionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
     final bool canTap = enabled && onTap != null;
+    final Color resolvedAccent = g.isLight
+        ? Color.lerp(accent, const Color(0xFF0F172A), 0.35)!
+        : accent;
     final Color fg = !canTap
-        ? StudioTokens.textMuted.withValues(alpha: 0.45)
-        : (active ? accent : StudioTokens.textPrimary);
-    final Widget chip = Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: canTap ? onTap : null,
-        borderRadius: BorderRadius.circular(999),
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: label == null ? 7 : 9, vertical: 5),
-          decoration: BoxDecoration(
-            color: active
-                ? accent.withValues(alpha: 0.16)
-                : Colors.white.withValues(alpha: canTap ? 0.06 : 0.025),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: active ? accent.withValues(alpha: 0.55) : StudioTokens.borderGlass,
-              width: 0.85,
+        ? g.textMuted.withValues(alpha: 0.45)
+        : (active ? resolvedAccent : g.textPrimary);
+    final Color bg = g.reduceTransparency
+        ? (active ? g.elevatedSurface : g.cardSurface)
+        : (active
+            ? accent.withValues(alpha: g.isLight ? 0.18 : 0.16)
+            : (g.isLight
+                ? Colors.black.withValues(alpha: canTap ? 0.06 : 0.025)
+                : Colors.white.withValues(alpha: canTap ? 0.06 : 0.025)));
+    final Widget chip = Semantics(
+      button: true,
+      enabled: canTap,
+      toggled: active,
+      label: label ?? tooltip,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: canTap ? onTap : null,
+          borderRadius: BorderRadius.circular(999),
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: label == null ? 7 : 9, vertical: 5),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: active
+                    ? resolvedAccent.withValues(alpha: g.reduceTransparency ? 0.9 : 0.55)
+                    : g.borderGlass,
+                width: g.reduceTransparency ? 1.1 : 0.85,
+              ),
             ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(icon, size: 13.5, color: fg),
-              if (label != null) ...<Widget>[
-                const SizedBox(width: 4),
-                Text(label!, style: TextStyle(color: fg, fontSize: 10.5, fontWeight: FontWeight.w600)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(icon, size: 13.5, color: fg),
+                if (label != null) ...<Widget>[
+                  const SizedBox(width: 4),
+                  Flexible(child: Text(label!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg, fontSize: 10.5, fontWeight: FontWeight.w600))),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -170,10 +203,13 @@ class StudioGradientButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onPressed,
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
         borderRadius: BorderRadius.circular(999),
         child: Ink(
           padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 16, vertical: compact ? 6 : 9),
@@ -209,6 +245,7 @@ class StudioGradientButton extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -228,18 +265,25 @@ class StudioBadgePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
+    final Color fg = g.isLight
+        ? Color.lerp(accent, const Color(0xFF0F172A), 0.38)!
+        : accent;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.12),
+        color: g.reduceTransparency ? g.elevatedSurface : accent.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: accent.withValues(alpha: 0.34), width: 0.85),
+        border: Border.all(
+          color: fg.withValues(alpha: g.reduceTransparency ? 0.85 : 0.34),
+          width: g.reduceTransparency ? 1.1 : 0.85,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           if (icon != null) ...<Widget>[
-            Icon(icon, size: 11, color: accent),
+            Icon(icon, size: 11, color: fg),
             const SizedBox(width: 4),
           ],
           Flexible(
@@ -248,7 +292,7 @@ class StudioBadgePill extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: accent,
+                color: fg,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.1,

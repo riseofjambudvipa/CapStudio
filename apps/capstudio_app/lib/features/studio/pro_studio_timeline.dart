@@ -37,6 +37,11 @@ class ProStudioTimelineDock extends StatefulWidget {
     this.liveWaveformPeaks,
     this.audioPath,
     this.engineService,
+    this.inPointMs,
+    this.outPointMs,
+    this.snapEnabled = true,
+    this.onToggleSnap,
+    this.onClearRangeMarkers,
   });
 
   final EditorStudioController controller;
@@ -48,6 +53,11 @@ class ProStudioTimelineDock extends StatefulWidget {
   final List<double>? liveWaveformPeaks;
   final String? audioPath;
   final CapStudioEngineService? engineService;
+  final int? inPointMs;
+  final int? outPointMs;
+  final bool snapEnabled;
+  final VoidCallback? onToggleSnap;
+  final VoidCallback? onClearRangeMarkers;
 
   @override
   State<ProStudioTimelineDock> createState() => _ProStudioTimelineDockState();
@@ -251,6 +261,28 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
         key: const ValueKey<String>('timeline_zoom_in_btn'),
         icon: Icons.add_rounded, enabled: _zoom < 4.0, onTap: () => _adjustZoom(0.5), tooltip: 'Zoom In',
       ),
+      const SizedBox(width: 6),
+      StudioGlassActionChip(
+        key: const ValueKey<String>('timeline_zoom_fit_btn'),
+        icon: Icons.fit_screen_rounded, label: 'Fit', enabled: _zoom > 1.0,
+        onTap: () => _adjustZoom(1.0 - _zoom), tooltip: 'Zoom to Fit (Shift+Z)',
+      ),
+      if (widget.onToggleSnap != null) ...<Widget>[
+        const SizedBox(width: 6),
+        StudioGlassActionChip(
+          key: const ValueKey<String>('timeline_snap_toggle_btn'),
+          icon: Icons.align_horizontal_center_rounded, label: 'Snap',
+          active: widget.snapEnabled, onTap: widget.onToggleSnap, tooltip: 'Magnetic Snap (G)',
+        ),
+      ],
+      if ((widget.inPointMs != null || widget.outPointMs != null) && widget.onClearRangeMarkers != null) ...<Widget>[
+        const SizedBox(width: 6),
+        StudioGlassActionChip(
+          key: const ValueKey<String>('timeline_clear_io_btn'),
+          icon: Icons.clear_rounded, label: 'I/O', active: true,
+          accent: StudioTokens.accentAmber, onTap: widget.onClearRangeMarkers, tooltip: 'Clear In/Out Range',
+        ),
+      ],
     ];
 
     return LayoutBuilder(builder: (BuildContext _, BoxConstraints c) {
@@ -284,6 +316,29 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
           ]),
         ),
       ]),
+      if (widget.inPointMs != null || widget.outPointMs != null)
+        Builder(builder: (BuildContext _) {
+          final int startMs = (widget.inPointMs ?? 0).clamp(0, maxMs);
+          final int endMs = (widget.outPointMs ?? maxMs).clamp(startMs, maxMs);
+          final double leftX = (startMs / maxMs) * trackWidth;
+          final double spanW = math.max(4.0, ((endMs - startMs) / maxMs) * trackWidth);
+          return Positioned(
+            key: const ValueKey<String>('timeline_io_range_overlay'),
+            left: leftX.clamp(0.0, math.max(0.0, trackWidth - 4.0)),
+            width: spanW.clamp(4.0, trackWidth),
+            top: 0, bottom: 0,
+            child: IgnorePointer(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: StudioTokens.accentAmber.withValues(alpha: 0.12),
+                  border: const Border.symmetric(
+                    vertical: BorderSide(color: StudioTokens.accentAmber, width: 1.5),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
       Positioned(
         left: playheadX, top: 0, bottom: 0,
         child: IgnorePointer(

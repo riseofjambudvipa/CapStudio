@@ -159,7 +159,7 @@ class ProStudioCompactView extends StatelessWidget {
                 ],
               ),
               const SizedBox(width: 6),
-              Expanded(child: Align(alignment: Alignment.centerRight, child: badge)),
+              Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: badge)),
               const SizedBox(width: 6),
               StudioGlassActionChip(
                 key: const ValueKey<String>('studio_import_media_btn'),

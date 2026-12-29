@@ -162,14 +162,16 @@ class _WordPanelSearchBarState extends State<WordPanelSearchBar> {
               runSpacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
-                SizedBox(
-                  width: 200,
-                  height: 30,
-                  child: TextField(
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 200),
+                  child: SizedBox(
+                    height: 30,
+                    child: TextField(
                     key: const ValueKey<String>('word_panel_replace_input'),
                     controller: _replaceController,
                     style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 12),
                     decoration: _dec('Replace with...'),
+                  ),
                   ),
                 ),
                 FilledButton.tonal(

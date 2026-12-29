@@ -33,6 +33,11 @@ class ProStudioDesktopPane extends StatelessWidget {
     required this.minTimelineTrackHeight,
     required this.isTimelineVisible,
     required this.timelineZoom,
+    this.inPointMs,
+    this.outPointMs,
+    this.snapEnabled = true,
+    this.onToggleSnap,
+    this.onClearRangeMarkers,
     required this.activeTab,
     required this.visibleTabs,
     required this.controller,
@@ -54,6 +59,11 @@ class ProStudioDesktopPane extends StatelessWidget {
   final double minTimelineTrackHeight;
   final bool isTimelineVisible;
   final double timelineZoom;
+  final int? inPointMs;
+  final int? outPointMs;
+  final bool snapEnabled;
+  final VoidCallback? onToggleSnap;
+  final VoidCallback? onClearRangeMarkers;
   final ProInspectorTab activeTab;
   final List<ProInspectorTab> visibleTabs;
   final EditorStudioController controller;
@@ -154,6 +164,11 @@ class ProStudioDesktopPane extends StatelessWidget {
                 trackAreaHeight: timelineTrackH,
                 zoom: timelineZoom,
                 onZoomChanged: onTimelineZoomChanged,
+                inPointMs: inPointMs,
+                outPointMs: outPointMs,
+                snapEnabled: snapEnabled,
+                onToggleSnap: onToggleSnap,
+                onClearRangeMarkers: onClearRangeMarkers,
               ),
             ),
           ],

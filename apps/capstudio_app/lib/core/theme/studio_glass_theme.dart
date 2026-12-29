@@ -94,7 +94,7 @@ class StudioGlassTheme extends ThemeExtension<StudioGlassTheme> {
     final Color resolvedMuted = Color.lerp(
       palette.secondaryText,
       palette.surface,
-      isHighContrastPalette ? 0.12 : 0.28,
+      isHighContrastPalette ? 0.12 : (isLight ? 0.15 : 0.16),
     )!;
 
     return StudioGlassTheme(
@@ -182,7 +182,7 @@ class StudioGlassTheme extends ThemeExtension<StudioGlassTheme> {
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: <Color>[
-        highlight.withValues(alpha: isLight ? 0.32 : 0.10),
+        highlight.withValues(alpha: isLight ? 0.32 : 0.05),
         highlight.withValues(alpha: isLight ? 0.08 : 0.03),
         Colors.transparent,
         accent.withValues(alpha: isLight ? 0.04 : 0.05),

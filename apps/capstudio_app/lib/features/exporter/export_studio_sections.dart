@@ -19,9 +19,10 @@ Future<void> showExportBundleDialog(BuildContext context, ExportStudioController
         builder: (BuildContext ctx, StateSetter setDialogState) {
           return AlertDialog(
             key: const Key('export_bundle_dialog'),
+            insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             title: const Text('.capstudio Bundle Manifest'),
-            content: SizedBox(
-              width: 460,
+            content: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

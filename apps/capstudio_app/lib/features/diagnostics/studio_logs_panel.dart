@@ -153,9 +153,32 @@ class _StudioLogsPanelState extends State<StudioLogsPanel> {
       animation: StudioLogService.instance,
       builder: (BuildContext ctx, Widget? _) {
         final List<StudioLogEntry> filtered = _filtered(StudioLogService.instance.entries);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
+        return LayoutBuilder(
+          builder: (BuildContext _, BoxConstraints box) {
+            final bool compactH = box.maxHeight < 280;
+            final Widget listBody = filtered.isEmpty
+                ? const Center(child: Text('No log entries.', style: TextStyle(color: StudioTokens.textMuted, fontSize: 11.5)))
+                : ListView.builder(
+                    itemCount: filtered.length,
+                    itemBuilder: (BuildContext _, int i) {
+                      final StudioLogEntry e = filtered[filtered.length - 1 - i];
+                      final Color c = _colorFor(e.level);
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.03),
+                          borderRadius: BorderRadius.circular(6),
+                          border: BorderDirectional(start: BorderSide(color: c, width: 3)),
+                        ),
+                        child: Text(
+                          e.formatLine(),
+                          style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 10.5, fontFamily: 'monospace', height: 1.3),
+                        ),
+                      );
+                    },
+                  );
+            final List<Widget> headerChildren = <Widget>[
             Wrap(
               spacing: 6,
               runSpacing: 6,
@@ -167,7 +190,7 @@ class _StudioLogsPanelState extends State<StudioLogsPanel> {
                   children: <Widget>[
                     const Icon(Icons.terminal_outlined, size: 16, color: StudioTokens.accentAmber),
                     const SizedBox(width: 6),
-                    const Text('Debug Logs', style: TextStyle(color: StudioTokens.textPrimary, fontSize: 14, fontWeight: FontWeight.w700)),
+                    const Flexible(child: Text('Debug Logs', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioTokens.textPrimary, fontSize: 14, fontWeight: FontWeight.w700))),
                     const SizedBox(width: 6),
                     StudioBadgePill(label: '${filtered.length}', accent: StudioTokens.accentAmber),
                   ],
@@ -236,31 +259,21 @@ class _StudioLogsPanelState extends State<StudioLogsPanel> {
               ],
             ),
             const SizedBox(height: 8),
-            Expanded(
-              child: filtered.isEmpty
-                  ? const Center(child: Text('No log entries.', style: TextStyle(color: StudioTokens.textMuted, fontSize: 11.5)))
-                  : ListView.builder(
-                      itemCount: filtered.length,
-                      itemBuilder: (BuildContext _, int i) {
-                        final StudioLogEntry e = filtered[filtered.length - 1 - i];
-                        final Color c = _colorFor(e.level);
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 4),
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.03),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border(left: BorderSide(color: c, width: 3)),
-                          ),
-                          child: Text(
-                            e.formatLine(),
-                            style: TextStyle(color: StudioTokens.textSecondary, fontSize: 10.5, fontFamily: 'monospace', height: 1.3),
-                          ),
-                        );
-                      },
-                    ),
-            ),
-          ],
+            ];
+            if (compactH) {
+              return SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[...headerChildren, SizedBox(height: 110, child: listBody)],
+                ),
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[...headerChildren, Expanded(child: listBody)],
+            );
+          },
         );
       },
     );

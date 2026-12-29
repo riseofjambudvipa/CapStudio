@@ -198,11 +198,13 @@ class ProStageFloatingToolsRow extends StatelessWidget {
       builder: (BuildContext ctx) => StatefulBuilder(
         builder: (BuildContext ctx, StateSetter setState) => AlertDialog(
           backgroundColor: StudioTokens.bgWindow,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           shape: _menuShape,
           title: const Text('Stage Audio', style: TextStyle(color: StudioTokens.textPrimary, fontSize: 16)),
-          content: SizedBox(
-            width: 300,
-            child: Column(
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 300),
+            child: SingleChildScrollView(
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
@@ -239,6 +241,7 @@ class ProStageFloatingToolsRow extends StatelessWidget {
                 ),
               ],
             ),
+            ),
           ),
           actions: <Widget>[
             TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Done', style: TextStyle(color: StudioTokens.accentAmber))),
@@ -261,11 +264,13 @@ class ProStageFloatingToolsRow extends StatelessWidget {
 
           return AlertDialog(
             backgroundColor: StudioTokens.bgWindow,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             shape: _menuShape,
             title: const Text('Color Adjustments', style: TextStyle(color: StudioTokens.textPrimary, fontSize: 16)),
-            content: SizedBox(
-              width: 300,
-              child: Column(
+            content: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 300),
+              child: SingleChildScrollView(
+                child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   _ColorSlider('Brightness', draft.brightness, (double v) => update(draft.copyWith(brightness: v))),
@@ -273,6 +278,7 @@ class ProStageFloatingToolsRow extends StatelessWidget {
                   _ColorSlider('Saturation', draft.saturation, (double v) => update(draft.copyWith(saturation: v))),
                   _ColorSlider('Warmth', draft.warmth, (double v) => update(draft.copyWith(warmth: v))),
                 ],
+              ),
               ),
             ),
             actions: <Widget>[
