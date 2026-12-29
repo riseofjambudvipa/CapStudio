@@ -4,10 +4,11 @@
 // =============================================================================
 // CapStudio — Word Panel Workspace Screen
 // Module:      apps/capstudio_app/lib/features/editor/word_panel/word_panel_screen.dart
-// Purpose:     Complete Word-Level Caption CRUD editor composing Transcription
-//              Quality cards, Auto-Fill Sounds bar, AI Custom Emoji dialog,
-//              YouTube Chapter Generator, Dual-Language Teleprompter, and
-//              Ripple Filler Cut / Find & Replace dialog.
+// Purpose:     Complete Chunk & Word-Level Caption CRUD editor composing
+//              v1.0-parity ChunkCaptionCards, TransitionBadges, 5-Pack Emoji
+//              Picker, Transcription Quality cards, Auto-Fill Sounds bar,
+//              AI Custom Emoji dialog, YouTube Chapter Generator, Dual-Language
+//              Teleprompter, and Ripple Filler Cut / Find & Replace dialog.
 // Platforms:   Windows, macOS, Linux, Android, iOS, Web
 // Invariants:  package:material_ui/material_ui.dart only; zero RenderFlex overflow.
 // License:     SPDX-License-Identifier: Apache-2.0
@@ -16,11 +17,16 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ffi/capstudio_engine_service.dart';
+import '../../../core/theme/studio_glass.dart';
 import '../dual_lang_teleprompter.dart';
 import '../editor_studio_controller.dart';
 import '../transcription_panel.dart';
 import 'ai_emoji_tts_panel.dart';
+import 'caption_chunk_engine.dart';
+import 'chunk_caption_card.dart';
+import 'emoji_pack_picker_dialog.dart';
 import 'filler_find_replace.dart';
+import 'transition_badge.dart';
 import 'word_panel_engine.dart';
 import 'word_panel_widgets.dart';
 
@@ -29,7 +35,7 @@ part 'word_panel_word_crud_card.dart';
 /// Sub-view filter for compact / micro-screen navigation in [WordPanelScreen].
 enum WordPanelSection { words, quality, autoSfx, chapters, teleprompter, transcribe, aiVoiceEmoji }
 
-/// Complete Word Panel workspace for word-level caption editing and enrichment.
+/// Complete Word Panel workspace for chunk & word-level caption editing.
 class WordPanelScreen extends StatefulWidget {
   /// Creates a [WordPanelScreen], optionally sharing an [EditorStudioController].
   const WordPanelScreen({super.key, this.controller, this.engineService});
@@ -53,6 +59,10 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
   int _minChapterSeconds = 10;
   List<ChapterMarker> _chapters = const <ChapterMarker>[];
   String _statusBanner = '';
+
+  final Map<String, String> _speakerByWordId = <String, String>{};
+  final Map<int, String> _transitionByChunk = <int, String>{};
+  final Set<int> _hiddenChunks = <int>{};
 
   @override
   void initState() {
@@ -101,6 +111,22 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
     });
   }
 
+  void _applyMagicEmojis() {
+    int updated = 0;
+    for (final CaptionWord w in _controller.words) {
+      if (w.emoji.trim().isEmpty) {
+        final CustomEmojiOption pick = CustomEmojiCatalog.synthesizeFromPrompt(w.text);
+        _controller.updateWord(w.id, emoji: pick.symbol);
+        updated++;
+      }
+    }
+    setState(() {
+      _statusBanner = updated > 0
+          ? 'Magic Emojis added to $updated words.'
+          : 'All caption words already have emojis.';
+    });
+  }
+
   void _clearAllSfx() {
     for (final CaptionWord w in _controller.words) {
       _controller.updateWord(w.id, sfx: '');
@@ -120,6 +146,16 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
         _statusBanner = chosen.isEmpty
             ? 'Removed emoji from "${word.text}".'
             : 'Attached $chosen to "${word.text}".';
+      });
+    }
+  }
+
+  Future<void> _pickPackEmoji(CaptionWord word) async {
+    final String? chosen = await showEmojiPackPickerDialog(context);
+    if (chosen != null && mounted) {
+      _controller.updateWord(word.id, emoji: chosen);
+      setState(() {
+        _statusBanner = 'Attached $chosen to "${word.text}" (5-Pack Picker).';
       });
     }
   }
@@ -346,4 +382,3 @@ class _WordPanelScreenState extends State<WordPanelScreen> {
 
   void _updateState(VoidCallback fn) => setState(fn);
 }
-

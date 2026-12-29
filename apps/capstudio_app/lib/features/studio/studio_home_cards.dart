@@ -171,45 +171,11 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
     required ValueChanged<StudioHomeAction> onAction,
   }) {
     const List<_CreationCardSpec> specs = <_CreationCardSpec>[
-      _CreationCardSpec(
-        'Generate Captions',
-        'Auto transcribe & animated captions',
-        Icons.subtitles_rounded,
-        StudioTokens.accentAmber,
-        StudioHomeAction.openEditor,
-      ),
-      _CreationCardSpec(
-        'Magic Clips',
-        'Extract viral shorts from podcasts',
-        Icons.auto_awesome_rounded,
-        StudioTokens.accentMint,
-        StudioHomeAction.openAiTools,
-        badge: 'AI Clips',
-      ),
-      _CreationCardSpec(
-        'Faceless Videos',
-        'AI prompts to B-roll videos',
-        Icons.videocam_rounded,
-        StudioTokens.accentCyan,
-        StudioHomeAction.openStoryStudio,
-        badge: 'Beta',
-      ),
-      _CreationCardSpec(
-        'Localise MAX',
-        'Multilingual dubbing & subtitles',
-        Icons.translate_rounded,
-        StudioTokens.accentAmber,
-        StudioHomeAction.openWords,
-        badge: 'Beta',
-      ),
-      _CreationCardSpec(
-        'Talking Avatar',
-        'B-Roll, LUTs & portrait studio',
-        Icons.record_voice_over_rounded,
-        StudioTokens.accentRose,
-        StudioHomeAction.openBRollFx,
-        badge: 'Beta',
-      ),
+      _CreationCardSpec('Generate Captions', 'Auto transcribe & animated captions', Icons.subtitles_rounded, StudioTokens.accentAmber, StudioHomeAction.openEditor),
+      _CreationCardSpec('Magic Clips', 'Extract viral shorts from podcasts', Icons.auto_awesome_rounded, StudioTokens.accentMint, StudioHomeAction.openAiTools, badge: 'AI Clips'),
+      _CreationCardSpec('Faceless Videos', 'AI prompts to B-roll videos', Icons.videocam_rounded, StudioTokens.accentCyan, StudioHomeAction.openStoryStudio, badge: 'Beta'),
+      _CreationCardSpec('Localise MAX', 'Multilingual dubbing & subtitles', Icons.translate_rounded, StudioTokens.accentAmber, StudioHomeAction.openWords, badge: 'Beta'),
+      _CreationCardSpec('Talking Avatar', 'B-Roll, LUTs & portrait studio', Icons.record_voice_over_rounded, StudioTokens.accentRose, StudioHomeAction.openBRollFx, badge: 'Beta'),
     ];
 
     final double cardWidth = isMicro

@@ -63,63 +63,226 @@ extension _WordPanelWordCrudX on _WordPanelScreenState {
   }
 
   Widget _buildWordCrudCard(BuildContext context, {required bool isMicro}) {
+    final List<CaptionChunk> chunks = CaptionChunkEngine.buildChunks(
+      _controller.words,
+      speakerByWordId: _speakerByWordId,
+      transitionByChunkIndex: _transitionByChunk,
+      hiddenChunkIndices: _hiddenChunks,
+    );
+    final int activeChunk =
+        CaptionChunkEngine.activeChunkIndex(chunks, _controller.playheadMs);
+    final String? activeWordId = _controller.activeWord?.id;
+    final Color amber = StudioTokens.accentAmber;
+
     return Card(
       child: Padding(
         padding: EdgeInsets.all(isMicro ? 6 : 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              'Caption Words (${_controller.words.length})',
-              style: Theme.of(context).textTheme.titleSmall,
+            // v1.0 CAPTION LIST header + Hook Title / Translate / STT pills
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      isMicro ? 'CAPTIONS' : 'CAPTION LIST',
+                      style: const TextStyle(
+                        color: StudioTokens.textPrimary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                    Text(
+                      '${chunks.length} lines · ${_controller.words.length} words',
+                      style: const TextStyle(
+                        color: StudioTokens.textMuted,
+                        fontSize: 10.5,
+                      ),
+                    ),
+                  ],
+                ),
+                if (!isMicro)
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: <Widget>[
+                      _miniActionPill(
+                        key: const ValueKey<String>('caption_list_hook_title_btn'),
+                        icon: Icons.auto_awesome_rounded,
+                        label: 'Hook Title',
+                        accent: amber,
+                        onTap: () => _updateState(() {
+                          _controller.addWord(text: '🔥 HOOK');
+                          _regenerateChapters();
+                          _statusBanner = 'Added Hook Title intro caption.';
+                        }),
+                      ),
+                      _miniActionPill(
+                        key: const ValueKey<String>('caption_list_translate_btn'),
+                        icon: Icons.translate_rounded,
+                        label: 'Translate',
+                        accent: StudioTokens.textPrimary,
+                        onTap: () => _updateState(
+                          () => _section = WordPanelSection.teleprompter,
+                        ),
+                      ),
+                      _miniActionPill(
+                        key: const ValueKey<String>('caption_list_stt_btn'),
+                        icon: Icons.mic_none_rounded,
+                        label: 'STT',
+                        accent: StudioTokens.accentCyan,
+                        onTap: () => _updateState(
+                          () => _section = WordPanelSection.transcribe,
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
             ),
-            const SizedBox(height: 8),
-            for (final CaptionWord w in _controller.words)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                    ),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(isMicro ? 6 : 10),
-                    child: Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: <Widget>[
-                        Text(
-                          w.emoji.isEmpty ? w.text : '${w.emoji} ${w.text}',
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        Text(
-                          '${w.startMs}-${w.endMs}ms',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        if (w.sfx.isNotEmpty) Chip(label: Text(w.sfx)),
-                        TextButton(
-                          onPressed: () => _pickCustomEmoji(w),
-                          child: const Text('Emoji'),
-                        ),
-                        TextButton(
-                          onPressed: () => _controller.splitWord(w.id),
-                          child: const Text('Split'),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            _controller.deleteWord(w.id);
-                            _updateState(_regenerateChapters);
-                          },
-                          child: const Text('Del'),
-                        ),
-                      ],
-                    ),
-                  ),
+            const SizedBox(height: 10),
+
+            // Magic Emojis + Auto-fill sounds from emojis + Add Intro strip
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: <Widget>[
+                _miniActionPill(
+                  key: const ValueKey<String>('caption_list_magic_emojis_btn'),
+                  icon: Icons.auto_fix_high_rounded,
+                  label: isMicro ? 'Magic' : 'Magic Emojis',
+                  accent: amber,
+                  onTap: _applyMagicEmojis,
+                ),
+                _miniActionPill(
+                  key: const ValueKey<String>('caption_list_autofill_sfx_btn'),
+                  icon: Icons.volume_up_outlined,
+                  label: isMicro ? 'SFX' : 'Auto-fill sounds from emojis',
+                  accent: StudioTokens.textPrimary,
+                  onTap: _applyAutoSfx,
+                ),
+                _miniActionPill(
+                  key: const ValueKey<String>('caption_list_add_intro_btn'),
+                  icon: Icons.add_rounded,
+                  label: isMicro ? '+ Intro' : '+ Add Intro',
+                  accent: StudioTokens.textSecondary,
+                  onTap: () => _updateState(() {
+                    _controller.addWord(text: 'Intro');
+                    _regenerateChapters();
+                  }),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+
+            // Chunk cards + Inter-chunk TransitionBadges
+            for (int i = 0; i < chunks.length; i++) ...<Widget>[
+              ChunkCaptionCard(
+                chunk: chunks[i],
+                isActive: i == activeChunk,
+                activeWordId: activeWordId,
+                isMicro: isMicro,
+                onSelectWord: (CaptionWord w) =>
+                    _controller.setPlayheadMs(w.startMs),
+                onSpeakerChanged: (String speaker) {
+                  _updateState(() {
+                    for (final CaptionWord w in chunks[i].words) {
+                      _speakerByWordId[w.id] = speaker;
+                    }
+                    _statusBanner = 'Assigned $speaker to Chunk ${i + 1}.';
+                  });
+                },
+                onOpenEmojiPackPicker: _pickPackEmoji,
+                onOpenAiCustomEmoji: _pickCustomEmoji,
+                onToggleVisibility: () {
+                  _updateState(() {
+                    if (!_hiddenChunks.remove(i)) {
+                      _hiddenChunks.add(i);
+                    }
+                  });
+                },
+                onSplitChunk: () {
+                  _controller.splitWord(chunks[i].words.first.id);
+                  _updateState(_regenerateChapters);
+                },
+                onAddWord: () {
+                  _controller.addWord(text: 'Next');
+                  _updateState(_regenerateChapters);
+                },
+                onDuplicateChunk: () {
+                  for (final CaptionWord w in chunks[i].words) {
+                    _controller.addWord(text: w.text);
+                  }
+                  _updateState(_regenerateChapters);
+                },
+                onApplyChunkSfx: _applyAutoSfx,
+                onDeleteChunk: () {
+                  for (final CaptionWord w in chunks[i].words) {
+                    _controller.deleteWord(w.id);
+                  }
+                  _updateState(_regenerateChapters);
+                },
+              ),
+              if (i < chunks.length - 1)
+                TransitionBadge(
+                  chunkIndex: i,
+                  transitionId: chunks[i].transitionId,
+                  onChanged: (ChunkTransitionOption opt) {
+                    _updateState(() {
+                      _transitionByChunk[i] = opt.id;
+                      _statusBanner =
+                          'Transition after Chunk ${i + 1} set to ${opt.label}.';
+                    });
+                  },
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _miniActionPill({
+    required Key key,
+    required IconData icon,
+    required String label,
+    required Color accent,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      key: key,
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(7),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(7),
+          border: Border.all(color: accent.withValues(alpha: 0.35), width: 0.8),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(icon, size: 12.5, color: accent),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: accent,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
+            ),
           ],
         ),
       ),
