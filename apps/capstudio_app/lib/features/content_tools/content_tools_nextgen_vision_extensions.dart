@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 CapStudio Contributors
+
+import 'package:material_ui/material_ui.dart';
+
+import 'content_tools_catalog.dart';
+
+/// Next-Gen Studio 2027 Vision tools extending [ContentToolsCatalog.allTools]
+/// from 74 to 77 unique offline-capable creator utilities.
+const List<ContentToolDefinition> kNextGenVisionContentTools =
+    <ContentToolDefinition>[
+      ContentToolDefinition(
+        id: 'cinefocus_rack_bokeh_studio',
+        title: 'CineFocus Rack Focus & Depth Bokeh',
+        description:
+            'Apply temporally stabilized Video Depth Anything Small rack focus, 12-tap Golden-Angle Vogel bokeh, and directional key-light shaping.',
+        category: ContentToolCategory.creation,
+        offlineCapable: true,
+        icon: Icons.camera_outlined,
+        inputPlaceholder: 'focus_depth=0.45; f_stop=2.0; max_coc_px=12',
+        defaultSampleInput:
+            'focus_depth=0.45; f_stop=2.0; max_coc_px=12; bypass=false',
+        estimatedSeconds: 2,
+        pipelineStages: <String>[
+          'Estimate temporally stabilized Apache-2.0 depth map with scene-cut reset',
+          'Compute linear-light Circle-of-Confusion and 12-tap Vogel bokeh gather',
+          'Evaluate screen-space depth-normal key/rim relighting pass',
+        ],
+      ),
+      ContentToolDefinition(
+        id: 'intellisearch_semantic_broll',
+        title: 'IntelliSearch Semantic Clip & B-Roll Finder',
+        description:
+            'Search local footage offline via Apache-2.0 SigLIP 2 INT8 embeddings fused with SQLite FTS5 BM25 Hybrid RRF and RFC 6902 B-roll patches.',
+        category: ContentToolCategory.editing,
+        offlineCapable: true,
+        icon: Icons.manage_search_rounded,
+        inputPlaceholder: 'query=golden hour mountain drone; mode=hybrid',
+        defaultSampleInput:
+            'query=golden hour mountain drone; mode=hybrid; broll_patch=true',
+        estimatedSeconds: 1,
+        pipelineStages: <String>[
+          'Encode multimodal query with SigLIP 2 INT8 (768-d L2-normalized)',
+          'Fuse visual cosine similarity and FTS5 transcript BM25 via RRF (k=60)',
+          'Generate fail-closed RFC 6902 dry-run timeline B-roll patch',
+        ],
+      ),
+      ContentToolDefinition(
+        id: 'prompt_to_mask_rotoscope',
+        title: 'Prompt-to-Mask Interactive Rotoscoping',
+        description:
+            'Segment moving subjects from a single point prompt via Apache-2.0 SAM 2.1 Hiera-Tiny INT8 with bidirectional optical-flow propagation and SHA-256 R8 cache.',
+        category: ContentToolCategory.editing,
+        offlineCapable: true,
+        icon: Icons.auto_fix_high_rounded,
+        inputPlaceholder: 'x=0.50; y=0.50; frames=4; positive=true',
+        defaultSampleInput: 'x=0.50; y=0.50; frames=4; positive=true',
+        estimatedSeconds: 2,
+        pipelineStages: <String>[
+          'Decode interactive point prompt via SAM 2.1 Hiera-Tiny INT8 adapter',
+          'Refine hair and soft boundaries with O(1) guided filter matting',
+          'Propagate R8 alpha strip via optical-flow occlusion gate into SHA-256 cache',
+        ],
+      ),
+    ];

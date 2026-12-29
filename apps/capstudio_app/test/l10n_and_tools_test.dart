@@ -211,16 +211,19 @@ void main() {
       'Dugan Automixer & Dubbing Isochrony',
       'Retention Drop-Off & Auto Pacing Repair',
       'SSIMULACRA2 / XPSNR & 2-Pass Rate Control',
+      'CineFocus Rack Focus & Depth Bokeh',
+      'IntelliSearch Semantic Clip & B-Roll Finder',
+      'Prompt-to-Mask Interactive Rotoscoping',
     ];
 
     test('contains all 30 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(74));
+      expect(ContentToolsCatalog.allTools.length, equals(77));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(74),
+        equals(77),
       );
       expect(
         ContentToolsCatalog.allTools

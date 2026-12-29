@@ -19,6 +19,7 @@ pub mod error;
 pub mod hinglish_emoji;
 pub mod multimodal_embedding_registry;
 pub mod neural_vad;
+pub mod nextgen_vision_onnx;
 pub mod onnx_manager;
 pub mod semantic_emoji;
 pub mod stt_diarization;
@@ -55,6 +56,12 @@ pub use hinglish_emoji::{
 pub use multimodal_embedding_registry::{
     BANNED_NONCOMMERCIAL_MODELS, MultimodalDeviceTier, MultimodalModelSpec,
     commercial_safe_multimodal_models, to_onnx_descriptor, validate_commercial_multimodal_model,
+};
+pub use nextgen_vision_onnx::{
+    MAX_VISION_FRAME_PIXELS, MAX_VISION_ONNX_FILE_BYTES, NextGenExecutionBackend,
+    NextGenVisionAdapterConfig, NextGenVisionModelKind, SIGLIP2_EMBEDDING_DIM, Sam21OnnxAdapter,
+    Siglip2OnnxAdapter, VideoDepthOnnxAdapter, is_nextgen_onnx_runtime_available,
+    register_nextgen_vision_models,
 };
 pub use neural_vad::{
     NEURAL_VAD_FRAME_MS, NEURAL_VAD_FRAME_SAMPLES, NEURAL_VAD_SAMPLE_RATE_HZ,

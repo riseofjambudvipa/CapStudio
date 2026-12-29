@@ -48,7 +48,7 @@
 | `lib/features/editor/` | `EditorStudioScreen` (`141/141` kinetic caption styles + live customizer), `WordPanelScreen` (word CRUD, quality score, Auto-SFX, AI emoji, YouTube chapters) |
 | `lib/features/editor_panels/` | Multi-track B-Roll CRUD, offline/stock media picker, 12 transitions, 8 camera zooms, Hook Title safe-zone editor, and WGSL color/FX sliders |
 | `lib/features/exporter/` | `ExportStudioScreen` (4K60, LUFS mastering & ducking, Auto-Reframe, `.srt`/`.vtt`/`.ass`, `.capstudio` bundle validator, Batch Export queue) |
-| `lib/features/content_tools/` | 74 Viral Creator Content Tools with deterministic dry-run execution and 12-language RTL preview |
+| `lib/features/content_tools/` | 77 Viral Creator Content Tools with deterministic dry-run execution and 12-language RTL preview |
 | `lib/features/studio_manager/` & `lib/features/plugins/` | Onboarding & asset recovery checklist, Downloadable Pack Manager, `.vskill` Ed25519 manager, timestamped collaboration comments, and `WasmPluginManagerScreen` (SHA-256, capability badges, fuel/RAM telemetry) |
 | `lib/features/{timeline,code_studio,ai_studio,autopilot,diagnostics}/` | `120fps` `RepaintBoundary` timeline, Code-to-Video studio, OpenRouter/Ollama AI studio with dry-run diff & 1-click Undo, Autopilot dashboard, and `ADR-004` opt-in `BugReportPreviewDialog` |
 

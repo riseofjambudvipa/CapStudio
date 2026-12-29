@@ -2,10 +2,12 @@
 // Copyright (c) 2026 CapStudio Contributors
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:capstudio_app/core/l10n/capstudio_l10n.dart';
+import 'package:capstudio_app/features/content_tools/content_tools_catalog.dart';
+import 'package:capstudio_app/features/content_tools/content_tools_nextgen_vision_extensions.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:capstudio_app/core/ffi/capstudio_engine_service.dart';
-import 'package:capstudio_app/core/l10n/capstudio_l10n.dart';
 import 'package:capstudio_app/core/theme/studio_glass.dart';
 import 'package:capstudio_app/core/theme/studio_glass_theme.dart';
 import 'package:capstudio_app/core/theme/studio_palettes.dart';
@@ -184,5 +186,36 @@ void main() {
     await tester.drag(waveform, const Offset(40, 0));
     await tester.pump();
     expect(scrubbedMs, isNotNull);
+  });
+
+  test('Next-Gen Vision catalog expands to 77 unique tools with 12-locale L10n parity', () {
+    expect(kNextGenVisionContentTools.length, 3);
+    expect(ContentToolsCatalog.allTools.length, 77);
+    final Set<String> uniqueIds = ContentToolsCatalog.allTools
+        .map((ContentToolDefinition tool) => tool.id)
+        .toSet();
+    expect(uniqueIds.length, 77);
+
+    for (final ContentToolDefinition tool in kNextGenVisionContentTools) {
+      expect(tool.offlineCapable, isTrue);
+      final ContentToolDefinition? found = ContentToolsCatalog.byId(tool.id);
+      expect(found, isNotNull);
+      final ToolDryRunResult run = ContentToolsCatalog.executeDryRun(tool);
+      expect(run.offlineExecuted, isTrue);
+      expect(run.steps.length, 3);
+      expect(run.checksum.length, 8);
+    }
+
+    // Negative: unknown tool id returns null cleanly.
+    expect(ContentToolsCatalog.byId('nonexistent_blocked_tool'), isNull);
+
+    // 12-locale L10n parity including Arabic RTL.
+    expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
+    for (final String locale in CapStudioL10n.supportedLocales) {
+      final CapStudioL10n l10n = CapStudioL10n(locale);
+      expect(l10n.t('tools_subtitle'), contains('77'));
+      expect(l10n.t('search_hint'), contains('77'));
+    }
+    expect(CapStudioL10n('ar').isRtl, isTrue);
   });
 }
