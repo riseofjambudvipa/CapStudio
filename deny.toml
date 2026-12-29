@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 [graph]
-all-features = false
+all-features = true
 
 [advisories]
 version = 2

@@ -189,7 +189,7 @@ impl OnnxSessionManager {
             });
         }
 
-        while self.active_ram_mb() + desc.estimated_ram_mb > self.max_ram_mb {
+        while self.active_ram_mb().saturating_add(desc.estimated_ram_mb) > self.max_ram_mb {
             let Some(oldest) = self.lru_order.pop_front() else {
                 break;
             };
@@ -251,8 +251,7 @@ impl OnnxSessionManager {
     pub fn active_ram_mb(&self) -> u32 {
         self.active_sessions
             .values()
-            .map(|s| s.reserved_ram_mb)
-            .sum()
+            .fold(0u32, |acc, s| acc.saturating_add(s.reserved_ram_mb))
     }
 
     /// Returns the number of currently loaded sessions.

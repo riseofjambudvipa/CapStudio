@@ -145,6 +145,9 @@ class CapStudioNativeBridge {
               (scenePtr) => _bindings.renderFrameRgba(
                 width, height, timestampMs, scenePtr, outBuf, allocBytes),
             );
+      if (status > allocBytes) {
+        throw StateError('renderFrameRgba returned $status bytes exceeding buffer ($allocBytes)');
+      }
       final Uint8List pixels = status > 0
           ? Uint8List.fromList(outBuf.asTypedList(status))
           : Uint8List(0);

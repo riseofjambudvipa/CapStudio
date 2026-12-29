@@ -359,16 +359,23 @@ pub fn validate_and_fix_captions(req: &CaptionComplianceRequest) -> Result<Capti
 
         check_cps(req, cue, &mut violations);
 
-        if req.standard == CaptionStandard::NetflixTimedText {
-            for &shot_ms in req.shot_changes_ms.iter().filter(|s| s.is_finite()) {
-                let start_delta = (cue.start_ms - shot_ms).abs();
-                if start_delta > FLOAT_EPS && start_delta <= snap_window_ms + FLOAT_EPS {
+        if req.standard == CaptionStandard::NetflixTimedText && !req.shot_changes_ms.is_empty() {
+            let mut shots: Vec<f64> = req.shot_changes_ms.iter().copied().filter(|s| s.is_finite()).collect();
+            shots.sort_by(f64::total_cmp);
+            let win = snap_window_ms + FLOAT_EPS;
+            let s_lo = shots.partition_point(|&s| s < cue.start_ms - win);
+            let s_hi = cue.start_ms + win;
+            for &shot_ms in shots[s_lo..].iter().take_while(|&&s| s <= s_hi) {
+                if (cue.start_ms - shot_ms).abs() > FLOAT_EPS {
                     push_v(&mut violations, cue.index, "NETFLIX_SHOT_SNAP_START", ViolationSeverity::Warning,
                         format!("cue start {:.2} ms within {:.0} ms of shot change {shot_ms:.2} ms", cue.start_ms, snap_window_ms));
                     if req.auto_fix { cue.start_ms = shot_ms; }
                 }
-                let end_delta = (cue.end_ms - shot_ms).abs();
-                if end_delta > min_gap_ms + FLOAT_EPS && end_delta <= snap_window_ms + FLOAT_EPS {
+            }
+            let e_lo = shots.partition_point(|&s| s < cue.end_ms - win);
+            let e_hi = cue.end_ms + win;
+            for &shot_ms in shots[e_lo..].iter().take_while(|&&s| s <= e_hi) {
+                if (cue.end_ms - shot_ms).abs() > min_gap_ms + FLOAT_EPS {
                     push_v(&mut violations, cue.index, "NETFLIX_SHOT_SNAP_END", ViolationSeverity::Warning,
                         format!("cue end {:.2} ms within {:.0} ms of shot change {shot_ms:.2} ms", cue.end_ms, snap_window_ms));
                     if req.auto_fix { cue.end_ms = (shot_ms - min_gap_ms).max(cue.start_ms + ms_per_frame); }
@@ -411,6 +418,9 @@ pub fn validate_and_fix_captions(req: &CaptionComplianceRequest) -> Result<Capti
 
 /// Top-level JSON entrypoint ready for C-ABI FFI `#86` (`capstudio_caption_compliance_json`).
 pub fn capstudio_caption_compliance_json(input_json: &str) -> Result<String> {
+    if input_json.len() > 16 * 1024 * 1024 {
+        return Err(InterchangeError::InvalidRationalTime("caption compliance JSON exceeds 16 MiB cap".into()));
+    }
     let req: CaptionComplianceRequest = serde_json::from_str(input_json)?;
     Ok(serde_json::to_string(&validate_and_fix_captions(&req)?)?)
 }

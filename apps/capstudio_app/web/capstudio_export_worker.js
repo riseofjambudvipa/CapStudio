@@ -167,8 +167,10 @@
     });
   }
 
+  let sessionStarting = false;
+
   async function startSession(msg) {
-    if (activeSession) {
+    if (activeSession || sessionStarting) {
       throw new Error("An export session is already active; cancel or finalize it first");
     }
     const { outputFilename, width, height, bitrate = 6_000_000, framerate = 30,
@@ -179,6 +181,7 @@
     if (!isValidDimensions(width, height)) {
       throw new Error("Invalid export video dimensions");
     }
+    sessionStarting = true;
     const probe = probeWorkerCapabilities();
     const session = {
       outputFilename, width, height, mode: probe.mode,
@@ -213,12 +216,14 @@
           });
         }
       } catch (err) {
+        sessionStarting = false;
         try { if (session.videoEncoder) session.videoEncoder.close(); } catch (_) {}
         try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
         try { if (session.syncHandle) session.syncHandle.close(); } catch (_) {}
         throw err;
       }
     }
+    sessionStarting = false;
     activeSession = session;
     workerScope.postMessage({ type: "started", mode: session.mode, probe });
   }

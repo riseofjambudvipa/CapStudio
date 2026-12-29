@@ -18,6 +18,7 @@ use crate::{CollabClipDto, CollabKeyframeDto, CollabMarkerDto, CollabTrackDto};
 pub(crate) const NODE_TYPE_TRACK: &str = "track";
 pub(crate) const NODE_TYPE_CLIP: &str = "clip";
 pub(crate) const NODE_TYPE_COMPOUND: &str = "compound_clip";
+const MAX_MATERIALIZE_DEPTH: usize = 32;
 
 pub(crate) fn materialize_track(tree: &LoroTree, track_id: TreeID) -> Option<CollabTrackDto> {
     let meta = tree.get_meta(track_id).ok()?.get_deep_value();
@@ -30,7 +31,7 @@ pub(crate) fn materialize_track(tree: &LoroTree, track_id: TreeID) -> Option<Col
         .unwrap_or_default()
         .into_iter()
         .filter(|child| !tree.is_node_deleted(child).unwrap_or(true))
-        .filter_map(|child| materialize_clip(tree, child, &track_id_str))
+        .filter_map(|child| materialize_clip(tree, child, &track_id_str, 0))
         .collect();
 
     Some(CollabTrackDto {
@@ -43,7 +44,15 @@ pub(crate) fn materialize_track(tree: &LoroTree, track_id: TreeID) -> Option<Col
     })
 }
 
-fn materialize_clip(tree: &LoroTree, clip_id: TreeID, parent_id: &str) -> Option<CollabClipDto> {
+fn materialize_clip(
+    tree: &LoroTree,
+    clip_id: TreeID,
+    parent_id: &str,
+    depth: usize,
+) -> Option<CollabClipDto> {
+    if depth > MAX_MATERIALIZE_DEPTH {
+        return None;
+    }
     let meta = tree.get_meta(clip_id).ok()?.get_deep_value();
     let node_type = map_get_str(&meta, "node_type")?;
     if node_type != NODE_TYPE_CLIP && node_type != NODE_TYPE_COMPOUND {
@@ -56,7 +65,7 @@ fn materialize_clip(tree: &LoroTree, clip_id: TreeID, parent_id: &str) -> Option
             .unwrap_or_default()
             .into_iter()
             .filter(|child| !tree.is_node_deleted(child).unwrap_or(true))
-            .filter_map(|child| materialize_clip(tree, child, &clip_id_str))
+            .filter_map(|child| materialize_clip(tree, child, &clip_id_str, depth + 1))
             .collect()
     } else {
         Vec::new()

@@ -74,7 +74,10 @@ pub struct LineageVerifyReport {
 fn hashes_match_constant_time(a: &str, b: &str) -> bool {
     let ab = a.as_bytes();
     let bb = b.as_bytes();
-    if ab.is_empty() || ab.len() != bb.len() {
+    if ab.len() != 64 || bb.len() != 64
+        || !ab.iter().all(u8::is_ascii_hexdigit)
+        || !bb.iter().all(u8::is_ascii_hexdigit)
+    {
         return false;
     }
     let mut diff = 0u8;

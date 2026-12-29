@@ -2,6 +2,7 @@
 // Copyright (c) 2026 CapStudio Contributors
 
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
@@ -149,13 +150,18 @@ class StudioSettingsController extends ChangeNotifier {
   String get mcpEndpointUrl => 'http://$kMcpLoopbackHost:$_mcpPort/mcp';
   String get mcpRedactedToken => redactSecret(mcpToken);
 
-  String get mcpToken {
-    int hash = 0x811c9dc5 ^ (_mcpTokenGeneration * 0x01000193);
-    hash = ((hash ^ _mcpPort) * 0x01000193) & 0xFFFFFFFF;
-    final String a = hash.toRadixString(16).padLeft(8, '0');
-    final int hashB = ((hash ^ 0x5bd1e995) * 0x27d4eb2d) & 0xFFFFFFFF;
-    return 'cap_mcp_g${_mcpTokenGeneration}_$a${hashB.toRadixString(16).padLeft(8, '0')}';
+  String? _cachedMcpToken;
+
+  static String _generateSecureMcpToken(int generation) {
+    final Random rng = Random.secure();
+    final StringBuffer hex = StringBuffer();
+    for (int i = 0; i < 32; i++) {
+      hex.write(rng.nextInt(256).toRadixString(16).padLeft(2, '0'));
+    }
+    return 'cap_mcp_g${generation}_${hex.toString()}';
   }
+
+  String get mcpToken => _cachedMcpToken ??= _generateSecureMcpToken(_mcpTokenGeneration);
 
   static bool isSafeDbPath(String? rawPath) {
     if (rawPath == null) return false;
@@ -325,6 +331,7 @@ class StudioSettingsController extends ChangeNotifier {
 
   void rotateMcpToken() {
     _mcpTokenGeneration += 1;
+    _cachedMcpToken = _generateSecureMcpToken(_mcpTokenGeneration);
     if (isSqliteBacked) {
       persistToSqlite();
     }

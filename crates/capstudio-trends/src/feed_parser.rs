@@ -28,6 +28,9 @@ pub struct RawTrendSignal {
 /// Validates that a signal URL is public `http://` or `https://` and blocks loopback/private SSRF hosts.
 pub fn validate_public_signal_url(url: &str) -> TrendsResult<()> {
     let trimmed = url.trim();
+    if trimmed.bytes().any(|b| b < 0x20 || b == 0x7f) {
+        return Err(TrendsError::UnsafeSignalUrl { url: trimmed.to_owned() });
+    }
     let lower = trimmed.to_ascii_lowercase();
     let rest = lower
         .strip_prefix("https://")
@@ -73,7 +76,7 @@ fn is_unsafe_signal_host(host: &str) -> bool {
     if let Ok(ip) = host.parse::<std::net::IpAddr>() {
         return match ip {
             std::net::IpAddr::V4(v4) => {
-                let [a, b, _, _] = v4.octets();
+                let [a, b, c, _] = v4.octets();
                 v4.is_loopback()
                     || v4.is_private()
                     || v4.is_link_local()
@@ -81,6 +84,11 @@ fn is_unsafe_signal_host(host: &str) -> bool {
                     || v4.is_multicast()
                     || v4.is_broadcast()
                     || (a == 100 && (64..=127).contains(&b))
+                    || (a == 192 && b == 0 && (c == 0 || c == 2))
+                    || (a == 198 && (b == 18 || b == 19))
+                    || (a == 198 && b == 51 && c == 100)
+                    || (a == 203 && b == 0 && c == 113)
+                    || a >= 240
             }
             std::net::IpAddr::V6(_) => true,
         };

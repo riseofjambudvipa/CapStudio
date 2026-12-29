@@ -382,6 +382,9 @@ impl TempoMap {
             let ts = &self.time_signatures[idx];
             let bar_ticks = GridDivision::Bar.ticks(ts);
             let beat_ticks = GridDivision::Beat.ticks(ts);
+            if bar_ticks <= 0 || beat_ticks <= 0 {
+                return Err(ApiError::InvalidTime("invalid time signature".into()));
+            }
             let next_bar = self.time_signatures.get(idx + 1).map(|s| s.bar);
 
             if let Some(nb) = next_bar {

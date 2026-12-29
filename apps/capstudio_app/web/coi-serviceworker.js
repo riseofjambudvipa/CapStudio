@@ -19,6 +19,13 @@ if (typeof window === 'undefined') {
     if (request.cache === 'only-if-cached' && request.mode !== 'same-origin') {
       return;
     }
+    try {
+      if (new URL(request.url).origin !== self.location.origin) {
+        return;
+      }
+    } catch (_) {
+      return;
+    }
 
     event.respondWith(
       fetch(request)

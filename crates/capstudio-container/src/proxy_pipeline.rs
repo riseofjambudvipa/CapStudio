@@ -170,7 +170,7 @@ pub struct RelinkReport {
 /// Rounds a pixel dimension up to the nearest non-zero even integer for `YUV420p` chroma alignment.
 #[must_use]
 pub const fn round_even_yuv420p(dim: u32) -> u32 {
-    let clamped = if dim == 0 { 1 } else { dim };
+    let clamped = if dim == 0 { 1 } else if dim == u32::MAX { u32::MAX - 1 } else { dim };
     clamped.div_ceil(2) * 2
 }
 

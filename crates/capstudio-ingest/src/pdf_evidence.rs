@@ -33,6 +33,10 @@ pub struct PdfEvidenceSummary {
 
 /// Parses raw PDF bytes with pure-Rust `hayro-syntax` and extracts Evidence Wall page geometry.
 pub fn inspect_pdf_evidence(bytes: Vec<u8>) -> IngestResult<PdfEvidenceSummary> {
+    const MAX_PDF_BYTES: usize = 64 * 1024 * 1024;
+    if bytes.len() > MAX_PDF_BYTES {
+        return Err(IngestError::InvalidPdf(format!("PDF exceeds 64 MiB cap ({} bytes)", bytes.len())));
+    }
     if bytes.len() < 8 {
         return Err(IngestError::InvalidPdf(
             "buffer too short to be a PDF document".to_string(),

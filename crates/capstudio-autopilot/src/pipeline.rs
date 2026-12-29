@@ -193,6 +193,11 @@ impl AutopilotJobRunner {
         }
 
         let start_idx = self.checkpoints.len();
+        if start_idx > PipelineStage::ALL_PRODUCTION_STAGES.len() {
+            return Err(AutopilotError::InvalidStageTransition {
+                reason: "checkpoint count exceeds production stages",
+            });
+        }
         for &stage in &PipelineStage::ALL_PRODUCTION_STAGES[start_idx..] {
             let checkpoint = executor.execute_stage(stage, &self.spec)?;
             let next_tokens = self

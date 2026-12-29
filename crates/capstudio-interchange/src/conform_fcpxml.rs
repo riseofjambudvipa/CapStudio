@@ -131,6 +131,14 @@ fn write_timept(
 /// Parses an FCPXML 1.11-1.13 conform XML snippet (`<fcpxml>` -> `<clip>` with `<timeMap>`,
 /// `<conform-rate>`, `role`, `lane`, and nested `<clip>` compounds).
 pub fn import_fcpxml_conform(xml_text: &str) -> Result<(ConformClip, ConformReport)> {
+    const MAX_FCPXML_BYTES: usize = 16 * 1024 * 1024;
+    const MAX_CONFORM_DEPTH: usize = 32;
+    if xml_text.len() > MAX_FCPXML_BYTES {
+        return Err(InterchangeError::FcpxmlParse("FCPXML input exceeds 16 MiB cap".into()));
+    }
+    if xml_text.contains('\0') || xml_text.contains("<!ENTITY") || xml_text.contains("<!DOCTYPE") {
+        return Err(InterchangeError::FcpxmlParse("forbidden NUL or DTD/ENTITY declaration in FCPXML".into()));
+    }
     let mut reader = Reader::from_str(xml_text);
     reader.config_mut().trim_text(true);
     let mut buf = Vec::new();
@@ -162,6 +170,9 @@ pub fn import_fcpxml_conform(xml_text: &str) -> Result<(ConformClip, ConformRepo
                             return Err(InterchangeError::FcpxmlParse(
                                 "<clip> appeared outside <fcpxml>".into(),
                             ));
+                        }
+                        if stack.len() >= MAX_CONFORM_DEPTH {
+                            return Err(InterchangeError::FcpxmlParse("FCPXML clip nesting exceeds max depth".into()));
                         }
                         stack.push(parse_clip_start(&e, &mut report)?);
                     }
@@ -227,6 +238,9 @@ pub fn import_fcpxml_conform(xml_text: &str) -> Result<(ConformClip, ConformRepo
                     }
                     _ => {}
                 }
+            }
+            Event::DocType(_) => {
+                return Err(InterchangeError::FcpxmlParse("DOCTYPE is forbidden in FCPXML".into()));
             }
             Event::Eof => break,
             _ => {}

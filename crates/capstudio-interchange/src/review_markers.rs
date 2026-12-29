@@ -234,13 +234,18 @@ pub fn import_otio_markers_json(json: &str) -> Result<Vec<ReviewMarkerRecord>> {
             .and_then(|v| serde_json::from_value(v.clone()).ok())
             .unwrap_or_default();
 
+        let sv = item.marked_range.start_time.value;
+        let dv = item.marked_range.duration.value;
+        if !sv.is_finite() || !dv.is_finite() || !item.marked_range.duration.rate.is_finite() || item.marked_range.duration.rate <= 0.0 {
+            return Err(InterchangeError::InvalidRationalTime("marker time or rate is non-finite/non-positive".into()));
+        }
         let rec = ReviewMarkerRecord {
             id,
             name: item.name,
             comment,
             color: normalize_marker_color(&item.color),
-            start_frame: item.marked_range.start_time.value.round() as i64,
-            duration_frames: item.marked_range.duration.value.round() as i64,
+            start_frame: sv.round() as i64,
+            duration_frames: dv.round() as i64,
             rate: item.marked_range.start_time.rate,
             author,
             resolved,

@@ -93,6 +93,10 @@ fn handle_subscription_listen(id: Value, params: &Value, state: &Mutex<Value>) -
         Err(err) => return jsonrpc_err(id, -32602, err.to_string()),
     };
     if let Ok(mut guard) = state.lock() {
+        let count = guard.get("subscriptions").and_then(Value::as_array).map_or(0, Vec::len);
+        if count >= 64 {
+            return jsonrpc_err(id, -32603, "subscription limit (64) reached");
+        }
         push_array_field(&mut guard, "subscriptions", json!(entry));
     }
     jsonrpc_ok(id, json!(entry))
@@ -109,7 +113,11 @@ fn handle_task_create(id: Value, params: &Value, state: &Mutex<Value>) -> Value 
         Ok(g) => g,
         Err(_) => return jsonrpc_err(id, -32603, "studio state lock poisoned"),
     };
-    let next_idx = guard.get("tasks").and_then(Value::as_array).map_or(1, |a| a.len() + 1);
+    let task_count = guard.get("tasks").and_then(Value::as_array).map_or(0, Vec::len);
+    if task_count >= 1024 {
+        return jsonrpc_err(id, -32603, "task queue limit (1024) reached");
+    }
+    let next_idx = task_count + 1;
     let task_id = format!("task-{next_idx:06}");
     let record = json!({
         "taskId": task_id,

@@ -117,7 +117,8 @@ pub fn scan_top_level_boxes(data: &[u8]) -> Vec<Mp4BoxSummary> {
         let Ok(size_usize) = usize::try_from(size) else {
             break;
         };
-        if size_usize < 8 || offset.saturating_add(size_usize) > data.len() {
+        let min_size = if size32 == 1 { 16 } else { 8 };
+        if size_usize < min_size || offset.saturating_add(size_usize) > data.len() {
             break;
         }
 

@@ -123,6 +123,9 @@ class NativeStorageBindings {
 
   T _withCString<T>(String value, T Function(Pointer<Uint8>) action) {
     final Uint8List encoded = utf8.encode(value);
+    if (encoded.contains(0)) {
+      throw ArgumentError.value(value, 'value', 'C string cannot contain interior NUL bytes');
+    }
     final int len = encoded.length + 1;
     final Pointer<Uint8> ptr = _bytesAlloc(len);
     if (ptr == nullptr) {

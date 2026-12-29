@@ -140,8 +140,10 @@ struct LpfBiquad {
 
 impl LpfBiquad {
     fn new(sr: f64, cutoff_hz: f64, q: f64) -> Self {
-        let fc = cutoff_hz.clamp(40.0, 0.45 * sr);
-        let w0 = 2.0 * PI * fc / sr;
+        let safe_sr = sr.max(100.0);
+        let hi = (0.45 * safe_sr).max(40.0);
+        let fc = if cutoff_hz.is_finite() { cutoff_hz.clamp(40.0, hi) } else { 40.0 };
+        let w0 = 2.0 * PI * fc / safe_sr;
         let (s, c) = w0.sin_cos();
         let alpha = s / (2.0 * q.max(0.1));
         let a0 = 1.0 + alpha;
@@ -196,6 +198,9 @@ fn normalize_peak(buf: &mut [f64], target_lin: f64) {
 
 /// Applies the mandatory 24 dB/oct (2-stage biquad) phone-speaker LPF to a signal.
 pub fn apply_phone_speaker_lpf(samples: &mut [f64], sample_rate_hz: u32, cutoff_hz: f32) {
+    if sample_rate_hz < 100 || !cutoff_hz.is_finite() {
+        return;
+    }
     let sr = f64::from(sample_rate_hz);
     let mut s1 = LpfBiquad::new(sr, f64::from(cutoff_hz), std::f64::consts::FRAC_1_SQRT_2);
     let mut s2 = LpfBiquad::new(sr, f64::from(cutoff_hz), std::f64::consts::FRAC_1_SQRT_2);
@@ -213,7 +218,7 @@ fn synth_event(ev: SRollFoleyEvent, sr: f64, rng: &mut XorShift64) -> Vec<f64> {
         SRollFoleyEventKind::Riser => 420,
         SRollFoleyEventKind::Impact => 220,
     };
-    let dur_ms = if ev.duration_ms == 0 { default_ms } else { ev.duration_ms };
+    let dur_ms = if ev.duration_ms == 0 { default_ms } else { ev.duration_ms.min(60_000) };
     let len = ((dur_ms as f64 * sr) / 1000.0).round().max(16.0) as usize;
     let mut buf = vec![0.0_f64; len];
     match ev.kind {
@@ -285,7 +290,11 @@ pub fn render_sroll_foley_mono(
     if !(16_000..=192_000).contains(&config.sample_rate_hz) {
         return Err(AudioError::InvalidSampleRate(config.sample_rate_hz));
     }
+    let gains_ok = [config.bed_gain_db, config.tactile_gain_db, config.transition_gain_db]
+        .iter()
+        .all(|g| g.is_finite() && (-96.0..=12.0).contains(g));
     if !(100..=600_000).contains(&config.duration_ms)
+        || !gains_ok
         || !config.phone_lpf_hz.is_finite()
         || config.phone_lpf_hz < 1_000.0
         || !config.peak_ceiling_dbfs.is_finite()
@@ -294,9 +303,9 @@ pub fn render_sroll_foley_mono(
         return Err(AudioError::InvalidArgument("invalid sroll_foley config".to_string()));
     }
     for ev in events {
-        if ev.timestamp_ms > config.duration_ms || !ev.gain_offset_db.is_finite() {
+        if ev.timestamp_ms > config.duration_ms || ev.duration_ms > 60_000 || !ev.gain_offset_db.is_finite() {
             return Err(AudioError::InvalidArgument(
-                "foley event timestamp exceeds duration or gain is non-finite".to_string(),
+                "foley event timestamp/duration out of bounds or gain non-finite".to_string(),
             ));
         }
     }

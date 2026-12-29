@@ -9,7 +9,7 @@
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::Value;
 
-use crate::error::Result;
+use crate::error::{InterchangeError, Result};
 use crate::otio_types::{expect_schema, extract_schema_tag, validate_markers, validate_opt_range};
 
 pub use crate::otio_types::{
@@ -343,6 +343,12 @@ impl Timeline {
     }
 
     pub fn from_json(json: &str) -> Result<Self> {
+        if json.len() > 16 * 1024 * 1024 {
+            return Err(InterchangeError::OtioSchemaMismatch {
+                expected: "<= 16 MiB OTIO JSON",
+                found: format!("{} bytes", json.len()),
+            });
+        }
         let timeline: Self = serde_json::from_str(json)?;
         timeline.validate()?;
         Ok(timeline)
@@ -350,8 +356,35 @@ impl Timeline {
 }
 
 fn validate_composables(children: &[Composable]) -> Result<()> {
+    fn walk(items: &[Composable], depth: usize) -> Result<()> {
+        if depth > 32 {
+            return Err(InterchangeError::OtioSchemaMismatch {
+                expected: "OTIO nesting depth <= 32",
+                found: format!("depth {depth}"),
+            });
+        }
+        for child in items {
+            match child {
+                Composable::Track(t) => walk(&t.children, depth + 1)?,
+                Composable::Stack(s) => walk(&s.children, depth + 1)?,
+                other => other.validate()?,
+            }
+        }
+        Ok(())
+    }
+    walk(children, 0)?;
     for child in children {
-        child.validate()?;
+        match child {
+            Composable::Track(t) => {
+                expect_schema(schema::TRACK, &t.otio_schema)?;
+                if let Some(r) = &t.source_range { r.validate()?; }
+            }
+            Composable::Stack(s) => {
+                expect_schema(schema::STACK, &s.otio_schema)?;
+                if let Some(r) = &s.source_range { r.validate()?; }
+            }
+            _ => {}
+        }
     }
     Ok(())
 }

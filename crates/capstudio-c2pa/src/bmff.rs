@@ -216,11 +216,35 @@ pub fn parse_top_level_boxes(bytes: &[u8]) -> C2paResult<Vec<BmffBoxSpan>> {
 
 /// Computes a deterministic `c2pa.hash.bmff.v3` assertion over `bytes`, skipping any
 /// boxes matched by `exclusions`.
+fn validate_exclusions(exclusions: &[BmffExclusion]) -> C2paResult<()> {
+    let c2pa_hex = hex_encode(&C2PA_JUMBF_UUID);
+    for rule in exclusions {
+        match rule.xpath.as_str() {
+            "/free" if rule.uuid_hex.is_none() => {}
+            "/uuid" => match rule.uuid_hex.as_deref() {
+                Some(h) if h.eq_ignore_ascii_case(&c2pa_hex) => {}
+                _ => {
+                    return Err(C2paError::InvalidBmffContainer {
+                        reason: "only the C2PA JUMBF uuid box may be excluded".to_owned(),
+                    });
+                }
+            },
+            other => {
+                return Err(C2paError::InvalidBmffContainer {
+                    reason: format!("disallowed BMFF hash exclusion `{other}`"),
+                });
+            }
+        }
+    }
+    Ok(())
+}
+
 pub fn compute_bmff_hash_v3(
     bytes: &[u8],
     alg: BmffHashAlgorithm,
     exclusions: Vec<BmffExclusion>,
 ) -> C2paResult<BmffHashV3Assertion> {
+    validate_exclusions(&exclusions)?;
     let boxes = parse_top_level_boxes(bytes)?;
     let mut hashed_box_count = 0usize;
     let mut total_hashed_bytes = 0u64;
@@ -314,15 +338,21 @@ pub fn embed_c2pa_uuid_box(container: &[u8], manifest_bytes: &[u8]) -> C2paResul
 /// `C2PA_JUMBF_UUID`, if present.
 pub fn extract_c2pa_uuid_box(container: &[u8]) -> C2paResult<Option<Vec<u8>>> {
     let boxes = parse_top_level_boxes(container)?;
+    let mut found: Option<Vec<u8>> = None;
     for span in &boxes {
         if span.box_type == *b"uuid" {
             let payload = span.payload(container);
             if payload.len() >= 16 && payload[..16] == C2PA_JUMBF_UUID {
-                return Ok(Some(payload[16..].to_vec()));
+                if found.is_some() {
+                    return Err(C2paError::InvalidBmffContainer {
+                        reason: "duplicate C2PA JUMBF uuid boxes detected".to_owned(),
+                    });
+                }
+                found = Some(payload[16..].to_vec());
             }
         }
     }
-    Ok(None)
+    Ok(found)
 }
 
 fn is_box_excluded(span: &BmffBoxSpan, container: &[u8], exclusions: &[BmffExclusion]) -> bool {

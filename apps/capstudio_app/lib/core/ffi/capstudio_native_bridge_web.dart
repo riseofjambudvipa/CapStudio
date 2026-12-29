@@ -44,7 +44,17 @@ class CapStudioNativeBridge {
 
   CapStudioEngineSession createSession() => _webUnsupported('createSession');
   Map<String, Object?> listProviders() => _webUnsupported('listProviders');
-  String redactText(String input) => input;
+  static final RegExp _webSecretPattern = RegExp(
+    r'(?:Bearer\s+[A-Za-z0-9._~+/=-]{6,}|(?:sk-or-|sk-|ghp_|github_pat_|AIza|ya29\.|eyJ|gsk_|xox[bp]-|AKIA|ASIA|glpat-|hf_)[A-Za-z0-9._~+/=-]*|-----BEGIN\s+[A-Z ]+-----|(?:[A-Za-z]:[/\\]Users[/\\]|/(?:home|Users)/)[^\s,;:"\x27)]+)',
+    caseSensitive: true,
+  );
+
+  static String redactWebText(String input) => input.replaceAllMapped(
+    _webSecretPattern,
+    (Match m) => (m.group(0) ?? '').startsWith('Bearer ') ? 'Bearer [REDACTED]' : '[REDACTED]',
+  );
+
+  String redactText(String input) => redactWebText(input);
 
   SampleMp4ExportResult exportSampleMp4(
     String outputPath, {

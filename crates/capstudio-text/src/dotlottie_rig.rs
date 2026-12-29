@@ -274,23 +274,23 @@ pub fn validate_precomp_hierarchy(layers: &[LottieLayerNode]) -> TextResult<usiz
         layers.iter().map(|l| (l.id.as_str(), l)).collect();
     let mut max_depth = 0usize;
     for layer in layers {
-        let mut visited = BTreeSet::new();
-        visited.insert(layer.id.as_str());
-        let mut cursor = layer.parent_id.as_deref().or(layer.precomp_ref.as_deref());
-        let mut depth = 0usize;
-        while let Some(next_id) = cursor {
-            depth += 1;
-            if depth > MAX_PRECOMP_DEPTH || !visited.insert(next_id) {
-                return Err(TextError::InvalidArgument(format!(
-                    "cycle or depth overflow detected at layer `{}`",
-                    layer.id
-                )));
+        let mut stack: Vec<(&str, usize, BTreeSet<&str>)> =
+            vec![(layer.id.as_str(), 0, BTreeSet::from([layer.id.as_str()]))];
+        while let Some((cur_id, depth, path)) = stack.pop() {
+            max_depth = max_depth.max(depth);
+            let Some(node) = by_id.get(cur_id) else { continue };
+            for next_id in [node.parent_id.as_deref(), node.precomp_ref.as_deref()].into_iter().flatten() {
+                if depth + 1 > MAX_PRECOMP_DEPTH || path.contains(next_id) {
+                    return Err(TextError::InvalidArgument(format!(
+                        "cycle or depth overflow detected at layer `{}`",
+                        layer.id
+                    )));
+                }
+                let mut next_path = path.clone();
+                next_path.insert(next_id);
+                stack.push((next_id, depth + 1, next_path));
             }
-            cursor = by_id
-                .get(next_id)
-                .and_then(|n| n.parent_id.as_deref().or(n.precomp_ref.as_deref()));
         }
-        max_depth = max_depth.max(depth);
     }
     Ok(max_depth)
 }
@@ -369,7 +369,7 @@ pub fn trim_lottie_svg_path(
 /// Converts sRGB `#RRGGBB` to Oklab `(L, a, b)`.
 pub fn hex_to_oklab(hex: &str) -> TextResult<OklabColor> {
     let raw = hex.trim();
-    if raw.len() != 7 || !raw.starts_with('#') {
+    if raw.len() != 7 || !raw.is_ascii() || !raw.starts_with('#') {
         return Err(TextError::InvalidArgument(format!(
             "expected #RRGGBB color, got `{hex}`"
         )));

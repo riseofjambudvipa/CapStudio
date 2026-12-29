@@ -109,6 +109,13 @@ impl ChunkedExportSession {
 
         let checkpoint_path = staging_dir.join(CHECKPOINT_FILENAME);
         if checkpoint_path.exists() {
+            let meta = fs::metadata(&checkpoint_path)
+                .map_err(|err| ContainerError::io(&checkpoint_path, err))?;
+            if meta.len() > 16 * 1024 * 1024 {
+                return Err(ContainerError::CheckpointCorrupted(format!(
+                    "{CHECKPOINT_FILENAME} exceeds 16 MiB cap ({} bytes)", meta.len()
+                )));
+            }
             let raw = fs::read_to_string(&checkpoint_path)
                 .map_err(|err| ContainerError::io(&checkpoint_path, err))?;
             let state: CheckpointState = serde_json::from_str(&raw).map_err(|err| {

@@ -99,6 +99,9 @@ pub struct Cmx3600Edl {
 
 /// Parses a CMX 3600 EDL text payload into a validated [`Cmx3600Edl`].
 pub fn parse_cmx3600_edl(input: &str, timebase: Timebase) -> Result<Cmx3600Edl> {
+    if input.len() > 16 * 1024 * 1024 {
+        return Err(edl_err("EDL input exceeds 16 MiB cap".to_owned()));
+    }
     let mut title = String::new();
     let mut drop_frame = false;
     let mut events: Vec<EdlEvent> = Vec::new();
@@ -129,6 +132,9 @@ pub fn parse_cmx3600_edl(input: &str, timebase: Timebase) -> Result<Cmx3600Edl> 
         } else if let Some(rest) = line.strip_prefix('*') {
             parse_comment_line(rest.trim(), &mut events, line_no)?;
         } else if starts_with_event_number(line) {
+            if events.len() >= 100_000 {
+                return Err(edl_err("EDL exceeds 100,000 event cap".to_owned()));
+            }
             events.push(parse_event_line(line, timebase, line_no)?);
         } else {
             return Err(edl_err(format!("line {line_no}: unrecognized EDL line '{line}'")));

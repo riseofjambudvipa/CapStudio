@@ -423,7 +423,7 @@ pub fn validate_skill_bundle_preflight(
         }
     }
     for path in relative_files {
-        if path.starts_with('/') || path.contains("..") || path.contains('\\') {
+        if path.starts_with('/') || path.contains("..") || path.contains('\\') || path.contains('\0') || path.contains(':') {
             findings.push(PreflightFinding { severity: PreflightSeverity::Error, code: "UNSAFE_PATH".to_owned(), message: format!("disallowed relative path `{path}`") });
         }
     }

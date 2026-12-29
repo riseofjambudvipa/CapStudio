@@ -182,7 +182,15 @@ impl ResumableUploadSession {
         chunk_size_bytes: u64,
     ) -> YouTubeUploadResult<Self> {
         let session_url = session_url.into();
-        if !session_url.starts_with("https://www.googleapis.com/upload/youtube/v3/videos") {
+        const PREFIX: &str = "https://www.googleapis.com/upload/youtube/v3/videos";
+        let Some(rest) = session_url.strip_prefix(PREFIX) else {
+            return Err(YouTubeUploadError::UnsafeSessionUrl);
+        };
+        if !(rest.is_empty() || rest.starts_with('?'))
+            || session_url.contains("..")
+            || session_url.contains('\\')
+            || session_url.bytes().any(|b| b < 0x20 || b == 0x7f)
+        {
             return Err(YouTubeUploadError::UnsafeSessionUrl);
         }
         if total_bytes == 0 {

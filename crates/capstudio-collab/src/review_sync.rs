@@ -243,10 +243,16 @@ impl ReviewSyncDoc {
         let doc = LoroDoc::new();
         doc.import(bytes)
             .map_err(|err| CollabError::InvalidPayload(err.to_string()))?;
-        Ok(Self {
-            doc,
-            seq: AtomicU64::new(0),
-        })
+        let mut max_seq = 0u64;
+        if let LoroValue::Map(entries) = doc.get_map(THREADS_CONTAINER).get_deep_value() {
+            for key in entries.keys() {
+                if let Some(n) = key.rsplit('_').next().and_then(|s| s.parse::<u64>().ok()) {
+                    max_seq = max_seq.max(n);
+                }
+            }
+        }
+        let vv_sum: u64 = doc.oplog_vv().values().map(|c| u64::from((*c).max(0) as u32)).sum();
+        Ok(Self { doc, seq: AtomicU64::new(max_seq.max(vv_sum)) })
     }
 
     /// Returns the active review branch name.

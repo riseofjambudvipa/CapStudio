@@ -329,7 +329,7 @@ pub extern "C" fn capstudio_bytes_alloc(len: usize) -> *mut u8 {
 /// `ptr` must be null or a pointer returned by [`capstudio_bytes_alloc`] with the exact same `len`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn capstudio_bytes_free(ptr: *mut u8, len: usize) {
-    if ptr.is_null() || len == 0 {
+    if ptr.is_null() || len == 0 || len > isize::MAX as usize {
         return;
     }
     let _ = catch_unwind(AssertUnwindSafe(|| {

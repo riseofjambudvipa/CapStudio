@@ -229,6 +229,7 @@ fn handle_telea_inpaint(request_json: &str) -> Result<String, String> {
 
 fn handle_audio_restore(request_json: &str) -> Result<String, String> {
     let req: AudioRestoreReq = parse_req(request_json, "audio restore")?;
+    if req.channels == 0 || req.channels > 16 { return Err("channels must be in 1..=16".to_string()); }
     let mut cfg = AudioRestorationConfig::default();
     if req.dehum_hz == 0.0 {
         cfg.dehum.enabled = false;
@@ -240,19 +241,24 @@ fn handle_audio_restore(request_json: &str) -> Result<String, String> {
     cfg.deplosive.enabled = req.deplosive_enabled;
     cfg.declick.enabled = req.declick_enabled;
     cfg.declip.enabled = req.declip_enabled;
-    let samples = req.samples.unwrap_or_else(|| {
-        let ch = usize::from(req.channels.max(1));
-        let frames = (req.sample_rate_hz / 4).clamp(1, 96_000) as usize;
-        let sr = f64::from(req.sample_rate_hz.max(1));
-        let mut buf = Vec::with_capacity(frames * ch);
-        for f in 0..frames {
-            let t = f as f64 / sr;
-            let click = if f == frames / 2 { 0.85 } else { 0.0 };
-            let s = (0.25 * (TAU * 440.0 * t).sin() + 0.15 * (TAU * 50.0 * t).sin() + click) as f32;
-            for _ in 0..ch { buf.push(s); }
+    let samples = match req.samples {
+        Some(s) => s,
+        None => {
+            let ch = usize::from(req.channels);
+            let frames = (req.sample_rate_hz / 4).clamp(1, 96_000) as usize;
+            let total = frames.checked_mul(ch).ok_or_else(|| "audio buffer size overflow".to_string())?;
+            let sr = f64::from(req.sample_rate_hz.max(1));
+            let mut buf = Vec::new();
+            buf.try_reserve_exact(total).map_err(|_| "audio buffer allocation failed".to_string())?;
+            for f in 0..frames {
+                let t = f as f64 / sr;
+                let click = if f == frames / 2 { 0.85 } else { 0.0 };
+                let s = (0.25 * (TAU * 440.0 * t).sin() + 0.15 * (TAU * 50.0 * t).sin() + click) as f32;
+                for _ in 0..ch { buf.push(s); }
+            }
+            buf
         }
-        buf
-    });
+    };
     let res = restore_audio_f32(&samples, u32::from(req.channels), req.sample_rate_hz, &cfg).map_err(|e| e.to_string())?;
     let r = res.report;
     Ok(json!({

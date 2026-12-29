@@ -3,7 +3,7 @@
 //! C2PA 2.4/2.5 Content Credentials claims, actions, signing/verification traits,
 //! and Ed25519 signer/verifier implementations.
 
-use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
+use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -219,6 +219,27 @@ impl ContentCredentialsSigner for Ed25519C2paSigner {
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Ed25519C2paVerifier;
 
+impl Ed25519C2paVerifier {
+    /// Verifies `manifest` against `bmff_bytes` and requires its signer key to match
+    /// an entry in `trusted_public_keys_hex`.
+    pub fn verify_bmff_with_trusted_keys(
+        &self,
+        bmff_bytes: &[u8],
+        manifest: &SignedC2paManifest,
+        trusted_public_keys_hex: &[&str],
+    ) -> C2paResult<VerificationReport> {
+        let trusted = trusted_public_keys_hex
+            .iter()
+            .any(|k| k.len() == 64 && k.eq_ignore_ascii_case(&manifest.public_key_hex));
+        if !trusted {
+            return Err(C2paError::InvalidCryptoMaterial {
+                reason: "manifest public key is not in the trusted signer allowlist".to_owned(),
+            });
+        }
+        self.verify_bmff(bmff_bytes, manifest)
+    }
+}
+
 impl ContentCredentialsVerifier for Ed25519C2paVerifier {
     fn verify_bmff(
         &self,
@@ -260,10 +281,11 @@ impl ContentCredentialsVerifier for Ed25519C2paVerifier {
         let signature = Signature::from_bytes(&sig_array);
 
         verifying_key
-            .verify(manifest.canonical_claim_json.as_bytes(), &signature)
+            .verify_strict(manifest.canonical_claim_json.as_bytes(), &signature)
             .map_err(|_| C2paError::InvalidSignature)?;
 
         let claim = manifest.decode_claim()?;
+        validate_claim_fields(&claim)?;
         if claim.bmff_hash.label != "c2pa.hash.bmff.v3" {
             return Err(C2paError::InvalidClaim {
                 reason: format!(
@@ -300,6 +322,23 @@ impl ContentCredentialsVerifier for Ed25519C2paVerifier {
             signer_key_fingerprint: hex_encode(&key_digest[..8]),
         })
     }
+}
+
+fn validate_claim_fields(claim: &C2paClaimV2) -> C2paResult<()> {
+    if claim.claim_generator.trim().is_empty()
+        || claim.instance_id.trim().is_empty()
+        || claim.created_at_utc.trim().is_empty()
+        || claim.actions.is_empty()
+        || claim
+            .actions
+            .iter()
+            .any(|a| !a.action.starts_with("c2pa.") || a.software_agent.trim().is_empty())
+    {
+        return Err(C2paError::InvalidClaim {
+            reason: "claim contains empty metadata or invalid C2PA action".to_owned(),
+        });
+    }
+    Ok(())
 }
 
 fn validate_signing_request(request: &SigningRequest) -> C2paResult<()> {

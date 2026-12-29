@@ -110,7 +110,7 @@ pub fn validate_deflicker_pip_wgsl() -> ShaderResult<()> {
 
 /// 2D signed distance field for a rounded rectangle.
 pub fn sd_rounded_box(px: f32, py: f32, bx: f32, by: f32, r_in: f32) -> f32 {
-    let r = r_in.clamp(0.0, bx.min(by));
+    let r = r_in.clamp(0.0, bx.min(by).max(0.0));
     let qx = px.abs() - bx + r;
     let qy = py.abs() - by + r;
     let out_len = (qx.max(0.0).powi(2) + qy.max(0.0).powi(2)).sqrt();
@@ -137,7 +137,7 @@ fn rounded_box_shadow_alpha(px: f32, py: f32, hx: f32, hy: f32, corner: f32, sig
         let d = sd_rounded_box(px, py, hx, hy, corner);
         return 1.0 - smoothstep(-0.5, 0.5, d);
     }
-    let r = corner.clamp(0.0, hx.min(hy));
+    let r = corner.clamp(0.0, hx.min(hy).max(0.0));
     let dy = (py.abs() - (hy - r)).max(0.0);
     let x_half = (hx - r) + (r * r - dy * dy).max(0.0).sqrt();
     let inv_s = 1.0 / (sigma * std::f32::consts::SQRT_2);

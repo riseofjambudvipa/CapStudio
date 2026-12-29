@@ -249,6 +249,9 @@ fn is_blocked_ssrf_host(host: &str) -> bool {
     {
         return true;
     }
+    if normalized.contains('%') {
+        return true;
+    }
     if let Ok(ip) = normalized.parse::<std::net::IpAddr>() {
         return is_non_global_ip(ip);
     }
@@ -282,7 +285,9 @@ fn is_non_global_ip(ip: std::net::IpAddr) -> bool {
             let is_6to4 = segs[0] == 0x2002;
             let is_teredo = segs[0] == 0x2001 && segs[1] == 0x0000;
             let is_doc_v6 = segs[0] == 0x2001 && segs[1] == 0x0db8;
+            let is_ipv4_compat = segs[0] == 0 && segs[1] == 0 && segs[2] == 0 && segs[3] == 0 && segs[4] == 0 && segs[5] == 0;
             v6.is_loopback()
+                || is_ipv4_compat
                 || v6.is_unspecified()
                 || v6.is_multicast()
                 || (seg0 & 0xfe00) == 0xfc00

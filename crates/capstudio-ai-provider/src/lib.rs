@@ -41,11 +41,19 @@ impl SecretRedactor for LocalSecretRedactor {
     fn redact(&self, input: &str) -> String {
         let mut out = String::with_capacity(input.len());
         let mut token_start: Option<usize> = None;
+        let mut redact_next_bearer = false;
 
         for (idx, ch) in input.char_indices() {
             if ch.is_whitespace() {
                 if let Some(start) = token_start.take() {
-                    push_redacted_token(&mut out, &input[start..idx]);
+                    let tok = &input[start..idx];
+                    if redact_next_bearer {
+                        out.push_str("[REDACTED]");
+                        redact_next_bearer = false;
+                    } else {
+                        push_redacted_token(&mut out, tok);
+                        redact_next_bearer = tok.eq_ignore_ascii_case("bearer");
+                    }
                 }
                 out.push(ch);
             } else if token_start.is_none() {
@@ -53,7 +61,12 @@ impl SecretRedactor for LocalSecretRedactor {
             }
         }
         if let Some(start) = token_start {
-            push_redacted_token(&mut out, &input[start..]);
+            let tok = &input[start..];
+            if redact_next_bearer {
+                out.push_str("[REDACTED]");
+            } else {
+                push_redacted_token(&mut out, tok);
+            }
         }
         out
     }
@@ -65,6 +78,14 @@ fn push_redacted_token(out: &mut String, token: &str) {
     {
         out.push_str(prefix);
         out.push_str("=[REDACTED]");
+        return;
+    }
+    if let Some((prefix, value)) = token.split_once(':')
+        && !prefix.is_empty()
+        && is_sensitive_token(value)
+    {
+        out.push_str(prefix);
+        out.push_str(":[REDACTED]");
         return;
     }
     if is_sensitive_token(token) {
@@ -87,6 +108,11 @@ fn is_sensitive_token(token: &str) -> bool {
         || trimmed.starts_with("gsk_")
         || trimmed.starts_with("xoxb-")
         || trimmed.starts_with("xoxp-")
+        || trimmed.starts_with("AKIA")
+        || trimmed.starts_with("ASIA")
+        || trimmed.starts_with("glpat-")
+        || trimmed.starts_with("hf_")
+        || trimmed.starts_with("-----BEGIN")
         || lower.starts_with("/home/")
         || lower.starts_with("/users/")
         || is_windows_user_path(&lower)

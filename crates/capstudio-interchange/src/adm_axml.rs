@@ -333,9 +333,9 @@ pub fn decode_axml(xml: &str) -> Result<AdmDocument, InterchangeError> {
                         }
                         "gain" => {
                             if let Some(b) = cur_block.as_mut() {
-                                b.gain = val
-                                    .parse::<f64>()
-                                    .map_err(|_| adm_err(format!("invalid gain '{val}'")))?;
+                                let g = val.parse::<f64>().map_err(|_| adm_err(format!("invalid gain '{val}'")))?;
+                                if !g.is_finite() { return Err(adm_err(format!("non-finite gain '{val}'"))); }
+                                b.gain = g;
                             }
                         }
                         "position" => {
@@ -343,6 +343,7 @@ pub fn decode_axml(xml: &str) -> Result<AdmDocument, InterchangeError> {
                                 let num = val.parse::<f64>().map_err(|_| {
                                     adm_err(format!("invalid {coord} coordinate '{val}'"))
                                 })?;
+                                if !num.is_finite() { return Err(adm_err(format!("non-finite {coord} '{val}'"))); }
                                 match coord {
                                     "azimuth" | "elevation" | "distance" => {
                                         let mut pol = match b.position {

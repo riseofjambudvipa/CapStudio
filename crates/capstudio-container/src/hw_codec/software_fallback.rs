@@ -87,9 +87,23 @@ impl HardwareVideoDecoder for SoftwareFallbackDecoder {
         }
 
         validate_packet_bitstream(packet.codec, &packet.payload)?;
+        if self.config.width > 8192 || self.config.height > 4320 {
+            return Err(ContainerError::InvalidArgument(format!(
+                "software fallback frame {}x{} exceeds 8192x4320 cap",
+                self.config.width, self.config.height
+            )));
+        }
         let rgba_seed = extract_rgba_seed(&packet.payload).unwrap_or([0x10, 0x20, 0x30, 0xFF]);
-        let pixel_count = (self.config.width as usize) * (self.config.height as usize);
-        let mut rgba8 = Vec::with_capacity(pixel_count * 4);
+        let pixel_count = (self.config.width as usize)
+            .checked_mul(self.config.height as usize)
+            .ok_or_else(|| ContainerError::InvalidArgument("frame dimensions overflow".into()))?;
+        let total_bytes = pixel_count
+            .checked_mul(4)
+            .ok_or_else(|| ContainerError::InvalidArgument("frame byte size overflow".into()))?;
+        let mut rgba8 = Vec::new();
+        rgba8
+            .try_reserve_exact(total_bytes)
+            .map_err(|_| ContainerError::InvalidArgument("frame allocation failed".into()))?;
         for _ in 0..pixel_count {
             rgba8.extend_from_slice(&rgba_seed);
         }

@@ -195,8 +195,10 @@ impl CompoundRegistry {
     /// and does not exceed `MAX_NEST_DEPTH` using 3-color DFS.
     pub fn validate_acyclic(&self, root_id: &str) -> Result<(), CompoundClipError> {
         let mut colors: BTreeMap<String, VisitColor> = BTreeMap::new();
+        let mut heights: BTreeMap<String, usize> = BTreeMap::new();
         let mut stack: Vec<String> = Vec::new();
-        self.dfs_validate(root_id, 1, &mut colors, &mut stack)
+        self.dfs_validate(root_id, 1, &mut colors, &mut heights, &mut stack)?;
+        Ok(())
     }
 
     fn dfs_validate(
@@ -204,8 +206,9 @@ impl CompoundRegistry {
         node_id: &str,
         depth: usize,
         colors: &mut BTreeMap<String, VisitColor>,
+        heights: &mut BTreeMap<String, usize>,
         stack: &mut Vec<String>,
-    ) -> Result<(), CompoundClipError> {
+    ) -> Result<usize, CompoundClipError> {
         let def = self
             .defs
             .get(node_id)
@@ -225,14 +228,16 @@ impl CompoundRegistry {
                     return Err(CompoundClipError::CycleDetected { path });
                 }
                 VisitColor::Black => {
-                    if depth > Self::MAX_NEST_DEPTH {
+                    let subtree_h = heights.get(node_id).copied().unwrap_or(0);
+                    let total_depth = depth.saturating_add(subtree_h);
+                    if total_depth > Self::MAX_NEST_DEPTH {
                         return Err(CompoundClipError::MaxDepthExceeded {
                             max_depth: Self::MAX_NEST_DEPTH,
-                            depth,
+                            depth: total_depth,
                             compound_id: node_id.to_owned(),
                         });
                     }
-                    return Ok(());
+                    return Ok(subtree_h);
                 }
             }
         }
@@ -248,13 +253,16 @@ impl CompoundRegistry {
         colors.insert(node_id.to_owned(), VisitColor::Gray);
         stack.push(node_id.to_owned());
 
+        let mut max_child_h = 0usize;
         for child in &def.child_compound_refs {
-            self.dfs_validate(&child.compound_id, depth + 1, colors, stack)?;
+            let child_h = self.dfs_validate(&child.compound_id, depth + 1, colors, heights, stack)?;
+            max_child_h = max_child_h.max(child_h.saturating_add(1));
         }
 
         stack.pop();
         colors.insert(node_id.to_owned(), VisitColor::Black);
-        Ok(())
+        heights.insert(node_id.to_owned(), max_child_h);
+        Ok(max_child_h)
     }
 
     /// Computes the exact total duration of `compound_id` as the maximum end time
