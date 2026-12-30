@@ -252,7 +252,7 @@ impl ProjectStore {
                   LIMIT ?2
               )
             "#,
-            params![project_id, max_keep as i64],
+            params![project_id, i64::try_from(max_keep).unwrap_or(i64::MAX)],
         )?;
         tx.commit()?;
         Ok(snapshot_id)

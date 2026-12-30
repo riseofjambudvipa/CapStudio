@@ -340,9 +340,13 @@ pub fn verify_chat_edit_two_pass(
                 failure_reasons.push("Pass 2 reported visual artifact or overlap".to_owned());
                 ok = false;
             }
-            if v.audio_peak_dbfs > -0.1 {
+            if !v.preview_mean_luma.is_finite() || !(0.0..=255.0).contains(&v.preview_mean_luma) {
+                failure_reasons.push("Pass 2 preview_mean_luma must be finite in 0..=255".to_owned());
+                ok = false;
+            }
+            if !v.audio_peak_dbfs.is_finite() || v.audio_peak_dbfs > -0.1 {
                 failure_reasons.push(format!(
-                    "Pass 2 audio clipping detected ({:.2} dBFS > -0.1 dBFS)",
+                    "Pass 2 audio clipping or non-finite peak detected ({:.2} dBFS)",
                     v.audio_peak_dbfs
                 ));
                 ok = false;

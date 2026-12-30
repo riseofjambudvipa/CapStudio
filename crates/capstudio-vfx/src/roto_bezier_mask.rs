@@ -380,8 +380,13 @@ pub fn rasterize_roto_mask(config: &RotoMaskConfig) -> VfxResult<RotoMaskResult>
 
 /// Applies a rasterized rotoscoping mask to an interleaved `RGBA8` frame's alpha channel.
 pub fn apply_roto_mask_to_rgba8(rgba: &mut [u8], mask: &RotoMaskResult) -> VfxResult<()> {
-    let expected = (mask.width as usize).saturating_mul(mask.height as usize).saturating_mul(4);
-    if rgba.len() != expected || mask.alpha.len() * 4 != expected {
+    let expected = (mask.width as usize)
+        .checked_mul(mask.height as usize)
+        .and_then(|px| px.checked_mul(4))
+        .ok_or(VfxError::InvalidConfig {
+            reason: "roto mask dimensions overflow RGBA8 buffer length",
+        })?;
+    if rgba.len() != expected || mask.alpha.len().checked_mul(4) != Some(expected) {
         return Err(VfxError::InvalidConfig {
             reason: "RGBA8 buffer length does not match roto mask dimensions",
         });

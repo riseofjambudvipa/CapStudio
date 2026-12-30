@@ -175,7 +175,7 @@ pub(crate) fn eval_virtual_relight_linear(
     let h = normalize3([l[0] + v[0], l[1] + v[1], l[2] + v[2]]);
 
     let n_dot_l = dot3(normal, l).max(0.0);
-    let n_dot_v = dot3(normal, v).max(1e-4);
+    let n_dot_v = dot3(normal, v).clamp(1e-4, 1.0);
     let n_dot_h = dot3(normal, h).max(0.0);
 
     let spec = if uniforms.light_dir[3] < 0.5 {

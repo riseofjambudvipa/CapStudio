@@ -116,14 +116,16 @@
 
   function wrapFmp4MediaChunk(sequenceNumber, payloadBytes) {
     const mdatSize = 8 + payloadBytes.byteLength;
-    const moofSize = 16;
+    const moofSize = 24;
     const out = new Uint8Array(moofSize + mdatSize);
     const view = new DataView(out.buffer);
-    // Minimal mfhd-bearing moof header + mdat box for chunk framing when wasm muxer is bypassed.
+    // Valid 24-byte moof (8-byte header + 16-byte mfhd FullBox) + mdat box.
     view.setUint32(0, moofSize);
     out.set([0x6d, 0x6f, 0x6f, 0x66], 4); // 'moof'
-    view.setUint32(8, 8);
-    view.setUint32(12, sequenceNumber >>> 0);
+    view.setUint32(8, 16);
+    out.set([0x6d, 0x66, 0x68, 0x64], 12); // 'mfhd'
+    view.setUint32(16, 0); // version/flags
+    view.setUint32(20, sequenceNumber >>> 0);
     view.setUint32(moofSize, mdatSize);
     out.set([0x6d, 0x64, 0x61, 0x74], moofSize + 4); // 'mdat'
     out.set(payloadBytes, moofSize + 8);
@@ -213,13 +215,19 @@
         session.canvas = new OffscreenCanvas(width, height);
         session.videoEncoder = new VideoEncoder({
           output: (chunk) => safeCommitEncodedChunk(session, chunk),
-          error: (err) => workerScope.postMessage({ type: "error", message: String(err) }),
+          error: (err) => {
+            workerScope.postMessage({ type: "error", message: String(err) });
+            void cancelSession();
+          },
         });
         session.videoEncoder.configure({ codec: videoCodec, width, height, bitrate, framerate });
         if (probe.hasAudioEncoder) {
           session.audioEncoder = new AudioEncoder({
             output: (chunk) => safeCommitEncodedChunk(session, chunk),
-            error: (err) => workerScope.postMessage({ type: "error", message: String(err) }),
+            error: (err) => {
+              workerScope.postMessage({ type: "error", message: String(err) });
+              void cancelSession();
+            },
           });
           session.audioEncoder.configure({
             codec: audioCodec, sampleRate: audioSampleRate, numberOfChannels: audioChannels, bitrate: 128_000,
@@ -233,6 +241,12 @@
         try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
         try { if (session.syncHandle) session.syncHandle.close(); } catch (_) {}
         if (wasCancelled) {
+          if (session.syncHandle && typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.getDirectory === "function") {
+            try {
+              const root = await navigator.storage.getDirectory();
+              if (typeof root.removeEntry === "function") await root.removeEntry(outputFilename);
+            } catch (_) {}
+          }
           workerScope.postMessage({ type: "cancelled", segmentsWritten: 0 });
           return;
         }
@@ -269,6 +283,17 @@
       type: "completed", mode: session.mode, outputFilename: session.outputFilename,
       segmentsWritten: session.sequenceNumber, totalBytesWritten: session.bytesWritten,
     };
+    if (session.fallbackChunks.length > 0) {
+      const merged = new Uint8Array(session.bytesWritten);
+      let off = 0;
+      for (const c of session.fallbackChunks) {
+        merged.set(c, off);
+        off += c.byteLength;
+      }
+      summary.fallbackBuffer = merged.buffer;
+      workerScope.postMessage(summary, [merged.buffer]);
+      return;
+    }
     workerScope.postMessage(summary);
   }
 
@@ -304,7 +329,7 @@
         workerScope.postMessage({ type: "probeResult", probe: probeWorkerCapabilities() });
       } else if (msg.type === "start") {
         await startSession(msg);
-      } else if (msg.type === "frame" && activeSession && !activeSession.cancelled) {
+      } else if (msg.type === "frame" && activeSession && !activeSession.cancelled && !activeSession.finalizing) {
         if (activeSession.videoEncoder && msg.videoFrame) {
           try {
             activeSession.videoEncoder.encode(msg.videoFrame, { keyFrame: Boolean(msg.keyFrame) });

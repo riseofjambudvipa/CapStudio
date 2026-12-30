@@ -161,16 +161,24 @@ impl Nv12FrameCacheRing {
                 limit_bytes: FRAME_CACHE_HARD_CAP_BYTES as u64,
             });
         }
-        if playback_max_slots == 0 || scrub_max_slots == 0 {
+        const MAX_SLOTS_PER_TIER: usize = 4_096;
+        if playback_max_slots == 0
+            || scrub_max_slots == 0
+            || playback_max_slots > MAX_SLOTS_PER_TIER
+            || scrub_max_slots > MAX_SLOTS_PER_TIER
+        {
             return Err(RenderError::InvalidArgument(
-                "playback_max_slots and scrub_max_slots must both be >= 1".to_string(),
+                "playback_max_slots and scrub_max_slots must be in 1..=4096".to_string(),
             ));
         }
+        let total_slots = playback_max_slots
+            .checked_add(scrub_max_slots)
+            .ok_or_else(|| RenderError::InvalidArgument("frame cache slot count overflow".to_string()))?;
         Ok(Self {
             hard_cap_bytes,
             playback_max_slots,
             scrub_max_slots,
-            entries: Vec::with_capacity(playback_max_slots + scrub_max_slots),
+            entries: Vec::with_capacity(total_slots),
             pending_releases: Vec::new(),
             active_bytes: 0,
             pending_release_bytes: 0,

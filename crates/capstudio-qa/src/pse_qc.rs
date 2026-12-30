@@ -105,6 +105,18 @@ pub fn analyze_broadcast_pse(frames: &[PseFrameSample]) -> QaResult<PseQcReport>
             reason: "PSE analysis requires at least 2 frames".to_owned(),
         });
     }
+    if frames.iter().any(|f| {
+        !f.luminance_nits.is_finite()
+            || !f.red_linear.is_finite()
+            || !f.green_linear.is_finite()
+            || !f.blue_linear.is_finite()
+            || !f.affected_area_fraction.is_finite()
+    }) {
+        return Err(QaError::InvalidThreshold {
+            field: "frames",
+            reason: "PSE frame luminance, RGB, and area values must be finite".to_owned(),
+        });
+    }
 
     let mut general_transitions: Vec<(u64, i8)> = Vec::new();
     let mut red_transitions: Vec<(u64, i8)> = Vec::new();
@@ -174,6 +186,12 @@ pub fn mitigate_pse_luminance_ema(frames: &[PseFrameSample], alpha: f64) -> QaRe
         return Err(QaError::InvalidThreshold {
             field: "alpha",
             reason: "EMA alpha must be in (0.0, 1.0]".to_owned(),
+        });
+    }
+    if frames.iter().any(|f| !f.luminance_nits.is_finite()) {
+        return Err(QaError::InvalidThreshold {
+            field: "luminance_nits",
+            reason: "frame luminance_nits must be finite".to_owned(),
         });
     }
     let mut out = Vec::with_capacity(frames.len());

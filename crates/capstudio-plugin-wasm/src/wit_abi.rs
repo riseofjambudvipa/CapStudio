@@ -7,13 +7,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{PluginWasmError, PluginWasmResult};
 
-/// Import namespace prefixes forbidden for pure-compute Wasm effects.
-const FORBIDDEN_IMPORT_PREFIXES: [&str; 4] = [
-    "wasi:filesystem",
-    "wasi:sockets",
-    "wasi:http",
-    "wasi:cli/environment",
-];
+/// Strict import namespace prefixes permitted for pure-compute Wasm effects.
+const ALLOWED_IMPORT_PREFIXES: [&str; 2] = ["capstudio:", "capstudio::"];
 
 /// Semantic version triple for the CapStudio WIT plugin ABI.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -50,11 +45,12 @@ pub fn negotiate_wit_abi(host: WitAbiVersion, guest: WitAbiVersion) -> PluginWas
 pub fn audit_zero_ambient_authority(imports: &[&str]) -> WitCapabilityAudit {
     let mut forbidden_imports = Vec::new();
     for &imp in imports {
-        let lower = imp.to_ascii_lowercase();
-        if FORBIDDEN_IMPORT_PREFIXES
-            .iter()
-            .any(|prefix| lower.starts_with(prefix))
-        {
+        let trimmed = imp.trim().to_ascii_lowercase();
+        let permitted = !trimmed.is_empty()
+            && ALLOWED_IMPORT_PREFIXES
+                .iter()
+                .any(|prefix| trimmed.starts_with(prefix));
+        if !permitted {
             forbidden_imports.push(imp.to_owned());
         }
     }

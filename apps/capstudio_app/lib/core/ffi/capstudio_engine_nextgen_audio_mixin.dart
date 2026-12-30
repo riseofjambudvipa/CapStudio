@@ -69,7 +69,7 @@ mixin CapStudioEngineNextGenAudioMixin on ChangeNotifier {
       return <String, Object?>{'ok': false, 'mode': 'dry_run', 'payload': payload};
     }
     if (_audioBindings == null || _audioBoundPath != path) {
-      final DynamicLibrary lib = DynamicLibrary.open(path);
+      final DynamicLibrary lib = path == 'process' ? DynamicLibrary.process() : DynamicLibrary.open(path);
       _audioCoreBindings = CapStudioFfiBindings(lib);
       _audioBindings = CapStudioFfiBindingsNextGenAudio(lib);
       _audioMarshaler = CapStudioFfiMarshaler(_audioCoreBindings!);

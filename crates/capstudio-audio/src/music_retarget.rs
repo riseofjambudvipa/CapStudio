@@ -178,10 +178,10 @@ pub fn plan_music_retarget(
 ) -> AudioResult<MusicRetargetPlan> {
     config.validate()?;
     let n = features.len();
-    if n < 4 {
-        return Err(AudioError::InvalidArgument(
-            "at least 4 beats are required for music retargeting".into(),
-        ));
+    if !(4..=MAX_RETARGET_BEATS).contains(&n) {
+        return Err(AudioError::InvalidArgument(format!(
+            "beat count {n} must be within 4..={MAX_RETARGET_BEATS}"
+        )));
     }
     let intro = config.preserve_intro_beats.min(n / 2);
     let outro = config.preserve_outro_beats.min(n.saturating_sub(intro));
@@ -194,6 +194,9 @@ pub fn plan_music_retarget(
         .iter()
         .map(|f| f.end_sample.saturating_sub(f.start_sample))
         .sum();
+    if total_samples == 0 {
+        return Err(AudioError::InvalidArgument("beat features must span > 0 samples".into()));
+    }
     let mean_beat_secs = (total_samples as f64 / f64::from(config.sample_rate)) / n as f64;
     let min_beats = (intro + outro).max(2);
     let target_beats = ((config.target_duration_secs / mean_beat_secs).round() as usize)

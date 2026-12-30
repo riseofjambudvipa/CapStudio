@@ -245,7 +245,7 @@ mod tests {
         let set_1 = take_json(unsafe { capstudio_storage_set_setting_json(req_1.as_ptr()) });
         assert_eq!(set_1["ok"], true, "set_1 failed: {set_1}");
         assert_eq!(set_1["data"]["journal_mode"], "wal");
-        assert_eq!(set_1["data"]["schema_version"], 2);
+        assert_eq!(set_1["data"]["schema_version"], 3);
 
         // Omit updated_at_ms to verify automatic epoch ms fallback.
         let req_2 = CString::new(

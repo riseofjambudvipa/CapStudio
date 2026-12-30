@@ -241,7 +241,7 @@ impl DuganAutomixer {
     /// Processes a single multi-channel sample frame in place (zero heap allocations).
     #[inline]
     pub fn process_frame(&mut self, frame: &mut [f32]) -> f32 {
-        if self.bypass {
+        if self.bypass || frame.len() < self.n {
             return 1.0;
         }
         let uniform = 1.0 / self.n as f32;

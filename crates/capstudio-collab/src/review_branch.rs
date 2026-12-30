@@ -78,9 +78,9 @@ impl ReviewBranchDoc {
     ///
     /// Fails closed on empty or corrupt binary payloads.
     pub fn from_snapshot(bytes: &[u8]) -> CollabResult<Self> {
-        if bytes.is_empty() {
+        if bytes.is_empty() || bytes.len() > 16 * 1024 * 1024 {
             return Err(CollabError::InvalidPayload(
-                "review branch snapshot cannot be empty".to_owned(),
+                "review branch snapshot size out of bounds (1..=16 MiB)".to_owned(),
             ));
         }
         let doc = LoroDoc::from_snapshot(bytes)
@@ -279,9 +279,9 @@ impl ReviewBranchDoc {
     ///
     /// Fails closed on empty or corrupt binary payloads without mutating state.
     pub fn import_delta(&self, bytes: &[u8]) -> CollabResult<()> {
-        if bytes.is_empty() {
+        if bytes.is_empty() || bytes.len() > 16 * 1024 * 1024 {
             return Err(CollabError::InvalidPayload(
-                "review branch delta cannot be empty".to_owned(),
+                "review branch delta size out of bounds (1..=16 MiB)".to_owned(),
             ));
         }
         self.doc

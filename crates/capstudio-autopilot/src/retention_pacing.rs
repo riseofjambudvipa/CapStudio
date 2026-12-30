@@ -228,6 +228,11 @@ pub fn analyze_retention_and_plan_repairs(
             reason: "hook_multiplier_peak must be in [1.0, 1.8]",
         });
     }
+    if bins.iter().any(|b| !b.time_sec.is_finite() || b.time_sec < 0.0) {
+        return Err(AutopilotError::InvalidJobSpec {
+            reason: "retention bin time_sec must be finite and >= 0.0",
+        });
+    }
     if bins.is_empty() {
         return Ok(RetentionPacingReport {
             risk_curve: Vec::new(),

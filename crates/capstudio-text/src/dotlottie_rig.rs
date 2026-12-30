@@ -221,6 +221,9 @@ pub fn parse_dotlottie_v2_zip(archive_bytes: &[u8]) -> TextResult<BTreeMap<Strin
                 "dotLottie archive exceeds entry or byte safety cap".into(),
             ));
         }
+        if entries.contains_key(&safe_name) {
+            return Err(TextError::InvalidArgument(format!("duplicate dotLottie ZIP entry `{safe_name}`")));
+        }
         entries.insert(safe_name, archive_bytes[data_start..data_end].to_vec());
         offset = data_end;
     }
@@ -272,25 +275,38 @@ pub fn inspect_dotlottie_v2_rig(
 pub fn validate_precomp_hierarchy(layers: &[LottieLayerNode]) -> TextResult<usize> {
     let by_id: BTreeMap<&str, &LottieLayerNode> =
         layers.iter().map(|l| (l.id.as_str(), l)).collect();
-    let mut max_depth = 0usize;
-    for layer in layers {
-        let mut stack: Vec<(&str, usize, BTreeSet<&str>)> =
-            vec![(layer.id.as_str(), 0, BTreeSet::from([layer.id.as_str()]))];
-        while let Some((cur_id, depth, path)) = stack.pop() {
-            max_depth = max_depth.max(depth);
-            let Some(node) = by_id.get(cur_id) else { continue };
+    let mut memo: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut visiting: BTreeSet<&str> = BTreeSet::new();
+    fn dfs<'a>(
+        id: &'a str,
+        by_id: &BTreeMap<&'a str, &'a LottieLayerNode>,
+        memo: &mut BTreeMap<&'a str, usize>,
+        visiting: &mut BTreeSet<&'a str>,
+    ) -> TextResult<usize> {
+        if let Some(&d) = memo.get(id) {
+            return Ok(d);
+        }
+        if !visiting.insert(id) {
+            return Err(TextError::InvalidArgument(format!("cycle detected at layer `{id}`")));
+        }
+        let mut best = 0usize;
+        if let Some(node) = by_id.get(id) {
             for next_id in [node.parent_id.as_deref(), node.precomp_ref.as_deref()].into_iter().flatten() {
-                if depth + 1 > MAX_PRECOMP_DEPTH || path.contains(next_id) {
-                    return Err(TextError::InvalidArgument(format!(
-                        "cycle or depth overflow detected at layer `{}`",
-                        layer.id
-                    )));
+                let child_d = dfs(next_id, by_id, memo, visiting)?;
+                let d = child_d.saturating_add(1);
+                if d > MAX_PRECOMP_DEPTH {
+                    return Err(TextError::InvalidArgument(format!("depth overflow detected at layer `{id}`")));
                 }
-                let mut next_path = path.clone();
-                next_path.insert(next_id);
-                stack.push((next_id, depth + 1, next_path));
+                best = best.max(d);
             }
         }
+        visiting.remove(id);
+        memo.insert(id, best);
+        Ok(best)
+    }
+    let mut max_depth = 0usize;
+    for layer in layers {
+        max_depth = max_depth.max(dfs(layer.id.as_str(), &by_id, &mut memo, &mut visiting)?);
     }
     Ok(max_depth)
 }

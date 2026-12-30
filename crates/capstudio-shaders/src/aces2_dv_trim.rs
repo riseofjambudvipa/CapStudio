@@ -77,10 +77,16 @@ pub fn apply_aces2_output_rgba8(
             reason: "RGBA8 buffer must be non-empty and multiple of 4 bytes".to_owned(),
         });
     }
-    if !config.exposure_scale.is_finite() || config.exposure_scale <= 0.0 {
+    if !config.exposure_scale.is_finite() || config.exposure_scale <= 0.0 || config.exposure_scale > 1e6 {
         return Err(ShaderError::InvalidUniform {
             field: "exposure_scale",
-            reason: "must be positive and finite".to_owned(),
+            reason: "must be finite in (0.0, 1e6]".to_owned(),
+        });
+    }
+    if !config.chroma_preserve.is_finite() {
+        return Err(ShaderError::InvalidUniform {
+            field: "chroma_preserve",
+            reason: "must be finite".to_owned(),
         });
     }
     if !(100.0..=10_000.0).contains(&config.peak_nits) {
@@ -172,7 +178,7 @@ pub fn validate_dolby_vision_trim(
     if !(meta.l1_min_pq <= meta.l1_mid_pq && meta.l1_mid_pq <= meta.l1_max_pq) {
         issues.push("L1 metadata violates monotonic order (min <= mid <= max)".to_owned());
     }
-    if meta.l2_l8_lift > 0.0 {
+    if !meta.l2_l8_lift.is_finite() || meta.l2_l8_lift > 0.0 {
         issues.push(format!("L2/L8 positive lift ({:.3}) lifts black floor above legal baseline", meta.l2_l8_lift));
     }
     let has_vertical_crop = meta.l5_margins_px[0] > 0 || meta.l5_margins_px[1] > 0;

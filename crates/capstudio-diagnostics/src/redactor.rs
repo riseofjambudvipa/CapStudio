@@ -96,12 +96,16 @@ fn push_redacted_token(out: &mut String, token: &str, prev_was_bearer: bool) -> 
         return (false, true);
     }
 
-    if let Some((prefix, value)) = token.split_once('=')
-        && (is_sensitive_token(value) || is_email_token(value))
-    {
-        out.push_str(prefix);
-        out.push_str("=[REDACTED]");
-        return (true, false);
+    for sep in ['=', ':'] {
+        if let Some((prefix, value)) = token.rsplit_once(sep)
+            && !prefix.is_empty()
+            && (is_sensitive_token(value) || is_email_token(value))
+        {
+            out.push_str(prefix);
+            out.push(sep);
+            out.push_str("[REDACTED]");
+            return (true, false);
+        }
     }
 
     if is_email_token(token) {
@@ -121,19 +125,29 @@ fn push_redacted_token(out: &mut String, token: &str, prev_was_bearer: bool) -> 
 fn is_sensitive_token(token: &str) -> bool {
     let trimmed = token.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | ')' | '(' | '{' | '}' | '[' | ']'));
     let lower = trimmed.to_ascii_lowercase();
+    let stripped = lower.strip_prefix("file://").unwrap_or(&lower);
     trimmed.starts_with("sk-or-")
         || trimmed.starts_with("sk-")
+        || trimmed.starts_with("sk_live_")
+        || trimmed.starts_with("rk_live_")
         || trimmed.starts_with("ghp_")
+        || trimmed.starts_with("gho_")
+        || trimmed.starts_with("ghs_")
         || trimmed.starts_with("github_pat_")
+        || trimmed.starts_with("glpat-")
+        || trimmed.starts_with("hf_")
+        || trimmed.starts_with("AKIA")
+        || trimmed.starts_with("ASIA")
         || trimmed.starts_with("AIza")
         || trimmed.starts_with("ya29.")
         || trimmed.starts_with("eyJ")
         || trimmed.starts_with("gsk_")
         || trimmed.starts_with("xoxb-")
         || trimmed.starts_with("xoxp-")
-        || lower.starts_with("/home/")
-        || lower.starts_with("/users/")
-        || is_windows_user_path(&lower)
+        || trimmed.starts_with("-----BEGIN")
+        || stripped.starts_with("/home/")
+        || stripped.starts_with("/users/")
+        || is_windows_user_path(stripped)
 }
 
 fn is_windows_user_path(lower: &str) -> bool {

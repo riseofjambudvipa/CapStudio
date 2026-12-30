@@ -17,6 +17,8 @@ const SYNC_META_CONTAINER: &str = "review_sync_meta";
 const THREADS_CONTAINER: &str = "review_sync_threads";
 const DEFAULT_SYNC_BRANCH: &str = "main";
 const MAX_ANNOTATION_POINTS: usize = 4096;
+const MAX_ANNOTATIONS_PER_THREAD: usize = 128;
+const MAX_CRDT_PAYLOAD_BYTES: usize = 16 * 1024 * 1024;
 
 /// Exact frame-accurate rational timeline timestamp.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -235,9 +237,9 @@ impl ReviewSyncDoc {
 
     /// Reconstructs a review sync document from an exported Loro binary snapshot.
     pub fn from_snapshot(bytes: &[u8]) -> CollabResult<Self> {
-        if bytes.is_empty() {
+        if bytes.is_empty() || bytes.len() > MAX_CRDT_PAYLOAD_BYTES {
             return Err(CollabError::InvalidPayload(
-                "review sync snapshot payload cannot be empty".into(),
+                "review sync snapshot payload size out of bounds (1..=16 MiB)".into(),
             ));
         }
         let doc = LoroDoc::new();
@@ -251,7 +253,7 @@ impl ReviewSyncDoc {
                 }
             }
         }
-        let vv_sum: u64 = doc.oplog_vv().values().map(|c| u64::from((*c).max(0) as u32)).sum();
+        let vv_sum: u64 = doc.oplog_vv().values().fold(0u64, |acc, c| acc.saturating_add(u64::from((*c).max(0) as u32)));
         Ok(Self { doc, seq: AtomicU64::new(max_seq.max(vv_sum)) })
     }
 
@@ -315,6 +317,9 @@ impl ReviewSyncDoc {
         rdp_epsilon: f64,
     ) -> CollabResult<SpatialAnnotation> {
         let mut dto = self.read_thread(thread_id)?;
+        if dto.annotations.len() >= MAX_ANNOTATIONS_PER_THREAD {
+            return Err(CollabError::InvalidOperation("thread annotation limit reached".into()));
+        }
         validate_hex_color(color_hex)?;
         if !stroke_width.is_finite() || stroke_width <= 0.0 || stroke_width > 0.2 {
             return Err(CollabError::InvalidOperation(
@@ -363,9 +368,9 @@ impl ReviewSyncDoc {
 
     /// Imports binary CRDT updates or snapshots from a remote peer.
     pub fn import_bytes(&self, bytes: &[u8]) -> CollabResult<()> {
-        if bytes.is_empty() {
+        if bytes.is_empty() || bytes.len() > MAX_CRDT_PAYLOAD_BYTES {
             return Err(CollabError::InvalidPayload(
-                "review sync update payload cannot be empty".into(),
+                "review sync update payload size out of bounds (1..=16 MiB)".into(),
             ));
         }
         self.doc
@@ -383,6 +388,7 @@ impl ReviewSyncDoc {
             for value in entries.values() {
                 if let LoroValue::String(json) = value
                     && let Ok(dto) = serde_json::from_str::<ReviewThreadDto>(json.as_ref())
+                    && validate_thread_dto(&dto).is_ok()
                 {
                     threads.push(dto);
                 }
@@ -411,7 +417,9 @@ impl ReviewSyncDoc {
             _ => None,
         };
         let json = raw.ok_or_else(|| CollabError::NodeNotFound(id))?;
-        serde_json::from_str(&json).map_err(CollabError::Serialization)
+        let dto: ReviewThreadDto = serde_json::from_str(&json).map_err(CollabError::Serialization)?;
+        validate_thread_dto(&dto)?;
+        Ok(dto)
     }
 
     fn write_thread(&self, dto: &ReviewThreadDto) -> CollabResult<()> {
@@ -439,6 +447,26 @@ fn validate_hex_color(hex: &str) -> CollabResult<()> {
         return Err(CollabError::InvalidOperation(
             "color_hex must be #RRGGBB".into(),
         ));
+    }
+    Ok(())
+}
+
+fn validate_thread_dto(dto: &ReviewThreadDto) -> CollabResult<()> {
+    dto.frame_time.validate()?;
+    if dto.annotations.len() > MAX_ANNOTATIONS_PER_THREAD {
+        return Err(CollabError::InvalidPayload("peer thread exceeds annotation cap".into()));
+    }
+    for ann in &dto.annotations {
+        validate_hex_color(&ann.color_hex)?;
+        if !ann.stroke_width.is_finite() || ann.stroke_width <= 0.0 || ann.stroke_width > 0.2 {
+            return Err(CollabError::InvalidPayload("peer annotation stroke_width invalid".into()));
+        }
+        if ann.points.len() > MAX_ANNOTATION_POINTS {
+            return Err(CollabError::InvalidPayload("peer annotation exceeds point cap".into()));
+        }
+        for pt in &ann.points {
+            pt.validate()?;
+        }
     }
     Ok(())
 }

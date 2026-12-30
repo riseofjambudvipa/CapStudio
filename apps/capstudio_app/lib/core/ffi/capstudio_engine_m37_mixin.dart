@@ -49,7 +49,7 @@ mixin CapStudioEngineM37Mixin on ChangeNotifier {
       return <String, Object?>{'ok': false, 'mode': 'dry_run', 'payload': payload};
     }
     if (_m37Bindings == null || _m37BoundPath != path) {
-      final DynamicLibrary lib = DynamicLibrary.open(path);
+      final DynamicLibrary lib = path == 'process' ? DynamicLibrary.process() : DynamicLibrary.open(path);
       _m37CoreBindings = CapStudioFfiBindings(lib);
       _m37Bindings = CapStudioFfiBindingsM37(lib);
       _m37Marshaler = CapStudioFfiMarshaler(_m37CoreBindings!);

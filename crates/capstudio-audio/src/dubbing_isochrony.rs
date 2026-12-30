@@ -112,6 +112,9 @@ pub struct DubbingIsochronyReport {
 /// Estimates fundamental frequency `F0` in `[70, 500] Hz` using clean-room YIN CMND (`theta = 0.12`).
 #[must_use]
 pub fn estimate_f0_yin(frame: &[f32], sample_rate: u32) -> f32 {
+    if !(8_000..=384_000).contains(&sample_rate) {
+        return 0.0;
+    }
     let min_lag = (sample_rate / 500).max(2) as usize;
     let max_lag = ((sample_rate / 70) as usize).min(frame.len() / 2);
     if max_lag <= min_lag || frame.len() < max_lag * 2 {
@@ -199,7 +202,11 @@ pub fn detect_internal_pauses(pcm: &[f32], sample_rate: u32) -> Vec<PauseSpan> {
 /// `±5 ms` normalized cross-correlation search window).
 #[must_use]
 pub fn wsola_time_scale(pcm: &[f32], sample_rate: u32, tempo_ratio: f32) -> Vec<f32> {
-    if pcm.is_empty() || (tempo_ratio - 1.0).abs() < 1e-4 {
+    if pcm.is_empty()
+        || !(8_000..=384_000).contains(&sample_rate)
+        || !tempo_ratio.is_finite()
+        || (tempo_ratio - 1.0).abs() < 1e-4
+    {
         return pcm.to_vec();
     }
     let ratio = tempo_ratio.clamp(HARD_TEMPO_MIN, HARD_TEMPO_MAX);

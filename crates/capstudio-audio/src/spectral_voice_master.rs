@@ -221,10 +221,19 @@ pub fn process_spectral_voice_master(
         });
     }
 
+    const MAX_SPECTRAL_SAMPLES: usize = 48_000 * 60 * 15; // 15 min @ 48 kHz
+    if input.len() > MAX_SPECTRAL_SAMPLES {
+        return Err(AudioError::InvalidArgument(
+            "input audio exceeds 15-minute spectral mastering ceiling".into(),
+        ));
+    }
     let sr = cfg.sample_rate_hz as f32;
     let window = periodic_sqrt_hann(STFT_FFT_SIZE);
     let pad = STFT_FFT_SIZE - STFT_HOP_SIZE;
-    let padded_len = pad + input.len() + STFT_FFT_SIZE;
+    let padded_len = pad
+        .checked_add(input.len())
+        .and_then(|v| v.checked_add(STFT_FFT_SIZE))
+        .ok_or_else(|| AudioError::InvalidArgument("padded STFT buffer length overflow".into()))?;
     let mut padded = vec![0.0_f32; padded_len];
     for (dst, &src) in padded[pad..pad + input.len()].iter_mut().zip(input.iter()) {
         *dst = sanitize_sample(src);

@@ -329,6 +329,12 @@ pub fn validate_safe_path(field: &str, raw_path: &str) -> StorageResult<()> {
     if trimmed.is_empty() || trimmed.contains('\0') {
         return Err(StorageError::InvalidInput(format!("{field} is empty or contains NUL")));
     }
+    if trimmed.starts_with('/')
+        || trimmed.starts_with('\\')
+        || (trimmed.len() >= 2 && trimmed.as_bytes()[1] == b':')
+    {
+        return Err(StorageError::InvalidInput(format!("{field} must be a relative path")));
+    }
     if trimmed.split(['/', '\\']).any(|seg| seg == "..") {
         return Err(StorageError::InvalidInput(format!("{field} contains path traversal '..'")));
     }

@@ -131,7 +131,13 @@ class CapStudioNativeBridge {
         height > 0 &&
         width <= _maxSurfaceWidth &&
         height <= _maxSurfaceHeight;
-    final int allocBytes = dimsValid ? width * height * 4 : 4;
+    if (!dimsValid) {
+      throw ArgumentError(
+        'Invalid renderFrameRgba dimensions ${width}x$height '
+        '(allowed 1..$_maxSurfaceWidth x 1..$_maxSurfaceHeight)',
+      );
+    }
+    final int allocBytes = width * height * 4;
     final Pointer<Uint8> outBuf = _bindings.bytesAlloc(allocBytes);
     if (outBuf == nullptr) {
       throw StateError('capstudio_bytes_alloc failed for $allocBytes bytes');

@@ -163,9 +163,13 @@ fn validate_inputs(
     let first = frames.first().ok_or(AutopilotError::InvalidJobSpec {
         reason: "podcast multicam frames must not be empty",
     })?;
-    if cfg.frame_step_ms == 0 {
+    if cfg.frame_step_ms == 0
+        || !cfg.onset_threshold_db.is_finite()
+        || !cfg.hysteresis_db.is_finite()
+        || !cfg.dominance_margin_db.is_finite()
+    {
         return Err(AutopilotError::InvalidJobSpec {
-            reason: "podcast multicam frame_step_ms must be > 0",
+            reason: "podcast multicam frame_step_ms > 0 and finite dB thresholds required",
         });
     }
     let speaker_count = first.speaker_db.len();

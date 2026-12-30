@@ -86,6 +86,17 @@ impl McpTaskOrchestrator {
         if self.active_count() >= self.max_active_tasks {
             return Err(McpError::InvalidPayload(format!("task queue capacity reached ({})", self.max_active_tasks)));
         }
+        let max_retained = self.max_active_tasks.saturating_mul(8).max(64);
+        if self.tasks.len() >= max_retained {
+            let evict_id = self
+                .tasks
+                .iter()
+                .find(|(_, t)| !matches!(t.state, AsyncTaskState::Queued | AsyncTaskState::Running))
+                .map(|(k, _)| k.clone());
+            if let Some(id) = evict_id {
+                self.tasks.remove(&id);
+            }
+        }
         let task_id = format!("task-{:06}", self.next_seq);
         self.next_seq += 1;
         let record = AsyncTaskRecord {

@@ -36,9 +36,9 @@ impl TrimPathSpec {
                 self.end_fraction, self.start_fraction
             )));
         }
-        if !self.accuracy.is_finite() || self.accuracy <= 0.0 {
+        if !self.accuracy.is_finite() || self.accuracy < 1e-4 {
             return Err(TextError::InvalidTrimRange(
-                "accuracy must be finite and > 0.0".to_string(),
+                "accuracy must be finite and >= 1e-4".to_string(),
             ));
         }
         Ok(())
@@ -67,13 +67,18 @@ pub fn trim_svg_path(svg_d: &str, spec: TrimPathSpec) -> TextResult<TrimmedStrok
         ));
     }
 
+    if svg_d.len() > 262_144 {
+        return Err(TextError::InvalidSvgPath("SVG path data exceeds 256 KiB cap".to_string()));
+    }
     let path = BezPath::from_svg(svg_d)
         .map_err(|err| TextError::InvalidSvgPath(err.to_string()))?;
-
-    let segments: Vec<(PathSeg, f64)> = path
-        .segments()
-        .map(|seg| (seg, seg.arclen(spec.accuracy)))
-        .collect();
+    let mut segments: Vec<(PathSeg, f64)> = Vec::new();
+    for seg in path.segments() {
+        if segments.len() >= 16_384 {
+            return Err(TextError::InvalidSvgPath("SVG path exceeds 16384 segments cap".to_string()));
+        }
+        segments.push((seg, seg.arclen(spec.accuracy)));
+    }
 
     let total_arclength: f64 = segments.iter().map(|(_, len)| *len).sum();
     if total_arclength <= 0.0 || (spec.end_fraction - spec.start_fraction) <= f64::EPSILON {

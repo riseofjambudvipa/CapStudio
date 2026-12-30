@@ -21,7 +21,8 @@ use serde_json::{Value, json};
 use crate::ffi_abi::{error_json, into_c_string};
 use crate::ffi_contract::MAX_FFI_PAYLOAD_BYTES;
 
-fn read_input(raw: *const c_char) -> Result<Value, String> {
+// SAFETY: Caller must pass either null or a valid, NUL-terminated C string pointer.
+unsafe fn read_input(raw: *const c_char) -> Result<Value, String> {
     if raw.is_null() {
         return Err("null request_json pointer".to_owned());
     }
@@ -38,12 +39,14 @@ fn read_input(raw: *const c_char) -> Result<Value, String> {
     serde_json::from_str::<Value>(text).map_err(|e| format!("malformed JSON: {e}"))
 }
 
-fn run_guarded<F>(request_json: *const c_char, f: F) -> *mut c_char
+// SAFETY: Caller must pass either null or a valid, NUL-terminated C string pointer.
+unsafe fn run_guarded<F>(request_json: *const c_char, f: F) -> *mut c_char
 where
     F: FnOnce(Value) -> Result<Value, String>,
 {
     match catch_unwind(AssertUnwindSafe(|| {
-        let input = read_input(request_json)?;
+        // SAFETY: Caller upholds `request_json` C-ABI pointer validity contract.
+        let input = unsafe { read_input(request_json) }?;
         let data = f(input)?;
         Ok::<Value, String>(json!({ "ok": true, "data": data }))
     })) {
@@ -70,10 +73,13 @@ fn parse_finite_f32(v: &Value, key: &str, default: f32) -> Result<f32, String> {
 }
 
 fn handle_neural_stem_separate(req: Value) -> Result<Value, String> {
-    let sample_rate_hz = req
-        .get("sample_rate_hz")
-        .and_then(Value::as_u64)
-        .unwrap_or(48_000) as u32;
+    let sample_rate_hz = match req.get("sample_rate_hz") {
+        None => 48_000_u32,
+        Some(v) => v
+            .as_u64()
+            .and_then(|n| u32::try_from(n).ok())
+            .ok_or_else(|| "sample_rate_hz must be a valid u32".to_owned())?,
+    };
     let model = match req.get("model").and_then(Value::as_str).unwrap_or("htdemucs_ft_int8") {
         "htdemucs_ft_int8" => NeuralStemModelKind::HtDemucsFtInt8,
         "htdemucs_6s_int8" => NeuralStemModelKind::HtDemucs6sInt8,
@@ -96,6 +102,13 @@ fn handle_neural_stem_separate(req: Value) -> Result<Value, String> {
         .unwrap_or(1_024)
         .clamp(64, 16_384) as usize;
 
+    let config = NeuralStemConfig {
+        model,
+        sample_rate_hz,
+        ..NeuralStemConfig::default()
+    };
+    config.validate().map_err(|e| e.to_string())?;
+
     // Synthesize a deterministic multi-band probe signal (bass + vocal + transient)
     // when raw PCM is omitted by lightweight UI preview callers.
     let mut pcm = Vec::with_capacity(sample_count);
@@ -107,12 +120,6 @@ fn handle_neural_stem_separate(req: Value) -> Result<Value, String> {
         let hit = if i % 256 < 8 { 0.35 } else { 0.0 };
         pcm.push((bass + vocal + hit).clamp(-1.0, 1.0));
     }
-
-    let config = NeuralStemConfig {
-        model,
-        sample_rate_hz,
-        ..NeuralStemConfig::default()
-    };
     let sep = NeuralStemSeparator;
     let stems = sep.separate(&pcm, &config).map_err(|e| e.to_string())?;
     let (mixed, zero_lsb_bypass) = sep
@@ -145,7 +152,13 @@ fn handle_realtime_speech_stream(req: Value) -> Result<Value, String> {
         "whisper_large_v3_turbo" => RealtimeSpeechModelKind::WhisperLargeV3TurboInt8,
         other => return Err(format!("unsupported or blocked speech model `{other}`")),
     };
-    let chunk_ms = req.get("chunk_ms").and_then(Value::as_u64).unwrap_or(80) as u32;
+    let chunk_ms = match req.get("chunk_ms") {
+        None => 80_u32,
+        Some(v) => v
+            .as_u64()
+            .and_then(|n| u32::try_from(n).ok())
+            .ok_or_else(|| "chunk_ms must be a valid u32".to_owned())?,
+    };
     let language_code = req
         .get("language_code")
         .and_then(Value::as_str)
@@ -198,7 +211,8 @@ fn handle_realtime_speech_stream(req: Value) -> Result<Value, String> {
 pub unsafe extern "C" fn capstudio_neural_stem_separate_json(
     request_json: *const c_char,
 ) -> *mut c_char {
-    run_guarded(request_json, handle_neural_stem_separate)
+    // SAFETY: Exported unsafe C-ABI entry point forwards caller-validated pointer.
+    unsafe { run_guarded(request_json, handle_neural_stem_separate) }
 }
 
 /// FFI `#163`: Commercial-safe sub-200ms realtime streaming speech evaluation.
@@ -211,7 +225,8 @@ pub unsafe extern "C" fn capstudio_neural_stem_separate_json(
 pub unsafe extern "C" fn capstudio_realtime_speech_stream_json(
     request_json: *const c_char,
 ) -> *mut c_char {
-    run_guarded(request_json, handle_realtime_speech_stream)
+    // SAFETY: Exported unsafe C-ABI entry point forwards caller-validated pointer.
+    unsafe { run_guarded(request_json, handle_realtime_speech_stream) }
 }
 
 #[cfg(test)]

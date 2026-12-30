@@ -321,7 +321,9 @@ pub fn apply_gaze_mls_warp_rgba8(
             reason: "frame_rgba8 byte length does not match width * height * 4",
         });
     }
-    if !roi.iris_radius_px.is_finite()
+    if !roi.iris_center.x.is_finite()
+        || !roi.iris_center.y.is_finite()
+        || !roi.iris_radius_px.is_finite()
         || roi.iris_radius_px <= 0.5
         || !roi.openness.is_finite()
         || !(0.0..=1.0).contains(&roi.openness)

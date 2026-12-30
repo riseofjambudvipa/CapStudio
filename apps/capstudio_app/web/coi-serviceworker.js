@@ -30,7 +30,13 @@ if (typeof window === 'undefined') {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.status === 0) {
+          if (
+            response.status === 0 ||
+            response.status === 101 ||
+            response.status === 204 ||
+            response.status === 205 ||
+            response.status === 304
+          ) {
             return response;
           }
           const headers = new Headers(response.headers);
@@ -60,7 +66,9 @@ if (typeof window === 'undefined') {
           try {
             if (window.sessionStorage.getItem('capstudio_coi_reloaded') === '1') return;
             window.sessionStorage.setItem('capstudio_coi_reloaded', '1');
-          } catch (_) {}
+          } catch (_) {
+            return;
+          }
           window.location.reload();
         };
         navigator.serviceWorker.addEventListener('controllerchange', reloadOnce);

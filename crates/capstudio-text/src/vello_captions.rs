@@ -171,8 +171,12 @@ impl CaptionGlyphStrip {
         if x >= self.width || y >= self.height {
             return None;
         }
-        let i = ((y as usize * self.width as usize) + x as usize) * 4;
-        Some([self.rgba_pixels[i], self.rgba_pixels[i + 1], self.rgba_pixels[i + 2], self.rgba_pixels[i + 3]])
+        let i = (y as usize)
+            .checked_mul(self.width as usize)?
+            .checked_add(x as usize)?
+            .checked_mul(4)?;
+        let px = self.rgba_pixels.get(i..i.checked_add(4)?)?;
+        Some([px[0], px[1], px[2], px[3]])
     }
 
     /// Computes the maximum per-channel absolute delta (`0..=255`) against another strip.

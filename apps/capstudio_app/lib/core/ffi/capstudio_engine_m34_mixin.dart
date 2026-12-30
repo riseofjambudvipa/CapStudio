@@ -54,7 +54,7 @@ mixin CapStudioEngineM34Mixin on ChangeNotifier {
       return <String, Object?>{'ok': false, 'mode': 'dry_run', 'payload': payload};
     }
     if (_m34Bindings == null || _m34BoundPath != path) {
-      final DynamicLibrary lib = DynamicLibrary.open(path);
+      final DynamicLibrary lib = path == 'process' ? DynamicLibrary.process() : DynamicLibrary.open(path);
       _m34CoreBindings = CapStudioFfiBindings(lib);
       _m34Bindings = CapStudioFfiBindingsM34(lib);
       _m34Marshaler = CapStudioFfiMarshaler(_m34CoreBindings!);

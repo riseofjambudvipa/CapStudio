@@ -168,7 +168,7 @@ class StudioSettingsController extends ChangeNotifier {
     final String p = rawPath.trim();
     if (p.isEmpty || p == ':memory:') return false;
     if (p.toLowerCase().startsWith('file:')) return false;
-    if (p.contains('..') || p.contains('\x00')) return false;
+    if (p.contains('..') || p.toLowerCase().contains('%2e') || p.contains('\x00')) return false;
     return true;
   }
 
@@ -232,7 +232,7 @@ class StudioSettingsController extends ChangeNotifier {
   static String normalizeRedactedPreview(String raw) {
     final String c = raw.trim();
     if (c.isEmpty) return '';
-    return ((c.startsWith('****') && c.length <= 8) || (c.contains('...') && c.length <= 16)) ? c : redactSecret(c);
+    return (c.startsWith('****') && c.length <= 8) ? c : redactSecret(c);
   }
 
   /// Hydrates settings from the Rust SQLite WAL `app_settings` table.

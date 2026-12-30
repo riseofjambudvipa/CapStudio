@@ -271,9 +271,9 @@ pub fn apply_film_halation_optics_rgba8(
     height: u32,
     cfg: &FilmHalationOpticsConfig,
 ) -> ShaderResult<Vec<u8>> {
-    if width == 0 || height == 0 {
+    if width == 0 || height == 0 || width > 8_192 || height > 8_192 {
         return Err(ShaderError::InvalidBuffer {
-            reason: "width and height must be positive".into(),
+            reason: "width and height must be in 1..=8192".into(),
         });
     }
     let w = width as usize;

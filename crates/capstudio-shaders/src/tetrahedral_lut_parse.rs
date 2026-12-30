@@ -58,6 +58,12 @@ impl TetrahedralLut3D {
                 domain_max = parse_rgb_triplet(rest, line_no + 1)?;
                 continue;
             }
+            let max_entries = size.map_or(MAX_LUT_3D_SIZE * MAX_LUT_3D_SIZE * MAX_LUT_3D_SIZE, |n| n * n * n);
+            if table.len() >= max_entries {
+                return Err(ShaderError::InvalidCubeLut {
+                    reason: format!("LUT entry count exceeds maximum {max_entries}"),
+                });
+            }
             table.push(parse_rgb_triplet(line, line_no + 1)?);
         }
 
@@ -157,15 +163,25 @@ impl TetrahedralLut3D {
             .ok_or_else(|| ShaderError::InvalidCubeLut {
                 reason: "missing CLF <Array>...</Array> payload".to_owned(),
             })?;
-        let nums: Vec<f32> = body
-            .split_whitespace()
-            .map(|t| t.parse::<f32>())
-            .collect::<Result<Vec<_>, _>>()
-            .map_err(|_| ShaderError::InvalidCubeLut {
+        let expected_floats = n * n * n * 3;
+        let mut nums = Vec::with_capacity(expected_floats);
+        for tok in body.split_whitespace() {
+            if nums.len() >= expected_floats {
+                return Err(ShaderError::InvalidCubeLut {
+                    reason: format!("CLF <Array> exceeds expected {expected_floats} floats"),
+                });
+            }
+            let v = tok.parse::<f32>().map_err(|_| ShaderError::InvalidCubeLut {
                 reason: "invalid float in CLF <Array>".to_owned(),
             })?;
-        let expected_floats = n * n * n * 3;
-        if nums.len() != expected_floats || nums.iter().any(|v| !v.is_finite()) {
+            if !v.is_finite() {
+                return Err(ShaderError::InvalidCubeLut {
+                    reason: "non-finite float in CLF <Array>".to_owned(),
+                });
+            }
+            nums.push(v);
+        }
+        if nums.len() != expected_floats {
             return Err(ShaderError::InvalidCubeLut {
                 reason: format!("CLF <Array> count/finiteness mismatch (expected {expected_floats})"),
             });

@@ -258,8 +258,8 @@ pub fn rectify_rolling_shutter_scanlines(
     config: &RollingShutterConfig,
 ) -> VfxResult<RollingShutterRectifyResult> {
     validate_dims(width, height)?;
-    if config.block_count == 0 {
-        return Err(VfxError::InvalidConfig { reason: "block_count must be >= 1" });
+    if config.block_count == 0 || config.block_count > 256 {
+        return Err(VfxError::InvalidConfig { reason: "block_count must be in 1..=256" });
     }
     if !config.smoothness_lambda.is_finite() || config.smoothness_lambda < 0.0 {
         return Err(VfxError::InvalidConfig {

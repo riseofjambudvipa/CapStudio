@@ -104,7 +104,7 @@ pub fn validate_localhost_request(
     verify_bearer_header(req.authorization, &policy.bearer_token)?;
 
     let content_type = req.content_type.unwrap_or_default().trim().to_ascii_lowercase();
-    if !content_type.starts_with("application/json") {
+    if content_type != "application/json" && !content_type.starts_with("application/json;") {
         return Err(McpError::InvalidPayload(format!(
             "unsupported Content-Type `{content_type}` (expected application/json)"
         )));
