@@ -319,8 +319,8 @@ class _MulticamDirectorCardState extends State<MulticamDirectorCard> {
                   ),
                   Text(
                     '${_minShotMs.round()} ms',
-                    style: const TextStyle(
-                      color: StudioTokens.accentCyan,
+                    style: TextStyle(
+                      color: adaptiveAccentInk(context),
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                     ),

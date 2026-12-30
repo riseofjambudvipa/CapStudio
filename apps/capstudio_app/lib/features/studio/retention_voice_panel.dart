@@ -301,7 +301,7 @@ class _RetentionVoicePanelState extends State<RetentionVoicePanel> {
             Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600))),
             const SizedBox(width: 6),
-            Text(val, style: const TextStyle(color: StudioTokens.accentCyan, fontSize: 10.5, fontWeight: FontWeight.w700)),
+            Text(val, style: TextStyle(color: adaptiveAccentInk(context), fontSize: 10.5, fontWeight: FontWeight.w700)),
           ]),
           SliderTheme(
             data: SliderTheme.of(context).copyWith(

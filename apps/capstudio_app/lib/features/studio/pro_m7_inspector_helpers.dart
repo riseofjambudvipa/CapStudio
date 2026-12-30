@@ -79,8 +79,8 @@ Widget buildProM7Slider(
             const SizedBox(width: 6),
             Text(
               valueText,
-              style: const TextStyle(
-                color: StudioTokens.accentCyan,
+              style: TextStyle(
+                color: adaptiveAccentInk(context),
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
               ),

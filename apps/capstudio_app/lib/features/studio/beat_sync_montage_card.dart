@@ -282,8 +282,8 @@ class _BeatSyncMontageCardState extends State<BeatSyncMontageCard> {
                   ),
                   Text(
                     _sensitivity.toStringAsFixed(1),
-                    style: const TextStyle(
-                      color: StudioTokens.accentCyan,
+                    style: TextStyle(
+                      color: adaptiveAccentInk(context),
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                     ),

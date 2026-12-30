@@ -275,8 +275,8 @@ class _SpatialBinauralCardState extends State<SpatialBinauralCard> {
                 const SizedBox(width: 6),
                 Text(
                   val,
-                  style: const TextStyle(
-                    color: StudioTokens.accentCyan,
+                  style: TextStyle(
+                    color: adaptiveAccentInk(context),
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                   ),

@@ -285,8 +285,8 @@ class _Parallax25DCardState extends State<Parallax25DCard> {
                 const SizedBox(width: 6),
                 Text(
                   val,
-                  style: const TextStyle(
-                    color: StudioTokens.accentCyan,
+                  style: TextStyle(
+                    color: adaptiveAccentInk(context),
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                   ),

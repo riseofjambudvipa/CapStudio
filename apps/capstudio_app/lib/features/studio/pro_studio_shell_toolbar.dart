@@ -149,6 +149,7 @@ class _StudioShortcutHintFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String mod = studioPrimaryModLabel(context);
     return SizedBox(
       height: 22,
       child: SingleChildScrollView(
@@ -163,9 +164,9 @@ class _StudioShortcutHintFooter extends StatelessWidget {
             const SizedBox(width: 12),
             _hint('F', 'Fullscreen'),
             const SizedBox(width: 12),
-            _hint('Ctrl+Z', 'Undo'),
+            _hint('${mod}Z', 'Undo'),
             const SizedBox(width: 12),
-            _hint('Ctrl+Y', 'Redo'),
+            _hint('${mod}Y', 'Redo'),
             const SizedBox(width: 12),
             InkWell(
               onTap: onShowShortcuts,

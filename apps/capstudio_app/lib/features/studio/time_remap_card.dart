@@ -402,7 +402,7 @@ class _TimeRemapCardState extends State<TimeRemapCard> {
                 ),
               ),
               const SizedBox(width: 6),
-              Text(val, style: const TextStyle(color: StudioTokens.accentCyan, fontSize: 10, fontWeight: FontWeight.w700)),
+              Text(val, style: TextStyle(color: adaptiveAccentInk(context), fontSize: 10, fontWeight: FontWeight.w700)),
             ],
           ),
           Slider(key: key, value: value, min: min, max: max, onChanged: onChanged),

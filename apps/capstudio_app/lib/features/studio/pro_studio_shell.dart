@@ -81,6 +81,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
   ProCaptionStylePreset _selectedPreset = kProCaptionParityPresets.first;
   StudioAspectRatio _aspectRatio = StudioAspectRatio.ratio9x16;
   SafeZonePlatform _safeZonePlatform = SafeZonePlatform.tiktok;
+  SafeZonePlatform _lastActiveSafeZone = SafeZonePlatform.tiktok;
   double _captionX = 0.5;
   double _captionY = 0.62;
   bool _isPlaying = false;
@@ -135,6 +136,9 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       }
     });
   }
+
+  void _toggleSafeZone() => setState(() => _safeZonePlatform =
+      _safeZonePlatform == SafeZonePlatform.none ? _lastActiveSafeZone : SafeZonePlatform.none);
 
   void _toggleFullscreenPreview() => setState(() => _isFullscreenPreview = !_isFullscreenPreview);
 
@@ -259,6 +263,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       onZoomTimelineIn: () => setState(() => _timelineZoom = (_timelineZoom + 0.5).clamp(1.0, 4.0)),
       onZoomTimelineOut: () => setState(() => _timelineZoom = (_timelineZoom - 0.5).clamp(1.0, 4.0)),
       onToggleSnap: () => setState(() => _snapEnabled = !_snapEnabled),
+      onToggleSafeZone: _toggleSafeZone,
       onToggleFullscreen: _toggleFullscreenPreview,
       onToggleShortcutsOverlay: () => setState(() => _showShortcutsOverlay = !_showShortcutsOverlay),
       onDismissShortcutsOverlay: _handleEscapeDismiss,
@@ -396,7 +401,10 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       onCaptionPositionChanged: (double y) => setState(() => _captionY = y),
       onCaptionHorizontalPositionChanged: (double x) => setState(() => _captionX = x),
       onSelectAspectRatio: (StudioAspectRatio r) => setState(() => _aspectRatio = r),
-      onSelectSafeZonePlatform: (SafeZonePlatform p) => setState(() => _safeZonePlatform = p),
+      onSelectSafeZonePlatform: (SafeZonePlatform p) => setState(() {
+        _safeZonePlatform = p;
+        if (p != SafeZonePlatform.none) _lastActiveSafeZone = p;
+      }),
       onTogglePlay: _togglePlayPause,
       isFullscreen: _isFullscreenPreview,
       onToggleFullscreen: _toggleFullscreenPreview,

@@ -132,10 +132,15 @@ class ProStageCaptionOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      key: const ValueKey<String>('stage_caption_drag_target'),
-      behavior: HitTestBehavior.opaque,
-      onPanStart: onPanStart,
+    return Semantics(
+      label: 'Caption overlay position',
+      hint: 'Drag to reposition captions on stage',
+      child: Tooltip(
+        message: 'Drag to reposition captions',
+        child: GestureDetector(
+          key: const ValueKey<String>('stage_caption_drag_target'),
+          behavior: HitTestBehavior.opaque,
+          onPanStart: onPanStart,
       onPanUpdate: onPanUpdate,
       onPanEnd: onPanEnd,
       onPanCancel: onPanCancel,
@@ -177,6 +182,8 @@ class ProStageCaptionOverlay extends StatelessWidget {
           ),
         ]),
       ),
+    ),
+    ),
     );
   }
 }

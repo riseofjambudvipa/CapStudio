@@ -262,8 +262,8 @@ class _ColorMatchCardState extends State<ColorMatchCard> {
             const SizedBox(width: 4),
             Text(
               val,
-              style: const TextStyle(
-                color: StudioTokens.accentCyan,
+              style: TextStyle(
+                color: adaptiveAccentInk(context),
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
               ),

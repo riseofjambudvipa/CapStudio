@@ -291,8 +291,8 @@ class _CameraIdtLutCardState extends State<CameraIdtLutCard> {
                 const SizedBox(width: 6),
                 Text(
                   val,
-                  style: const TextStyle(
-                    color: StudioTokens.accentCyan,
+                  style: TextStyle(
+                    color: adaptiveAccentInk(context),
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                   ),

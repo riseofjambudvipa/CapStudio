@@ -218,7 +218,7 @@ class _AssistOverlayCardState extends State<AssistOverlayCard> {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Text(threshLabel, style: const TextStyle(color: StudioTokens.accentCyan, fontSize: 10, fontWeight: FontWeight.w700)),
+                      Text(threshLabel, style: TextStyle(color: adaptiveAccentInk(context), fontSize: 10, fontWeight: FontWeight.w700)),
                     ],
                   ),
                   Slider(

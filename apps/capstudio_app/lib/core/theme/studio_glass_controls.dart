@@ -131,6 +131,12 @@ Color ensureLightContrast(Color accent, Color surface) {
   return darkInk;
 }
 
+/// Returns [accent] unchanged on dark themes, or a WCAG-AA (>= 4.5:1) ink on light themes.
+Color adaptiveAccentInk(BuildContext context, [Color accent = StudioTokens.accentCyan]) {
+  final StudioGlassTheme g = StudioGlassTheme.of(context);
+  return g.isLight ? ensureLightContrast(accent, g.cardSurface) : accent;
+}
+
 class StudioGlassActionChip extends StatelessWidget {
   const StudioGlassActionChip({
     super.key,

@@ -249,8 +249,8 @@ class _WordPopoverCardState extends State<WordPopoverCard> {
             ),
             Text(
               '${_current.clampedScale.toStringAsFixed(2)}x',
-              style: const TextStyle(
-                color: StudioTokens.accentCyan,
+              style: TextStyle(
+                color: adaptiveAccentInk(context),
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),

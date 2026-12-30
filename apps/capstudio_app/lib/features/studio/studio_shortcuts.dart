@@ -31,6 +31,7 @@ class ZoomTimelineToFitIntent extends Intent { const ZoomTimelineToFitIntent(); 
 class ZoomTimelineInIntent extends Intent { const ZoomTimelineInIntent(); }
 class ZoomTimelineOutIntent extends Intent { const ZoomTimelineOutIntent(); }
 class ToggleSnapIntent extends Intent { const ToggleSnapIntent(); }
+class ToggleSafeZoneIntent extends Intent { const ToggleSafeZoneIntent(); }
 class ToggleShortcutsOverlayIntent extends Intent { const ToggleShortcutsOverlayIntent(); }
 class DismissShortcutsOverlayIntent extends Intent { const DismissShortcutsOverlayIntent(); }
 class SaveProjectIntent extends Intent { const SaveProjectIntent(); }
@@ -76,6 +77,7 @@ class StudioShortcutHost extends StatelessWidget {
     this.onZoomTimelineIn,
     this.onZoomTimelineOut,
     this.onToggleSnap,
+    this.onToggleSafeZone,
   });
 
   final Widget child;
@@ -106,6 +108,7 @@ class StudioShortcutHost extends StatelessWidget {
   final VoidCallback? onZoomTimelineIn;
   final VoidCallback? onZoomTimelineOut;
   final VoidCallback? onToggleSnap;
+  final VoidCallback? onToggleSafeZone;
 
   static bool _isTextInputFocused() {
     final BuildContext? ctx = FocusManager.instance.primaryFocus?.context;
@@ -138,6 +141,7 @@ class StudioShortcutHost extends StatelessWidget {
     const SingleActivator(LogicalKeyboardKey.minus): const ZoomTimelineOutIntent(),
     const SingleActivator(LogicalKeyboardKey.numpadSubtract): const ZoomTimelineOutIntent(),
     const SingleActivator(LogicalKeyboardKey.keyG): const ToggleSnapIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyG, shift: true): const ToggleSafeZoneIntent(),
     const SingleActivator(LogicalKeyboardKey.keyS, control: true): const SaveProjectIntent(),
     const SingleActivator(LogicalKeyboardKey.keyS, meta: true): const SaveProjectIntent(),
     const SingleActivator(LogicalKeyboardKey.keyF, control: true): const FindInStudioIntent(),
@@ -189,6 +193,7 @@ class StudioShortcutHost extends StatelessWidget {
           ZoomTimelineInIntent: _guarded<ZoomTimelineInIntent>(onZoomTimelineIn),
           ZoomTimelineOutIntent: _guarded<ZoomTimelineOutIntent>(onZoomTimelineOut),
           ToggleSnapIntent: _guarded<ToggleSnapIntent>(onToggleSnap),
+          ToggleSafeZoneIntent: _guarded<ToggleSafeZoneIntent>(onToggleSafeZone),
           SaveProjectIntent: _guarded<SaveProjectIntent>(onSave),
           FindInStudioIntent: _guarded<FindInStudioIntent>(onFind),
           ExportProjectIntent: _guarded<ExportProjectIntent>(onExport),
@@ -211,6 +216,12 @@ class StudioShortcutHost extends StatelessWidget {
   }
 }
 
+/// Returns `'⌘'` on Apple platforms and `'Ctrl+'` on Linux/Windows/Android/Web.
+String studioPrimaryModLabel(BuildContext context) {
+  final TargetPlatform p = Theme.of(context).platform;
+  return (p == TargetPlatform.macOS || p == TargetPlatform.iOS) ? '⌘' : 'Ctrl+';
+}
+
 /// Compact Liquid Glass status strip displaying Saved/Unsaved state and NLE shortcut hints.
 class StudioShortcutHintBar extends StatelessWidget {
   const StudioShortcutHintBar({super.key, this.isUnsaved = false, this.onOpenShortcuts});
@@ -218,18 +229,18 @@ class StudioShortcutHintBar extends StatelessWidget {
   final bool isUnsaved;
   final VoidCallback? onOpenShortcuts;
 
-  static const List<({String keys, String label})> _topHints = <({String keys, String label})>[
-    (keys: 'Space', label: 'Play'),
-    (keys: 'S', label: 'Split'),
-    (keys: 'X', label: 'Ripple'),
-    (keys: 'I/O', label: 'In/Out'),
-    (keys: '⌘S', label: 'Save'),
-    (keys: '⌘E', label: 'Export'),
-    (keys: 'F', label: 'Full'),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final String mod = studioPrimaryModLabel(context);
+    final List<({String keys, String label})> topHints = <({String keys, String label})>[
+      (keys: 'Space', label: 'Play'),
+      (keys: 'S', label: 'Split'),
+      (keys: 'X', label: 'Ripple'),
+      (keys: 'I/O', label: 'In/Out'),
+      (keys: '${mod}S', label: 'Save'),
+      (keys: '${mod}E', label: 'Export'),
+      (keys: 'F', label: 'Full'),
+    ];
     final Color statusColor = isUnsaved ? StudioTokens.accentAmber : StudioTokens.accentMint;
     return Container(
       key: const ValueKey<String>('studio_shortcut_hint_bar'),
@@ -260,7 +271,7 @@ class StudioShortcutHintBar extends StatelessWidget {
               style: TextStyle(color: statusColor, fontSize: 10.5, fontWeight: FontWeight.w700),
             ),
             const SizedBox(width: 10),
-            for (final ({String keys, String label}) hint in _topHints) ...<Widget>[
+            for (final ({String keys, String label}) hint in topHints) ...<Widget>[
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                 decoration: BoxDecoration(

@@ -310,12 +310,19 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
     final double playheadX = (trackWidth * playheadRatio).clamp(0.0, trackWidth - 2);
     return Stack(children: <Widget>[
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-        GestureDetector(
-          key: const ValueKey<String>('timeline_scrub_ruler'),
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (TapDownDetails d) => _scrubFromLocalDx(d.localPosition.dx, trackWidth, maxMs),
-          onHorizontalDragUpdate: (DragUpdateDetails d) => _scrubFromLocalDx(d.localPosition.dx, trackWidth, maxMs),
-          child: SizedBox(height: 18, child: RepaintBoundary(child: CustomPaint(painter: TimelineTimecodeRulerPainter(maxMs: maxMs, zoom: _zoom)))),
+        Semantics(
+          label: 'Timeline timecode ruler',
+          hint: 'Tap or drag to scrub playhead',
+          child: Tooltip(
+            message: 'Scrub timeline',
+            child: GestureDetector(
+              key: const ValueKey<String>('timeline_scrub_ruler'),
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (TapDownDetails d) => _scrubFromLocalDx(d.localPosition.dx, trackWidth, maxMs),
+              onHorizontalDragUpdate: (DragUpdateDetails d) => _scrubFromLocalDx(d.localPosition.dx, trackWidth, maxMs),
+              child: SizedBox(height: 18, child: RepaintBoundary(child: CustomPaint(painter: TimelineTimecodeRulerPainter(maxMs: maxMs, zoom: _zoom)))),
+            ),
+          ),
         ),
         Expanded(
           child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: <Widget>[
@@ -381,9 +388,15 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
           return Positioned(
             left: left.clamp(0.0, math.max(0.0, trackWidth - 22)),
             width: width.clamp(22.0, trackWidth), top: 0, bottom: 0,
-            child: GestureDetector(
-              key: ValueKey<String>('timeline_word_clip_${w.id}'),
-              onTap: () { setState(() { _selectedWordId = w.id; _selectedTrackClip = null; }); widget.onScrub(w.startMs); },
+            child: Semantics(
+              button: true,
+              selected: selected,
+              label: 'Caption word ${w.text}',
+              child: Tooltip(
+                message: 'Jump to "${w.text}"',
+                child: GestureDetector(
+                  key: ValueKey<String>('timeline_word_clip_${w.id}'),
+                  onTap: () { setState(() { _selectedWordId = w.id; _selectedTrackClip = null; }); widget.onScrub(w.startMs); },
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5), alignment: Alignment.centerLeft,
                 decoration: BoxDecoration(
@@ -394,13 +407,15 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
                     width: selected ? 1.2 : 0.75,
                   ),
                 ),
-                child: Text(
-                  w.text, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 9.5, fontWeight: FontWeight.w600),
+                  child: Text(
+                    w.text, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 9.5, fontWeight: FontWeight.w600),
+                  ),
                 ),
               ),
             ),
-          );
+          ),
+        );
         }).toList(growable: false),
       ),
     );
@@ -422,11 +437,16 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
   Widget _buildAudioWaveformTrack({required double playheadRatio, required double trackWidth, required int maxMs}) {
     final List<double>? peaks = _activeWaveformPeaks;
     final bool hasLivePeaks = peaks != null && peaks.isNotEmpty;
-    return GestureDetector(
-      onTapDown: (TapDownDetails d) => _scrubFromLocalDx(d.localPosition.dx, trackWidth, maxMs),
-      onHorizontalDragUpdate: (DragUpdateDetails d) => _scrubFromLocalDx(d.localPosition.dx, trackWidth, maxMs),
-      child: Container(
-        key: const ValueKey<String>('timeline_audio_waveform'),
+    return Semantics(
+      label: 'Audio waveform scrubber',
+      hint: 'Tap or drag to scrub audio',
+      child: Tooltip(
+        message: 'Scrub audio waveform',
+        child: GestureDetector(
+          onTapDown: (TapDownDetails d) => _scrubFromLocalDx(d.localPosition.dx, trackWidth, maxMs),
+          onHorizontalDragUpdate: (DragUpdateDetails d) => _scrubFromLocalDx(d.localPosition.dx, trackWidth, maxMs),
+          child: Container(
+            key: const ValueKey<String>('timeline_audio_waveform'),
         height: 20,
         decoration: BoxDecoration(
           color: StudioTokens.accentMint.withValues(alpha: 0.11), borderRadius: BorderRadius.circular(6),
@@ -442,6 +462,8 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
           ),
         ),
       ),
+    ),
+    ),
     );
   }
 }

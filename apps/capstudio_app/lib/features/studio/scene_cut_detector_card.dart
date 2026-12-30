@@ -216,8 +216,8 @@ class _SceneCutDetectorCardState extends State<SceneCutDetectorCard> {
                       const SizedBox(width: 6),
                       Text(
                         _threshold.toStringAsFixed(2),
-                        style: const TextStyle(
-                          color: StudioTokens.accentCyan,
+                        style: TextStyle(
+                          color: adaptiveAccentInk(context),
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                         ),
