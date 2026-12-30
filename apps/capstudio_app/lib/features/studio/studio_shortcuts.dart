@@ -44,6 +44,8 @@ class SetOutPointIntent extends Intent { const SetOutPointIntent(); }
 class JumpStartIntent extends Intent { const JumpStartIntent(); }
 class JumpEndIntent extends Intent { const JumpEndIntent(); }
 class ToggleFullscreenIntent extends Intent { const ToggleFullscreenIntent(); }
+class ToggleMuteIntent extends Intent { const ToggleMuteIntent(); }
+class ClearRangeMarkersIntent extends Intent { const ClearRangeMarkersIntent(); }
 
 /// Wraps the Pro Studio workspace with creator NLE keyboard shortcuts.
 class StudioShortcutHost extends StatelessWidget {
@@ -78,6 +80,8 @@ class StudioShortcutHost extends StatelessWidget {
     this.onZoomTimelineOut,
     this.onToggleSnap,
     this.onToggleSafeZone,
+    this.onToggleMute,
+    this.onClearRangeMarkers,
   });
 
   final Widget child;
@@ -109,6 +113,8 @@ class StudioShortcutHost extends StatelessWidget {
   final VoidCallback? onZoomTimelineOut;
   final VoidCallback? onToggleSnap;
   final VoidCallback? onToggleSafeZone;
+  final VoidCallback? onToggleMute;
+  final VoidCallback? onClearRangeMarkers;
 
   static bool _isTextInputFocused() {
     final BuildContext? ctx = FocusManager.instance.primaryFocus?.context;
@@ -160,6 +166,8 @@ class StudioShortcutHost extends StatelessWidget {
     const SingleActivator(LogicalKeyboardKey.home): const JumpStartIntent(),
     const SingleActivator(LogicalKeyboardKey.end): const JumpEndIntent(),
     const SingleActivator(LogicalKeyboardKey.keyF): const ToggleFullscreenIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyM): const ToggleMuteIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyX, alt: true): const ClearRangeMarkersIntent(),
     const SingleActivator(LogicalKeyboardKey.slash, shift: true): const ToggleShortcutsOverlayIntent(),
     const SingleActivator(LogicalKeyboardKey.question): const ToggleShortcutsOverlayIntent(),
     const SingleActivator(LogicalKeyboardKey.question, shift: true): const ToggleShortcutsOverlayIntent(),
@@ -204,6 +212,8 @@ class StudioShortcutHost extends StatelessWidget {
           JumpStartIntent: _guarded<JumpStartIntent>(onJumpStart),
           JumpEndIntent: _guarded<JumpEndIntent>(onJumpEnd),
           ToggleFullscreenIntent: _guarded<ToggleFullscreenIntent>(onToggleFullscreen),
+          ToggleMuteIntent: _guarded<ToggleMuteIntent>(onToggleMute),
+          ClearRangeMarkersIntent: _guarded<ClearRangeMarkersIntent>(onClearRangeMarkers),
           ToggleShortcutsOverlayIntent: _guarded<ToggleShortcutsOverlayIntent>(onToggleShortcutsOverlay, allowWhenOverlayOpen: true),
           DismissShortcutsOverlayIntent: CallbackAction<DismissShortcutsOverlayIntent>(onInvoke: (_) {
             if (isShortcutsOverlayOpen) onDismissShortcutsOverlay();
@@ -327,6 +337,7 @@ class StudioShortcutsOverlay extends StatelessWidget {
         _ShortcutEntry('← / →', 'Step ±100ms Backward / Forward'),
         _ShortcutEntry('Shift + ← / →', 'Large Step ±1000ms'),
         _ShortcutEntry('Home / End', 'Jump to Start / End'),
+        _ShortcutEntry('M', 'Mute / Unmute Preview'),
         _ShortcutEntry('F', 'Toggle Fullscreen Preview'),
       ],
     ),
@@ -335,10 +346,10 @@ class StudioShortcutsOverlay extends StatelessWidget {
       items: <_ShortcutEntry>[
         _ShortcutEntry('S / B / C', 'Split / Blade at Playhead'),
         _ShortcutEntry('X / Del / Backspace', 'Ripple Delete'),
-        _ShortcutEntry('I / O', 'Set In / Out Range'),
+        _ShortcutEntry('I / O / Alt+X', 'Set / Clear In-Out Range'),
         _ShortcutEntry('⌘/Ctrl + Z / ⌘/Ctrl+Shift+Z', 'Undo / Redo'),
         _ShortcutEntry('= / + / - / Shift+Z', 'Zoom In / Out / Fit'),
-        _ShortcutEntry('G', 'Toggle Magnetic Snap'),
+        _ShortcutEntry('G / Shift+G', 'Toggle Snap / Safe Zone'),
       ],
     ),
     (

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/l10n/capstudio_l10n.dart';
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 
 /// Genre definition for the Faceless Story & Horror AI Skill Studio.
 class _StoryGenre {
@@ -109,7 +110,7 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: StudioTokens.textPrimary,
+                    color: StudioGlassTheme.of(context).textPrimary,
                     fontSize: isMicro ? 10 : 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -130,6 +131,7 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
   }
 
   Widget _buildHeader(CapStudioL10n l10n, String skillBadge, bool isMicro) {
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
     return StudioGlassPanel(
       radius: isMicro ? 10 : 14,
       padding: EdgeInsets.all(isMicro ? 6 : 12),
@@ -150,7 +152,7 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: StudioTokens.textPrimary,
+                  color: glass.textPrimary,
                   fontSize: isMicro ? 11 : 15,
                   fontWeight: FontWeight.w700,
                 ),
@@ -160,7 +162,7 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
                   l10n.t('m28_story_subtitle'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: StudioTokens.textMuted, fontSize: 11.5),
+                  style: TextStyle(color: glass.textSecondary, fontSize: 11.5),
                 ),
             ],
           ),
@@ -176,11 +178,13 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
   }
 
   Widget _buildGenreChips(bool isMicro) {
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
     return Wrap(
       spacing: isMicro ? 4 : 6,
       runSpacing: isMicro ? 4 : 6,
       children: _kStoryGenres.map((_StoryGenre g) {
         final bool selected = g.slug == _genre;
+        final Color inkAccent = adaptiveAccentInk(context, g.accent);
         return Material(
           color: Colors.transparent,
           child: InkWell(
@@ -194,11 +198,11 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
               ),
               decoration: BoxDecoration(
                 color: selected
-                    ? g.accent.withValues(alpha: 0.22)
-                    : Colors.white.withValues(alpha: 0.04),
+                    ? g.accent.withValues(alpha: 0.18)
+                    : glass.elevatedSurface.withValues(alpha: 0.45),
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(
-                  color: selected ? g.accent : StudioTokens.borderSpecular,
+                  color: selected ? inkAccent : glass.borderSpecular,
                   width: selected ? 1.2 : 0.8,
                 ),
               ),
@@ -206,7 +210,7 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   if (!isMicro) ...<Widget>[
-                    Icon(g.icon, size: 13, color: selected ? g.accent : StudioTokens.textSecondary),
+                    Icon(g.icon, size: 13, color: selected ? inkAccent : glass.textSecondary),
                     const SizedBox(width: 5),
                   ],
                   Flexible(
@@ -215,7 +219,7 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: selected ? StudioTokens.textPrimary : StudioTokens.textSecondary,
+                        color: selected ? glass.textPrimary : glass.textSecondary,
                         fontSize: isMicro ? 9.5 : 11.5,
                         fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                       ),
@@ -231,6 +235,7 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
   }
 
   Widget _buildInputs(CapStudioL10n l10n, bool isMicro, bool isCompact) {
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
     return StudioGlassPanel(
       radius: isMicro ? 10 : 14,
       padding: EdgeInsets.all(isMicro ? 6 : 10),
@@ -242,11 +247,11 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
             key: const Key('story_title_input'),
             controller: _titleController,
             onChanged: (_) => setState(() {}),
-            style: TextStyle(color: StudioTokens.textPrimary, fontSize: isMicro ? 10 : 12.5),
+            style: TextStyle(color: glass.textPrimary, fontSize: isMicro ? 10 : 12.5),
             decoration: InputDecoration(
               isDense: true,
               hintText: l10n.t('m28_story_premise_hint'),
-              hintStyle: const TextStyle(color: StudioTokens.textMuted),
+              hintStyle: TextStyle(color: glass.textSecondary),
               border: const OutlineInputBorder(),
               contentPadding: EdgeInsets.symmetric(
                 horizontal: isMicro ? 6 : 10,
@@ -265,8 +270,8 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
                 value: _sceneCount,
                 isDense: true,
                 underline: const SizedBox.shrink(),
-                dropdownColor: StudioTokens.bgWindow,
-                style: TextStyle(color: StudioTokens.textPrimary, fontSize: isMicro ? 10 : 11.5),
+                dropdownColor: glass.windowSurface,
+                style: TextStyle(color: glass.textPrimary, fontSize: isMicro ? 10 : 11.5),
                 items: List<int>.generate(10, (int i) => i + 3)
                     .map(
                       (int n) => DropdownMenuItem<int>(
@@ -284,8 +289,8 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
                 value: _localeCode,
                 isDense: true,
                 underline: const SizedBox.shrink(),
-                dropdownColor: StudioTokens.bgWindow,
-                style: TextStyle(color: StudioTokens.textPrimary, fontSize: isMicro ? 10 : 11.5),
+                dropdownColor: glass.windowSurface,
+                style: TextStyle(color: glass.textPrimary, fontSize: isMicro ? 10 : 11.5),
                 items: CapStudioL10n.supportedLocales
                     .map(
                       (String code) => DropdownMenuItem<String>(
@@ -318,6 +323,7 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
     bool isMicro,
     bool isCompact,
   ) {
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
     final Widget autoCard = StudioGlassPanel(
       key: const Key('story_auto_edit_card'),
       radius: isMicro ? 10 : 14,
@@ -330,14 +336,14 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
             l10n.t('m28_auto_edit_title'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: StudioTokens.textPrimary, fontSize: isMicro ? 9.5 : 12, fontWeight: FontWeight.w600),
+            style: TextStyle(color: glass.textPrimary, fontSize: isMicro ? 9.5 : 12, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 3),
           Text(
             '${autoEdit.cutsPlanned} cuts · ${autoEdit.zoomPunches} zooms · Score ${autoEdit.hookScore}/99',
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: StudioTokens.textSecondary, fontSize: isMicro ? 8.5 : 11),
+            style: TextStyle(color: glass.textSecondary, fontSize: isMicro ? 8.5 : 11),
           ),
         ],
       ),
@@ -354,14 +360,14 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
             l10n.t('m28_seo_pack_title'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: StudioTokens.textPrimary, fontSize: isMicro ? 9.5 : 12, fontWeight: FontWeight.w600),
+            style: TextStyle(color: glass.textPrimary, fontSize: isMicro ? 9.5 : 12, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 3),
           Text(
             seoPack.titles.isEmpty ? seoPack.hashtags.join(' ') : '${seoPack.titles.first} · ${seoPack.hashtags.take(2).join(' ')}',
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: StudioTokens.textSecondary, fontSize: isMicro ? 8.5 : 11),
+            style: TextStyle(color: glass.textSecondary, fontSize: isMicro ? 8.5 : 11),
           ),
         ],
       ),
@@ -382,7 +388,8 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
   }
 
   Widget _buildBeatCard(StoryBeatSpec beat, bool isMicro) {
-    final Color accent = _activeGenre.accent;
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
+    final Color accent = adaptiveAccentInk(context, _activeGenre.accent);
     return StudioGlassPanel(
       key: Key('story_beat_card_${beat.index}'),
       radius: isMicro ? 8 : 12,
@@ -395,14 +402,14 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
             '#${beat.index} ${beat.label}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: StudioTokens.textPrimary, fontSize: isMicro ? 9.5 : 12, fontWeight: FontWeight.w600),
+            style: TextStyle(color: glass.textPrimary, fontSize: isMicro ? 9.5 : 12, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 3),
           Text(
             '${beat.roomSet} · ${beat.puppetRig} · ${beat.cameraMotion}',
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: StudioTokens.textSecondary, fontSize: isMicro ? 8.5 : 11),
+            style: TextStyle(color: glass.textSecondary, fontSize: isMicro ? 8.5 : 11),
           ),
           const SizedBox(height: 4),
           ClipRRect(
@@ -410,7 +417,7 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
             child: LinearProgressIndicator(
               value: beat.tension,
               minHeight: isMicro ? 3 : 5,
-              backgroundColor: Colors.white.withValues(alpha: 0.08),
+              backgroundColor: glass.divider,
               valueColor: AlwaysStoppedAnimation<Color>(accent),
             ),
           ),
@@ -420,7 +427,7 @@ class _StoryStudioScreenState extends State<StoryStudioScreen> {
               'Ambience: ${beat.ambienceCue} · SFX: ${beat.sfxCue}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: StudioTokens.textMuted, fontSize: 10.5),
+              style: TextStyle(color: glass.textSecondary, fontSize: 10.5),
             ),
           ],
         ],

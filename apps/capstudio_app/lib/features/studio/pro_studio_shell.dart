@@ -265,6 +265,8 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       onToggleSnap: () => setState(() => _snapEnabled = !_snapEnabled),
       onToggleSafeZone: _toggleSafeZone,
       onToggleFullscreen: _toggleFullscreenPreview,
+      onToggleMute: () => setState(() => _isMuted = !_isMuted),
+      onClearRangeMarkers: () => setState(() { _inPointMs = null; _outPointMs = null; }),
       onToggleShortcutsOverlay: () => setState(() => _showShortcutsOverlay = !_showShortcutsOverlay),
       onDismissShortcutsOverlay: _handleEscapeDismiss,
       isShortcutsOverlayOpen: _showShortcutsOverlay || _isFullscreenPreview,

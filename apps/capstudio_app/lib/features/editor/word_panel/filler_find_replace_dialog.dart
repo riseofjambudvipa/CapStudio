@@ -60,7 +60,7 @@ class _FillerFindReplaceDialogState extends State<FillerFindReplaceDialog> {
                       if (_tabIndex == 0) _buildFillerTab(isMicro) else _buildFindTab(isMicro),
                       if (_statusMessage != null) Padding(
                         padding: const EdgeInsets.only(top: 6),
-                        child: Text(_statusMessage!, style: const TextStyle(color: StudioTokens.accentMint, fontSize: 11)),
+                        child: Text(_statusMessage!, style: TextStyle(color: adaptiveAccentInk(context, StudioTokens.accentMint), fontSize: 11, fontWeight: FontWeight.w600)),
                       ),
                     ],
                   ),
@@ -80,7 +80,7 @@ class _FillerFindReplaceDialogState extends State<FillerFindReplaceDialog> {
       children: <Widget>[
         Text(
           isMicro ? 'Tools' : 'Ripple Filler Cut & Find/Replace',
-          style: TextStyle(color: StudioTokens.textPrimary, fontSize: isMicro ? 11 : 14, fontWeight: FontWeight.w700),
+          style: TextStyle(color: StudioGlassTheme.of(context).textPrimary, fontSize: isMicro ? 11 : 14, fontWeight: FontWeight.w700),
         ),
         Wrap(spacing: 4, children: <Widget>[
           _SafeGlassChip(icon: Icons.undo_rounded, enabled: canUndo, onTap: () => setState(() {
@@ -110,7 +110,7 @@ class _FillerFindReplaceDialogState extends State<FillerFindReplaceDialog> {
         ]),
         SizedBox(height: isMicro ? 6 : 10),
         if (matches.isEmpty)
-          const Text('No filler words detected.', style: TextStyle(color: StudioTokens.textSecondary, fontSize: 12))
+          Text('No filler words detected.', style: TextStyle(color: StudioGlassTheme.of(context).textSecondary, fontSize: 12))
         else
           Wrap(
             spacing: 4, runSpacing: 4,
@@ -150,13 +150,13 @@ class _FillerFindReplaceDialogState extends State<FillerFindReplaceDialog> {
       children: <Widget>[
         TextField(
           controller: _queryController, onChanged: (_) => setState(() => _statusMessage = null),
-          style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 12),
+          style: TextStyle(color: StudioGlassTheme.of(context).textPrimary, fontSize: 12),
           decoration: const InputDecoration(labelText: 'Find', isDense: true, border: OutlineInputBorder()),
         ),
         const SizedBox(height: 6),
         TextField(
           controller: _replaceController,
-          style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 12),
+          style: TextStyle(color: StudioGlassTheme.of(context).textPrimary, fontSize: 12),
           decoration: const InputDecoration(labelText: 'Replace with', isDense: true, border: OutlineInputBorder()),
         ),
         const SizedBox(height: 6),
@@ -167,7 +167,7 @@ class _FillerFindReplaceDialogState extends State<FillerFindReplaceDialog> {
         ]),
         if (!res.isValid) Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text(res.errorMessage!, style: const TextStyle(color: StudioTokens.accentRose, fontSize: 11)),
+          child: Text(res.errorMessage!, style: TextStyle(color: adaptiveAccentInk(context, StudioTokens.accentRose), fontSize: 11, fontWeight: FontWeight.w600)),
         ),
         const SizedBox(height: 8),
         Wrap(spacing: 6, runSpacing: 6, children: <Widget>[
@@ -207,7 +207,9 @@ class _SafeGlassChip extends StatelessWidget {
   final Color accent;
   @override
   Widget build(BuildContext context) {
-    final Color fg = !enabled ? StudioTokens.textMuted.withValues(alpha: 0.45) : (active ? accent : StudioTokens.textPrimary);
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
+    final Color inkAccent = adaptiveAccentInk(context, accent);
+    final Color fg = !enabled ? glass.textMuted.withValues(alpha: 0.55) : (active ? inkAccent : glass.textPrimary);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -216,9 +218,9 @@ class _SafeGlassChip extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: label == null ? 6 : 8, vertical: 4),
           decoration: BoxDecoration(
-            color: active ? accent.withValues(alpha: 0.16) : Colors.white.withValues(alpha: enabled ? 0.06 : 0.025),
+            color: active ? accent.withValues(alpha: 0.16) : glass.elevatedSurface.withValues(alpha: enabled ? 0.45 : 0.2),
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: active ? accent.withValues(alpha: 0.55) : StudioTokens.borderGlass, width: 0.85),
+            border: Border.all(color: active ? inkAccent.withValues(alpha: 0.6) : glass.borderGlass, width: 0.85),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
             Icon(icon, size: 12.5, color: fg),

@@ -216,7 +216,12 @@ class _StageBrandOverlayDialogState extends State<_StageBrandOverlayDialog> {
               TextField(key: const Key('brand_watermark_input'), controller: _watermarkCtrl, autofocus: widget.focusWatermark, style: const TextStyle(fontSize: 12, color: StudioTokens.textPrimary), decoration: _fieldDeco('e.g. @capstudio')),
               const SizedBox(height: 12),
               Text('Opacity: ${(_opacity * 100).round()}%', style: const TextStyle(fontSize: 12, color: StudioTokens.textSecondary)),
-              Slider(key: const Key('brand_opacity_slider'), value: _opacity, min: 0.15, max: 1.0, activeColor: StudioTokens.accentAmber, onChanged: (double v) => setState(() => _opacity = v)),
+              Semantics(
+                slider: true,
+                label: 'Brand overlay opacity',
+                value: '${(_opacity * 100).round()}%',
+                child: Slider(key: const Key('brand_opacity_slider'), value: _opacity, min: 0.15, max: 1.0, activeColor: StudioTokens.accentAmber, semanticFormatterCallback: (double v) => '${(v * 100).round()}%', onChanged: (double v) => setState(() => _opacity = v)),
+              ),
               const Text('Corner', style: TextStyle(fontSize: 12, color: StudioTokens.textSecondary)),
               const SizedBox(height: 6),
               Wrap(spacing: 6, runSpacing: 6, children: BrandOverlayCorner.values.map((BrandOverlayCorner c) => ChoiceChip(key: Key('brand_corner_${c.name}'), label: Text(c.label, style: const TextStyle(fontSize: 11)), selected: _corner == c, selectedColor: StudioTokens.accentAmber.withValues(alpha: 0.28), backgroundColor: StudioTokens.bgCanvas, side: BorderSide(color: _corner == c ? StudioTokens.accentAmber : StudioTokens.borderGlass), onSelected: (_) => setState(() => _corner = c))).toList()),

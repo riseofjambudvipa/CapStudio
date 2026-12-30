@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/l10n/capstudio_l10n.dart';
+import 'spring_motion_physics_section.dart';
 
 class TransitionsGalleryV2Card extends StatefulWidget {
   const TransitionsGalleryV2Card({
@@ -125,6 +126,8 @@ class _TransitionsGalleryV2CardState extends State<TransitionsGalleryV2Card> {
                 overflow: TextOverflow.ellipsis,
               ),
             ],
+            const SizedBox(height: 10),
+            SpringMotionPhysicsSection(engine: widget.engine),
           ],
         ),
       ),

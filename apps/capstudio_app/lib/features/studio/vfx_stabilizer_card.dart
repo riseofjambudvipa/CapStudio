@@ -217,7 +217,7 @@ class _VfxStabilizerCardState extends State<VfxStabilizerCard> {
                     .map(
                       (VfxStabilizerPreset p) => FittedBox(
                         fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
+                        alignment: AlignmentDirectional.centerStart,
                         child: StudioGlassActionChip(
                           key: ValueKey<String>('m18_vfx_stab_preset_${p.id}'),
                           icon: Icons.video_stable_rounded,

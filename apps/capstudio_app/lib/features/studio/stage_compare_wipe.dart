@@ -80,17 +80,17 @@ class StageColorCompareWipe extends StatelessWidget {
               ),
             ),
             if (showLabels) ...<Widget>[
-              const Positioned(
+              const PositionedDirectional(
                 top: 36,
-                left: 10,
+                start: 10,
                 child: _CompareLabelBadge(
                   key: ValueKey<String>('stage_compare_before_label'),
                   text: 'Before',
                 ),
               ),
-              const Positioned(
+              const PositionedDirectional(
                 top: 36,
-                right: 10,
+                end: 10,
                 child: _CompareLabelBadge(
                   key: ValueKey<String>('stage_compare_after_label'),
                   text: 'After',

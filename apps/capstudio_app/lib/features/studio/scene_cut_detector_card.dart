@@ -178,7 +178,7 @@ class _SceneCutDetectorCardState extends State<SceneCutDetectorCard> {
               toggled: _flashSuppression,
               button: true,
               child: FittedBox(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 fit: BoxFit.scaleDown,
                 child: StudioGlassActionChip(
                   key: const ValueKey<String>('m20_scene_cut_flash_toggle'),

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/l10n/capstudio_l10n.dart';
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 
 /// Broadcast/streaming loudness compliance gate profiles.
 enum LoudnessProfileOption {
@@ -113,6 +114,8 @@ class _LoudnessComplianceCardState extends State<LoudnessComplianceCard> {
   LoudnessProfileOption _profile = LoudnessProfileOption.ebuR128;
   double _ceilingDbtp = -1.0;
   late LoudnessComplianceUiSnapshot _snap;
+  String? _r128GuardSummary;
+  bool _r128GuardOk = false;
 
   @override
   void initState() {
@@ -128,8 +131,28 @@ class _LoudnessComplianceCardState extends State<LoudnessComplianceCard> {
 
   void _refresh() => setState(() => _snap = _compute());
 
+  void _runR128Guard() {
+    final CapStudioEngineService? svc = widget.engineService;
+    if (svc == null) {
+      setState(() {
+        _r128GuardOk = false;
+        _r128GuardSummary = 'R128 Guard · Offline (${_profile.targetLufs.toStringAsFixed(0)} LUFS)';
+      });
+      return;
+    }
+    final Map<String, Object?> res = svc.evalBroadcastR128Guard(targetLufs: _profile.targetLufs);
+    final bool ok = res['ok'] == true;
+    final String mode = (res['mode'] ?? (ok ? 'native_ffi' : 'dry_run')).toString();
+    setState(() {
+      _r128GuardOk = ok;
+      _r128GuardSummary = 'R128 Guard · $mode · ${_profile.targetLufs.toStringAsFixed(0)} LUFS';
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
+    final Color mintInk = adaptiveAccentInk(context, StudioTokens.accentMint);
     final CapStudioL10n l10n = CapStudioL10n(widget.localeCode);
     final String title = l10n.t('m21_loudness_title');
     final String action = l10n.t('m21_loudness_action');
@@ -155,8 +178,8 @@ class _LoudnessComplianceCardState extends State<LoudnessComplianceCard> {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: StudioTokens.textPrimary,
+                  style: TextStyle(
+                    color: glass.textPrimary,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -207,6 +230,7 @@ class _LoudnessComplianceCardState extends State<LoudnessComplianceCard> {
                 value: _ceilingDbtp,
                 min: -3.0,
                 max: 0.0,
+                semanticFormatterCallback: (double v) => '${v.toStringAsFixed(1)} dBTP',
                 onChanged: (double v) {
                   _ceilingDbtp = v;
                   _refresh();
@@ -219,10 +243,45 @@ class _LoudnessComplianceCardState extends State<LoudnessComplianceCard> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: _snap.ok ? StudioTokens.accentMint : StudioTokens.textMuted,
+                color: _snap.ok ? mintInk : glass.textSecondary,
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
               ),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                Semantics(
+                  button: true,
+                  label: 'Run Broadcast R128 Loudness Guard',
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: StudioGlassActionChip(
+                      key: const ValueKey<String>('loudness_r128_guard_btn'),
+                      icon: Icons.shield_outlined,
+                      label: 'R128 Guard',
+                      active: _r128GuardOk,
+                      onTap: _runR128Guard,
+                    ),
+                  ),
+                ),
+                if (_r128GuardSummary != null)
+                  Text(
+                    _r128GuardSummary!,
+                    key: const ValueKey<String>('loudness_r128_guard_status'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: _r128GuardOk ? mintInk : glass.textSecondary,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
             ),
           ],
         ),

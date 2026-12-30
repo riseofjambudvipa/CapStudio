@@ -168,10 +168,17 @@ class _StudioShortcutHintFooter extends StatelessWidget {
             const SizedBox(width: 12),
             _hint('${mod}Y', 'Redo'),
             const SizedBox(width: 12),
-            InkWell(
-              onTap: onShowShortcuts,
-              borderRadius: BorderRadius.circular(4),
-              child: _hint('?', 'All Shortcuts'),
+            Tooltip(
+              message: 'All Keyboard Shortcuts (?)',
+              child: Semantics(
+                button: true,
+                label: 'All Keyboard Shortcuts',
+                child: InkWell(
+                  onTap: onShowShortcuts,
+                  borderRadius: BorderRadius.circular(4),
+                  child: _hint('?', 'All Shortcuts'),
+                ),
+              ),
             ),
             const SizedBox(width: 14),
             Container(width: 6, height: 6, decoration: const BoxDecoration(color: StudioTokens.accentMint, shape: BoxShape.circle)),

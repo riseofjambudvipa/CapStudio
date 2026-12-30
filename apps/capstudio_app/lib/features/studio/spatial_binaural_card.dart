@@ -187,7 +187,7 @@ class _SpatialBinauralCardState extends State<SpatialBinauralCard> {
               toggled: _enablePinnaShelf,
               button: true,
               child: FittedBox(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 fit: BoxFit.scaleDown,
                 child: StudioGlassActionChip(
                   key: const ValueKey<String>('m20_binaural_pinna_toggle'),

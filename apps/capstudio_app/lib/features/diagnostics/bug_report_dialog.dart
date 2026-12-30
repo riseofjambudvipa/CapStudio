@@ -160,7 +160,7 @@ class _BugReportPreviewDialogState extends State<BugReportPreviewDialog> {
             ),
             const SizedBox(height: 8),
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: FilledButton(
                 key: const Key('diag_preview_btn'),
                 onPressed: () {

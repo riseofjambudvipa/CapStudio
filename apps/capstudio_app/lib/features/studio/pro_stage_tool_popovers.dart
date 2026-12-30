@@ -249,11 +249,17 @@ class ProStageFloatingToolsRow extends StatelessWidget {
                     Text(_formatDb(volume), style: const TextStyle(color: StudioTokens.accentCyan, fontSize: 12, fontWeight: FontWeight.w600)),
                   ],
                 ),
-                Slider(
-                  value: volume,
-                  activeColor: StudioTokens.accentAmber,
-                  inactiveColor: StudioTokens.borderGlass,
-                  onChanged: (double v) { setState(() => volume = v); onVideoVolumeChanged(v); },
+                Semantics(
+                  slider: true,
+                  label: 'Video Volume',
+                  value: _formatDb(volume),
+                  child: Slider(
+                    value: volume,
+                    activeColor: StudioTokens.accentAmber,
+                    inactiveColor: StudioTokens.borderGlass,
+                    semanticFormatterCallback: _formatDb,
+                    onChanged: (double v) { setState(() => volume = v); onVideoVolumeChanged(v); },
+                  ),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
@@ -329,8 +335,15 @@ class _StagePill extends StatelessWidget {
   final bool active;
 
   @override
-  Widget build(BuildContext context) =>
-      InkWell(onTap: onTap, borderRadius: BorderRadius.circular(20), child: _StagePillShell(icon: icon, label: label, active: active));
+  Widget build(BuildContext context) => Tooltip(
+        message: label,
+        child: Semantics(
+          button: true,
+          toggled: active,
+          label: label,
+          child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(20), child: _StagePillShell(icon: icon, label: label, active: active)),
+        ),
+      );
 }
 
 class _StagePillShell extends StatelessWidget {
@@ -385,6 +398,11 @@ class _ColorSlider extends StatelessWidget {
           Expanded(child: Text(label, style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 12))),
           Text('${(value * 100).round()}%', style: const TextStyle(color: StudioTokens.textMuted, fontSize: 12)),
         ]),
-        Slider(value: value.clamp(0.0, 2.0), min: 0.0, max: 2.0, activeColor: StudioTokens.accentAmber, inactiveColor: StudioTokens.borderGlass, onChanged: onChanged),
+        Semantics(
+          slider: true,
+          label: label,
+          value: '${(value * 100).round()}%',
+          child: Slider(value: value.clamp(0.0, 2.0), min: 0.0, max: 2.0, activeColor: StudioTokens.accentAmber, inactiveColor: StudioTokens.borderGlass, semanticFormatterCallback: (double v) => '${(v * 100).round()}%', onChanged: onChanged),
+        ),
       ]);
 }

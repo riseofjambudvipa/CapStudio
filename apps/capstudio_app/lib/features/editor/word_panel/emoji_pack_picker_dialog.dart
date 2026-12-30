@@ -304,7 +304,7 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
                   children: EmojiPickerCategory.values.map((EmojiPickerCategory c) {
                     final bool active = c == _category && _searchQuery.trim().isEmpty;
                     return Padding(
-                      padding: const EdgeInsets.only(right: 5),
+                      padding: const EdgeInsetsDirectional.only(end: 5),
                       child: InkWell(
                         key: ValueKey<String>('emoji_cat_${c.name}'),
                         onTap: () => setState(() {
@@ -362,9 +362,9 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
                                   Center(
                                     child: Text(tile.glyph, style: const TextStyle(fontSize: 22)),
                                   ),
-                                  Positioned(
+                                  PositionedDirectional(
                                     top: 3,
-                                    left: 3,
+                                    start: 3,
                                     child: GestureDetector(
                                       onTap: () => setState(() {
                                         if (fav) {

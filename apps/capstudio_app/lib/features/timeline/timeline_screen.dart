@@ -246,12 +246,18 @@ class _TimelineStudioScreenState extends State<TimelineStudioScreen> {
         ValueListenableBuilder<double>(
           valueListenable: _controller.playheadPosition,
           builder: (BuildContext context, double pos, Widget? _) {
-            return Slider(
-              key: const Key('timeline_scrub_slider'),
-              min: 0.0,
-              max: 1.0,
-              value: pos,
-              onChanged: _controller.scrubPlayhead,
+            return Semantics(
+              slider: true,
+              label: 'Timeline playhead position',
+              value: '${(pos * 100).round()}%',
+              child: Slider(
+                key: const Key('timeline_scrub_slider'),
+                min: 0.0,
+                max: 1.0,
+                value: pos,
+                semanticFormatterCallback: (double v) => '${(v * 100).round()}%',
+                onChanged: _controller.scrubPlayhead,
+              ),
             );
           },
         ),
