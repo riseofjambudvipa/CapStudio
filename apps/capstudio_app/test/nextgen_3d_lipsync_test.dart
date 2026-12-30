@@ -56,19 +56,20 @@ void main() {
     expect(dubPayload['license'], 'Apache-2.0');
   });
 
-  test('ContentToolsCatalog expands to 81 unique offline tools with 12-locale L10n', () {
-    expect(ContentToolsCatalog.allTools.length, 81);
+  test('ContentToolsCatalog expands to 82 unique offline tools with 12-locale L10n', () {
+    expect(ContentToolsCatalog.allTools.length, 82);
     final Set<String> ids = ContentToolsCatalog.allTools
         .map((ContentToolDefinition t) => t.id)
         .toSet();
-    expect(ids.length, 81);
+    expect(ids.length, 82);
     expect(ids.contains('gaussian_splat_3d_relight'), isTrue);
     expect(ids.contains('musetalk_zero_shot_lipsync'), isTrue);
+    expect(ids.contains('dubbing_lipsync_localize'), isTrue);
 
     for (final String code in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(code);
-      expect(l10n.t('tools_subtitle').contains('81'), isTrue, reason: 'locale=$code');
-      expect(l10n.t('search_hint').contains('81'), isTrue, reason: 'locale=$code');
+      expect(l10n.t('tools_subtitle').contains('82'), isTrue, reason: 'locale=$code');
+      expect(l10n.t('search_hint').contains('82'), isTrue, reason: 'locale=$code');
     }
     expect(CapStudioL10n('ar').isRtl, isTrue);
   });

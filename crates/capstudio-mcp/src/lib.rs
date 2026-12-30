@@ -9,6 +9,7 @@
 
 pub mod chat_edit_verifier;
 pub mod dry_run;
+pub mod dubbing_lipsync_tool;
 pub mod error;
 pub mod http_server;
 pub mod protocol_2026;
@@ -25,6 +26,11 @@ pub use chat_edit_verifier::{
     plan_clip_removal_edit, validate_annotate_chips, verify_chat_edit_two_pass,
 };
 pub use dry_run::{DryRunPreview, plan_dry_run_patch, plan_dry_run_patch_json};
+pub use dubbing_lipsync_tool::{
+    DubbingLipSyncRequest, DubbingShotKind, MAX_DUBBING_DURATION_MS, MAX_LOCALE_TAG_BYTES,
+    MIN_DUBBING_DURATION_MS, dubbing_lipsync_tool_descriptor, execute_dubbing_lipsync,
+    parse_dubbing_lipsync_request, validate_dubbing_lipsync_firewall,
+};
 pub use error::{McpError, McpResult};
 pub use http_server::{
     LocalMcpHttpServer, LocalMcpServerHandle, LocalhostMcpGuard, MAX_MCP_HTTP_BODY_BYTES,

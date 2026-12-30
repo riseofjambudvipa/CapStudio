@@ -25,6 +25,7 @@ pub mod error;
 pub mod film_emulation;
 pub mod film_halation_optics;
 pub mod gaussian_splat_3d;
+pub mod gaussian_splat_sort;
 pub mod hdr_bt2446_sdr;
 pub mod hdr_tonemap;
 pub mod hsl_power_window;
@@ -52,6 +53,13 @@ pub use gaussian_splat_3d::{
     MAX_GAUSSIAN_SPLATS, MOBILE_3DGS_VRAM_CAP_BYTES, estimate_gaussian_splat_vram_bytes,
     render_gaussian_splats_rgba8, sort_splats_by_camera_depth, validate_gaussian_splat_license,
     validate_gaussian_splat_wgsl,
+};
+pub use gaussian_splat_sort::{
+    BitonicSortPass, GAUSSIAN_SORT_WORKGROUP_SIZE, GAUSSIAN_SPLAT_SORT_WGSL,
+    GaussianSplatSortPlan, GaussianSplatSortReport, MAX_SORT_SPLATS, PADDING_DEPTH_KEY,
+    PADDING_SPLAT_INDEX, SORT_KEY_STRIDE_BYTES, SplatSortKey, encode_descending_depth_key,
+    plan_bitonic_sort_passes, run_bitonic_depth_sort_cpu_oracle,
+    validate_gaussian_splat_sort_wgsl,
 };
 pub use temporal_denoise::{
     MAX_TEMPORAL_DENOISE_DIM, MOBILE_TEMPORAL_VRAM_CAP_BYTES, TEMPORAL_DENOISE_WGSL,

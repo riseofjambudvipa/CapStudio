@@ -218,16 +218,17 @@ void main() {
       'Realtime Sub-200ms Speech Stream (Voxtral)',
       '3D/4D Gaussian Splatting & Relighting (gsplat)',
       'Zero-Shot Local Lip-Sync (MuseTalk)',
+      'Multilingual Dubbing & Lip-Sync Localizer',
     ];
 
     test('contains all 30 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(81));
+      expect(ContentToolsCatalog.allTools.length, equals(82));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(81),
+        equals(82),
       );
       expect(
         ContentToolsCatalog.allTools

@@ -248,6 +248,13 @@ fn handle_tool_call(id: Value, params: &Value, state: &Mutex<Value>) -> Value {
             }
             Err(msg) => jsonrpc_err(id, -32602, msg),
         },
+        "localization.dubbing_lipsync" => match crate::dubbing_lipsync_tool::parse_dubbing_lipsync_request(&args) {
+            Ok(req) => {
+                let payload = crate::dubbing_lipsync_tool::execute_dubbing_lipsync(&req);
+                tool_ok(id, "planned offline dubbing isochrony and lip-sync localization", payload)
+            }
+            Err(msg) => jsonrpc_err(id, -32602, msg),
+        },
         _ => jsonrpc_err(id, -32601, format!("Unhandled CapStudio MCP tool: {name}")),
     }
 }

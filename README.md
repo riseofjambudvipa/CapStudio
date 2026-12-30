@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Local-First, Zero-GPL, 6-Platform Pro Video, Audio & AI Creator Studio</strong><br/>
-  Built with a 34-crate Rust engine + Flutter 3.50.3 UI — 1:1 GPU Preview = Export, 165 C-ABI FFI endpoints, 81 Creator Tools, 141 Caption Styles, and zero silent telemetry.
+  Built with a 34-crate Rust engine + Flutter 3.50.3 UI — 1:1 GPU Preview = Export, 166 C-ABI FFI endpoints, 82 Creator Tools, 141 Caption Styles, and zero silent telemetry.
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@ CapStudio is engineered from the ground up as a **commercial-safe, Apache-2.0, Z
 
 - **Pro NLE & 1:1 GPU Rendering**: Exact `RationalTime` timeline math (zero NTSC drift), `wgpu` + `naga`-validated WGSL compute shaders, tetrahedral 3D `.cube`/`.clf` LUTs, ACES 2.0 / HDR BT.2446-1 tone mapping, temporal denoise, optical-flow retiming, rolling-shutter rectification, and blender-free 3D/VFX compositing.
 - **Broadcast Audio & Captions**: Pure-Rust `symphonia` + `ebur128` 2-pass mastering, Dugan gain-sharing automixer, spectral de-reverb/de-esser, ADM EAR `7.1.4 -> 2.0` downmix QC, **141 kinetic caption presets**, 12 UI locales (including Arabic RTL), and **153-language offline CLDR emoji search**.
-- **Offline-First AI & Autonomous Creator Tools**: **81 Creator Tools**, Whisper STT + DTW alignment + neural VAD + cosine AHC diarization, retention-curve pacing repair, podcast multi-cam auto-director, lip-sync visemes, and BYOK OpenRouter / loopback-only local LLM support with mandatory `SecretRedactor` scrubbing.
+- **Offline-First AI & Autonomous Creator Tools**: **82 Creator Tools**, Whisper STT + DTW alignment + neural VAD + cosine AHC diarization, retention-curve pacing repair, podcast multi-cam auto-director, lip-sync visemes, and BYOK OpenRouter / loopback-only local LLM support with mandatory `SecretRedactor` scrubbing.
 - **Pro Interchange & Provenance**: Bidirectional OpenTimelineIO (`.otio`), FCPXML 1.11, CMX3600 EDL, ALE, IMF, BWF/iXML, ADM/AXML, Loro `1.0` CRDT frame-accurate review sync, and **C2PA 2.5** Ed25519 Content Credentials.
 - **Sandboxed Extensibility & Agentic MCP**: Zero-JIT `wasmi` WASM `.vskill` plugin sandbox (fuel + 64 MiB memory + SHA-256 + Ed25519 verified) and hardened loopback `127.0.0.1` MCP (`2026-07-28`) with RFC 6902 dry-run diff previews before any mutation.
 - **Privacy & Security Hardened**: Strict zero-silent-telemetry (`ADR-004`), SSRF/IPv6/CGNAT/userinfo blocking, Zip-Slip protection, zero ignored `cargo-deny` advisories, and `dhat` zero-leak heap CI gates.
