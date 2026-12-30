@@ -13,6 +13,7 @@ import 'content_tools_m34_m37_extensions.dart';
 import 'content_tools_m38_extensions.dart';
 import 'content_tools_m39_extensions.dart';
 import 'content_tools_m40_extensions.dart';
+import 'content_tools_nextgen_3d_lipsync_extensions.dart';
 import 'content_tools_nextgen_audio_extensions.dart';
 import 'content_tools_nextgen_vision_extensions.dart';
 
@@ -373,6 +374,7 @@ class ContentToolsCatalog {
     ...kM40ExtendedContentTools,
     ...kNextGenVisionContentTools,
     ...kNextGenAudioContentTools,
+    ...kNextGen3dLipSyncContentTools,
   ];
 
   /// Filters tools by optional search [query], [category], and [offlineOnly].

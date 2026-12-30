@@ -15,6 +15,7 @@ pub mod magic_erase;
 pub mod magic_erase_types;
 pub mod motion_tracker;
 pub mod multi_object_tracker;
+pub mod musetalk_lipsync;
 pub mod planar_homography;
 pub mod prompt_mask;
 pub mod prompt_mask_flow;
@@ -62,6 +63,12 @@ pub use multi_object_tracker::{
     MultiObjectTracker, MultiObjectTrackerConfig, PrivacyBlurConfig, PrivacyBlurMode,
     TrackLifecycle, TrackedObjectState, MAX_DETECTIONS_PER_FRAME, MAX_PRIVACY_BLOCK_PX,
     MAX_PRIVACY_FEATHER_PX, MAX_TRACKER_DIM, MAX_TRACKS,
+};
+pub use musetalk_lipsync::{
+    MAX_LIPSYNC_AUDIO_SAMPLES, MAX_LIPSYNC_DIM, MOBILE_MUSETALK_RAM_CAP_BYTES,
+    MouthRoiBox, MuseTalkLipSyncConfig, MuseTalkLipSyncReport, MuseTalkModelKind,
+    MuseTalkMouthState, analyze_audio_mouth_states, apply_musetalk_lipsync_rgba8,
+    validate_musetalk_license,
 };
 pub use prompt_mask::{BilateralPromptDecoder, MAX_PROMPT_BOXES, MAX_PROMPT_MASK_DIM, MAX_PROMPT_MASK_PIXELS, MAX_PROMPT_POINTS, MaskDecoderBackend, MaskPromptSet, PromptBox, PromptMaskConfig, PromptPoint, PromptPointLabel, R8AlphaStrip, generate_refined_keyframe_mask};
 pub use prompt_mask_flow::{AlphaStripMemoryCache, BROX_GAMMA_1, BROX_GAMMA_2, MAX_FB_THRESHOLD_PX, MAX_PROPAGATE_FRAMES, PropagatedFrameMask, PropagationConfig, PropagationReport, ReinvokeReason, derive_alpha_strip_sha256, propagate_prompt_masks};

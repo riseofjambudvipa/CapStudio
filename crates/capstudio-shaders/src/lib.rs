@@ -24,6 +24,7 @@ pub mod depth_compositor;
 pub mod error;
 pub mod film_emulation;
 pub mod film_halation_optics;
+pub mod gaussian_splat_3d;
 pub mod hdr_bt2446_sdr;
 pub mod hdr_tonemap;
 pub mod hsl_power_window;
@@ -45,6 +46,13 @@ pub mod uniforms;
 pub mod viral_fx_pack;
 pub mod viral_fx_types;
 
+pub use gaussian_splat_3d::{
+    GAUSSIAN_SPLAT_3D_WGSL, GaussianSplat3D, GaussianSplatCamera, GaussianSplatConfig,
+    GaussianSplatModelKind, GaussianSplatRenderReport, MAX_GAUSSIAN_SPLAT_DIM,
+    MAX_GAUSSIAN_SPLATS, MOBILE_3DGS_VRAM_CAP_BYTES, estimate_gaussian_splat_vram_bytes,
+    render_gaussian_splats_rgba8, sort_splats_by_camera_depth, validate_gaussian_splat_license,
+    validate_gaussian_splat_wgsl,
+};
 pub use temporal_denoise::{
     MAX_TEMPORAL_DENOISE_DIM, MOBILE_TEMPORAL_VRAM_CAP_BYTES, TEMPORAL_DENOISE_WGSL,
     TemporalDenoiseConfig, TemporalDenoiseReport, apply_temporal_denoise_rgba8,

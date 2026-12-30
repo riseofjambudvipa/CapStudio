@@ -51,6 +51,7 @@ pub mod ffi_m37_agent_qa;
 pub mod ffi_m38_nextgen_studio;
 pub mod ffi_m39_pro_vfx_delivery;
 pub mod ffi_m40_nextgen_studio;
+pub mod ffi_nextgen_3d_lipsync;
 pub mod ffi_nextgen_audio;
 pub mod ffi_nextgen_vision;
 pub use ffi_m31_vision_fx::{capstudio_bg_depth_fx_eval, capstudio_face_retouch_apply, capstudio_magic_erase_brush_mask_eval, capstudio_one_euro_reframe_track, capstudio_vision_model_registry_probe};
@@ -64,6 +65,7 @@ pub use ffi_m33_motion_broadcast::{
 };
 pub use ffi_m34_broadcast_qc::{capstudio_aces2_dv_trim_json, capstudio_broadcast_r128_guard_json, capstudio_proxy_conform_audit_json, capstudio_pse_gamut_qc_json};
 pub use ffi_m35_code2video_shorts::{capstudio_code2video_archetype_json, capstudio_gameplay_story_blueprint_json, capstudio_word_sync_short_bridge_json};
+pub use ffi_nextgen_3d_lipsync::{capstudio_gaussian_splat_3d_json, capstudio_musetalk_lipsync_json};
 pub use ffi_nextgen_audio::{capstudio_neural_stem_separate_json, capstudio_realtime_speech_stream_json};
 pub use ffi_nextgen_vision::{capstudio_cine_focus_json, capstudio_intelli_search_json, capstudio_prompt_to_mask_json};
 pub use ffi_m36_studio_writing::{capstudio_studio_shot_bridge_json, capstudio_toon_horror_archetype_json, capstudio_toon_horror_studio_json, capstudio_writing_intelligence_json};

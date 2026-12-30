@@ -69,4 +69,6 @@ mixin CapStudioEngineWebMixinsB on ChangeNotifier {
   Map<String, Object?> evalPromptToMask({ double pointXNorm = 0.5, double pointYNorm = 0.5, int frames = 3, }) => _webMixinUnsupported('evalPromptToMask');
   Map<String, Object?> evalNeuralStemSeparate({ String model = 'htdemucs_ft_int8', double vocalsGain = 1.0, double drumsGain = 1.0, double bassGain = 1.0, double otherGain = 1.0, bool soloVocals = false, }) => _webMixinUnsupported('evalNeuralStemSeparate');
   Map<String, Object?> evalRealtimeSpeechStream({ String model = 'voxtral_mini_4b_realtime', int chunkMs = 80, String languageCode = 'en', int chunks = 4, }) => _webMixinUnsupported('evalRealtimeSpeechStream');
+  Map<String, Object?> evalGaussianSplat3d({ int width = 32, int height = 32, int splatCount = 4, double timeSec = 0.0, double opacityScale = 1.0, double keyLightIntensity = 0.85, double rimLightIntensity = 0.25, String modelId = 'gsplat-webgpu-v1', String license = 'Apache-2.0', }) => _webMixinUnsupported('evalGaussianSplat3d');
+  Map<String, Object?> evalMuseTalkLipSync({ int width = 32, int height = 32, double blendStrength = 0.85, double audioAmplitude = 0.45, double fps = 25.0, String modelId = 'musetalk-1.5-int8', String license = 'Apache-2.0', }) => _webMixinUnsupported('evalMuseTalkLipSync');
 }

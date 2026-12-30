@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 CapStudio Contributors
+
+import 'dart:convert';
+import 'dart:ffi';
+
+import 'package:flutter/foundation.dart';
+
+import 'capstudio_ffi_bindings.dart';
+import 'capstudio_ffi_bindings_nextgen_3d_lipsync.dart';
+import 'capstudio_native_bridge.dart';
+
+export 'capstudio_ffi_bindings_nextgen_3d_lipsync.dart';
+
+/// Engine mixin exposing Real-Time 3D/4D Gaussian Splatting (`gsplat` Apache-2.0)
+/// and Zero-Shot Local Lip-Sync (`MuseTalk` Apache-2.0) via C-ABI `#164–#165`.
+mixin CapStudioEngineNextGen3dLipSyncMixin on ChangeNotifier {
+  bool get isNativeLoaded;
+  CapStudioEngineInfo get engineInfo;
+
+  CapStudioFfiBindings? _splatCoreBindings;
+  CapStudioFfiBindingsNextGen3dLipSync? _splatBindings;
+  CapStudioFfiMarshaler? _splatMarshaler;
+  String? _splatBoundPath;
+
+  Map<String, Object?> evalGaussianSplat3d({
+    int width = 32,
+    int height = 32,
+    int splatCount = 4,
+    double timeSec = 0.0,
+    double opacityScale = 1.0,
+    double keyLightIntensity = 0.85,
+    double rimLightIntensity = 0.25,
+    String modelId = 'gsplat-webgpu-v1',
+    String license = 'Apache-2.0',
+  }) =>
+      _callNextGen3dLipSyncJson(
+        (CapStudioFfiBindingsNextGen3dLipSync b) => b.gaussianSplat3dJson,
+        <String, Object?>{
+          'width': width,
+          'height': height,
+          'splat_count': splatCount,
+          'time_sec': timeSec,
+          'opacity_scale': opacityScale,
+          'key_light_intensity': keyLightIntensity,
+          'rim_light_intensity': rimLightIntensity,
+          'model_id': modelId,
+          'license': license,
+        },
+      );
+
+  Map<String, Object?> evalMuseTalkLipSync({
+    int width = 32,
+    int height = 32,
+    double blendStrength = 0.85,
+    double audioAmplitude = 0.45,
+    double fps = 25.0,
+    String modelId = 'musetalk-1.5-int8',
+    String license = 'Apache-2.0',
+  }) =>
+      _callNextGen3dLipSyncJson(
+        (CapStudioFfiBindingsNextGen3dLipSync b) => b.musetalkLipSyncJson,
+        <String, Object?>{
+          'width': width,
+          'height': height,
+          'blend_strength': blendStrength,
+          'audio_amplitude': audioAmplitude,
+          'fps': fps,
+          'model_id': modelId,
+          'license': license,
+        },
+      );
+
+  Map<String, Object?> _callNextGen3dLipSyncJson(
+    CapStudioJsonFn Function(CapStudioFfiBindingsNextGen3dLipSync) selector,
+    Map<String, Object?> payload,
+  ) {
+    final String? path = engineInfo.libraryPath;
+    if (!isNativeLoaded || path == null || path.isEmpty) {
+      return <String, Object?>{'ok': false, 'mode': 'dry_run', 'payload': payload};
+    }
+    if (_splatBindings == null || _splatBoundPath != path) {
+      final DynamicLibrary lib = path == 'process'
+          ? DynamicLibrary.process()
+          : DynamicLibrary.open(path);
+      _splatCoreBindings = CapStudioFfiBindings(lib);
+      _splatBindings = CapStudioFfiBindingsNextGen3dLipSync(lib);
+      _splatMarshaler = CapStudioFfiMarshaler(_splatCoreBindings!);
+      _splatBoundPath = path;
+    }
+    final CapStudioJsonFn fn = selector(_splatBindings!);
+    final Map<String, Object?> decoded = _splatMarshaler!.withCString(
+      jsonEncode(payload),
+      (Pointer<Uint8> ptr) => _splatMarshaler!.decodeRustJson(fn(ptr)),
+    );
+    if (decoded['ok'] == true && decoded['data'] is Map<String, Object?>) {
+      return decoded['data']! as Map<String, Object?>;
+    }
+    throw StateError('Next-Gen 3D/Lip-Sync native call failed');
+  }
+}
