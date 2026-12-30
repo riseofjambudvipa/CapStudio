@@ -74,26 +74,32 @@ fn is_unsafe_signal_host(host: &str) -> bool {
         return true;
     }
     if let Ok(ip) = host.parse::<std::net::IpAddr>() {
-        return match ip {
-            std::net::IpAddr::V4(v4) => {
-                let [a, b, c, _] = v4.octets();
-                v4.is_loopback()
-                    || v4.is_private()
-                    || v4.is_link_local()
-                    || v4.is_unspecified()
-                    || v4.is_multicast()
-                    || v4.is_broadcast()
-                    || (a == 100 && (64..=127).contains(&b))
-                    || (a == 192 && b == 0 && (c == 0 || c == 2))
-                    || (a == 198 && (b == 18 || b == 19))
-                    || (a == 198 && b == 51 && c == 100)
-                    || (a == 203 && b == 0 && c == 113)
-                    || a >= 240
-            }
-            std::net::IpAddr::V6(_) => true,
-        };
+        return is_unsafe_signal_ip(ip);
     }
     false
+}
+
+/// Returns true if a resolved IP address belongs to a private, loopback, link-local,
+/// metadata, reserved, or IPv6 range disallowed for outbound RSS/Atom fetches.
+pub(crate) fn is_unsafe_signal_ip(ip: std::net::IpAddr) -> bool {
+    match ip {
+        std::net::IpAddr::V4(v4) => {
+            let [a, b, c, _] = v4.octets();
+            v4.is_loopback()
+                || v4.is_private()
+                || v4.is_link_local()
+                || v4.is_unspecified()
+                || v4.is_multicast()
+                || v4.is_broadcast()
+                || (a == 100 && (64..=127).contains(&b))
+                || (a == 192 && b == 0 && (c == 0 || c == 2))
+                || (a == 198 && (b == 18 || b == 19))
+                || (a == 198 && b == 51 && c == 100)
+                || (a == 203 && b == 0 && c == 113)
+                || a >= 240
+        }
+        std::net::IpAddr::V6(_) => true,
+    }
 }
 
 fn is_non_canonical_ipv4_literal(host: &str) -> bool {

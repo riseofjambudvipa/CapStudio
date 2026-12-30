@@ -369,9 +369,9 @@ impl StemSeparatorBackend for NeuralStemSeparator {
                 MAX_NEURAL_STEM_SAMPLES
             )));
         }
-        if samples.iter().any(|s| !s.is_finite()) {
+        if samples.iter().any(|s| !s.is_finite() || s.abs() > 1.0e6) {
             return Err(AudioError::InvalidArgument(
-                "input audio contains non-finite samples".to_owned(),
+                "input audio contains non-finite or out-of-range samples".to_owned(),
             ));
         }
 
@@ -403,7 +403,7 @@ impl StemSeparatorBackend for NeuralStemSeparator {
             let mag = upper.abs();
             env_fast += alpha_env_fast * (mag - env_fast);
             env_slow += alpha_env_slow * (mag - env_slow);
-            let transient_ratio = if env_fast > 1e-6 {
+            let transient_ratio = if env_fast.is_finite() && env_slow.is_finite() && env_fast > 1e-6 {
                 ((env_fast - env_slow).max(0.0) / (env_fast + 1e-6)).clamp(0.0, 0.85)
             } else {
                 0.0
@@ -457,7 +457,7 @@ fn rms_dbfs(samples: &[f32]) -> f32 {
     }
     let sum_sq: f64 = samples.iter().map(|&s| (s as f64) * (s as f64)).sum();
     let rms = (sum_sq / samples.len() as f64).sqrt();
-    if rms <= 1e-6 {
+    if !rms.is_finite() || rms <= 1e-6 {
         -120.0
     } else {
         (20.0 * rms.log10()).clamp(-120.0, 0.0) as f32

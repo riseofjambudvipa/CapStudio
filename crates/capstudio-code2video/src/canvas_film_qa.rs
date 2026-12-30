@@ -47,14 +47,20 @@ pub struct TextCollisionFinding {
 
 /// Audits a `canvas-short-film` timeline every `0.1s` for text-to-text overlap and
 /// safe-region overflow.
+/// Maximum timeline duration accepted by `audit_text_region_collisions` (4 hours).
+pub const MAX_AUDIT_DURATION_SEC: f64 = 14_400.0;
+
+/// Maximum resumable frame chunks accepted by `plan_resumable_frame_chunks`.
+pub const MAX_RESUMABLE_FRAME_CHUNKS: usize = 100_000;
+
 pub fn audit_text_region_collisions(
     duration_sec: f64,
     safe_region: CanvasBox,
     regions: &[TimedTextRegion],
 ) -> Code2VideoResult<Vec<TextCollisionFinding>> {
-    if duration_sec <= 0.0 || !duration_sec.is_finite() {
+    if duration_sec <= 0.0 || !duration_sec.is_finite() || duration_sec > MAX_AUDIT_DURATION_SEC {
         return Err(Code2VideoError::InvalidTiming {
-            reason: "duration_sec must be positive and finite",
+            reason: "duration_sec must be positive, finite, and within MAX_AUDIT_DURATION_SEC",
         });
     }
     let steps = (duration_sec * 10.0).ceil() as usize;
@@ -317,7 +323,15 @@ pub fn plan_resumable_frame_chunks(
             reason: "invalid frame range or zero chunk_size",
         });
     }
-    let mut chunks = Vec::new();
+    let total_chunks = (range_end - range_start).div_ceil(chunk_size);
+    if total_chunks > MAX_RESUMABLE_FRAME_CHUNKS as u64 {
+        return Err(Code2VideoError::InvalidTiming {
+            reason: "frame chunk count exceeds MAX_RESUMABLE_FRAME_CHUNKS",
+        });
+    }
+    let completed_set: std::collections::HashSet<usize> =
+        completed_chunks.iter().copied().collect();
+    let mut chunks = Vec::with_capacity(total_chunks as usize);
     let mut cursor = range_start;
     let mut idx = 0_usize;
     while cursor < range_end {
@@ -326,7 +340,7 @@ pub fn plan_resumable_frame_chunks(
             chunk_index: idx,
             start_frame: cursor,
             end_frame: next,
-            skipped_already_done: completed_chunks.contains(&idx),
+            skipped_already_done: completed_set.contains(&idx),
         });
         cursor = next;
         idx += 1;

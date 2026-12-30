@@ -5,13 +5,16 @@
 //! zero-redirect policy, and strict response size limits.
 
 use std::io::Read;
+use std::net::ToSocketAddrs;
 use std::time::Duration;
 
 use ureq::Agent;
 use ureq::config::Config;
 
 use crate::error::{TrendsError, TrendsResult};
-use crate::feed_parser::{RawTrendSignal, parse_feed_xml, validate_public_signal_url};
+use crate::feed_parser::{
+    RawTrendSignal, is_unsafe_signal_ip, parse_feed_xml, validate_public_signal_url,
+};
 
 /// Maximum RSS/Atom XML payload size accepted per fetch (2 MiB).
 pub const MAX_FEED_BODY_BYTES: usize = 2 * 1024 * 1024;
@@ -62,6 +65,7 @@ impl FeedHttpFetcher {
     ) -> TrendsResult<Vec<RawTrendSignal>> {
         if !self.allow_loopback_for_testing || !is_loopback_http(feed_url) {
             validate_public_signal_url(feed_url)?;
+            verify_dns_resolves_to_public_ips(feed_url)?;
         }
 
         let mut response = self
@@ -102,6 +106,49 @@ impl FeedHttpFetcher {
         })?;
         parse_feed_xml(&xml, default_age_hours)
     }
+}
+
+fn verify_dns_resolves_to_public_ips(feed_url: &str) -> TrendsResult<()> {
+    let trimmed = feed_url.trim();
+    let (default_port, rest) = if let Some(r) = trimmed.strip_prefix("https://") {
+        (443_u16, r)
+    } else if let Some(r) = trimmed.strip_prefix("http://") {
+        (80_u16, r)
+    } else {
+        return Err(TrendsError::UnsafeSignalUrl {
+            url: trimmed.to_owned(),
+        });
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    let (host, port) = match authority.rsplit_once(':') {
+        Some((h, p)) => (
+            h,
+            p.parse::<u16>().map_err(|_| TrendsError::UnsafeSignalUrl {
+                url: trimmed.to_owned(),
+            })?,
+        ),
+        None => (authority, default_port),
+    };
+    let addrs = (host, port)
+        .to_socket_addrs()
+        .map_err(|e| TrendsError::HttpTransport {
+            detail: format!("DNS resolution failed for {host}: {e}"),
+        })?;
+    let mut resolved_any = false;
+    for addr in addrs {
+        resolved_any = true;
+        if is_unsafe_signal_ip(addr.ip()) {
+            return Err(TrendsError::UnsafeSignalUrl {
+                url: format!("{trimmed} (resolved non-public IP {})", addr.ip()),
+            });
+        }
+    }
+    if !resolved_any {
+        return Err(TrendsError::HttpTransport {
+            detail: format!("DNS returned zero addresses for {host}"),
+        });
+    }
+    Ok(())
 }
 
 fn is_loopback_http(url: &str) -> bool {

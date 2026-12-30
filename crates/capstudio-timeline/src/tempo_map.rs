@@ -264,6 +264,11 @@ impl TempoMap {
                     TempoCurve::Step => b0,
                     TempoCurve::Linear => b0 + (b1 - b0) * frac,
                     TempoCurve::Exponential => {
+                        if b0 <= 0.0 || b1 <= 0.0 {
+                            return Err(ApiError::InvalidTime(
+                                "tempo bpm must be positive".into(),
+                            ));
+                        }
                         let lr = (b1 / b0).ln();
                         if lr.abs() < EXP_EPS {
                             b0
@@ -396,15 +401,15 @@ impl TempoMap {
                     continue;
                 }
             }
-            let bar_offset = (remaining / bar_ticks) as u32;
+            let bar_offset = u32::try_from(remaining / bar_ticks)
+                .map_err(|_| ApiError::InvalidTime("musical bar offset overflow".into()))?;
+            let bar = cur_bar
+                .checked_add(bar_offset)
+                .ok_or_else(|| ApiError::InvalidTime("musical bar index overflow".into()))?;
             let rem_in_bar = remaining % bar_ticks;
             let beat = (rem_in_bar / beat_ticks) as u16 + 1;
             let tick = (rem_in_bar % beat_ticks) as u16;
-            return Ok(MusicalPos {
-                bar: cur_bar + bar_offset,
-                beat,
-                tick,
-            });
+            return Ok(MusicalPos { bar, beat, tick });
         }
         Err(ApiError::InvalidTime("empty time signature table".into()))
     }

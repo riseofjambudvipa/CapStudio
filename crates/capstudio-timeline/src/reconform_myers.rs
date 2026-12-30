@@ -87,6 +87,8 @@ pub(crate) fn sum_clip_durations(
     Ok(total)
 }
 
+pub(crate) const MAX_RECONFORM_EDIT_DISTANCE: usize = 2_048;
+
 pub(crate) fn myers_ses(
     old_fp: &[ClipFingerprint],
     new_fp: &[ClipFingerprint],
@@ -96,6 +98,13 @@ pub(crate) fn myers_ses(
     let m = new_fp.len();
     if n == 0 && m == 0 {
         return Ok((0, Vec::new()));
+    }
+    if max_edit_distance > MAX_RECONFORM_EDIT_DISTANCE {
+        return Err(ReconformError::InvalidConfig {
+            reason: format!(
+                "max_edit_distance {max_edit_distance} exceeds safety ceiling {MAX_RECONFORM_EDIT_DISTANCE}"
+            ),
+        });
     }
     let max_d = max_edit_distance.min(n.saturating_add(m));
     if max_d == 0 {
@@ -107,9 +116,14 @@ pub(crate) fn myers_ses(
         });
     }
     let offset = max_d as isize;
-    let width = 2 * max_d + 1;
+    let width = max_d
+        .checked_mul(2)
+        .and_then(|w| w.checked_add(1))
+        .ok_or_else(|| ReconformError::InvalidConfig {
+            reason: "myers search width overflow".to_string(),
+        })?;
     let mut v = vec![0usize; width];
-    let mut trace: Vec<Vec<usize>> = Vec::new();
+    let mut trace: Vec<Vec<usize>> = Vec::with_capacity(max_d.min(256));
     let mut found_d: Option<usize> = None;
 
     for d in 0..=max_d {

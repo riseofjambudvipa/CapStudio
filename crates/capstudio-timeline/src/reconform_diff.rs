@@ -252,6 +252,15 @@ pub fn compute_reconform_diff(
             reason: "max_events must be > 0".to_string(),
         });
     }
+    if config.max_edit_distance > crate::reconform_myers::MAX_RECONFORM_EDIT_DISTANCE {
+        return Err(ReconformError::InvalidConfig {
+            reason: format!(
+                "max_edit_distance {} exceeds safety ceiling {}",
+                config.max_edit_distance,
+                crate::reconform_myers::MAX_RECONFORM_EDIT_DISTANCE
+            ),
+        });
+    }
     let old_sorted = validate_and_canonicalize(old_clips)?;
     let new_sorted = validate_and_canonicalize(new_clips)?;
     let old_duration = sum_clip_durations(&old_sorted, "old timeline")?;

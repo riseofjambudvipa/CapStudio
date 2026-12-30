@@ -4,6 +4,9 @@
 //! (`gsplat` Apache-2.0) and Zero-Shot Local Lip-Sync (`MuseTalk` Apache-2.0).
 
 use std::ffi::{CStr, c_char};
+use std::sync::OnceLock;
+
+static GAUSSIAN_SPLAT_WGSL_VALID: OnceLock<Result<(), String>> = OnceLock::new();
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use capstudio_shaders::{
@@ -79,6 +82,7 @@ fn u32_field(v: &Value, key: &str, default: u32) -> Result<u32, String> {
 ///
 /// # Safety
 /// `request_json` must be either null or a valid, NUL-terminated UTF-8 C string pointer.
+/// The returned pointer must be freed exactly once with `capstudio_string_free`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn capstudio_gaussian_splat_3d_json(
     request_json: *const c_char,
@@ -104,7 +108,9 @@ pub unsafe extern "C" fn capstudio_gaussian_splat_3d_json(
                 .unwrap_or("Apache-2.0")
                 .to_owned();
 
-            validate_gaussian_splat_wgsl().map_err(|e| e.to_string())?;
+            GAUSSIAN_SPLAT_WGSL_VALID
+                .get_or_init(|| validate_gaussian_splat_wgsl().map_err(|e| e.to_string()))
+                .clone()?;
             let config = GaussianSplatConfig {
                 width,
                 height,
@@ -159,6 +165,7 @@ pub unsafe extern "C" fn capstudio_gaussian_splat_3d_json(
 ///
 /// # Safety
 /// `request_json` must be either null or a valid, NUL-terminated UTF-8 C string pointer.
+/// The returned pointer must be freed exactly once with `capstudio_string_free`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn capstudio_musetalk_lipsync_json(
     request_json: *const c_char,

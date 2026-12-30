@@ -122,7 +122,7 @@ python3 tools/capstudio-security-bug-hunter.py
 |---|---|
 | [docs/README.md](docs/README.md) | Master index of all architecture, ADR, research, and QA guides |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 5-layer architecture, invariants, and subsystem boundaries |
-| [docs/api/README.md](docs/api/README.md) | Core contracts and full `161/161` C-ABI FFI endpoint registry |
+| [docs/api/README.md](docs/api/README.md) | Core contracts and full `165/165` C-ABI FFI endpoint registry |
 | [docs/modules/README.md](docs/modules/README.md) | Complete registry of all 34 Rust crates and Flutter modules |
 | [apps/capstudio_app/README.md](apps/capstudio_app/README.md) | Flutter 3.50.3 cross-platform app guide |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Development workflow, coding invariants, and PR gates |

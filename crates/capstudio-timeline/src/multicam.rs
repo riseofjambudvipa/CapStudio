@@ -162,7 +162,12 @@ pub fn estimate_audio_sync_offset_ms(
         return Err(MulticamError::InvalidEnvelope("envelope samples must be finite"));
     }
 
-    let max_lag = max_lag_frames as isize;
+    let max_effective = reference_env
+        .len()
+        .max(target_env.len())
+        .saturating_sub(1);
+    let clamped_lag = max_lag_frames.min(max_effective).min(isize::MAX as usize);
+    let max_lag = clamped_lag as isize;
     let mut best_lag = 0_isize;
     let mut best_score = f64::NEG_INFINITY;
 

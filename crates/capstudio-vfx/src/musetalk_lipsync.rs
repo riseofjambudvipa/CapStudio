@@ -199,7 +199,7 @@ pub fn analyze_audio_mouth_states(
     }
 
     let samples_per_frame = ((config.sample_rate_hz as f32 / config.fps).round() as usize).max(1);
-    let mut states = Vec::new();
+    let mut states = Vec::with_capacity(pcm_mono.len().div_ceil(samples_per_frame));
     for (idx, chunk) in pcm_mono.chunks(samples_per_frame).enumerate() {
         states.push(compute_window_mouth_state(idx as u32, chunk, config));
     }

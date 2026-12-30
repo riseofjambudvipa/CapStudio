@@ -253,11 +253,17 @@ pub fn render_gaussian_splats_rgba8(
 
     let estimated_vram_bytes =
         estimate_gaussian_splat_vram_bytes(config.width, config.height, splats.len());
-    if estimated_vram_bytes > MOBILE_3DGS_VRAM_CAP_BYTES {
+    let estimated_cpu_peak_bytes = u64::from(config.width)
+        .saturating_mul(u64::from(config.height))
+        .saturating_mul(20)
+        .saturating_add((splats.len() as u64).saturating_mul(64));
+    if estimated_vram_bytes > MOBILE_3DGS_VRAM_CAP_BYTES
+        || estimated_cpu_peak_bytes > MOBILE_3DGS_VRAM_CAP_BYTES
+    {
         return Err(ShaderError::InvalidUniform {
             field: "vram_budget",
             reason: format!(
-                "estimated VRAM {estimated_vram_bytes} exceeds {MOBILE_3DGS_VRAM_CAP_BYTES} cap"
+                "estimated memory (VRAM {estimated_vram_bytes} / CPU {estimated_cpu_peak_bytes}) exceeds {MOBILE_3DGS_VRAM_CAP_BYTES} cap"
             ),
         });
     }
@@ -304,16 +310,30 @@ pub fn render_gaussian_splats_rgba8(
         let wy = s.position[1] + s.velocity_4d[1] * config.time_sec;
         let wz = s.position[2] + s.velocity_4d[2] * config.time_sec;
         let rz = wz - camera.position[2];
-        if rz <= camera.near_plane || rz >= camera.far_plane {
+        if !wx.is_finite()
+            || !wy.is_finite()
+            || !wz.is_finite()
+            || !rz.is_finite()
+            || rz <= camera.near_plane
+            || rz >= camera.far_plane
+        {
             continue;
         }
-        visible_splats += 1;
 
         let inv_z = camera.focal_px / rz;
         let sx = cx + (wx - camera.position[0]) * inv_z;
         let sy = cy - (wy - camera.position[1]) * inv_z;
         let rx = (s.scale[0] * inv_z).max(1.0);
         let ry = (s.scale[1] * inv_z).max(1.0);
+        if !inv_z.is_finite()
+            || !sx.is_finite()
+            || !sy.is_finite()
+            || !rx.is_finite()
+            || !ry.is_finite()
+        {
+            continue;
+        }
+        visible_splats += 1;
 
         let min_x = ((sx - 3.0 * rx).floor() as isize).max(0) as usize;
         let max_x = ((sx + 3.0 * rx).ceil() as isize).min(w_usize as isize - 1);
@@ -439,14 +459,18 @@ fn normalize3(v: [f32; 3]) -> ShaderResult<[f32; 3]> {
             reason: "key_light_dir must be finite".to_owned(),
         });
     }
-    let len = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
-    if len <= 1e-6 {
+    let max_abs = v[0].abs().max(v[1].abs()).max(v[2].abs());
+    if max_abs <= 1e-6 {
         return Err(ShaderError::InvalidUniform {
             field: "key_light_dir",
             reason: "key_light_dir must be non-zero".to_owned(),
         });
     }
-    Ok([v[0] / len, v[1] / len, v[2] / len])
+    let sx = v[0] / max_abs;
+    let sy = v[1] / max_abs;
+    let sz = v[2] / max_abs;
+    let len = (sx * sx + sy * sy + sz * sz).sqrt();
+    Ok([sx / len, sy / len, sz / len])
 }
 
 fn normalize_token(raw: &str) -> String {

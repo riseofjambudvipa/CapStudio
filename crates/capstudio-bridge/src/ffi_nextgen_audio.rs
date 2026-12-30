@@ -180,12 +180,13 @@ fn handle_realtime_speech_stream(req: Value) -> Result<Value, String> {
     let samples_per_chunk = ((cfg.sample_rate_hz as usize * cfg.chunk_ms as usize) / 1000).max(160);
 
     let mut deltas = Vec::with_capacity(chunks);
+    let mut pcm = vec![0.0_f32; samples_per_chunk];
     for c in 0..chunks {
         let is_voiced = c + 2 < chunks;
         let amp = if is_voiced { 0.25_f32 } else { 0.0_f32 };
-        let pcm: Vec<f32> = (0..samples_per_chunk)
-            .map(|i| amp * ((i as f32) * 0.12).sin())
-            .collect();
+        for (i, slot) in pcm.iter_mut().enumerate() {
+            *slot = amp * ((i as f32) * 0.12).sin();
+        }
         let delta = session.push_audio_chunk(&pcm).map_err(|e| e.to_string())?;
         deltas.push(delta);
     }

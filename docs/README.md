@@ -4,7 +4,7 @@ Central index for CapStudio's architecture, API specifications, Architecture Dec
 
 ## Architecture & Engineering Specs
 - [Architecture Overview](../ARCHITECTURE.md) — 5-layer workspace design, dependency rules, and core invariants
-- [Software API & FFI Specification](api/README.md) — `capstudio-api` contracts and full `158/158` C-ABI FFI registry
+- [Software API & FFI Specification](api/README.md) — `capstudio-api` contracts and full `165/165` C-ABI FFI registry
 - [Modules & Crates Registry](modules/README.md) — All 34 Rust workspace crates and Flutter feature modules
 - [Flutter App Guide](../apps/capstudio_app/README.md) — Cross-platform Flutter 3.50.3 UI, conditional Web/FFI runtime, and L10n
 - [Master Build Plan](MASTER_BUILD_PLAN.md) — Milestone tracker (`M1–M40`) and verification gates
