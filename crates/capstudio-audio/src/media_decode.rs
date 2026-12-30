@@ -231,7 +231,16 @@ pub fn resample_pcm(
     let support = (LANCZOS_RADIUS as f64 * filter_scale).ceil() as i64;
     let max_frame_idx = (src_frames - 1) as i64;
 
-    let mut out = vec![0.0_f32; out_frames * ch];
+    const MAX_RESAMPLED_SAMPLES: usize = 64_000_000;
+    let total_samples = out_frames
+        .checked_mul(ch)
+        .filter(|&n| n <= MAX_RESAMPLED_SAMPLES)
+        .ok_or_else(|| {
+            AudioError::InvalidArgument(format!(
+                "resampled output exceeds maximum safe sample count ({MAX_RESAMPLED_SAMPLES})"
+            ))
+        })?;
+    let mut out = vec![0.0_f32; total_samples];
     let mut accum = vec![0.0_f64; ch];
 
     for out_idx in 0..out_frames {

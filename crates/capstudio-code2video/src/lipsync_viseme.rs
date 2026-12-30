@@ -250,8 +250,9 @@ pub fn text_to_grapheme_cues(text: &str, duration_ms: u64) -> Vec<PhonemeCue> {
         .into_iter()
         .enumerate()
         .map(|(idx, token)| {
-            let start_ms = (idx as u64) * duration_ms / count;
-            let end_ms = (((idx + 1) as u64) * duration_ms / count).max(start_ms.saturating_add(1));
+            let start_ms = ((idx as u128) * u128::from(duration_ms) / u128::from(count)) as u64;
+            let end_ms = ((((idx + 1) as u128) * u128::from(duration_ms) / u128::from(count)) as u64)
+                .max(start_ms.saturating_add(1));
             let rms_0_to_1 = if is_vowel_grapheme(&token) { 0.90 } else { 0.65 };
             PhonemeCue { start_ms, end_ms, token, rms_0_to_1 }
         })

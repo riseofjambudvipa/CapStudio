@@ -61,7 +61,17 @@
     let hasWebGl2 = false;
     if (hasOffscreenCanvas) {
       try {
-        hasWebGl2 = Boolean(new OffscreenCanvas(2, 2).getContext("webgl2"));
+        const probe = new OffscreenCanvas(2, 2);
+        const gl = probe.getContext("webgl2");
+        hasWebGl2 = Boolean(gl);
+        if (gl && typeof gl.getExtension === "function") {
+          const loseCtx = gl.getExtension("WEBGL_lose_context");
+          if (loseCtx && typeof loseCtx.loseContext === "function") {
+            loseCtx.loseContext();
+          }
+        }
+        probe.width = 0;
+        probe.height = 0;
       } catch (_) {
         hasWebGl2 = false;
       }

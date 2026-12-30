@@ -146,9 +146,12 @@ pub fn validate_neural_stem_firewall(model_id: &str, license: &str) -> Result<&'
         "researchonly",
         "proprietary",
     ];
-    if BLOCKED_LICENSES.iter().any(|tok| lic_norm.contains(tok)) {
+    if BLOCKED_LICENSES
+        .iter()
+        .any(|tok| lic_norm.contains(tok) || model_norm.contains(tok))
+    {
         return Err(format!(
-            "license firewall blocked incompatible license `{license}` (MIT or Apache-2.0 required)"
+            "license firewall blocked incompatible model/license `{model_id}` / `{license}` (MIT or Apache-2.0 required)"
         ));
     }
 

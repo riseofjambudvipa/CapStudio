@@ -52,7 +52,7 @@ impl SecretRedactor for LocalSecretRedactor {
                         redact_next_bearer = false;
                     } else {
                         push_redacted_token(&mut out, tok);
-                        redact_next_bearer = tok.eq_ignore_ascii_case("bearer");
+                        redact_next_bearer = tok.eq_ignore_ascii_case("bearer") || tok.to_ascii_lowercase().ends_with(":bearer");
                     }
                 }
                 out.push(ch);
@@ -81,8 +81,9 @@ fn push_redacted_token(out: &mut String, token: &str) {
             None => (token, None),
         };
         if let Some((scheme_user, host_rest)) = base.split_once('@')
+            && scheme_user.contains("://")
             && let Some((scheme_or_user, cred)) = scheme_user.rsplit_once(':')
-            && is_sensitive_token(cred)
+            && !cred.is_empty()
         {
             rebuilt.push_str(scheme_or_user);
             rebuilt.push_str(":[REDACTED]@");
@@ -122,7 +123,9 @@ fn push_redacted_token(out: &mut String, token: &str) {
     }
     if let Some((prefix, value)) = token.split_once(':')
         && !prefix.is_empty()
-        && is_sensitive_token(value)
+        && (is_sensitive_token(value)
+            || prefix.eq_ignore_ascii_case("authorization")
+            || prefix.eq_ignore_ascii_case("bearer"))
     {
         out.push_str(prefix);
         out.push_str(":[REDACTED]");

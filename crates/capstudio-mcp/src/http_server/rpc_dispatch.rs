@@ -92,13 +92,13 @@ fn handle_subscription_listen(id: Value, params: &Value, state: &Mutex<Value>) -
         Ok(e) => e,
         Err(err) => return jsonrpc_err(id, -32602, err.to_string()),
     };
-    if let Ok(mut guard) = state.lock() {
-        let count = guard.get("subscriptions").and_then(Value::as_array).map_or(0, Vec::len);
-        if count >= 64 {
-            return jsonrpc_err(id, -32603, "subscription limit (64) reached");
-        }
-        push_array_field(&mut guard, "subscriptions", json!(entry));
-    }
+    let mut guard = match state.lock() {
+        Ok(g) => g,
+        Err(_) => return jsonrpc_err(id, -32603, "studio state lock poisoned"),
+    };
+    let count = guard.get("subscriptions").and_then(Value::as_array).map_or(0, Vec::len);
+    if count >= 64 { return jsonrpc_err(id, -32603, "subscription limit (64) reached"); }
+    push_array_field(&mut guard, "subscriptions", json!(entry));
     jsonrpc_ok(id, json!(entry))
 }
 

@@ -157,7 +157,13 @@ pub fn integrate_gyro_quaternions(samples: &[GyroSample]) -> VfxResult<Vec<UnitQ
     Ok(quats)
 }
 
+const MAX_SG_ORDER: usize = 16;
+
 fn savitzky_golay_weights(half: usize, order: usize) -> Option<Vec<f64>> {
+    let window_len = half.checked_mul(2)?.checked_add(1)?;
+    if order > MAX_SG_ORDER || order >= window_len {
+        return None;
+    }
     let m = order + 1;
     let mut ata = vec![vec![0.0_f64; m]; m];
     for k in -(half as isize)..=(half as isize) {
@@ -198,7 +204,7 @@ fn savitzky_golay_weights(half: usize, order: usize) -> Option<Vec<f64>> {
 
 /// Applies Savitzky-Golay smoothing (order 2 or 4) with hemisphere alignment and renormalization.
 pub fn smooth_savitzky_golay(quats: &[UnitQuat], window: usize, order: usize) -> Vec<UnitQuat> {
-    if quats.len() < window { return quats.to_vec(); }
+    if quats.is_empty() || window == 0 || quats.len() < window { return quats.to_vec(); }
     let half = window / 2;
     let Some(weights) = savitzky_golay_weights(half, order) else { return quats.to_vec(); };
     let n = quats.len();

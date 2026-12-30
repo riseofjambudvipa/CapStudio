@@ -109,10 +109,10 @@ class AiStudioController extends ChangeNotifier {
     if (trimmed.isEmpty) {
       return 'Not configured';
     }
-    if (trimmed.length <= 6) {
+    if (trimmed.length < 16) {
       return '••••••';
     }
-    return '${trimmed.substring(0, 3)}••••${trimmed.substring(trimmed.length - 3)}';
+    return '${trimmed.substring(0, 4)}••••${trimmed.substring(trimmed.length - 4)}';
   }
 
   String get activeModelId {

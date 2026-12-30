@@ -35,7 +35,16 @@
     if (typeof document !== "undefined") {
       try {
         const probe = document.createElement("canvas");
-        hasWebGl2 = Boolean(probe.getContext("webgl2"));
+        const gl = probe.getContext("webgl2");
+        hasWebGl2 = Boolean(gl);
+        if (gl && typeof gl.getExtension === "function") {
+          const loseCtx = gl.getExtension("WEBGL_lose_context");
+          if (loseCtx && typeof loseCtx.loseContext === "function") {
+            loseCtx.loseContext();
+          }
+        }
+        probe.width = 0;
+        probe.height = 0;
       } catch (_) {
         hasWebGl2 = false;
       }

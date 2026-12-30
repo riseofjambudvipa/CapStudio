@@ -90,12 +90,17 @@ fn build_splats(input: &Value) -> Result<Vec<GaussianSplat3D>, String> {
             if !z.is_finite() {
                 return Err(format!("depths[{idx}] must be finite"));
             }
-            let vz = input
-                .get("velocities_z")
-                .and_then(Value::as_array)
-                .and_then(|vs| vs.get(idx))
-                .and_then(Value::as_f64)
-                .unwrap_or(0.0) as f32;
+            let vz = match input.get("velocities_z") {
+                None | Some(Value::Null) => 0.0_f32,
+                Some(Value::Array(vs)) => match vs.get(idx) {
+                    None => 0.0_f32,
+                    Some(v) => v
+                        .as_f64()
+                        .ok_or_else(|| format!("velocities_z[{idx}] must be a number"))?
+                        as f32,
+                },
+                Some(_) => return Err("velocities_z must be an array of numbers".to_owned()),
+            };
             if !vz.is_finite() {
                 return Err(format!("velocities_z[{idx}] must be finite"));
             }

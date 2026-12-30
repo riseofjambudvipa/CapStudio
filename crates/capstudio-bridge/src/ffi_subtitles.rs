@@ -71,9 +71,13 @@ unsafe fn read_c_str<'a>(ptr: *const c_char, field: &str) -> Result<&'a str, Str
         return Err(format!("null {field} pointer"));
     }
     // SAFETY: Caller guarantees `ptr` is a valid NUL-terminated C string when non-null.
-    unsafe { CStr::from_ptr(ptr) }
+    let s = unsafe { CStr::from_ptr(ptr) }
         .to_str()
-        .map_err(|_| format!("{field} is not valid UTF-8"))
+        .map_err(|_| format!("{field} is not valid UTF-8"))?;
+    if s.len() > 4 * 1024 * 1024 {
+        return Err(format!("{field} exceeds 4 MiB payload limit"));
+    }
+    Ok(s)
 }
 
 fn parse_format(raw: &str) -> Result<(SubtitleFormat, &'static str), String> {
@@ -94,7 +98,7 @@ pub fn validate_safe_subtitle_path(raw_path: &str) -> Result<PathBuf, String> {
     if trimmed.is_empty() {
         return Err("output_path must not be empty".to_string());
     }
-    if trimmed.bytes().any(|b| b == 0 || b < 0x20) {
+    if trimmed.bytes().any(|b| b == 0 || b < 0x20 || b == 0x7F) {
         return Err("output_path contains disallowed control characters".to_string());
     }
     if trimmed.split(['/', '\\']).any(|seg| seg == "..") {
@@ -109,6 +113,9 @@ pub fn validate_safe_subtitle_path(raw_path: &str) -> Result<PathBuf, String> {
     };
     if file_name.trim().is_empty() || file_name == "." || file_name == ".." {
         return Err("output_path must include a valid file name".to_string());
+    }
+    if fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_symlink()) {
+        return Err("output_path must not be a symbolic link".to_string());
     }
     if path.exists() && path.is_dir() {
         return Err("output_path points to a directory, expected a subtitle file".to_string());

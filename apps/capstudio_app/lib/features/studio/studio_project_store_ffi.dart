@@ -146,10 +146,16 @@ class NativeStorageBindings {
       throw const StudioStorageException('Native storage FFI returned null');
     }
     late final String raw;
+    const int maxNativeBytes = 64 * 1024 * 1024;
     try {
       int length = 0;
-      while (ptr[length] != 0) {
+      while (length < maxNativeBytes && ptr[length] != 0) {
         length++;
+      }
+      if (length == maxNativeBytes && ptr[length] != 0) {
+        throw const StudioStorageException(
+          'Native storage FFI string exceeded 64 MiB safety cap',
+        );
       }
       final Uint8List bytes = Uint8List.fromList(ptr.asTypedList(length));
       raw = utf8.decode(bytes);

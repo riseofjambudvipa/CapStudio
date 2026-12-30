@@ -165,7 +165,7 @@ pub struct DelayLine {
 impl DelayLine {
     /// Allocates a zero-initialized delay line with capacity `max_delay + 4`.
     pub fn new(max_delay: usize) -> Self {
-        let len = max_delay.max(4) + 4;
+        let len = max_delay.clamp(4, 1_048_576) + 4;
         Self {
             buf: vec![0.0; len],
             write_idx: 0,

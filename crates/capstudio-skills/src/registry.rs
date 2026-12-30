@@ -71,8 +71,14 @@ impl SandboxedSkillRegistry {
         keyring: &TrustedSkillKeyring,
         policy: &SkillSandboxPolicy,
     ) -> SkillsResult<&InstalledSkill> {
-        let total_bytes = bundle.skill_markdown.len()
-            + bundle.motion_markdown.as_ref().map_or(0, String::len);
+        let total_bytes = bundle
+            .skill_markdown
+            .len()
+            .checked_add(bundle.motion_markdown.as_ref().map_or(0, String::len))
+            .ok_or(SkillsError::PayloadTooLarge {
+                actual_bytes: usize::MAX,
+                max_bytes: policy.max_payload_bytes,
+            })?;
         if total_bytes > policy.max_payload_bytes {
             return Err(SkillsError::PayloadTooLarge {
                 actual_bytes: total_bytes,

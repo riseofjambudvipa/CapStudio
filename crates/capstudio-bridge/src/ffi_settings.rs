@@ -52,6 +52,9 @@ unsafe fn parse_c_json<T: for<'de> Deserialize<'de>>(
     let raw = unsafe { CStr::from_ptr(ptr) }
         .to_str()
         .map_err(|_| format!("{field} is not valid UTF-8"))?;
+    if raw.len() > 4 * 1024 * 1024 {
+        return Err(format!("{field} exceeds 4 MiB payload limit"));
+    }
     if raw.trim().is_empty() {
         return Err(format!("{field} must not be empty"));
     }

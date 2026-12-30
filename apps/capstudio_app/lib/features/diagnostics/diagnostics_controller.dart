@@ -27,15 +27,17 @@ class DiagnosticRedactor {
   final List<String> sensitivePhrases;
 
   static final List<RegExp> _patterns = <RegExp>[
-    RegExp(r'Bearer\s+[A-Za-z0-9._\-]+', caseSensitive: false),
-    RegExp(r'sk-[A-Za-z0-9_\-]{6,}'),
+    RegExp(r'-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----'),
+    RegExp(r'(?:Bearer|Basic|Token)\s+[A-Za-z0-9._\-+/=]+', caseSensitive: false),
+    RegExp(r'(?:sk-|ghp_|github_pat_|AIza|ya29\.|AKIA|hf_|eyJ)[A-Za-z0-9_\-\.]{6,}'),
     RegExp(
-      r'(?:api[_-]?key|token|secret)\s*[=:]\s*[^\s,;]+',
+      r'(?:api[_-]?key|token|secret|password)\s*[=:]\s*[^\s,;]+',
       caseSensitive: false,
     ),
+    RegExp(r'file://[^\s"]+'),
     RegExp(r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}'),
     RegExp(r'/(?:home|Users)/[^\s"]+'),
-    RegExp(r'[A-Za-z]:\\Users\\[^\s"]+'),
+    RegExp(r'[A-Za-z]:[\\/]Users[\\/][^\s"]+'),
   ];
 
   DiagnosticRedactionResult redact(String input) {

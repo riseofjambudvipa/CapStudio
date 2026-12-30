@@ -189,10 +189,18 @@ pub fn probe_mp4_bytes(data: &[u8]) -> ContainerResult<Mp4ProbeSummary> {
         );
     }
 
+    const MAX_PROBE_SAMPLES: u64 = 500_000;
+    let mut total_samples: u64 = 0;
     while let Some(sample) = demuxer
         .next_sample()
         .map_err(|e| ContainerError::Mp4Codec(e.to_string()))?
     {
+        total_samples += 1;
+        if total_samples > MAX_PROBE_SAMPLES {
+            return Err(ContainerError::InvalidArgument(format!(
+                "MP4 sample count exceeds maximum probe limit ({MAX_PROBE_SAMPLES})"
+            )));
+        }
         if let Some(entry) = track_map.get_mut(&sample.track.track_id) {
             entry.sample_count += 1;
             if sample.keyframe {

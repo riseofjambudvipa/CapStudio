@@ -233,7 +233,12 @@ class SubtitleFfiBridge {
   Map<String, Object?> _decodeRustJson(Pointer<Uint8> ptr) =>
       jsonDecode(_takeRustString(ptr)) as Map<String, Object?>;
 
+  static const int _maxNativeCStringBytes = 64 * 1024 * 1024;
+
   T _withCString<T>(String value, T Function(Pointer<Uint8>) action) {
+    if (value.codeUnits.contains(0)) {
+      throw ArgumentError('FFI string must not contain interior NUL bytes');
+    }
     final Uint8List encoded = utf8.encode(value);
     final int len = encoded.length + 1;
     final Pointer<Uint8> ptr = _bytesAlloc(len);
@@ -256,8 +261,11 @@ class SubtitleFfiBridge {
     }
     try {
       int length = 0;
-      while (ptr[length] != 0) {
+      while (length < _maxNativeCStringBytes && ptr[length] != 0) {
         length++;
+      }
+      if (length == _maxNativeCStringBytes && ptr[length] != 0) {
+        throw StateError('Rust FFI string exceeded 64 MiB safety cap');
       }
       final Uint8List bytes = Uint8List.fromList(ptr.asTypedList(length));
       return utf8.decode(bytes);

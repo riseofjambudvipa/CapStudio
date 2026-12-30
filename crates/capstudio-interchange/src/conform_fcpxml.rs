@@ -177,6 +177,11 @@ pub fn import_fcpxml_conform(xml_text: &str) -> Result<(ConformClip, ConformRepo
                         stack.push(parse_clip_start(&e, &mut report)?);
                     }
                     "timeMap" => {
+                        if in_timemap {
+                            return Err(InterchangeError::FcpxmlParse(
+                                "nested <timeMap> is not allowed".into(),
+                            ));
+                        }
                         in_timemap = true;
                         timemap_points.clear();
                     }
@@ -218,12 +223,18 @@ pub fn import_fcpxml_conform(xml_text: &str) -> Result<(ConformClip, ConformRepo
                 let tag = e.name().as_ref().to_owned();
                 match tag.as_str() {
                     "timeMap" => {
+                        if !in_timemap {
+                            return Err(InterchangeError::FcpxmlParse(
+                                "unmatched </timeMap>".into(),
+                            ));
+                        }
                         in_timemap = false;
                         let current = stack.last_mut().ok_or_else(|| {
                             InterchangeError::FcpxmlParse("<timeMap> outside <clip>".into())
                         })?;
                         let effect =
                             decode_timemap_points(&timemap_points, &current.name, &mut report)?;
+                        timemap_points.clear();
                         current.effects.push(effect);
                     }
                     "clip" => {

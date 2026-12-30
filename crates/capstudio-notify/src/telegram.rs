@@ -242,7 +242,9 @@ pub fn scrub_secrets(input: &str) -> String {
                 redact_next_bearer = false;
                 return "[REDACTED]".to_owned();
             }
-            if tok.eq_ignore_ascii_case("bearer") {
+            if tok.eq_ignore_ascii_case("bearer")
+                || tok.to_ascii_lowercase().ends_with(":bearer")
+            {
                 redact_next_bearer = true;
                 return tok.to_owned();
             }
@@ -260,6 +262,13 @@ pub fn scrub_secrets(input: &str) -> String {
                 if changed {
                     return parts.join("/");
                 }
+            }
+            if let Some((scheme_user, host_rest)) = tok.split_once('@')
+                && scheme_user.contains("://")
+                && let Some((scheme_or_user, cred)) = scheme_user.rsplit_once(':')
+                && !cred.is_empty()
+            {
+                return format!("{scheme_or_user}:[REDACTED]@{host_rest}");
             }
             if tok.contains('?') || tok.contains('&') {
                 let (base, q_opt) = match tok.split_once('?') {

@@ -288,7 +288,9 @@ impl Mp4MediaMuxer {
             let start = usize::try_from(offset).map_err(|_| {
                 ContainerError::Mp4Codec("offset overflow during MP4 finalize".to_string())
             })?;
-            let end = start + bytes.len();
+            let end = start.checked_add(bytes.len()).ok_or_else(|| {
+                ContainerError::Mp4Codec("byte span overflow during MP4 finalize".to_string())
+            })?;
             if end > self.buffer.len() {
                 self.buffer.resize(end, 0);
             }

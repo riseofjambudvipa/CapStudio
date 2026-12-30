@@ -67,10 +67,17 @@ pub fn compute_vskill_payload_sha256(
 ) -> String {
     let mut hasher = Sha256::new();
     hasher.update(b"SKILL.md\0");
+    hasher.update((skill_markdown.len() as u64).to_le_bytes());
     hasher.update(skill_markdown.as_bytes());
-    hasher.update(b"\0Motion.md\0");
-    if let Some(motion) = motion_markdown {
-        hasher.update(motion.as_bytes());
+    match motion_markdown {
+        Some(motion) => {
+            hasher.update(b"\0Motion.md:present\0");
+            hasher.update((motion.len() as u64).to_le_bytes());
+            hasher.update(motion.as_bytes());
+        }
+        None => {
+            hasher.update(b"\0Motion.md:absent\0");
+        }
     }
     hex_encode(&hasher.finalize())
 }

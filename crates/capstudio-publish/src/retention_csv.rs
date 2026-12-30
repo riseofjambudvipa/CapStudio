@@ -43,10 +43,24 @@ impl RetentionHeatmap {
             });
         }
 
+        const MAX_RETENTION_CSV_BYTES: usize = 8 * 1024 * 1024;
+        const MAX_RETENTION_ROWS: usize = 100_000;
+        if csv_text.len() > MAX_RETENTION_CSV_BYTES {
+            return Err(PublishError::InvalidRetentionCsv {
+                line: 0,
+                reason: "retention CSV exceeds 8 MiB size limit".to_owned(),
+            });
+        }
         let mut points = Vec::new();
         let mut prev_ts: Option<f64> = None;
 
         for (idx, raw_line) in csv_text.lines().enumerate() {
+            if points.len() >= MAX_RETENTION_ROWS {
+                return Err(PublishError::InvalidRetentionCsv {
+                    line: idx + 1,
+                    reason: "retention CSV exceeds maximum row limit (100000)".to_owned(),
+                });
+            }
             let line_no = idx + 1;
             let trimmed = raw_line.trim();
             if trimmed.is_empty() {

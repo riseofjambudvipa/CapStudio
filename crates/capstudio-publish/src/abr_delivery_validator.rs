@@ -129,7 +129,11 @@ fn audit_abr_ladder(ladder: &[AbrLadderRung], violations: &mut Vec<String>) {
                 rung.measured_peak_bps, rung.measured_avg_bps
             ));
         }
-        if rung.segment_duration_sec > 0.0
+        if !rung.segment_duration_sec.is_finite() || !rung.keyframe_interval_sec.is_finite() {
+            violations.push(format!(
+                "ABR rung {idx}: segment_duration_sec and keyframe_interval_sec must be finite"
+            ));
+        } else if rung.segment_duration_sec > 0.0
             && rung.keyframe_interval_sec > rung.segment_duration_sec + 1e-3
         {
             violations.push(format!(
@@ -207,18 +211,18 @@ pub fn audit_delivery_2026(input: &DeliveryAuditInput) -> PublishResult<Delivery
             check_social_caps(input, "LinkedIn", 5 * 1024 * 1024 * 1024, 4096, 30_000_000, &mut violations);
         }
         DeliveryPlatform2026::BroadcastEbuR128 => {
-            if (input.integrated_lufs - (-23.0)).abs() > 0.2 {
+            if !input.integrated_lufs.is_finite() || (input.integrated_lufs - (-23.0)).abs() > 0.2 {
                 violations.push(format!("EBU R128 integrated loudness ({:.2} LUFS) outside -23.0 ± 0.2 LUFS", input.integrated_lufs));
             }
-            if input.true_peak_dbtp > -1.0 {
+            if !input.true_peak_dbtp.is_finite() || input.true_peak_dbtp > -1.0 {
                 violations.push(format!("EBU R128 true peak ({:.2} dBTP) exceeds -1.0 dBTP", input.true_peak_dbtp));
             }
         }
         DeliveryPlatform2026::BroadcastAtscA85 => {
-            if (input.integrated_lufs - (-24.0)).abs() > 2.0 {
+            if !input.integrated_lufs.is_finite() || (input.integrated_lufs - (-24.0)).abs() > 2.0 {
                 violations.push(format!("ATSC A/85 integrated loudness ({:.2} LKFS) outside -24.0 ± 2.0 LKFS", input.integrated_lufs));
             }
-            if input.true_peak_dbtp > -2.0 {
+            if !input.true_peak_dbtp.is_finite() || input.true_peak_dbtp > -2.0 {
                 violations.push(format!("ATSC A/85 true peak ({:.2} dBTP) exceeds -2.0 dBTP", input.true_peak_dbtp));
             }
         }

@@ -157,28 +157,36 @@ class _StudioHomeDashboardState extends State<StudioHomeDashboard> {
 
   Future<void> _promptNewFolder(BuildContext context) async {
     final TextEditingController ctrl = TextEditingController();
-    final String? name = await showDialog<String>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        backgroundColor: StudioTokens.bgWindow,
-        title: const Text('New Project Folder', style: TextStyle(color: StudioTokens.textPrimary, fontSize: 15)),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          style: const TextStyle(color: StudioTokens.textPrimary),
-          decoration: const InputDecoration(hintText: 'e.g. YouTube Shorts'),
+    final String? name;
+    try {
+      name = await showDialog<String>(
+        context: context,
+        builder: (BuildContext ctx) => AlertDialog(
+          backgroundColor: StudioTokens.bgWindow,
+          title: const Text('New Project Folder', style: TextStyle(color: StudioTokens.textPrimary, fontSize: 15)),
+          content: TextField(
+            controller: ctrl,
+            autofocus: true,
+            style: const TextStyle(color: StudioTokens.textPrimary),
+            decoration: const InputDecoration(hintText: 'e.g. YouTube Shorts'),
+          ),
+          actions: <Widget>[
+            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+            ElevatedButton(onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()), child: const Text('Create')),
+          ],
         ),
-        actions: <Widget>[
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
-          ElevatedButton(onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()), child: const Text('Create')),
-        ],
-      ),
-    );
-    ctrl.dispose();
-    if (name != null && name.isNotEmpty && !_folders.contains(name)) {
+      );
+    } finally {
+      ctrl.dispose();
+    }
+    if (!mounted) return;
+    final String? folderName = name;
+    if (folderName != null &&
+        folderName.isNotEmpty &&
+        !_folders.contains(folderName)) {
       setState(() {
-        _folders.add(name);
-        _selectedFolder = name;
+        _folders.add(folderName);
+        _selectedFolder = folderName;
       });
     }
   }

@@ -25,14 +25,12 @@ fn ok_json(data: Value) -> *mut c_char {
     into_c_string(&payload)
 }
 
+const MAX_FFI_PAYLOAD_BYTES: usize = 4 * 1024 * 1024;
 unsafe fn read_c_str<'a>(ptr: *const c_char, field: &str) -> Result<&'a str, String> { // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
-    if ptr.is_null() {
-        return Err(format!("null {field} pointer"));
-    }
-    // SAFETY: Caller guarantees `ptr` is a valid NUL-terminated C string when non-null.
-    unsafe { CStr::from_ptr(ptr) }
-        .to_str()
-        .map_err(|_| format!("{field} is not valid UTF-8"))
+    if ptr.is_null() { return Err(format!("null {field} pointer")); }
+    let s = unsafe { CStr::from_ptr(ptr) }.to_str().map_err(|_| format!("{field} is not valid UTF-8"))?;
+    if s.len() > MAX_FFI_PAYLOAD_BYTES { return Err(format!("{field} exceeds {MAX_FFI_PAYLOAD_BYTES} byte limit")); }
+    Ok(s)
 }
 
 /// Validates that `raw_path` is a safe filesystem path for a SQLite WAL database
@@ -42,7 +40,7 @@ pub fn validate_safe_db_path(raw_path: &str) -> Result<PathBuf, String> {
     if trimmed.is_empty() {
         return Err("db_path must not be empty".to_string());
     }
-    if trimmed.bytes().any(|b| b == 0 || b < 0x20) {
+    if trimmed.bytes().any(|b| b == 0 || b < 0x20 || b == 0x7F) {
         return Err("db_path contains disallowed control characters".to_string());
     }
     if trimmed.eq_ignore_ascii_case(":memory:") || trimmed.to_ascii_lowercase().starts_with("file:")
@@ -68,6 +66,9 @@ pub fn validate_safe_db_path(raw_path: &str) -> Result<PathBuf, String> {
     };
     if file_name.trim().is_empty() || file_name == "." || file_name == ".." {
         return Err("db_path must include a valid file name".to_string());
+    }
+    if std::fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_symlink()) {
+        return Err("db_path must not be a symbolic link".to_string());
     }
     if path.exists() && path.is_dir() {
         return Err("db_path points to a directory, expected a database file".to_string());

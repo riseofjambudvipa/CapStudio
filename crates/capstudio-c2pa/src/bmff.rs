@@ -324,7 +324,12 @@ pub fn embed_c2pa_uuid_box(container: &[u8], manifest_bytes: &[u8]) -> C2paResul
         }
     })?;
 
-    let mut output = Vec::with_capacity(container.len() + uuid_box_len);
+    let out_len = container.len().checked_add(uuid_box_len).ok_or_else(|| {
+        C2paError::InvalidBmffContainer {
+            reason: "combined BMFF container length overflows usize".to_owned(),
+        }
+    })?;
+    let mut output = Vec::with_capacity(out_len);
     output.extend_from_slice(&container[..insert_at]);
     output.extend_from_slice(&uuid_box_size_u32.to_be_bytes());
     output.extend_from_slice(b"uuid");

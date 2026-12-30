@@ -248,7 +248,8 @@ pub unsafe extern "C" fn capstudio_export_job_start(request_json: *const c_char)
 
         // SAFETY: Non-null pointer validated above; caller guarantees NUL-terminated C string.
         let req_str = match unsafe { CStr::from_ptr(request_json) }.to_str() {
-            Ok(s) => s,
+            Ok(s) if s.len() <= 4 * 1024 * 1024 => s,
+            Ok(_) => return error_json("request_json exceeds 4 MiB payload limit"),
             Err(err) => return error_json(&format!("invalid utf-8 in request_json: {err}")),
         };
         let req: ExportJobRequest = match serde_json::from_str(req_str) {

@@ -141,8 +141,8 @@ pub unsafe extern "C" fn capstudio_intelli_search_json(request_json: *const c_ch
             .get("query")
             .and_then(Value::as_str)
             .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .ok_or_else(|| "query must be a non-empty string".to_owned())?;
+            .filter(|s| !s.is_empty() && s.len() <= 1024)
+            .ok_or_else(|| "query must be a non-empty string (<= 1024 bytes)".to_owned())?;
         let top_k = req
             .get("top_k")
             .and_then(Value::as_u64)

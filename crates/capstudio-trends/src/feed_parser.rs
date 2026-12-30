@@ -148,10 +148,16 @@ pub fn parse_feed_xml(xml: &str, default_age_hours: u32) -> TrendsResult<Vec<Raw
     let open_prefix = format!("<{block_tag}");
     let close_tag = format!("</{block_tag}>");
 
+    const MAX_FEED_ITEMS: usize = 256;
     let mut signals = Vec::new();
     let mut cursor = trimmed;
 
     while let Some(start_idx) = cursor.find(&open_prefix) {
+        if signals.len() >= MAX_FEED_ITEMS {
+            return Err(TrendsError::InvalidFeedXml {
+                reason: "feed exceeds maximum item limit (256)",
+            });
+        }
         let after_open = &cursor[start_idx..];
         let Some(end_idx) = after_open.find(&close_tag) else {
             return Err(TrendsError::InvalidFeedXml {
@@ -200,8 +206,16 @@ pub fn parse_feed_xml(xml: &str, default_age_hours: u32) -> TrendsResult<Vec<Raw
 fn extract_tag_text(block: &str, tag: &str) -> Option<String> {
     let open = format!("<{tag}");
     let close = format!("</{tag}>");
-    let start = block.find(&open)?;
-    let rest = &block[start + open.len()..];
+    let mut search = block;
+    let rest = loop {
+        let pos = search.find(&open)?;
+        let candidate = &search[pos + open.len()..];
+        let next_ch = candidate.chars().next()?;
+        if next_ch == '>' || next_ch.is_ascii_whitespace() {
+            break candidate;
+        }
+        search = candidate;
+    };
     let gt = rest.find('>')?;
     let content_and_after = &rest[gt + 1..];
     let end = content_and_after.find(&close)?;
@@ -231,9 +245,9 @@ fn extract_atom_link_href(block: &str) -> Option<String> {
 
 fn decode_xml_entities(input: &str) -> String {
     input
-        .replace("&amp;", "&")
         .replace("&lt;", "<")
         .replace("&gt;", ">")
         .replace("&quot;", "\"")
         .replace("&apos;", "'")
+        .replace("&amp;", "&")
 }

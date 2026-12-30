@@ -22,6 +22,10 @@ pub const MAX_SURFACE_WIDTH: u32 = 7680;
 pub const MAX_SURFACE_HEIGHT: u32 = 4320;
 /// Maximum permitted raw RGBA buffer length passed across `capstudio_surface_present_rgba` (64 MiB).
 pub const MAX_SURFACE_RGBA_BYTES: usize = 64 * 1024 * 1024;
+/// Maximum concurrent active/paused surfaces tracked in a registry to prevent unbounded growth.
+pub const MAX_ACTIVE_SURFACES: usize = 64;
+/// Maximum destroyed surface tombstones retained before evicting the oldest entries.
+pub const MAX_DESTROYED_TOMBSTONES: usize = 128;
 
 /// Pixel format negotiated between Flutter's texture registry and the Rust `wgpu` compositor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -154,6 +158,12 @@ impl SurfaceProducerRegistry {
         handles: [NativeTextureHandle; SWAP_RING_SLOTS],
     ) -> BridgeResult<SurfaceDescriptor> {
         validate_surface_dimensions(width, height)?;
+        let active_count = self.surfaces.values().filter(|s| s.state != SurfaceState::Destroyed).count();
+        if active_count >= MAX_ACTIVE_SURFACES {
+            return Err(BridgeError::CodecError(format!(
+                "surface registry active limit ({MAX_ACTIVE_SURFACES}) reached"
+            )));
+        }
         let ring = TripleBufferSwapRing::new(width, height, pixel_format.to_render_format(), handles)
             .map_err(|err| BridgeError::CodecError(err.to_string()))?;
         let surface_id = self.next_surface_id;
@@ -378,10 +388,20 @@ impl SurfaceProducerRegistry {
         let surface = self.get_mut_checked(surface_id)?;
         surface.state = SurfaceState::Destroyed;
         let snapshot = surface.clone();
-        if let Some(slot) = self.slots.get_mut(&surface_id) {
+        if let Some(mut slot) = self.slots.remove(&surface_id) {
             let _ = slot.ring.invalidate_generation();
             slot.rgba_staging = Vec::new();
-            slot.has_frame = false;
+        }
+        let destroyed_ids: Vec<u64> = self
+            .surfaces
+            .iter()
+            .filter_map(|(&id, s)| (s.state == SurfaceState::Destroyed).then_some(id))
+            .collect();
+        if destroyed_ids.len() > MAX_DESTROYED_TOMBSTONES {
+            let excess = destroyed_ids.len() - MAX_DESTROYED_TOMBSTONES;
+            for evict_id in destroyed_ids.into_iter().take(excess) {
+                self.surfaces.remove(&evict_id);
+            }
         }
         Ok(snapshot)
     }

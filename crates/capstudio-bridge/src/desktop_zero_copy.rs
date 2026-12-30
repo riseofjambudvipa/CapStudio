@@ -87,7 +87,15 @@ fn validate_ring_descriptors(
         if desc.pixel_format() != Some(first_format) {
             return Err(BridgeError::CodecError(format!("slot {idx} pixel format != slot 0")));
         }
-        handles[idx] = desc.to_native_handle()?;
+        let handle = desc.to_native_handle()?;
+        if !matches!(handle, NativeTextureHandle::HeadlessRgba { .. })
+            && handles[..idx].contains(&handle)
+        {
+            return Err(BridgeError::CodecError(format!(
+                "slot {idx} duplicates an existing native texture handle"
+            )));
+        }
+        handles[idx] = handle;
     }
     Ok((first_backend, width, height, first_format, handles))
 }

@@ -150,7 +150,7 @@ pub fn validate_safe_mp4_path(raw_path: &str, require_existing: bool) -> Result<
     if trimmed.is_empty() {
         return Err("path must not be empty".to_string());
     }
-    if trimmed.bytes().any(|b| b == 0 || b < 0x20) {
+    if trimmed.bytes().any(|b| b == 0 || b < 0x20 || b == 0x7F) {
         return Err("path contains disallowed control characters".to_string());
     }
     // Block both POSIX (`../`) and Windows (`..\`) traversal segments cross-platform.
@@ -182,6 +182,9 @@ pub fn validate_safe_mp4_path(raw_path: &str, require_existing: bool) -> Result<
         return Err("path must include a non-hidden file stem".to_string());
     }
 
+    if std::fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_symlink()) {
+        return Err("path must not be a symbolic link".to_string());
+    }
     if require_existing {
         if !path.exists() {
             return Err("mp4 file does not exist".to_string());
