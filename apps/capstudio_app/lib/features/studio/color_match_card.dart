@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 import 'color_match_probe.dart';
 
 export 'color_match_probe.dart';
@@ -59,12 +60,12 @@ class _ColorMatchCardState extends State<ColorMatchCard> {
             spacing: 6,
             runSpacing: 4,
             children: <Widget>[
-              const Text(
+              Text(
                 'Oklab Color Match',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: StudioTokens.textPrimary,
+                  color: StudioGlassTheme.of(context).textPrimary,
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -118,7 +119,7 @@ class _ColorMatchCardState extends State<ColorMatchCard> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: active ? StudioTokens.textPrimary : StudioTokens.textSecondary,
+                            color: active ? StudioGlassTheme.of(context).textPrimary : StudioGlassTheme.of(context).textSecondary,
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
                           ),
@@ -222,8 +223,8 @@ class _ColorMatchCardState extends State<ColorMatchCard> {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: _snap.usedNativeFfi && _snap.ok
-                  ? StudioTokens.accentMint
-                  : StudioTokens.textMuted,
+                  ? adaptiveAccentInk(context, StudioTokens.accentMint)
+                  : StudioGlassTheme.of(context).textMuted,
               fontSize: 9.5,
               fontWeight: FontWeight.w600,
             ),
@@ -252,8 +253,8 @@ class _ColorMatchCardState extends State<ColorMatchCard> {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: StudioTokens.textSecondary,
+                style: TextStyle(
+                  color: StudioGlassTheme.of(context).textSecondary,
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
                 ),

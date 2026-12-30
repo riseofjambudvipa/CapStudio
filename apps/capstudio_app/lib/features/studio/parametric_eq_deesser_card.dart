@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/ffi/capstudio_ffi_m18_models.dart';
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 
 /// Studio voice EQ & split-band de-esser presets routed to `capstudio_audio_eq_deesser_json`.
 enum ParametricEqPreset {
@@ -201,11 +202,11 @@ class _ParametricEqDeesserCardState extends State<ParametricEqDeesserCard> {
             spacing: 6,
             runSpacing: 4,
             children: <Widget>[
-              const Text(
+              Text(
                 '5-Band EQ & Dynamic De-Esser',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: StudioTokens.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w700),
+                style: TextStyle(color: StudioGlassTheme.of(context).textPrimary, fontSize: 11.5, fontWeight: FontWeight.w700),
               ),
               StudioBadgePill(
                 label: _snap.usedNativeFfi ? 'RBJ Biquad' : 'Offline',
@@ -252,12 +253,12 @@ class _ParametricEqDeesserCardState extends State<ParametricEqDeesserCard> {
               (double v) { _deEsserMaxRedDb = v; _refresh(); }),
           Row(
             children: <Widget>[
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Room-Tone Floor Match (-52 dBFS)',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: StudioTokens.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: StudioGlassTheme.of(context).textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600),
                 ),
               ),
               Switch(
@@ -277,7 +278,7 @@ class _ParametricEqDeesserCardState extends State<ParametricEqDeesserCard> {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: _snap.ok ? StudioTokens.accentMint : StudioTokens.textMuted,
+              color: _snap.ok ? adaptiveAccentInk(context, StudioTokens.accentMint) : StudioGlassTheme.of(context).textMuted,
               fontSize: 10,
               fontWeight: FontWeight.w600,
             ),
@@ -306,11 +307,11 @@ class _ParametricEqDeesserCardState extends State<ParametricEqDeesserCard> {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 10, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: StudioGlassTheme.of(context).textSecondary, fontSize: 10, fontWeight: FontWeight.w600),
                 ),
               ),
               const SizedBox(width: 6),
-              Text(val, style: const TextStyle(color: StudioTokens.accentMint, fontSize: 10, fontWeight: FontWeight.w700)),
+              Text(val, style: TextStyle(color: adaptiveAccentInk(context, StudioTokens.accentMint), fontSize: 10, fontWeight: FontWeight.w700)),
             ],
           ),
           Slider(key: key, value: value, min: min, max: max, onChanged: onChanged),

@@ -90,25 +90,33 @@ class TimelineStaticTrackRow extends StatelessWidget {
           final String clipKey = '${trackId}_${e.key}';
           final bool selected = selectedTrackClip == clipKey;
           return Expanded(
-            child: GestureDetector(
-              onTap: () => onSelectClip(clipKey),
-              child: Container(
-                margin: const EdgeInsetsDirectional.only(end: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 7),
-                alignment: AlignmentDirectional.centerStart,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: selected ? 0.28 : 0.14),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(
-                    color: color.withValues(alpha: selected ? 0.9 : 0.42),
-                    width: selected ? 1.15 : 0.75,
+            child: Semantics(
+              button: true,
+              selected: selected,
+              label: 'Track $trackId clip ${e.value}',
+              child: Tooltip(
+                message: e.value,
+                child: GestureDetector(
+                  onTap: () => onSelectClip(clipKey),
+                  child: Container(
+                    margin: const EdgeInsetsDirectional.only(end: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 7),
+                    alignment: AlignmentDirectional.centerStart,
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: selected ? 0.28 : 0.14),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: color.withValues(alpha: selected ? 0.9 : 0.42),
+                        width: selected ? 1.15 : 0.75,
+                      ),
+                    ),
+                    child: Text(
+                      e.value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 9.5, fontWeight: FontWeight.w500),
+                    ),
                   ),
-                ),
-                child: Text(
-                  e.value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 9.5, fontWeight: FontWeight.w500),
                 ),
               ),
             ),

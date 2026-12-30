@@ -12,6 +12,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 import 'retention_voice_controller.dart';
 
 export 'retention_voice_controller.dart';
@@ -241,10 +242,10 @@ class _RetentionVoicePanelState extends State<RetentionVoicePanel> {
               Wrap(
                 alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 4,
                 children: <Widget>[
-                  const Text('Estimated SNR Gain', maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: StudioTokens.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600)),
+                  Text('Estimated SNR Gain', maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: StudioGlassTheme.of(context).textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600)),
                   Text('+${snr.toStringAsFixed(1)} dB', key: const ValueKey<String>('rv_snr_value_text'),
-                      style: const TextStyle(color: StudioTokens.accentMint, fontSize: 12, fontWeight: FontWeight.w700)),
+                      style: TextStyle(color: adaptiveAccentInk(context, StudioTokens.accentMint), fontSize: 12, fontWeight: FontWeight.w700)),
                 ],
               ),
               const SizedBox(height: 6),
@@ -254,7 +255,7 @@ class _RetentionVoicePanelState extends State<RetentionVoicePanel> {
                 'Preset: ${_ctrl.voicePreset.label} · ${_ctrl.rumbleHighpassEnabled ? '80 Hz HPF On' : 'HPF Bypassed'}'
                 '${_ctrl.nativePeakDbfs != null ? ' · Peak ${_ctrl.nativePeakDbfs!.toStringAsFixed(1)} dBFS' : ''}',
                 maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: StudioTokens.textMuted, fontSize: 10),
+                style: TextStyle(color: StudioGlassTheme.of(context).textMuted, fontSize: 10),
               ),
             ],
           ),

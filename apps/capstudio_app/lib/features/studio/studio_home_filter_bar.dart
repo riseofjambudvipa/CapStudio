@@ -195,8 +195,9 @@ class StudioHomeFilterBar extends StatelessWidget {
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
               children: <Widget>[
                 _tabPill(
                   key: const ValueKey<String>('home_tab_active'),
@@ -204,7 +205,6 @@ class StudioHomeFilterBar extends StatelessWidget {
                   selected: !isArchive,
                   onTap: () => onArchiveChanged(false),
                 ),
-                const SizedBox(width: 6),
                 _tabPill(
                   key: const ValueKey<String>('home_tab_archive'),
                   label: 'Archive',

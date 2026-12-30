@@ -16,7 +16,7 @@ Widget buildProM7FitChip({
 }) =>
     FittedBox(
       fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
+      alignment: AlignmentDirectional.centerStart,
       child: StudioGlassActionChip(
         key: key,
         icon: icon,

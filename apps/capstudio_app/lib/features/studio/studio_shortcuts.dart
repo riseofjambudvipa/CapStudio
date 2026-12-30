@@ -166,9 +166,9 @@ class StudioShortcutHost extends StatelessWidget {
     const SingleActivator(LogicalKeyboardKey.escape): const DismissShortcutsOverlayIntent(),
   };
 
-  CallbackAction<T> _guarded<T extends Intent>(VoidCallback? callback, {bool allowInText = false}) =>
+  CallbackAction<T> _guarded<T extends Intent>(VoidCallback? callback, {bool allowInText = false, bool allowWhenOverlayOpen = false}) =>
       CallbackAction<T>(onInvoke: (T _) {
-        if (callback == null || (!allowInText && _isTextInputFocused())) return null;
+        if (callback == null || (!allowWhenOverlayOpen && isShortcutsOverlayOpen) || (!allowInText && _isTextInputFocused())) return null;
         callback();
         return null;
       });
@@ -204,7 +204,7 @@ class StudioShortcutHost extends StatelessWidget {
           JumpStartIntent: _guarded<JumpStartIntent>(onJumpStart),
           JumpEndIntent: _guarded<JumpEndIntent>(onJumpEnd),
           ToggleFullscreenIntent: _guarded<ToggleFullscreenIntent>(onToggleFullscreen),
-          ToggleShortcutsOverlayIntent: _guarded<ToggleShortcutsOverlayIntent>(onToggleShortcutsOverlay),
+          ToggleShortcutsOverlayIntent: _guarded<ToggleShortcutsOverlayIntent>(onToggleShortcutsOverlay, allowWhenOverlayOpen: true),
           DismissShortcutsOverlayIntent: CallbackAction<DismissShortcutsOverlayIntent>(onInvoke: (_) {
             if (isShortcutsOverlayOpen) onDismissShortcutsOverlay();
             return null;

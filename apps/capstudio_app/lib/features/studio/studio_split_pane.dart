@@ -142,7 +142,7 @@ class StudioIconRail<T> extends StatelessWidget {
               final bool active = item.value == selected;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Tooltip(
+                child: Semantics(button: true, selected: active, label: item.tooltip, child: Tooltip(
                   message: item.tooltip,
                   child: InkWell(
                     onTap: () => onSelect(item.value),
@@ -159,26 +159,16 @@ class StudioIconRail<T> extends StatelessWidget {
                           width: 0.9,
                         ),
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Icon(item.icon, size: 18, color: active ? StudioTokens.accentCyan : StudioTokens.textMuted),
-                          const SizedBox(height: 3),
-                          Text(
-                            item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 9.5,
-                              fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                              color: active ? StudioTokens.textPrimary : StudioTokens.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+                        Icon(item.icon, size: 18, color: active ? StudioTokens.accentCyan : StudioTokens.textMuted),
+                        const SizedBox(height: 3),
+                        Text(item.label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 9.5, fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                            color: active ? StudioTokens.textPrimary : StudioTokens.textMuted)),
+                      ]),
                     ),
                   ),
-                ),
+                )),
               );
             }).toList(growable: false),
           ),
@@ -347,14 +337,12 @@ class StudioStageTransportBar extends StatelessWidget {
                 Expanded(
                   child: SliderTheme(
                     data: sliderTheme,
-                    child: Slider(
-                      value: curMs.toDouble(),
-                      min: 0,
-                      max: maxMs.toDouble(),
-                      activeColor: StudioTokens.accentCyan,
-                      inactiveColor: Colors.white12,
+                    child: Semantics(label: 'Playback Timeline Scrubber', child: Slider(
+                      value: curMs.toDouble(), min: 0, max: maxMs.toDouble(),
+                      activeColor: StudioTokens.accentCyan, inactiveColor: Colors.white12,
+                      semanticFormatterCallback: (double v) => '${(v / 1000).toStringAsFixed(1)}s',
                       onChanged: (double v) => onScrubMs(v.round()),
-                    ),
+                    )),
                   ),
                 ),
               ],
@@ -388,15 +376,13 @@ class StudioStageTransportBar extends StatelessWidget {
                   width: 56,
                   child: SliderTheme(
                     data: sliderTheme,
-                    child: Slider(
+                    child: Semantics(label: 'Preview Volume', child: Slider(
                       key: const ValueKey<String>('stage_volume_slider'),
-                      value: isMuted ? 0.0 : volume.clamp(0.0, 1.0),
-                      min: 0.0,
-                      max: 1.0,
-                      activeColor: StudioTokens.accentCyan,
-                      inactiveColor: Colors.white12,
+                      value: isMuted ? 0.0 : volume.clamp(0.0, 1.0), min: 0.0, max: 1.0,
+                      activeColor: StudioTokens.accentCyan, inactiveColor: Colors.white12,
+                      semanticFormatterCallback: (double v) => '${(v * 100).round()}%',
                       onChanged: onVolumeChanged,
-                    ),
+                    )),
                   ),
                 ),
                 const SizedBox(width: 4),

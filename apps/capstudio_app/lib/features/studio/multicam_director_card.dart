@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 
 /// Single contiguous multi-cam cut returned by `capstudio_multicam_autodirect_json`.
 class MulticamCutItem {
@@ -234,12 +235,12 @@ class _MulticamDirectorCardState extends State<MulticamDirectorCard> {
                 spacing: 6,
                 runSpacing: 4,
                 children: <Widget>[
-                  const Text(
+                  Text(
                     'Multicam Auto-Director',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: StudioTokens.textPrimary,
+                      color: StudioGlassTheme.of(context).textPrimary,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -256,13 +257,13 @@ class _MulticamDirectorCardState extends State<MulticamDirectorCard> {
               const SizedBox(height: 4),
               Row(
                 children: <Widget>[
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Wide on Overlap',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: StudioTokens.textSecondary,
+                        color: StudioGlassTheme.of(context).textSecondary,
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
                       ),
@@ -281,13 +282,13 @@ class _MulticamDirectorCardState extends State<MulticamDirectorCard> {
               ),
               Row(
                 children: <Widget>[
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Wide on Silence',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: StudioTokens.textSecondary,
+                        color: StudioGlassTheme.of(context).textSecondary,
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
                       ),
@@ -306,13 +307,13 @@ class _MulticamDirectorCardState extends State<MulticamDirectorCard> {
               ),
               Row(
                 children: <Widget>[
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Min Shot',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: StudioTokens.textSecondary,
+                        color: StudioGlassTheme.of(context).textSecondary,
                         fontSize: 10,
                       ),
                     ),

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/l10n/capstudio_l10n.dart';
 import '../../core/theme/studio_palettes.dart';
+import 'nextgen_dubbing_localize_section.dart';
 
 /// Interactive studio card exposing CapStudio's local Zero-GPL 3D/4D Gaussian
 /// Splatting (`gsplat` Apache-2.0, `#164`) and Zero-Shot Local Lip-Sync
@@ -158,6 +159,14 @@ class _NextGen3dLipSyncStudioCardState
                 _buildSplatSection(p, compact, accentInk),
                 const SizedBox(height: 10),
                 _buildLipSyncSection(p, compact, accentInk),
+                const SizedBox(height: 10),
+                NextGenDubbingLocalizeSection(
+                  engine: widget.engine,
+                  palette: p,
+                  compact: compact,
+                  accentInk: accentInk,
+                  onStatus: (String s) => setState(() => _statusLine = s),
+                ),
                 const SizedBox(height: 10),
                 Semantics(
                   liveRegion: true,
@@ -389,11 +398,15 @@ class _NextGen3dLipSyncStudioCardState
           overflow: TextOverflow.ellipsis,
           style: TextStyle(color: p.secondaryText, fontSize: 11),
         ),
-        Slider(
-          value: value.clamp(min, max),
-          min: min,
-          max: max,
-          onChanged: onChanged,
+        Semantics(
+          label: label,
+          child: Slider(
+            value: value.clamp(min, max),
+            min: min,
+            max: max,
+            semanticFormatterCallback: (double v) => v.toStringAsFixed(2),
+            onChanged: onChanged,
+          ),
         ),
       ],
     );

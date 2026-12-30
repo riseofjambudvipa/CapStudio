@@ -326,7 +326,7 @@ class WebOpfsExportStatusCard extends StatelessWidget {
                   if (controller.isActive) ...<Widget>[
                     SizedBox(height: isMicro ? 4 : 8),
                     Align(
-                      alignment: Alignment.centerRight,
+                      alignment: AlignmentDirectional.centerEnd,
                       child: TextButton(
                         key: const Key('web_opfs_cancel_button'),
                         style: TextButton.styleFrom(

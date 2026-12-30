@@ -121,8 +121,9 @@ Future<void> showBatchExportQueueSheet(
           listenable: controller,
           builder: (BuildContext ctx, Widget? _) {
             final List<BatchExportJob> jobs = controller.batchQueue;
+            final bool isMicro = MediaQuery.sizeOf(ctx).width < 220;
             return Padding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(isMicro ? 8 : 16),
               child: SingleChildScrollView(
                 child: Column(
                   key: const Key('export_batch_queue_sheet'),
@@ -148,6 +149,41 @@ Future<void> showBatchExportQueueSheet(
                       ...jobs.asMap().entries.map((MapEntry<int, BatchExportJob> entry) {
                         final int index = entry.key;
                         final BatchExportJob job = entry.value;
+                        final List<Widget> actions = <Widget>[
+                          IconButton(
+                            tooltip: 'Move job up',
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                            padding: EdgeInsets.zero,
+                            icon: const Icon(Icons.arrow_upward_rounded, size: 18),
+                            onPressed: index > 0 ? () => controller.moveBatchJob(index, index - 1) : null,
+                          ),
+                          IconButton(
+                            tooltip: 'Remove job',
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                            padding: EdgeInsets.zero,
+                            icon: const Icon(Icons.close_rounded, size: 18),
+                            onPressed: () => controller.removeBatchJob(job.id),
+                          ),
+                        ];
+                        if (isMicro) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(job.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                Text(
+                                  '${job.preset.label} · ${job.codec.label} · ${job.aspectRatio.label} · ${job.status.name}',
+                                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(ctx).textTheme.bodySmall,
+                                ),
+                                Wrap(spacing: 4, children: actions),
+                              ],
+                            ),
+                          );
+                        }
                         return ListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
@@ -157,27 +193,7 @@ Future<void> showBatchExportQueueSheet(
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              IconButton(
-                                tooltip: 'Move job up',
-                                visualDensity: VisualDensity.compact,
-                                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                                padding: EdgeInsets.zero,
-                                icon: const Icon(Icons.arrow_upward_rounded, size: 18),
-                                onPressed: index > 0 ? () => controller.moveBatchJob(index, index - 1) : null,
-                              ),
-                              IconButton(
-                                tooltip: 'Remove job',
-                                visualDensity: VisualDensity.compact,
-                                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                                padding: EdgeInsets.zero,
-                                icon: const Icon(Icons.close_rounded, size: 18),
-                                onPressed: () => controller.removeBatchJob(job.id),
-                              ),
-                            ],
-                          ),
+                          trailing: Row(mainAxisSize: MainAxisSize.min, children: actions),
                         );
                       }),
                   ],
