@@ -134,8 +134,16 @@ class AssetManifestHealer {
   /// Validates that an asset path is strictly relative inside `assets/` without traversal.
   static bool isSafeAssetPath(String path) {
     if (path.isEmpty || !path.startsWith('assets/')) return false;
-    if (path.contains('..') || path.contains('\\') || path.contains(':')) {
+    if (path.contains('\\') || path.contains(':') || path.contains('%')) {
       return false;
+    }
+    for (final unit in path.codeUnits) {
+      if (unit <= 0x1F || unit == 0x7F) return false;
+    }
+    final segments = path.split('/');
+    for (final seg in segments) {
+      if (seg.isEmpty || seg == '.' || seg == '..') return false;
+      if (seg.endsWith(' ') || seg.endsWith('.')) return false;
     }
     return true;
   }

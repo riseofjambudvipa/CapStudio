@@ -227,8 +227,8 @@ impl SparseStripRasterizer {
         preferred_family: Option<&str>,
         target: VelloParityTarget,
     ) -> TextResult<CaptionGlyphStrip> {
-        if words.is_empty() {
-            return Err(TextError::InvalidArgument("caption requires at least one word".into()));
+        if words.is_empty() || words.len() > 256 || emojis.len() > 64 {
+            return Err(TextError::InvalidArgument("caption requires 1..=256 words and <=64 emojis".into()));
         }
         pill.validate()?;
         let (cw, ch) = (f64::from(self.canvas_width), f64::from(self.canvas_height));
@@ -240,10 +240,10 @@ impl SparseStripRasterizer {
             }
             rects.push(rect);
             if idx > 0 { text.push(' '); }
+            if text.len().saturating_add(word.text.len()) > 4096 {
+                return Err(TextError::InvalidArgument("caption text exceeds 4096-byte safety cap".into()));
+            }
             text.push_str(&word.text);
-        }
-        if words.len() > 256 || emojis.len() > 64 {
-            return Err(TextError::InvalidArgument("caption words (max 256) or emojis (max 64) exceed limit".into()));
         }
         for emoji in emojis { emoji.validate()?; }
 

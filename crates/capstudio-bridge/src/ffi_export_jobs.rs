@@ -193,13 +193,23 @@ fn run_export_job(
 
     match outcome {
         Ok(Ok(file_size_bytes)) => {
+            let mut cancelled_late = false;
             update_status(&entry, |s| {
-                s.state = ExportJobState::Completed;
-                s.progress_pct = 100;
-                s.frames_completed = s.frame_count;
-                s.file_size_bytes = Some(file_size_bytes);
-                s.error = None;
+                if entry.cancel_token.load(Ordering::SeqCst) {
+                    s.state = ExportJobState::Cancelled;
+                    s.error = None;
+                    cancelled_late = true;
+                } else {
+                    s.state = ExportJobState::Completed;
+                    s.progress_pct = 100;
+                    s.frames_completed = s.frame_count;
+                    s.file_size_bytes = Some(file_size_bytes);
+                    s.error = None;
+                }
             });
+            if cancelled_late {
+                let _ = std::fs::remove_file(&output_path);
+            }
         }
         Ok(Err(None)) => {
             update_status(&entry, |s| {

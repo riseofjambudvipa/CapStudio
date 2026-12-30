@@ -238,7 +238,7 @@
         try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
         try { if (session.syncHandle) session.syncHandle.close(); } catch (_) {}
         try {
-          if (wasCancelled && session.syncHandle && typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.getDirectory === "function") {
+          if (session.syncHandle && typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.getDirectory === "function") {
             try {
               const root = await navigator.storage.getDirectory();
               if (typeof root.removeEntry === "function") await root.removeEntry(outputFilename);
@@ -307,6 +307,7 @@
     const session = activeSession;
     if (session.cancelled) return;
     session.cancelled = true;
+    if (activeSession === session) activeSession = null;
     try { if (session.videoEncoder) session.videoEncoder.close(); } catch (_) {}
     try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
     try { if (session.syncHandle) session.syncHandle.close(); } catch (_) {}
@@ -319,7 +320,6 @@
       } catch (_) {}
     }
     const written = session.sequenceNumber;
-    if (activeSession === session) activeSession = null;
     workerScope.postMessage({ type: "cancelled", segmentsWritten: written });
   }
 
@@ -330,15 +330,19 @@
         workerScope.postMessage({ type: "probeResult", probe: probeWorkerCapabilities() });
       } else if (msg.type === "start") {
         await startSession(msg);
-      } else if (msg.type === "frame" && activeSession && !activeSession.cancelled && !activeSession.finalizing) {
-        if (activeSession.videoEncoder && msg.videoFrame) {
-          try {
-            activeSession.videoEncoder.encode(msg.videoFrame, { keyFrame: Boolean(msg.keyFrame) });
-          } finally {
-            msg.videoFrame.close();
+      } else if (msg.type === "frame") {
+        try {
+          if (activeSession && !activeSession.cancelled && !activeSession.finalizing) {
+            if (activeSession.videoEncoder && msg.videoFrame) {
+              activeSession.videoEncoder.encode(msg.videoFrame, { keyFrame: Boolean(msg.keyFrame) });
+            } else if (msg.fallbackBytes instanceof Uint8Array && msg.fallbackBytes.byteLength > 0) {
+              commitSegmentBytes(activeSession, wrapFmp4MediaChunk(activeSession.sequenceNumber + 1, msg.fallbackBytes));
+            }
           }
-        } else if (msg.fallbackBytes instanceof Uint8Array && msg.fallbackBytes.byteLength > 0) {
-          commitSegmentBytes(activeSession, wrapFmp4MediaChunk(activeSession.sequenceNumber + 1, msg.fallbackBytes));
+        } finally {
+          if (msg.videoFrame && typeof msg.videoFrame.close === "function") {
+            try { msg.videoFrame.close(); } catch (_) {}
+          }
         }
       } else if (msg.type === "finalize") {
         await finalizeSession();

@@ -42,7 +42,7 @@ impl DiscordWebhookAdapter {
                     "fields": [
                         { "name": "Job ID", "value": preview.job_id, "inline": true },
                         { "name": "Duration", "value": format!("{}s", preview.duration_sec), "inline": true },
-                        { "name": "Targets", "value": preview.target_platforms.join(", "), "inline": false }
+                        { "name": "Targets", "value": preview.target_platforms.iter().map(|t| scrub_secrets(t)).collect::<Vec<_>>().join(", "), "inline": false }
                     ]
                 }
             ]

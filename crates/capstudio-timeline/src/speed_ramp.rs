@@ -348,9 +348,15 @@ impl SpeedRampEngine {
     /// Computes shutter-coupled blur radius in pixels for a given instantaneous speed.
     #[must_use]
     pub fn shutter_blur_radius_px(&self, speed: f64) -> f32 {
-        let shutter_fraction = (self.shutter.shutter_angle_deg / 360.0).clamp(0.0, 1.0);
-        let raw = speed.abs() * shutter_fraction * self.shutter.base_motion_px_per_frame;
-        raw.clamp(0.0, self.shutter.max_blur_radius_px.min(MAX_BLUR_RADIUS_PX)) as f32
+        let max_r = self.shutter.max_blur_radius_px;
+        let angle = self.shutter.shutter_angle_deg;
+        let base = self.shutter.base_motion_px_per_frame;
+        if !speed.is_finite() || !max_r.is_finite() || max_r <= 0.0 || !angle.is_finite() || !base.is_finite() {
+            return 0.0;
+        }
+        let shutter_fraction = (angle / 360.0).clamp(0.0, 1.0);
+        let raw = (speed.abs() * shutter_fraction * base.max(0.0)).max(0.0);
+        raw.min(max_r.min(MAX_BLUR_RADIUS_PX)) as f32
     }
 
     /// Samples the speed-ramp curve across `sample_count` evenly spaced output points.

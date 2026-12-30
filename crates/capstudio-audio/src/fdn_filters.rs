@@ -124,11 +124,13 @@ impl OnePoleAbsorption {
         rt60_low_s: f64,
         rt60_high_s: f64,
     ) -> Self {
-        let delay_sec = delay_samples as f64 / f64::from(sample_rate);
-        let g_dc = 10.0_f64.powf(-3.0 * delay_sec / rt60_low_s).clamp(1e-6, 0.99999);
-        let g_nyq = 10.0_f64
-            .powf(-3.0 * delay_sec / rt60_high_s)
-            .clamp(1e-6, g_dc);
+        let delay_sec = delay_samples as f64 / f64::from(sample_rate.max(1));
+        let rt_low = if rt60_low_s.is_finite() && rt60_low_s > 0.0 { rt60_low_s } else { 1.0 };
+        let rt_high = if rt60_high_s.is_finite() && rt60_high_s > 0.0 { rt60_high_s } else { rt_low };
+        let g_dc_raw = 10.0_f64.powf(-3.0 * delay_sec / rt_low);
+        let g_dc = if g_dc_raw.is_finite() { g_dc_raw.clamp(1e-6, 0.99999) } else { 1e-6 };
+        let g_nyq_raw = 10.0_f64.powf(-3.0 * delay_sec / rt_high);
+        let g_nyq = if g_nyq_raw.is_finite() { g_nyq_raw.clamp(1e-6, g_dc) } else { 1e-6 };
         let ratio = (g_nyq / g_dc).clamp(1e-4, 1.0);
         let pole = ((1.0 - ratio) / (1.0 + ratio)).clamp(0.0, 0.98);
         Self {

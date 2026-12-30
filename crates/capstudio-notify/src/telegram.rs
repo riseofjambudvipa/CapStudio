@@ -80,7 +80,12 @@ impl TelegramApprovalAdapter {
         let platforms = if preview.target_platforms.is_empty() {
             "Local Export".to_owned()
         } else {
-            preview.target_platforms.join(", ")
+            preview
+                .target_platforms
+                .iter()
+                .map(|t| scrub_secrets(t))
+                .collect::<Vec<_>>()
+                .join(", ")
         };
 
         let scrubbed_summary = scrub_secrets(&preview.summary);
@@ -240,6 +245,46 @@ pub fn scrub_secrets(input: &str) -> String {
             if tok.eq_ignore_ascii_case("bearer") {
                 redact_next_bearer = true;
                 return tok.to_owned();
+            }
+            if tok.contains("/bot") && tok.contains(':') {
+                let mut parts: Vec<String> = Vec::new();
+                let mut changed = false;
+                for seg in tok.split('/') {
+                    if seg.starts_with("bot") && seg.contains(':') && seg.len() > 20 {
+                        parts.push("[REDACTED]".to_owned());
+                        changed = true;
+                    } else {
+                        parts.push(seg.to_owned());
+                    }
+                }
+                if changed {
+                    return parts.join("/");
+                }
+            }
+            if tok.contains('?') || tok.contains('&') {
+                let (base, q_opt) = match tok.split_once('?') {
+                    Some((b, q)) => (b, Some(q)),
+                    None => (tok, None),
+                };
+                if let Some(q) = q_opt {
+                    let mut changed = false;
+                    let rebuilt_q: Vec<String> = q
+                        .split('&')
+                        .map(|pair| {
+                            if let Some((k, v)) = pair.split_once('=')
+                                && is_telegram_secret(v)
+                            {
+                                changed = true;
+                                format!("{k}=[REDACTED]")
+                            } else {
+                                pair.to_owned()
+                            }
+                        })
+                        .collect();
+                    if changed {
+                        return format!("{base}?{}", rebuilt_q.join("&"));
+                    }
+                }
             }
             if let Some((prefix, val)) = tok.split_once('=')
                 && is_telegram_secret(val)

@@ -96,6 +96,31 @@ fn push_redacted_token(out: &mut String, token: &str, prev_was_bearer: bool) -> 
         return (false, true);
     }
 
+    if let Some((base, query)) = token.split_once('?') {
+        let mut changed = false;
+        let mut rebuilt = String::with_capacity(token.len());
+        rebuilt.push_str(base);
+        rebuilt.push('?');
+        for (idx, pair) in query.split('&').enumerate() {
+            if idx > 0 {
+                rebuilt.push('&');
+            }
+            if let Some((k, v)) = pair.split_once('=')
+                && (is_sensitive_token(v) || is_email_token(v))
+            {
+                rebuilt.push_str(k);
+                rebuilt.push_str("=[REDACTED]");
+                changed = true;
+            } else {
+                rebuilt.push_str(pair);
+            }
+        }
+        if changed {
+            out.push_str(&rebuilt);
+            return (true, false);
+        }
+    }
+
     for sep in ['=', ':'] {
         if let Some((prefix, value)) = token.rsplit_once(sep)
             && !prefix.is_empty()
@@ -125,7 +150,14 @@ fn push_redacted_token(out: &mut String, token: &str, prev_was_bearer: bool) -> 
 fn is_sensitive_token(token: &str) -> bool {
     let trimmed = token.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | ')' | '(' | '{' | '}' | '[' | ']'));
     let lower = trimmed.to_ascii_lowercase();
-    let stripped = lower.strip_prefix("file://").unwrap_or(&lower);
+    let stripped = lower
+        .strip_prefix("file://localhost")
+        .or_else(|| lower.strip_prefix("file://"))
+        .unwrap_or(&lower);
+    let stripped = stripped
+        .strip_prefix('/')
+        .filter(|rest| is_windows_user_path(rest))
+        .unwrap_or(stripped);
     trimmed.starts_with("sk-or-")
         || trimmed.starts_with("sk-")
         || trimmed.starts_with("sk_live_")

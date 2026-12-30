@@ -186,40 +186,35 @@ pub fn parse_dotlottie_v2_zip(archive_bytes: &[u8]) -> TextResult<BTreeMap<Strin
                 "truncated ZIP local file header".into(),
             ));
         }
+        let flags = u16::from_le_bytes([archive_bytes[offset + 6], archive_bytes[offset + 7]]);
+        if flags & 0x0008 != 0 {
+            return Err(TextError::InvalidArgument("ZIP data-descriptor flag is unsupported".into()));
+        }
         let method = u16::from_le_bytes([archive_bytes[offset + 8], archive_bytes[offset + 9]]);
         if method != 0 {
-            return Err(TextError::InvalidArgument(format!(
-                "unsupported ZIP compression method {method} (only stored method 0 supported)"
-            )));
+            return Err(TextError::InvalidArgument(format!("unsupported ZIP compression method {method}")));
         }
-        let comp_size = u32::from_le_bytes([
-            archive_bytes[offset + 18],
-            archive_bytes[offset + 19],
-            archive_bytes[offset + 20],
-            archive_bytes[offset + 21],
-        ]) as usize;
-        let name_len =
-            u16::from_le_bytes([archive_bytes[offset + 26], archive_bytes[offset + 27]]) as usize;
-        let extra_len =
-            u16::from_le_bytes([archive_bytes[offset + 28], archive_bytes[offset + 29]]) as usize;
-
+        let comp_size = u32::from_le_bytes(archive_bytes[offset + 18..offset + 22].try_into().unwrap_or([0; 4])) as usize;
+        let uncomp_size = u32::from_le_bytes(archive_bytes[offset + 22..offset + 26].try_into().unwrap_or([0; 4])) as usize;
+        if uncomp_size != comp_size {
+            return Err(TextError::InvalidArgument("stored ZIP compressed/uncompressed size mismatch".into()));
+        }
+        let name_len = u16::from_le_bytes([archive_bytes[offset + 26], archive_bytes[offset + 27]]) as usize;
+        let extra_len = u16::from_le_bytes([archive_bytes[offset + 28], archive_bytes[offset + 29]]) as usize;
         let name_start = offset + 30;
-        let data_start = name_start.saturating_add(name_len).saturating_add(extra_len);
-        let data_end = data_start.saturating_add(comp_size);
+        let name_end = name_start.checked_add(name_len).ok_or_else(|| TextError::InvalidArgument("ZIP header overflow".into()))?;
+        let data_start = name_end.checked_add(extra_len).ok_or_else(|| TextError::InvalidArgument("ZIP header overflow".into()))?;
+        let data_end = data_start.checked_add(comp_size).ok_or_else(|| TextError::InvalidArgument("ZIP payload overflow".into()))?;
         if data_end > archive_bytes.len() {
-            return Err(TextError::InvalidArgument(
-                "ZIP entry payload exceeds archive length".into(),
-            ));
+            return Err(TextError::InvalidArgument("ZIP entry payload exceeds archive length".into()));
         }
-        let name_str = std::str::from_utf8(&archive_bytes[name_start..name_start + name_len])
+        let name_str = std::str::from_utf8(&archive_bytes[name_start..name_end])
             .map_err(|_| TextError::InvalidArgument("non-UTF8 ZIP entry path".into()))?;
         let safe_name = validate_lottie_archive_entry_path(name_str)?;
 
         total_uncompressed = total_uncompressed.saturating_add(comp_size);
         if total_uncompressed > MAX_LOTTIE_ARCHIVE_BYTES || entries.len() >= MAX_LOTTIE_ENTRIES {
-            return Err(TextError::InvalidArgument(
-                "dotLottie archive exceeds entry or byte safety cap".into(),
-            ));
+            return Err(TextError::InvalidArgument("dotLottie archive exceeds entry or byte safety cap".into()));
         }
         if entries.contains_key(&safe_name) {
             return Err(TextError::InvalidArgument(format!("duplicate dotLottie ZIP entry `{safe_name}`")));
@@ -229,9 +224,7 @@ pub fn parse_dotlottie_v2_zip(archive_bytes: &[u8]) -> TextResult<BTreeMap<Strin
     }
 
     if entries.is_empty() {
-        return Err(TextError::InvalidArgument(
-            "dotLottie archive contained zero entries".into(),
-        ));
+        return Err(TextError::InvalidArgument("dotLottie archive contained zero entries".into()));
     }
     Ok(entries)
 }
@@ -243,9 +236,7 @@ pub fn inspect_dotlottie_v2_rig(
     lightness_boost: f64,
 ) -> TextResult<DotLottieRigSummary> {
     if !lightness_boost.is_finite() || !(-0.35..=0.35).contains(&lightness_boost) {
-        return Err(TextError::InvalidArgument(
-            "lightness_boost must be finite within [-0.35, 0.35]".into(),
-        ));
+        return Err(TextError::InvalidArgument("lightness_boost must be finite within [-0.35, 0.35]".into()));
     }
     let entries = parse_dotlottie_v2_zip(archive_bytes)?;
     let manifest_bytes = entries
@@ -254,9 +245,7 @@ pub fn inspect_dotlottie_v2_rig(
     let manifest: DotLottieManifest = serde_json::from_slice(manifest_bytes)
         .map_err(|e| TextError::InvalidArgument(format!("invalid manifest.json: {e}")))?;
     if !manifest.version.starts_with('2') || manifest.animations.is_empty() {
-        return Err(TextError::InvalidArgument(
-            "dotLottie manifest must declare version 2.x and >= 1 animation".into(),
-        ));
+        return Err(TextError::InvalidArgument("dotLottie manifest must declare version 2.x and >= 1 animation".into()));
     }
     let mut theme_slots = BTreeMap::new();
     for (slot, hex) in brand_slot_hex {
@@ -279,11 +268,18 @@ pub fn validate_precomp_hierarchy(layers: &[LottieLayerNode]) -> TextResult<usiz
     let mut visiting: BTreeSet<&str> = BTreeSet::new();
     fn dfs<'a>(
         id: &'a str,
+        depth: usize,
         by_id: &BTreeMap<&'a str, &'a LottieLayerNode>,
         memo: &mut BTreeMap<&'a str, usize>,
         visiting: &mut BTreeSet<&'a str>,
     ) -> TextResult<usize> {
+        if depth > MAX_PRECOMP_DEPTH {
+            return Err(TextError::InvalidArgument(format!("depth overflow detected at layer `{id}`")));
+        }
         if let Some(&d) = memo.get(id) {
+            if depth.saturating_add(d) > MAX_PRECOMP_DEPTH {
+                return Err(TextError::InvalidArgument(format!("depth overflow detected at layer `{id}`")));
+            }
             return Ok(d);
         }
         if !visiting.insert(id) {
@@ -292,7 +288,7 @@ pub fn validate_precomp_hierarchy(layers: &[LottieLayerNode]) -> TextResult<usiz
         let mut best = 0usize;
         if let Some(node) = by_id.get(id) {
             for next_id in [node.parent_id.as_deref(), node.precomp_ref.as_deref()].into_iter().flatten() {
-                let child_d = dfs(next_id, by_id, memo, visiting)?;
+                let child_d = dfs(next_id, depth + 1, by_id, memo, visiting)?;
                 let d = child_d.saturating_add(1);
                 if d > MAX_PRECOMP_DEPTH {
                     return Err(TextError::InvalidArgument(format!("depth overflow detected at layer `{id}`")));
@@ -306,7 +302,7 @@ pub fn validate_precomp_hierarchy(layers: &[LottieLayerNode]) -> TextResult<usiz
     }
     let mut max_depth = 0usize;
     for layer in layers {
-        max_depth = max_depth.max(dfs(layer.id.as_str(), &by_id, &mut memo, &mut visiting)?);
+        max_depth = max_depth.max(dfs(layer.id.as_str(), 0, &by_id, &mut memo, &mut visiting)?);
     }
     Ok(max_depth)
 }

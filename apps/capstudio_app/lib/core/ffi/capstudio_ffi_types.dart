@@ -43,6 +43,9 @@ class CapStudioFfiMarshaler {
     }
   }
 
+  /// Maximum UTF-8 byte length accepted from a Rust FFI C-string (64 MiB).
+  static const int maxRustStringBytes = 64 * 1024 * 1024;
+
   /// Copies a NUL-terminated UTF-8 string returned by Rust and frees it via `capstudio_string_free`.
   String takeRustString(Pointer<Uint8> ptr) {
     if (ptr == nullptr) {
@@ -52,6 +55,9 @@ class CapStudioFfiMarshaler {
       int length = 0;
       while (ptr[length] != 0) {
         length++;
+        if (length > maxRustStringBytes) {
+          throw StateError('Rust FFI string exceeded 64 MiB safety cap');
+        }
       }
       final Uint8List bytes = Uint8List.fromList(ptr.asTypedList(length));
       return utf8.decode(bytes);

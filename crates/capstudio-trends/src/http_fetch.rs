@@ -110,10 +110,10 @@ impl FeedHttpFetcher {
 
 fn verify_dns_resolves_to_public_ips(feed_url: &str) -> TrendsResult<()> {
     let trimmed = feed_url.trim();
-    let (default_port, rest) = if let Some(r) = trimmed.strip_prefix("https://") {
-        (443_u16, r)
-    } else if let Some(r) = trimmed.strip_prefix("http://") {
-        (80_u16, r)
+    let (default_port, rest) = if trimmed.len() >= 8 && trimmed[..8].eq_ignore_ascii_case("https://") {
+        (443_u16, &trimmed[8..])
+    } else if trimmed.len() >= 7 && trimmed[..7].eq_ignore_ascii_case("http://") {
+        (80_u16, &trimmed[7..])
     } else {
         return Err(TrendsError::UnsafeSignalUrl {
             url: trimmed.to_owned(),

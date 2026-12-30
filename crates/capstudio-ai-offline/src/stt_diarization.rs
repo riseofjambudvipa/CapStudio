@@ -359,6 +359,9 @@ pub fn cluster_speaker_embeddings_ahc(
         return Err(inv("max_speakers must be >= min_speakers"));
     }
     if segments.is_empty() { return Ok(Vec::new()); }
+    if segments.len() > 2_048 {
+        return Err(inv("AHC diarization exceeds 2048-segment safety cap"));
+    }
 
     let mut normalized = Vec::with_capacity(segments.len());
     for (idx, seg) in segments.iter().enumerate() {

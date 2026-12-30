@@ -145,7 +145,14 @@ pub fn verify_c2pa_edit_lineage(chain: &[C2paManifestNode]) -> C2paResult<Lineag
         }
 
         match node.first_action.as_str() {
-            "c2pa.created" => {}
+            "c2pa.created" => {
+                if let Some(parent_id) = &node.parent_instance_id {
+                    violations.push(format!(
+                        "node `{}` declares `c2pa.created` with forbidden parent_instance_id `{parent_id}`",
+                        node.instance_id
+                    ));
+                }
+            }
             "c2pa.opened" => {
                 if node.ingredient_ids.is_empty() {
                     violations.push(format!("node `{}` declares `c2pa.opened` with empty ingredient_ids", node.instance_id));

@@ -73,6 +73,46 @@ impl SecretRedactor for LocalSecretRedactor {
 }
 
 fn push_redacted_token(out: &mut String, token: &str) {
+    if token.contains('?') || token.contains('&') || token.contains('@') {
+        let mut rebuilt = String::with_capacity(token.len());
+        let mut changed = false;
+        let (base, query_opt) = match token.split_once('?') {
+            Some((b, q)) => (b, Some(q)),
+            None => (token, None),
+        };
+        if let Some((scheme_user, host_rest)) = base.split_once('@')
+            && let Some((scheme_or_user, cred)) = scheme_user.rsplit_once(':')
+            && is_sensitive_token(cred)
+        {
+            rebuilt.push_str(scheme_or_user);
+            rebuilt.push_str(":[REDACTED]@");
+            rebuilt.push_str(host_rest);
+            changed = true;
+        } else {
+            rebuilt.push_str(base);
+        }
+        if let Some(query) = query_opt {
+            rebuilt.push('?');
+            for (idx, pair) in query.split('&').enumerate() {
+                if idx > 0 {
+                    rebuilt.push('&');
+                }
+                if let Some((k, v)) = pair.split_once('=')
+                    && is_sensitive_token(v)
+                {
+                    rebuilt.push_str(k);
+                    rebuilt.push_str("=[REDACTED]");
+                    changed = true;
+                } else {
+                    rebuilt.push_str(pair);
+                }
+            }
+        }
+        if changed {
+            out.push_str(&rebuilt);
+            return;
+        }
+    }
     if let Some((prefix, value)) = token.split_once('=')
         && is_sensitive_token(value)
     {

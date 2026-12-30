@@ -35,7 +35,11 @@ pub fn extract_bright_soft_knee(rgb: [f32; 3], threshold: f32, knee: f32) -> [f3
     [rgb[0] * weight, rgb[1] * weight, rgb[2] * weight]
 }
 
-/// Builds a separable, unit-energy 1D Gaussian kernel of length `2 * radius_px + 1`.
+/// Maximum supported 1D Gaussian kernel radius in pixels to prevent overflow and OOM.
+pub const MAX_GAUSSIAN_RADIUS_PX: u32 = 1024;
+
+/// Builds a separable, unit-energy 1D Gaussian kernel of length `2 * radius_px + 1`
+/// (clamped to [`MAX_GAUSSIAN_RADIUS_PX`]).
 ///
 /// When `radius_px == 0`, returns the single-tap identity kernel `[1.0]`.
 #[must_use]
@@ -43,10 +47,12 @@ pub fn build_gaussian_kernel_1d(radius_px: u32) -> Vec<f32> {
     if radius_px == 0 {
         return vec![1.0];
     }
-    let r = radius_px as i32;
-    let sigma = (radius_px as f32 / 2.5).max(0.5);
+    let clamped = radius_px.min(MAX_GAUSSIAN_RADIUS_PX);
+    let r = clamped as i32;
+    let sigma = (clamped as f32 / 2.5).max(0.5);
     let inv_two_sigma2 = 1.0 / (2.0 * sigma * sigma);
-    let mut weights = Vec::with_capacity((2 * radius_px + 1) as usize);
+    let cap = (clamped as usize).saturating_mul(2).saturating_add(1);
+    let mut weights = Vec::with_capacity(cap);
     let mut sum = 0.0_f32;
     for k in -r..=r {
         let kf = k as f32;

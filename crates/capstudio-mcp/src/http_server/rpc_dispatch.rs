@@ -220,11 +220,17 @@ fn handle_tool_call(id: Value, params: &Value, state: &Mutex<Value>) -> Value {
         }
         "export.mp4" => {
             let out = args.get("output_path").and_then(Value::as_str).unwrap_or("export.mp4");
+            if !is_safe_relative_output_path(out) {
+                return jsonrpc_err(id, -32602, "invalid output_path: must be a safe relative path");
+            }
             let preset = args.get("preset").and_then(Value::as_str).unwrap_or("h264_1080p_30");
             tool_ok(id, "queued MP4 export", json!({ "output_path": out, "preset": preset, "status": "queued" }))
         }
         "project.save_bundle" => {
             let path = args.get("bundle_path").and_then(Value::as_str).unwrap_or("project.capstudio");
+            if !is_safe_relative_output_path(path) {
+                return jsonrpc_err(id, -32602, "invalid bundle_path: must be a safe relative path");
+            }
             tool_ok(id, "saved portable project bundle", json!({ "bundle_path": path, "saved": true }))
         }
         "skills.list" => {
@@ -372,4 +378,59 @@ fn tool_ok(id: Value, summary: &str, structured: Value) -> Value {
         id,
         json!({ "isError": false, "content": [{ "type": "text", "text": summary }], "structuredContent": structured }),
     )
+}
+
+fn is_safe_relative_output_path(path: &str) -> bool {
+    let trimmed = path.trim();
+    if trimmed.is_empty()
+        || trimmed.starts_with('/')
+        || trimmed.starts_with('\\')
+        || trimmed.contains(':')
+        || trimmed.contains('\\')
+        || trimmed.bytes().any(|b| b < 0x20 || b == 0x7f)
+    {
+        return false;
+    }
+    trimmed.split('/').all(|seg| !seg.is_empty() && seg != "." && seg != "..")
+}
+
+#[cfg(test)]
+mod path_hardening_tests {
+    use super::*;
+
+    #[test]
+    fn export_and_save_bundle_enforce_safe_relative_paths() {
+        let state = Mutex::new(json!({}));
+        let ok_body = json!({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": { "name": "export.mp4", "arguments": { "output_path": "exports/final.mp4" } }
+        })
+        .to_string();
+        let ok = dispatch_json_rpc(ok_body.as_bytes(), &state);
+        assert!(ok.get("error").is_none());
+
+        for bad in ["../escape.mp4", "/etc/passwd", "C:\\out.mp4", "bad\0name.mp4", "a//b.mp4"] {
+            let body = json!({
+                "jsonrpc": "2.0",
+                "id": 2,
+                "method": "tools/call",
+                "params": { "name": "export.mp4", "arguments": { "output_path": bad } }
+            })
+            .to_string();
+            let resp = dispatch_json_rpc(body.as_bytes(), &state);
+            assert_eq!(resp["error"]["code"], -32602, "expected -32602 for {bad}");
+
+            let bundle_body = json!({
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": { "name": "project.save_bundle", "arguments": { "bundle_path": bad } }
+            })
+            .to_string();
+            let bundle_resp = dispatch_json_rpc(bundle_body.as_bytes(), &state);
+            assert_eq!(bundle_resp["error"]["code"], -32602, "expected -32602 for bundle {bad}");
+        }
+    }
 }

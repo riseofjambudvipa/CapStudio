@@ -123,7 +123,17 @@ pub fn validate_asr_license_and_model_id(
             });
         }
     }
-    if id_lower.split(|c: char| !c.is_ascii_alphanumeric()).any(|p| p == "mms") {
+    let has_mms_token = id_lower
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .any(|p| {
+            p == "mms"
+                || p.strip_prefix("mms")
+                    .and_then(|rest| rest.as_bytes().first())
+                    .is_some_and(u8::is_ascii_digit)
+                || p.strip_suffix("mms")
+                    .is_some_and(|pref| matches!(pref, "meta" | "facebook" | "fb"))
+        });
+    if has_mms_token || id_compact.contains("mms300") || id_compact.contains("mms1b") {
         return Err(OfflineAiError::DisallowedLicense {
             model_id: id_trimmed.to_string(),
             license: "banned Meta MMS non-commercial model".to_string(),

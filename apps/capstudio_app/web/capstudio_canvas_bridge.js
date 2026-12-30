@@ -70,7 +70,14 @@
     let canvas = null;
     if (typeof document !== "undefined") {
       canvas = document.getElementById(canvasId);
-      if (!canvas) {
+      if (canvas) {
+        const isCanvasEl =
+          (typeof HTMLCanvasElement !== "undefined" && canvas instanceof HTMLCanvasElement) ||
+          String(canvas.tagName || "").toUpperCase() === "CANVAS";
+        if (!isCanvasEl) {
+          throw new Error("Target DOM element for canvasId is not an HTMLCanvasElement");
+        }
+      } else {
         canvas = document.createElement("canvas");
         canvas.id = canvasId;
       }
@@ -109,6 +116,13 @@
       return false;
     }
     if (entry.canvas) {
+      if (entry.backend === "webgl2" && typeof entry.canvas.getContext === "function") {
+        try {
+          const gl = entry.canvas.getContext("webgl2");
+          const loseExt = gl && typeof gl.getExtension === "function" ? gl.getExtension("WEBGL_lose_context") : null;
+          if (loseExt && typeof loseExt.loseContext === "function") loseExt.loseContext();
+        } catch (_) {}
+      }
       entry.canvas.width = 0;
       entry.canvas.height = 0;
     }

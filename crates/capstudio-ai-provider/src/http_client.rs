@@ -90,6 +90,11 @@ impl HttpLlmClient {
                 .header("X-Title", "CapStudio");
         }
         if let Some(key) = api_key.map(str::trim).filter(|k| !k.is_empty()) {
+            if key.bytes().any(|b| b < 0x20 || b == 0x7f) {
+                return Err(ApiError::ProviderError(
+                    "provider api_key contains forbidden control characters".into(),
+                ));
+            }
             req_builder = req_builder.header("Authorization", &format!("Bearer {key}"));
         }
 

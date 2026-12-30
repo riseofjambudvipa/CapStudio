@@ -140,7 +140,20 @@ impl BugReportBuilder {
 
         let title_audit = self.redactor.redact(&self.raw_title);
         let summary_audit = self.redactor.redact(&self.raw_summary);
-        let mut total_redactions = title_audit.redaction_count + summary_audit.redaction_count;
+        let subsystem_audit = self.redactor.redact(&self.subsystem);
+        let ver_audit = self.redactor.redact(&self.environment.app_version);
+        let os_audit = self.redactor.redact(&self.environment.os_family);
+        let arch_audit = self.redactor.redact(&self.environment.cpu_arch);
+        let gpu_audit = self.redactor.redact(&self.environment.gpu_backend);
+        let vp_audit = self.redactor.redact(&self.environment.viewport_bucket);
+        let mut total_redactions = title_audit.redaction_count
+            + summary_audit.redaction_count
+            + subsystem_audit.redaction_count
+            + ver_audit.redaction_count
+            + os_audit.redaction_count
+            + arch_audit.redaction_count
+            + gpu_audit.redaction_count
+            + vp_audit.redaction_count;
 
         let mut redacted_logs = Vec::with_capacity(self.raw_logs.len());
         for line in &self.raw_logs {
@@ -151,8 +164,14 @@ impl BugReportBuilder {
 
         Ok(AnonymousBugReport {
             title: title_audit.redacted_text,
-            subsystem: self.subsystem,
-            environment: self.environment,
+            subsystem: subsystem_audit.redacted_text,
+            environment: AnonymousEnvironmentInfo {
+                app_version: ver_audit.redacted_text,
+                os_family: os_audit.redacted_text,
+                cpu_arch: arch_audit.redacted_text,
+                gpu_backend: gpu_audit.redacted_text,
+                viewport_bucket: vp_audit.redacted_text,
+            },
             redacted_summary: summary_audit.redacted_text,
             redacted_logs,
             total_redactions,

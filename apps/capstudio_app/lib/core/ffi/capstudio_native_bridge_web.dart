@@ -45,13 +45,20 @@ class CapStudioNativeBridge {
   CapStudioEngineSession createSession() => _webUnsupported('createSession');
   Map<String, Object?> listProviders() => _webUnsupported('listProviders');
   static final RegExp _webSecretPattern = RegExp(
-    r'(?:Bearer\s+[A-Za-z0-9._~+/=-]{6,}|(?:sk-or-|sk-|ghp_|github_pat_|AIza|ya29\.|eyJ|gsk_|xox[bp]-|AKIA|ASIA|glpat-|hf_)[A-Za-z0-9._~+/=-]*|-----BEGIN\s+[A-Z ]+-----|(?:[A-Za-z]:[/\\]Users[/\\]|/(?:home|Users)/)[^\s,;:"\x27)]+)',
-    caseSensitive: true,
+    r'(?:(?:Bearer|Basic|Token)\s+[A-Za-z0-9._~+/=-]{6,}|(?:sk-or-|sk-|ghp_|github_pat_|AIza|ya29\.|eyJ|gsk_|xox[bp]-|AKIA|ASIA|glpat-|hf_)[A-Za-z0-9._~+/=-]*|-----BEGIN\s+[A-Z0-9 ]+-----|(?:file://(?:localhost)?/?)?(?:[A-Za-z]:[/\\]Users[/\\]|/(?:home|Users)/)[^\s,;:"\x27)]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})',
+    caseSensitive: false,
   );
 
   static String redactWebText(String input) => input.replaceAllMapped(
     _webSecretPattern,
-    (Match m) => (m.group(0) ?? '').startsWith('Bearer ') ? 'Bearer [REDACTED]' : '[REDACTED]',
+    (Match m) {
+      final hit = m.group(0) ?? '';
+      final lower = hit.toLowerCase();
+      if (lower.startsWith('bearer ')) return 'Bearer [REDACTED]';
+      if (lower.startsWith('basic ')) return 'Basic [REDACTED]';
+      if (lower.startsWith('token ')) return 'Token [REDACTED]';
+      return '[REDACTED]';
+    },
   );
 
   String redactText(String input) => redactWebText(input);

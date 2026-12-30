@@ -77,9 +77,9 @@ fn materialize_clip(
         label: map_get_str(&meta, "label").unwrap_or_default(),
         asset_id: map_get_str(&meta, "asset_id").unwrap_or_default(),
         is_compound,
-        start_us: map_get_i64(&meta, "start_us").unwrap_or(0),
-        source_in_us: map_get_i64(&meta, "source_in_us").unwrap_or(0),
-        duration_us: map_get_i64(&meta, "duration_us").unwrap_or(1),
+        start_us: map_get_i64(&meta, "start_us").unwrap_or(0).max(0),
+        source_in_us: map_get_i64(&meta, "source_in_us").unwrap_or(0).max(0),
+        duration_us: map_get_i64(&meta, "duration_us").unwrap_or(1).max(1),
         keyframes: materialize_keyframes(&meta),
         children,
     })
@@ -98,8 +98,11 @@ fn materialize_keyframes(clip_meta: &LoroValue) -> Vec<CollabKeyframeDto> {
         let Some(property) = map_get_str(entry, "property") else {
             continue;
         };
-        let time_us = map_get_i64(entry, "time_us").unwrap_or(0);
+        let time_us = map_get_i64(entry, "time_us").unwrap_or(0).max(0);
         let value = map_get_f64(entry, "value").unwrap_or(0.0);
+        if !value.is_finite() {
+            continue;
+        }
         let easing = map_get_str(entry, "easing").unwrap_or_else(|| "linear".to_owned());
         keyframes.push(CollabKeyframeDto {
             property,
@@ -121,7 +124,7 @@ pub(crate) fn materialize_markers(markers_map: &LoroMap) -> Vec<CollabMarkerDto>
     let mut markers = Vec::with_capacity(map.len());
     for (key, entry) in map.iter() {
         let id = map_get_str(entry, "id").unwrap_or_else(|| key.clone());
-        let time_us = map_get_i64(entry, "time_us").unwrap_or(0);
+        let time_us = map_get_i64(entry, "time_us").unwrap_or(0).max(0);
         let label = map_get_str(entry, "label").unwrap_or_default();
         let color = map_get_str(entry, "color").unwrap_or_default();
         let comment = map_get_str(entry, "comment").unwrap_or_default();
