@@ -142,11 +142,15 @@ fn score_entry(entry: &EmojiEntry, needle: &str, locale: &str) -> Option<u8> {
 }
 
 fn validate_safe_rel_path(path: &str) -> TextResult<()> {
-    if path.trim().is_empty()
+    let bad_chars = path.bytes().any(|b| b == 0 || b < 0x20 || b == 0x7F);
+    let bad_seg = path.split('/').any(|s| s.is_empty() || s == "." || s == "..");
+    if path.is_empty()
+        || path != path.trim()
+        || bad_chars
         || path.starts_with('/')
-        || path.starts_with('\\')
-        || path.contains("..")
+        || path.contains('\\')
         || path.contains(':')
+        || bad_seg
     {
         return Err(TextError::InvalidArgument(format!(
             "unsafe emoji asset relative path: `{path}`"

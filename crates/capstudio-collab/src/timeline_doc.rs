@@ -66,9 +66,10 @@ impl CollabTimelineDoc {
 
     /// Reconstructs a collaborative timeline document from an exported binary snapshot.
     pub fn from_snapshot(bytes: &[u8]) -> CollabResult<Self> {
-        if bytes.is_empty() {
+        const MAX_CRDT_PAYLOAD_BYTES: usize = 16 * 1024 * 1024;
+        if bytes.is_empty() || bytes.len() > MAX_CRDT_PAYLOAD_BYTES {
             return Err(CollabError::InvalidPayload(
-                "snapshot payload cannot be empty".to_owned(),
+                "snapshot payload must be non-empty and <= 16 MiB".to_owned(),
             ));
         }
         let doc = LoroDoc::from_snapshot(bytes)
@@ -333,9 +334,10 @@ impl CollabTimelineDoc {
 
     /// Imports a binary snapshot or delta update exported by another peer.
     pub fn import_bytes(&self, bytes: &[u8]) -> CollabResult<()> {
-        if bytes.is_empty() {
+        const MAX_CRDT_PAYLOAD_BYTES: usize = 16 * 1024 * 1024;
+        if bytes.is_empty() || bytes.len() > MAX_CRDT_PAYLOAD_BYTES {
             return Err(CollabError::InvalidPayload(
-                "delta/snapshot payload cannot be empty".to_owned(),
+                "delta/snapshot payload must be non-empty and <= 16 MiB".to_owned(),
             ));
         }
         self.doc

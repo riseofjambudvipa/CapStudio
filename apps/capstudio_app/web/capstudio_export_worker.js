@@ -154,7 +154,6 @@
       session.syncHandle.flush();
     } else {
       if (session.bytesWritten + segmentBytes.byteLength > MAX_FALLBACK_BYTES) {
-        session.cancelled = true;
         throw new Error("Fallback in-memory export exceeded 256 MiB safety cap");
       }
       session.fallbackChunks.push(segmentBytes);
@@ -179,7 +178,6 @@
       chunk.copyTo(buf);
       commitSegmentBytes(session, wrapFmp4MediaChunk(session.sequenceNumber + 1, buf));
     } catch (err) {
-      session.cancelled = true;
       workerScope.postMessage({ type: "error", message: err instanceof Error ? err.message : String(err) });
       void cancelSession();
     }
@@ -234,19 +232,22 @@
           });
         }
       } catch (err) {
-        sessionStarting = false;
         const wasCancelled = cancelRequestedWhileStarting;
         cancelRequestedWhileStarting = false;
         try { if (session.videoEncoder) session.videoEncoder.close(); } catch (_) {}
         try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
         try { if (session.syncHandle) session.syncHandle.close(); } catch (_) {}
-        if (wasCancelled) {
-          if (session.syncHandle && typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.getDirectory === "function") {
+        try {
+          if (wasCancelled && session.syncHandle && typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.getDirectory === "function") {
             try {
               const root = await navigator.storage.getDirectory();
               if (typeof root.removeEntry === "function") await root.removeEntry(outputFilename);
             } catch (_) {}
           }
+        } finally {
+          sessionStarting = false;
+        }
+        if (wasCancelled) {
           workerScope.postMessage({ type: "cancelled", segmentsWritten: 0 });
           return;
         }

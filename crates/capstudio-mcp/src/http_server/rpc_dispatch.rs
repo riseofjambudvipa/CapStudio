@@ -252,21 +252,37 @@ fn handle_tool_call(id: Value, params: &Value, state: &Mutex<Value>) -> Value {
     }
 }
 
+const MAX_MCP_TRACKS: usize = 256;
+const MAX_MCP_CLIPS: usize = 4_096;
+const MAX_MCP_UNDO_ENTRIES: usize = 2_048;
+const MAX_MCP_ARG_STR_LEN: usize = 256;
+
+fn cap_stack(guard: &mut Value, key: &str, entry: Value) {
+    if let Some(arr) = guard.get_mut(key).and_then(Value::as_array_mut) && arr.len() >= MAX_MCP_UNDO_ENTRIES {
+        arr.remove(0);
+    }
+    push_array_field(guard, key, entry);
+}
+
 fn handle_add_track(id: Value, args: &Value, state: &Mutex<Value>) -> Value {
     let kind = args.get("kind").and_then(Value::as_str).unwrap_or("video");
+    let track_name_opt = args.get("name").and_then(Value::as_str);
+    if kind.len() > MAX_MCP_ARG_STR_LEN || track_name_opt.is_some_and(|n| n.len() > MAX_MCP_ARG_STR_LEN) {
+        return jsonrpc_err(id, -32602, "track kind/name exceeds 256-byte limit");
+    }
     let mut guard = match state.lock() {
         Ok(g) => g,
         Err(_) => return jsonrpc_err(id, -32603, "studio state lock poisoned"),
     };
-    let idx = guard.get("tracks").and_then(Value::as_array).map_or(1, |a| a.len() + 1);
+    let cur = guard.get("tracks").and_then(Value::as_array).map_or(0, Vec::len);
+    if cur >= MAX_MCP_TRACKS {
+        return jsonrpc_err(id, -32602, "maximum track count (256) reached");
+    }
+    let idx = cur + 1;
     let track_id = format!("track_{idx}");
-    let track_name = args
-        .get("name")
-        .and_then(Value::as_str)
-        .map(str::to_string)
-        .unwrap_or_else(|| format!("Track {idx}"));
+    let track_name = track_name_opt.map(str::to_string).unwrap_or_else(|| format!("Track {idx}"));
     let total = push_array_field(&mut guard, "tracks", json!({"id": track_id, "name": track_name, "kind": kind, "muted": false}));
-    push_array_field(&mut guard, "undo_stack", json!({"op": "add_track", "id": track_id}));
+    cap_stack(&mut guard, "undo_stack", json!({"op": "add_track", "id": track_id}));
     tool_ok(
         id,
         &format!("added track `{track_id}`"),
@@ -277,15 +293,22 @@ fn handle_add_track(id: Value, args: &Value, state: &Mutex<Value>) -> Value {
 fn handle_add_clip(id: Value, args: &Value, state: &Mutex<Value>) -> Value {
     let track_id = args.get("track_id").and_then(Value::as_str).unwrap_or("track_1");
     let asset_id = args.get("asset_id").and_then(Value::as_str).unwrap_or("asset_default");
+    if track_id.len() > MAX_MCP_ARG_STR_LEN || asset_id.len() > MAX_MCP_ARG_STR_LEN {
+        return jsonrpc_err(id, -32602, "track_id/asset_id exceeds 256-byte limit");
+    }
     let start_frame = args.get("start_frame").and_then(Value::as_u64).unwrap_or(0);
     let mut guard = match state.lock() {
         Ok(g) => g,
         Err(_) => return jsonrpc_err(id, -32603, "studio state lock poisoned"),
     };
-    let next_clip = guard.get("clips").and_then(Value::as_array).map_or(1, |a| a.len() + 1);
+    let cur = guard.get("clips").and_then(Value::as_array).map_or(0, Vec::len);
+    if cur >= MAX_MCP_CLIPS {
+        return jsonrpc_err(id, -32602, "maximum clip count (4096) reached");
+    }
+    let next_clip = cur + 1;
     let clip_id = format!("clip_{next_clip}");
     let total = push_array_field(&mut guard, "clips", json!({"clip_id": clip_id, "track_id": track_id, "asset_id": asset_id, "start_frame": start_frame}));
-    push_array_field(&mut guard, "undo_stack", json!({"op": "add_clip", "id": clip_id}));
+    cap_stack(&mut guard, "undo_stack", json!({"op": "add_clip", "id": clip_id}));
     tool_ok(
         id,
         &format!("added clip `{clip_id}`"),
@@ -297,14 +320,21 @@ fn handle_split_clip(id: Value, args: &Value, state: &Mutex<Value>) -> Value {
     let Some(clip_id) = args.get("clip_id").and_then(Value::as_str) else {
         return jsonrpc_err(id, -32602, "timeline.split_clip requires `clip_id`");
     };
+    if clip_id.is_empty() || clip_id.len() > MAX_MCP_ARG_STR_LEN {
+        return jsonrpc_err(id, -32602, "clip_id must be 1..=256 bytes");
+    }
     let split_frame = args.get("split_frame").and_then(Value::as_u64).unwrap_or(0);
     let mut guard = match state.lock() {
         Ok(g) => g,
         Err(_) => return jsonrpc_err(id, -32603, "studio state lock poisoned"),
     };
+    let cur = guard.get("clips").and_then(Value::as_array).map_or(0, Vec::len);
+    if cur >= MAX_MCP_CLIPS {
+        return jsonrpc_err(id, -32602, "maximum clip count (4096) reached");
+    }
     let right_id = format!("{clip_id}_r");
     push_array_field(&mut guard, "clips", json!({"clip_id": right_id, "split_from": clip_id, "start_frame": split_frame}));
-    push_array_field(&mut guard, "undo_stack", json!({"op": "split_clip", "id": right_id}));
+    cap_stack(&mut guard, "undo_stack", json!({"op": "split_clip", "id": right_id}));
     tool_ok(
         id,
         &format!("split clip `{clip_id}` at frame {split_frame}"),
@@ -323,7 +353,7 @@ fn handle_undo_redo(id: Value, state: &Mutex<Value>, is_undo: bool) -> Value {
         ("redo_stack", "undo_stack", "redone")
     };
     if let Some(entry) = pop_array_field(&mut guard, src_key) {
-        push_array_field(&mut guard, dst_key, entry.clone());
+        cap_stack(&mut guard, dst_key, entry.clone());
         tool_ok(id, &format!("timeline edit {label}"), json!({ "status": label, "entry": entry }))
     } else {
         tool_ok(id, &format!("nothing to {label}"), json!({ "status": "noop" }))

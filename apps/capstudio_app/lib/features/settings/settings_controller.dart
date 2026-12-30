@@ -406,7 +406,11 @@ class StudioSettingsController extends ChangeNotifier {
     _mcpEnabled = hostValid && (json['mcpEnabled'] is bool ? json['mcpEnabled']! as bool : false);
     _mcpPort = json['mcpPort'] is int ? validateMcpPort(json['mcpPort']! as int) : kDefaultMcpPort;
     final Object? rawGen = json['mcpTokenGeneration'];
-    _mcpTokenGeneration = rawGen is int && rawGen >= 1 ? rawGen : 1;
+    final int nextGen = rawGen is int && rawGen >= 1 ? rawGen : 1;
+    if (nextGen != _mcpTokenGeneration) {
+      _mcpTokenGeneration = nextGen;
+      _cachedMcpToken = null;
+    }
     if (persist && isSqliteBacked) {
       persistToSqlite();
     }

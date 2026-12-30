@@ -187,10 +187,19 @@ pub fn dtw_align_tokens(
     }
 
     // Standard monotonic DTW forward pass (1-indexed DP table).
-    let rows_dp = num_tokens + 1;
-    let cols_dp = num_frames + 1;
-    let mut dp = vec![f64::INFINITY; rows_dp * cols_dp];
-    let mut trace = vec![0_u8; rows_dp * cols_dp];
+    const MAX_DTW_DP_CELLS: usize = 4_000_000;
+    let rows_dp = num_tokens.checked_add(1).ok_or_else(|| DtwAlignError::InvalidParameter("DP row count overflow".into()))?;
+    let cols_dp = num_frames.checked_add(1).ok_or_else(|| DtwAlignError::InvalidParameter("DP col count overflow".into()))?;
+    let dp_cells = rows_dp.checked_mul(cols_dp).ok_or_else(|| DtwAlignError::InvalidParameter("DP table size overflow".into()))?;
+    if dp_cells > MAX_DTW_DP_CELLS {
+        return Err(DtwAlignError::InvalidParameter(format!("DP table cells {dp_cells} exceed {MAX_DTW_DP_CELLS} cap")));
+    }
+    let mut dp = Vec::new();
+    dp.try_reserve_exact(dp_cells).map_err(|_| DtwAlignError::InvalidParameter("DP table allocation failed".into()))?;
+    dp.resize(dp_cells, f64::INFINITY);
+    let mut trace = Vec::new();
+    trace.try_reserve_exact(dp_cells).map_err(|_| DtwAlignError::InvalidParameter("DTW trace allocation failed".into()))?;
+    trace.resize(dp_cells, 0_u8);
     dp[0] = 0.0;
     trace[1..cols_dp].fill(2); // left
     for i in 1..rows_dp {

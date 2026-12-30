@@ -184,8 +184,8 @@ impl ProjectStore {
                 record.project_id,
                 record.media_id,
                 record.scene_cut_index,
-                record.timestamp_ms as i64,
-                record.duration_ms as i64,
+                i64::try_from(record.timestamp_ms).map_err(|_| StorageError::InvalidInput("timestamp_ms exceeds i64::MAX".into()))?,
+                i64::try_from(record.duration_ms).map_err(|_| StorageError::InvalidInput("duration_ms exceeds i64::MAX".into()))?,
                 record.model_id,
                 record.vector_format.as_str(),
                 record.vector_dim,
@@ -222,8 +222,8 @@ impl ProjectStore {
             params![
                 record.project_id,
                 record.media_id,
-                record.start_ms as i64,
-                record.end_ms as i64,
+                i64::try_from(record.start_ms).map_err(|_| StorageError::InvalidInput("start_ms exceeds i64::MAX".into()))?,
+                i64::try_from(record.end_ms).map_err(|_| StorageError::InvalidInput("end_ms exceeds i64::MAX".into()))?,
                 record.speaker_label,
                 record.language_tag,
                 record.text_content,
@@ -246,6 +246,9 @@ impl ProjectStore {
     ) -> StorageResult<(Vec<HybridRrfHit>, usize)> {
         validate_id("project_id", project_id)?;
         validate_id("model_id", model_id)?;
+        if config.top_k == 0 || config.top_k > 50 {
+            return Err(StorageError::InvalidInput("top_k must be in 1..=50".to_string()));
+        }
         if query_text.is_none() && query_embedding_f32.is_none() {
             return Err(StorageError::InvalidInput(
                 "at least one of query_text or query_embedding_f32 is required".to_string(),
@@ -296,9 +299,6 @@ impl ProjectStore {
             }
         }
 
-        if config.top_k == 0 || config.top_k > 50 {
-            return Err(StorageError::InvalidInput("top_k must be in 1..=50".to_string()));
-        }
         let mut transcript_hits = Vec::new();
         if let Some(raw_q) = query_text {
             let fts_match = sanitize_fts5_query(raw_q)?;

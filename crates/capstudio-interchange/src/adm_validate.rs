@@ -265,7 +265,12 @@ pub fn validate_adm(doc: &AdmDocument) -> AdmValidationReport {
     }
 }
 
+const MAX_ADM_RIFF_WAV_BYTES: usize = 64 * 1024 * 1024;
+
 fn validate_riff_wave(wav_bytes: &[u8]) -> Result<(), InterchangeError> {
+    if wav_bytes.len() > MAX_ADM_RIFF_WAV_BYTES {
+        return Err(adm_err("RIFF/WAVE input exceeds 64 MiB safety limit"));
+    }
     if wav_bytes.len() < 12 || &wav_bytes[0..4] != b"RIFF" || &wav_bytes[8..12] != b"WAVE" {
         return Err(adm_err("input is not a valid RIFF/WAVE container"));
     }
@@ -291,7 +296,10 @@ pub fn embed_adm_in_wav_bytes(
     validate_riff_wave(wav_bytes)?;
     let axml = encode_axml(doc)?;
     let chna = encode_chna(&doc.chna)?;
-    let mut out = Vec::with_capacity(wav_bytes.len() + axml.len() + chna.len() + 32);
+    let cap = wav_bytes.len().checked_add(axml.len()).and_then(|v| v.checked_add(chna.len())).and_then(|v| v.checked_add(32))
+        .ok_or_else(|| adm_err("WAV output buffer capacity overflow"))?;
+    let mut out = Vec::new();
+    out.try_reserve_exact(cap).map_err(|_| adm_err("WAV output buffer allocation failed"))?;
     out.extend_from_slice(&wav_bytes[0..12]);
 
     let mut pos = 12usize;
@@ -346,8 +354,10 @@ pub fn extract_adm_from_wav_bytes(wav_bytes: &[u8]) -> Result<AdmDocument, Inter
             return Err(adm_err("truncated RIFF chunk"));
         }
         if id == b"axml" {
+            if axml_slice.is_some() { return Err(adm_err("duplicate 'axml' chunk in WAV")); }
             axml_slice = Some(&wav_bytes[pos + 8..payload_end]);
         } else if id == b"chna" {
+            if chna_slice.is_some() { return Err(adm_err("duplicate 'chna' chunk in WAV")); }
             chna_slice = Some(&wav_bytes[pos + 8..payload_end]);
         }
         pos = (payload_end + (size & 1)).min(wav_bytes.len());

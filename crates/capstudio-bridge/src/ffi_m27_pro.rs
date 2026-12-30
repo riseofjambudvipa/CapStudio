@@ -258,8 +258,10 @@ fn handle_marker_chapter_sync(request_json: &str) -> Result<String, String> {
         make_marker("rev-1", 12, Some(8), "Trim check", MarkerCategory::Review, MarkerColor::Yellow)?,
     ];
     for m in initial { execute_marker_command(&mut engine, MarkerCommand::Add(m)).map_err(|e| e.to_string())?; }
-    let edit_start = RationalTime::new(req.edit_start_frames * req.fps_den, req.fps_num).map_err(|e| e.to_string())?;
-    let delta = RationalTime::new(req.ripple_delta_frames * req.fps_den, req.fps_num).map_err(|e| e.to_string())?;
+    let edit_num = req.edit_start_frames.checked_mul(req.fps_den).ok_or_else(|| "edit_start_frames * fps_den overflow".to_string())?;
+    let delta_num = req.ripple_delta_frames.checked_mul(req.fps_den).ok_or_else(|| "ripple_delta_frames * fps_den overflow".to_string())?;
+    let edit_start = RationalTime::new(edit_num, req.fps_num).map_err(|e| e.to_string())?;
+    let delta = RationalTime::new(delta_num, req.fps_num).map_err(|e| e.to_string())?;
     let mut preview_track = engine.snapshot().markers.clone();
     let shift_report = apply_ripple_edit(&mut preview_track, edit_start, delta).map_err(|e| e.to_string())?;
     execute_marker_command(&mut engine, MarkerCommand::RippleEdit { edit_start, delta }).map_err(|e| e.to_string())?;

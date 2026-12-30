@@ -374,8 +374,9 @@ pub fn ipa_to_viseme(ipa: &str) -> VisemeId {
 
 /// Generates a deterministic 60fps Preston-Blair viseme timeline from an IPA phoneme sequence.
 pub fn generate_viseme_track_60fps(ipa_phonemes: &[String], total_duration_ms: u64) -> OfflineAiResult<Vec<VisemeFrame>> {
-    if ipa_phonemes.is_empty() || total_duration_ms == 0 {
-        return Err(OfflineAiError::InvalidArgument("ipa_phonemes must be non-empty and total_duration_ms > 0".into()));
+    const MAX_VISEME_DURATION_MS: u64 = 600_000;
+    if ipa_phonemes.is_empty() || total_duration_ms == 0 || total_duration_ms > MAX_VISEME_DURATION_MS {
+        return Err(OfflineAiError::InvalidArgument("ipa_phonemes must be non-empty and total_duration_ms in 1..=600000".into()));
     }
     let mapped: Vec<VisemeId> = ipa_phonemes.iter().map(|p| ipa_to_viseme(p)).collect();
     let rel_w = |v: VisemeId| match v {
@@ -395,7 +396,9 @@ pub fn generate_viseme_track_60fps(ipa_phonemes: &[String], total_duration_ms: u
 
     let step_ms = 1_000.0 / f64::from(VISEME_FPS);
     let count = ((duration_f * f64::from(VISEME_FPS)) / 1_000.0).ceil().max(1.0) as u64;
-    let mut frames = Vec::with_capacity(count as usize);
+    let cap = usize::try_from(count).map_err(|_| OfflineAiError::InvalidArgument("viseme frame count overflow".into()))?;
+    let mut frames = Vec::new();
+    frames.try_reserve_exact(cap).map_err(|_| OfflineAiError::InvalidArgument("viseme frame allocation failed".into()))?;
     let mut seg = 0usize;
     for frame_index in 0..count {
         let timestamp_ms = (frame_index as f64) * step_ms;

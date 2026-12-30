@@ -152,16 +152,17 @@ impl NextGenVisionAdapterConfig {
                     meta.len(), MAX_VISION_ONNX_FILE_BYTES
                 )));
             }
-            if let Some(expected) = &self.expected_sha256_hex {
-                if expected.len() != 64 || !expected.bytes().all(|b| b.is_ascii_hexdigit()) {
-                    return Err(OfflineAiError::InvalidArgument("expected_sha256_hex must be 64 hex chars".into()));
-                }
-                let actual = stream_sha256_file_bounded(file, MAX_VISION_ONNX_FILE_BYTES)?;
-                if !actual.eq_ignore_ascii_case(expected) {
-                    return Err(OfflineAiError::IntegrityMismatch {
-                        model_id: self.model_id.clone(), expected: expected.clone(), actual,
-                    });
-                }
+            let expected = self.expected_sha256_hex.as_deref().ok_or_else(|| {
+                OfflineAiError::InvalidArgument("expected_sha256_hex is required when model_path is provided".into())
+            })?;
+            if expected.len() != 64 || !expected.bytes().all(|b| b.is_ascii_hexdigit()) {
+                return Err(OfflineAiError::InvalidArgument("expected_sha256_hex must be 64 hex chars".into()));
+            }
+            let actual = stream_sha256_file_bounded(file, MAX_VISION_ONNX_FILE_BYTES)?;
+            if !actual.eq_ignore_ascii_case(expected) {
+                return Err(OfflineAiError::IntegrityMismatch {
+                    model_id: self.model_id.clone(), expected: expected.to_owned(), actual,
+                });
             }
             if is_nextgen_onnx_runtime_available() {
                 return Ok(NextGenExecutionBackend::OnnxRuntimeDynamic);

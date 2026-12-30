@@ -214,12 +214,17 @@ pub unsafe extern "C" fn capstudio_musetalk_lipsync_json(
             if pixel_bytes > 4 * 1024 * 1024 {
                 return Err("preview RGBA8 buffer exceeds 4 MiB FFI probe cap".to_owned());
             }
+            if width < 4 || height < 4 {
+                return Err("frame dimensions must be at least 4x4".to_owned());
+            }
             let frame = vec![196u8; pixel_bytes];
+            let roi_w = (width / 2).max(4).min(width);
+            let roi_h = (height / 4).max(4).min(height);
             let roi = MouthRoiBox {
-                x: width / 4,
-                y: height / 2,
-                width: (width / 2).max(4).min(width),
-                height: (height / 4).max(4).min(height.saturating_sub(height / 2)),
+                x: (width / 4).min(width.saturating_sub(roi_w)),
+                y: (height / 2).min(height.saturating_sub(roi_h)),
+                width: roi_w,
+                height: roi_h,
             };
             let pcm: Vec<f32> = (0..640)
                 .map(|i| {
@@ -317,12 +322,17 @@ pub unsafe extern "C" fn capstudio_dubbing_lipsync_localize_json(
             if pixel_bytes > 4 * 1024 * 1024 {
                 return Err("preview RGBA8 buffer exceeds 4 MiB FFI probe cap".to_owned());
             }
+            if width < 4 || height < 4 {
+                return Err("frame dimensions must be at least 4x4".to_owned());
+            }
             let frame = vec![196u8; pixel_bytes];
+            let roi_w = (width / 2).max(4).min(width);
+            let roi_h = (height / 4).max(4).min(height);
             let roi = MouthRoiBox {
-                x: width / 4,
-                y: height / 2,
-                width: (width / 2).max(2),
-                height: (height / 4).max(2),
+                x: (width / 4).min(width.saturating_sub(roi_w)),
+                y: (height / 2).min(height.saturating_sub(roi_h)),
+                width: roi_w,
+                height: roi_h,
             };
             let ls_cfg = MuseTalkLipSyncConfig {
                 frame_width: width,

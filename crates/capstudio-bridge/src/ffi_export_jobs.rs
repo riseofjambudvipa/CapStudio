@@ -83,19 +83,26 @@ fn update_status(entry: &ExportJobEntry, updater: impl FnOnce(&mut ExportJobStat
     }
 }
 
+const MAX_ACTIVE_EXPORT_JOBS: usize = 8;
+
 fn run_export_job(
     entry: Arc<ExportJobEntry>,
     output_path: PathBuf,
     params: SampleMp4ExportParams,
 ) {
     let outcome = catch_unwind(AssertUnwindSafe(|| -> Result<u64, Option<String>> {
-        if entry.cancel_token.load(Ordering::SeqCst) {
+        let mut cancelled_before_start = false;
+        update_status(&entry, |s| {
+            if entry.cancel_token.load(Ordering::SeqCst) || s.state == ExportJobState::Cancelled {
+                s.state = ExportJobState::Cancelled;
+                cancelled_before_start = true;
+            } else {
+                s.state = ExportJobState::Running;
+            }
+        });
+        if cancelled_before_start {
             return Err(None);
         }
-
-        update_status(&entry, |s| {
-            s.state = ExportJobState::Running;
-        });
 
         let compositor = CompositorEngine::new(params.surface_tier, false);
         let plans = build_animated_plans(&params);
@@ -264,6 +271,17 @@ pub unsafe extern "C" fn capstudio_export_job_start(request_json: *const c_char)
 
         match registry().lock() {
             Ok(mut map) => {
+                let active_count = map
+                    .values()
+                    .filter(|e| {
+                        e.status.lock().ok().is_some_and(|s| {
+                            matches!(s.state, ExportJobState::Queued | ExportJobState::Running)
+                        })
+                    })
+                    .count();
+                if active_count >= MAX_ACTIVE_EXPORT_JOBS {
+                    return error_json("maximum concurrent export jobs reached");
+                }
                 let terminal_ids: Vec<u64> = map
                     .iter()
                     .filter_map(|(&id, e)| {

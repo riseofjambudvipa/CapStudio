@@ -204,12 +204,28 @@ impl ConformClip {
         for effect in &self.effects {
             effect.validate()?;
         }
+        self.validate_depth(0)
+    }
+
+    fn validate_depth(&self, depth: usize) -> Result<()> {
+        if depth > MAX_OTIO_CONFORM_DEPTH {
+            return Err(InterchangeError::InvalidRationalTime(format!(
+                "conform clip nesting exceeds max depth {MAX_OTIO_CONFORM_DEPTH}"
+            )));
+        }
         for child in &self.nested_children {
-            child.validate()?;
+            if child.name.trim().is_empty() || !child.fps.is_finite() || child.fps <= 0.0 || child.duration_frames == 0 {
+                return Err(InterchangeError::InvalidRationalTime("invalid nested conform clip".to_owned()));
+            }
+            for effect in &child.effects { effect.validate()?; }
+            child.validate_depth(depth + 1)?;
         }
         Ok(())
     }
 }
+
+const MAX_OTIO_CONFORM_BYTES: usize = 16 * 1024 * 1024;
+const MAX_OTIO_CONFORM_DEPTH: usize = 32;
 
 /// Serializes a [`ConformClip`] (including nested `Stack.1` compounds, `LinearTimeWarp.1`,
 /// `FreezeFrame.1`, and audio role lane metadata) to OTIO 0.18 JSON.
@@ -279,14 +295,24 @@ fn build_otio_node(clip: &ConformClip) -> Value {
 /// Parses an OTIO 0.18 JSON payload (`Clip.2` or nested `Stack.1`) into a [`ConformClip`]
 /// and emits structured [`ConformDiagnostic`] warnings for unsupported features.
 pub fn import_otio_018_conform(json_text: &str) -> Result<(ConformClip, ConformReport)> {
+    if json_text.len() > MAX_OTIO_CONFORM_BYTES {
+        return Err(InterchangeError::FcpxmlParse(format!(
+            "OTIO conform JSON exceeds {MAX_OTIO_CONFORM_BYTES} byte limit"
+        )));
+    }
     let root: Value = serde_json::from_str(json_text)?;
     let mut report = ConformReport::default();
-    let clip = parse_otio_node(&root, &mut report)?;
+    let clip = parse_otio_node(&root, &mut report, 0)?;
     clip.validate()?;
     Ok((clip, report))
 }
 
-fn parse_otio_node(node: &Value, report: &mut ConformReport) -> Result<ConformClip> {
+fn parse_otio_node(node: &Value, report: &mut ConformReport, depth: usize) -> Result<ConformClip> {
+    if depth > MAX_OTIO_CONFORM_DEPTH {
+        return Err(InterchangeError::FcpxmlParse(format!(
+            "OTIO conform stack nesting exceeds max depth {MAX_OTIO_CONFORM_DEPTH}"
+        )));
+    }
     let obj = node.as_object().ok_or_else(|| {
         InterchangeError::FcpxmlParse("OTIO node must be a JSON object".to_owned())
     })?;
@@ -362,7 +388,7 @@ fn parse_otio_node(node: &Value, report: &mut ConformReport) -> Result<ConformCl
         && let Some(children) = obj.get("children").and_then(Value::as_array)
     {
         for child in children {
-            nested_children.push(parse_otio_node(child, report)?);
+            nested_children.push(parse_otio_node(child, report, depth + 1)?);
         }
     }
 

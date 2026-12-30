@@ -54,7 +54,7 @@ pub(super) fn parse_hms_ts(raw: &str, srt_mode: bool) -> OfflineAiResult<u64> {
         _ => return Err(inv(format!("malformed timestamp `{raw}`"))),
     };
     if m >= 60 || s >= 60 { return Err(inv(format!("out-of-range timestamp `{raw}`"))); }
-    Ok(((h * 60 + m) * 60 + s) * 1_000 + ms)
+    checked_hms_to_ms(h, m, s, ms)
 }
 
 pub(super) fn parse_ass_ts(raw: &str) -> OfflineAiResult<u64> {
@@ -68,7 +68,17 @@ pub(super) fn parse_ass_ts(raw: &str) -> OfflineAiResult<u64> {
     if parts.len() != 3 { return Err(inv(format!("malformed ASS timestamp `{raw}`"))); }
     let (h, m, s) = (parse_u64(parts[0])?, parse_u64(parts[1])?, parse_u64(parts[2])?);
     if m >= 60 || s >= 60 { return Err(inv(format!("out-of-range ASS timestamp `{raw}`"))); }
-    Ok(((h * 60 + m) * 60 + s) * 1_000 + ms)
+    checked_hms_to_ms(h, m, s, ms)
+}
+
+fn checked_hms_to_ms(h: u64, m: u64, s: u64, ms: u64) -> OfflineAiResult<u64> {
+    h.checked_mul(60)
+        .and_then(|v| v.checked_add(m))
+        .and_then(|v| v.checked_mul(60))
+        .and_then(|v| v.checked_add(s))
+        .and_then(|v| v.checked_mul(1_000))
+        .and_then(|v| v.checked_add(ms))
+        .ok_or_else(|| inv("timecode numeric overflow"))
 }
 
 pub(super) fn parse_u64(tok: &str) -> OfflineAiResult<u64> {

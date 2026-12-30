@@ -242,6 +242,9 @@ impl SparseStripRasterizer {
             if idx > 0 { text.push(' '); }
             text.push_str(&word.text);
         }
+        if words.len() > 256 || emojis.len() > 64 {
+            return Err(TextError::InvalidArgument("caption words (max 256) or emojis (max 64) exceed limit".into()));
+        }
         for emoji in emojis { emoji.validate()?; }
 
         let run_contract = self.catalog.plan_text_run(&text, preferred_family)?;
@@ -278,7 +281,10 @@ impl SparseStripRasterizer {
         }
 
         let local_words = build_visual_word_rects(words, &rects, pill_rect, shift, run_contract.direction);
-        let mut pixels = vec![0_u8; width as usize * height as usize * 4];
+        let strip_bytes = (width as usize).checked_mul(height as usize).and_then(|p| p.checked_mul(4))
+            .filter(|&n| n <= 16 * 1024 * 1024)
+            .ok_or_else(|| TextError::InvalidArgument("caption strip exceeds 16 MiB safety cap".into()))?;
+        let mut pixels = vec![0_u8; strip_bytes];
         let mut active_strip_rows = 0_u32;
 
         for row_base in (0..height).step_by(SPARSE_STRIP_HEIGHT as usize) {

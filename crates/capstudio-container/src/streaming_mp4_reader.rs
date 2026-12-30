@@ -185,11 +185,14 @@ fn extract_track_summaries(
             },
         );
     }
+    const MAX_TRACK_SUMMARY_PROBE_SAMPLES: usize = 4_096;
     let mut remaining = map.len();
-    while remaining > 0 {
+    let mut probed = 0usize;
+    while remaining > 0 && probed < MAX_TRACK_SUMMARY_PROBE_SAMPLES {
         let Some(sample) = demuxer.next_sample().map_err(codec_err)? else {
             break;
         };
+        probed += 1;
         if let Some(entry) = sample.sample_entry
             && let Some(s) = map.get_mut(&sample.track.track_id)
             && s.codec == "unknown"

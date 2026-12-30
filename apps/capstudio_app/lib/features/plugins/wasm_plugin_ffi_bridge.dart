@@ -89,7 +89,7 @@ WasmDryRunFfiSnapshot executeWasmPluginDryRunFfi({
         'wasm_bytes': bytes,
         'fuel_budget': entry.telemetry.fuelBudget,
         'max_memory_bytes': entry.telemetry.memoryCapBytes,
-        'auto_fill_sha256': !tamperSha256,
+        'auto_fill_sha256': wasmBytesOverride == null && !tamperSha256,
       },
     );
 
