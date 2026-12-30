@@ -202,6 +202,13 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
     if (_isPlaying) setState(() => _isPlaying = false);
     _controller.setPlayheadMs((_controller.playheadMs + deltaMs).clamp(0, _controller.totalDurationMs));
   }
+  void _jumpToEditPoint(int dir) {
+    final List<int> pts = <int>{0, _controller.totalDurationMs, ?_inPointMs, ?_outPointMs, for (final CaptionWord w in _controller.words) ...<int>[w.startMs, w.endMs]}.toList()..sort();
+    final int cur = _controller.playheadMs;
+    final int target = dir < 0 ? pts.lastWhere((int t) => t < cur, orElse: () => 0) : pts.firstWhere((int t) => t > cur, orElse: () => _controller.totalDurationMs);
+    if (_isPlaying) setState(() => _isPlaying = false);
+    _controller.setPlayheadMs(target);
+  }
 
   Future<void> _handleImportMedia() async {
     final String? pickedPath = await _mediaImportService.pickMediaFilePath();
@@ -251,14 +258,12 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       onRippleDelete: _handleRippleDelete,
       onSetInPoint: () => _setRangeMarker(isInPoint: true),
       onSetOutPoint: () => _setRangeMarker(isInPoint: false),
-      onJumpStart: () => _controller.setPlayheadMs(0),
-      onJumpEnd: () => _controller.setPlayheadMs(_controller.totalDurationMs),
-      onUndo: () {
-        if (_controller.canUndo) _controller.undo();
-      },
-      onRedo: () {
-        if (_controller.canRedo) _controller.redo();
-      },
+      onJumpStart: () { if (_isPlaying) setState(() => _isPlaying = false); _controller.setPlayheadMs(0); },
+      onJumpEnd: () { if (_isPlaying) setState(() => _isPlaying = false); _controller.setPlayheadMs(_controller.totalDurationMs); },
+      onJumpPrevEdit: () => _jumpToEditPoint(-1),
+      onJumpNextEdit: () => _jumpToEditPoint(1),
+      onUndo: () { if (_controller.canUndo) _controller.undo(); },
+      onRedo: () { if (_controller.canRedo) _controller.redo(); },
       onZoomTimelineToFit: () => setState(() => _timelineZoom = 1.0),
       onZoomTimelineIn: () => setState(() => _timelineZoom = (_timelineZoom + 0.5).clamp(1.0, 4.0)),
       onZoomTimelineOut: () => setState(() => _timelineZoom = (_timelineZoom - 0.5).clamp(1.0, 4.0)),
@@ -471,28 +476,14 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
     );
   }
 
-  Widget _buildInspectorBody() {
-    switch (_activeTab) {
-      case ProInspectorTab.styles:
-        return ProCaptionStyleBrowser(
-          selectedPreset: _selectedPreset,
-          includeParityStyles: true,
-          onSelectPreset: (ProCaptionStylePreset preset) => setState(() => _selectedPreset = preset),
-        );
-      case ProInspectorTab.words:
-        return WordPanelScreen(controller: _controller, engineService: _engineService);
-      case ProInspectorTab.broll:
-        return EditorPanelsScreen(engineService: _engineService);
-      case ProInspectorTab.aiTools:
-        return ProAiWorkspaceHub(initialTab: widget.initialAiTab, engineService: _engineService);
-      case ProInspectorTab.export:
-        return ExportStudioScreen(engineService: _engineService);
-      case ProInspectorTab.proNle:
-        return ProM7Inspector(engineService: _engineService);
-      case ProInspectorTab.packs:
-        return StudioManagerScreen(engineService: _engineService);
-      case ProInspectorTab.logs:
-        return const StudioLogsPanel();
-    }
-  }
+  Widget _buildInspectorBody() => switch (_activeTab) {
+        ProInspectorTab.styles => ProCaptionStyleBrowser(selectedPreset: _selectedPreset, includeParityStyles: true, onSelectPreset: (ProCaptionStylePreset preset) => setState(() => _selectedPreset = preset)),
+        ProInspectorTab.words => WordPanelScreen(controller: _controller, engineService: _engineService),
+        ProInspectorTab.broll => EditorPanelsScreen(engineService: _engineService),
+        ProInspectorTab.aiTools => ProAiWorkspaceHub(initialTab: widget.initialAiTab, engineService: _engineService),
+        ProInspectorTab.export => ExportStudioScreen(engineService: _engineService),
+        ProInspectorTab.proNle => ProM7Inspector(engineService: _engineService),
+        ProInspectorTab.packs => StudioManagerScreen(engineService: _engineService),
+        ProInspectorTab.logs => const StudioLogsPanel(),
+      };
 }

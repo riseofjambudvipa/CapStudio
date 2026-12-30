@@ -83,11 +83,11 @@ class StageBrandOverlayLayer extends StatelessWidget {
         config.corner == BrandOverlayCorner.bottomRight;
     final String logo = config.logoText.trim();
     final String watermark = config.watermarkText.trim();
-    return Positioned(
+    return PositionedDirectional(
       top: isTop ? 12 : null,
       bottom: isTop ? null : 12,
-      left: isRight ? null : 12,
-      right: isRight ? 12 : null,
+      start: isRight ? null : 12,
+      end: isRight ? 12 : null,
       child: IgnorePointer(
         child: Opacity(
           opacity: config.opacity.clamp(0.15, 1.0),
@@ -121,7 +121,7 @@ class _LogoPill extends StatelessWidget {
       children: <Widget>[
         const Icon(Icons.verified_rounded, size: 13, color: StudioTokens.accentAmber),
         const SizedBox(width: 5),
-        Text(text, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: StudioTokens.textPrimary)),
+        Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: StudioTokens.textPrimary))),
       ],
     ),
   );

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 
 /// Telemetry snapshot from live Rust smart render-cache planner FFI or Offline fallback.
 class SmartCachePlanUiSnapshot {
@@ -146,6 +147,7 @@ class _SmartCachePlanCardState extends State<SmartCachePlanCard> {
 
   @override
   Widget build(BuildContext context) {
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
     final double usedMib = _snap.projectedBytes / (1024 * 1024);
     final double budgetMib = _snap.budgetBytes / (1024 * 1024);
     final double usageRatio = budgetMib > 0 ? (usedMib / budgetMib).clamp(0.0, 1.0) : 0.0;
@@ -170,11 +172,11 @@ class _SmartCachePlanCardState extends State<SmartCachePlanCard> {
               spacing: 6,
               runSpacing: 4,
               children: <Widget>[
-                const Text(
+                Text(
                   'Smart Cache Plan',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: StudioTokens.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: glass.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w700),
                 ),
                 StudioBadgePill(
                   key: const ValueKey<String>('m19_smart_cache_backend_badge'),
@@ -234,7 +236,7 @@ class _SmartCachePlanCardState extends State<SmartCachePlanCard> {
               key: const ValueKey<String>('m19_smart_cache_budget_text'),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 10, fontWeight: FontWeight.w600),
+              style: TextStyle(color: glass.textSecondary, fontSize: 10, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
             ClipRRect(
@@ -243,9 +245,9 @@ class _SmartCachePlanCardState extends State<SmartCachePlanCard> {
                 key: const ValueKey<String>('m19_smart_cache_budget_bar'),
                 value: usageRatio,
                 minHeight: 5,
-                backgroundColor: Colors.white.withValues(alpha: 0.08),
+                backgroundColor: glass.divider,
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  usageRatio >= 0.9 ? StudioTokens.accentAmber : StudioTokens.accentCyan,
+                  usageRatio >= 0.9 ? adaptiveAccentInk(context, StudioTokens.accentAmber) : glass.accent,
                 ),
               ),
             ),
@@ -256,7 +258,7 @@ class _SmartCachePlanCardState extends State<SmartCachePlanCard> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: _snap.ok ? StudioTokens.accentMint : StudioTokens.textMuted,
+                color: _snap.ok ? adaptiveAccentInk(context, StudioTokens.accentMint) : glass.textMuted,
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
               ),

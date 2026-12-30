@@ -251,15 +251,17 @@ class StageHudPill extends StatelessWidget {
           Container(width: 5, height: 5, decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle)),
           const SizedBox(width: 4),
         ],
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: StudioTokens.textSecondary,
-            fontSize: 9.5,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.3,
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: StudioTokens.textSecondary,
+              fontSize: 9.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.3,
+            ),
           ),
         ),
       ]),

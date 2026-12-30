@@ -292,7 +292,7 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
         StudioGlassActionChip(
           key: const ValueKey<String>('timeline_clear_io_btn'),
           icon: Icons.clear_rounded, label: 'I/O', active: true,
-          accent: StudioTokens.accentAmber, onTap: widget.onClearRangeMarkers, tooltip: 'Clear In/Out Range (Alt+X)',
+          accent: StudioTokens.accentAmber, onTap: widget.onClearRangeMarkers, tooltip: 'Clear In/Out Range (Alt+X / Shift+X)',
         ),
       ],
     ];
@@ -400,7 +400,7 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
                   key: ValueKey<String>('timeline_word_clip_${w.id}'),
                   onTap: () { setState(() { _selectedWordId = w.id; _selectedTrackClip = null; }); widget.onScrub(w.startMs); },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5), alignment: Alignment.centerLeft,
+                padding: const EdgeInsets.symmetric(horizontal: 5), alignment: AlignmentDirectional.centerStart,
                 decoration: BoxDecoration(
                   color: StudioTokens.accentCyan.withValues(alpha: selected ? 0.30 : (active ? 0.22 : 0.13)),
                   borderRadius: BorderRadius.circular(6),

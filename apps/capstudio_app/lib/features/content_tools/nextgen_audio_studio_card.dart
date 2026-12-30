@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/l10n/capstudio_l10n.dart';
 import '../../core/theme/studio_palettes.dart';
+import 'nextgen_speech_captions_section.dart';
 
 /// Interactive studio card exposing CapStudio's local Zero-GPL Next-Gen Audio &
 /// Speech engines: HTDemucs MIT 4-Stem Separator (#162) and Voxtral Mini 4B
@@ -132,6 +133,12 @@ class _NextGenAudioStudioCardState extends State<NextGenAudioStudioCard> {
                 const SizedBox(height: 10),
                 _buildSpeechSection(p, compact),
                 const SizedBox(height: 10),
+                NextGenSpeechCaptionsSection(
+                  engine: widget.engine, palette: p, compact: compact,
+                  accentInk: highContrastInkFor(p.accent),
+                  onStatus: (String s) => setState(() => _statusLine = s),
+                ),
+                const SizedBox(height: 10),
                 Semantics(
                   liveRegion: true,
                   child: Text(
@@ -171,7 +178,9 @@ class _NextGenAudioStudioCardState extends State<NextGenAudioStudioCard> {
         ),
       ),
     );
-    final Widget title = Text(
+    final Widget title = Semantics(
+      header: true,
+      child: Text(
       'Next-Gen Audio & Realtime Speech',
       maxLines: compact ? 2 : 1,
       overflow: TextOverflow.ellipsis,
@@ -180,7 +189,7 @@ class _NextGenAudioStudioCardState extends State<NextGenAudioStudioCard> {
         fontSize: compact ? 12.5 : 13.5,
         fontWeight: FontWeight.w700,
       ),
-    );
+    ));
     if (compact) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

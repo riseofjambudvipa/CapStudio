@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/studio_glass.dart';
+import '../../../core/theme/studio_glass_theme.dart';
 import '../editor_studio_controller.dart';
 
 import 'word_popover_models.dart';
@@ -130,7 +131,8 @@ class _WordPopoverCardState extends State<WordPopoverCard> {
   }
 
   Widget _buildHeader(bool isMicro) {
-    final Color previewColor = _current.highlightColor ?? StudioTokens.textPrimary;
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
+    final Color previewColor = _current.highlightColor ?? glass.textPrimary;
     return Wrap(
       spacing: 6,
       runSpacing: 4,
@@ -185,7 +187,7 @@ class _WordPopoverCardState extends State<WordPopoverCard> {
       children: <Widget>[
         Text(
           isMicro ? 'Color' : 'Highlight Color',
-          style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 11),
+          style: TextStyle(color: StudioGlassTheme.of(context).textSecondary, fontSize: 11),
         ),
         const SizedBox(height: 4),
         Wrap(
@@ -225,7 +227,7 @@ class _WordPopoverCardState extends State<WordPopoverCard> {
             color: swatchColor,
             shape: BoxShape.circle,
             border: Border.all(
-              color: selected ? Colors.white : Colors.white.withValues(alpha: 0.25),
+              color: selected ? StudioGlassTheme.of(context).textPrimary : StudioGlassTheme.of(context).borderGlass,
               width: selected ? 2.2 : 1.0,
             ),
           ),
@@ -245,7 +247,7 @@ class _WordPopoverCardState extends State<WordPopoverCard> {
           children: <Widget>[
             Text(
               isMicro ? 'Scale' : 'Emphasis Scale',
-              style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 11),
+              style: TextStyle(color: StudioGlassTheme.of(context).textSecondary, fontSize: 11),
             ),
             Text(
               '${_current.clampedScale.toStringAsFixed(2)}x',
@@ -263,6 +265,8 @@ class _WordPopoverCardState extends State<WordPopoverCard> {
           max: WordStyleOverride.maxScale,
           divisions: 16,
           value: _current.clampedScale,
+          label: '${_current.clampedScale.toStringAsFixed(2)}x',
+          semanticFormatterCallback: (double v) => 'Emphasis scale ${v.toStringAsFixed(2)} times',
           onChanged: (double v) => _emit(_current.copyWith(emphasisScale: v)),
         ),
       ],
@@ -276,7 +280,7 @@ class _WordPopoverCardState extends State<WordPopoverCard> {
       children: <Widget>[
         Text(
           isMicro ? 'Emoji' : 'Emoji Override',
-          style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 11),
+          style: TextStyle(color: StudioGlassTheme.of(context).textSecondary, fontSize: 11),
         ),
         const SizedBox(height: 4),
         Wrap(
