@@ -325,7 +325,7 @@ class StudioShortcutsOverlay extends StatelessWidget {
         _ShortcutEntry('S / B / C', 'Split / Blade at Playhead'),
         _ShortcutEntry('X / Del / Backspace', 'Ripple Delete'),
         _ShortcutEntry('I / O', 'Set In / Out Range'),
-        _ShortcutEntry('⌘/Ctrl + Z / Y / Shift+Z', 'Undo / Redo'),
+        _ShortcutEntry('⌘/Ctrl + Z / ⌘/Ctrl+Shift+Z', 'Undo / Redo'),
         _ShortcutEntry('= / + / - / Shift+Z', 'Zoom In / Out / Fit'),
         _ShortcutEntry('G', 'Toggle Magnetic Snap'),
       ],

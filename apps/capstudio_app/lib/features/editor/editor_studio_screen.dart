@@ -253,7 +253,7 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
 
   Widget _categoryChip(Key key, String label, bool selected, ColorScheme colors, Color chipInk, VoidCallback onTap) {
     return Padding(
-      padding: const EdgeInsets.only(right: 6),
+      padding: const EdgeInsetsDirectional.only(end: 6),
       child: ChoiceChip(
         key: key,
         label: Text(label),

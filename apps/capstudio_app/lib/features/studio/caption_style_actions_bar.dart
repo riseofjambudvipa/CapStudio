@@ -93,7 +93,7 @@ class CommunityStylePack {
 
 const List<CommunityStylePack> kCommunityStylePacks = <CommunityStylePack>[
   CommunityStylePack(id: 'viral_2026', name: 'Viral Shorts 2026', author: '@capstudio_core', styleCount: 24, searchQuery: 'Viral', accent: StudioTokens.accentAmber),
-  CommunityStylePack(id: 'kinetic_pop', name: 'Kinetic Pop & Bounce', author: '@motion_lab', styleCount: 18, searchQuery: 'Kinetic', accent: Color(0xFFFF3366)),
+  CommunityStylePack(id: 'kinetic_pop', name: 'Kinetic Pop & Bounce', author: '@motion_lab', styleCount: 18, searchQuery: 'Kinetic', accent: Color(0xFFC8104B)),
   CommunityStylePack(id: 'neon_cyber', name: 'Neon Cyber Glow', author: '@synth_creators', styleCount: 16, searchQuery: 'Neon', accent: StudioTokens.accentCyan),
   CommunityStylePack(id: 'cinema_sub', name: 'Documentary Cinema', author: '@film_grade', styleCount: 14, searchQuery: 'Cinema', accent: Color(0xFF10B981)),
 ];

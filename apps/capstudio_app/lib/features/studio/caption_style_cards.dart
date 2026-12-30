@@ -400,9 +400,14 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
                           PositionedDirectional(
                             top: 4,
                             end: 4,
-                            child: GestureDetector(
-                              onTap: () => setState(() => _tab = _GalleryTab.customize),
-                              child: Container(
+                            child: Semantics(
+                              button: true,
+                              label: 'Customize ${preset.name} caption style',
+                              child: Tooltip(
+                                message: 'Customize style',
+                                child: GestureDetector(
+                                  onTap: () => setState(() => _tab = _GalleryTab.customize),
+                                  child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: StudioTokens.accentAmber,
@@ -419,6 +424,8 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
                               ),
                             ),
                           ),
+                        ),
+                      ),
                       ],
                     ),
                   ),
@@ -436,14 +443,22 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
                       ),
                     ),
                     if (preset.hasSfx)
-                      GestureDetector(
-                        key: ValueKey<String>('style_card_sfx_${preset.id}'),
-                        onTap: () => setState(() {
-                          if (!_mutedSfxIds.remove(preset.id)) {
-                            _mutedSfxIds.add(preset.id);
-                          }
-                        }),
-                        child: Icon(sfxMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded, size: 11.5, color: sfxColor),
+                      Semantics(
+                        button: true,
+                        toggled: !sfxMuted,
+                        label: sfxMuted ? 'Unmute ${preset.name} SFX' : 'Mute ${preset.name} SFX',
+                        child: Tooltip(
+                          message: sfxMuted ? 'Unmute SFX' : 'Mute SFX',
+                          child: GestureDetector(
+                            key: ValueKey<String>('style_card_sfx_${preset.id}'),
+                            onTap: () => setState(() {
+                              if (!_mutedSfxIds.remove(preset.id)) {
+                                _mutedSfxIds.add(preset.id);
+                              }
+                            }),
+                            child: Icon(sfxMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded, size: 11.5, color: sfxColor),
+                          ),
+                        ),
                       ),
                   ],
                 ),

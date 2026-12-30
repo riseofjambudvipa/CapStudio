@@ -137,7 +137,7 @@ class PluginManagerView extends StatelessWidget {
                   ],
                   const SizedBox(height: 6),
                   Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: FilledButton(
                       key: Key('plugin_toggle_${plugin.id}'),
                       onPressed: () =>
@@ -310,7 +310,7 @@ class _CollaborationCommentsViewState extends State<CollaborationCommentsView> {
                   ),
                   const SizedBox(height: 6),
                   Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: OutlinedButton(
                       key: Key('comment_resolve_${comment.id}'),
                       onPressed: () => ctrl.toggleCommentResolved(comment.id),

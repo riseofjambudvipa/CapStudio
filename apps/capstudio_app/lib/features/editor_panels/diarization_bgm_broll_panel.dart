@@ -306,7 +306,7 @@ class BgmAutoDuckingMixerCard extends StatelessWidget {
             key: const Key('bgm_ducking_meter_bar'),
             height: 10,
             color: colors.surfaceContainerHighest,
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: TweenAnimationBuilder<double>(
               tween: Tween<double>(end: controller.liveDuckingMeterLevel),
               duration: const Duration(milliseconds: 220),

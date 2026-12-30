@@ -162,11 +162,17 @@ Future<void> showBatchExportQueueSheet(
                             children: <Widget>[
                               IconButton(
                                 tooltip: 'Move job up',
+                                visualDensity: VisualDensity.compact,
+                                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                                padding: EdgeInsets.zero,
                                 icon: const Icon(Icons.arrow_upward_rounded, size: 18),
                                 onPressed: index > 0 ? () => controller.moveBatchJob(index, index - 1) : null,
                               ),
                               IconButton(
                                 tooltip: 'Remove job',
+                                visualDensity: VisualDensity.compact,
+                                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                                padding: EdgeInsets.zero,
                                 icon: const Icon(Icons.close_rounded, size: 18),
                                 onPressed: () => controller.removeBatchJob(job.id),
                               ),

@@ -17,13 +17,14 @@ import 'm34_m37_studio_suite_card.dart';
 import 'm38_nextgen_studio_card.dart';
 import 'm39_pro_studio_card.dart';
 import 'm40_nextgen_studio_card.dart';
+import 'nextgen_3d_lipsync_studio_card.dart';
 import 'nextgen_audio_studio_card.dart';
 import 'nextgen_vision_studio_card.dart';
 import 'voice_foley_card.dart';
 
-/// Unified M28–M32 Pro Studio Labs launcher mounting all interactive creator
-/// cards (`StoryStudioScreen`, `MultiRollDirectorCard`, `MagicEraseFxCard`,
-/// `TransitionsGalleryV2Card`, `VoiceFoleyCard`, `MagicEraseBrushCanvasCard`).
+/// Unified Pro Studio Labs launcher mounting all interactive offline creator
+/// cards including Story Studio, Multi-Roll, VFX, Broadcast QA, Next-Gen Vision,
+/// Next-Gen Audio, and 3DGS & Zero-Shot Lip-Sync.
 class ProStudioLabsSheet extends StatefulWidget {
   const ProStudioLabsSheet({
     super.key,
@@ -56,6 +57,7 @@ class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
     'Neural & Perceptual',
     'Next-Gen Vision',
     'Next-Gen Audio',
+    '3DGS & Lip-Sync',
   ];
 
   @override
@@ -173,8 +175,14 @@ class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
           l10n: widget.l10n,
           palette: widget.palette,
         );
-      default:
+      case 11:
         return NextGenAudioStudioCard(
+          engine: widget.engine,
+          l10n: widget.l10n,
+          palette: widget.palette,
+        );
+      default:
+        return NextGen3dLipSyncStudioCard(
           engine: widget.engine,
           l10n: widget.l10n,
           palette: widget.palette,

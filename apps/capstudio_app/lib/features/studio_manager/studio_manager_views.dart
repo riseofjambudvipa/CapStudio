@@ -76,7 +76,7 @@ class OnboardingRecoveryView extends StatelessWidget {
                 if (missing > 0) ...<Widget>[
                   const SizedBox(height: 8),
                   Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: FilledButton(
                       key: const Key('onboarding_recover_btn'),
                       onPressed: controller.recoverMissingAssets,
@@ -128,7 +128,7 @@ class OnboardingRecoveryView extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: OutlinedButton(
                       key: Key('onboarding_toggle_${step.id}'),
                       onPressed: () =>
@@ -287,7 +287,7 @@ class _DownloadablePacksViewState extends State<DownloadablePacksView> {
                   ],
                   const SizedBox(height: 6),
                   Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: pack.status == PackInstallStatus.installed
                         ? OutlinedButton(
                             key: Key('pack_action_${pack.id}'),

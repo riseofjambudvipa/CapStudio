@@ -163,7 +163,7 @@ class _StudioAiTitleDialogState extends State<_StudioAiTitleDialog> {
                   FilledButton(
                     key: const Key('ai_title_save_btn'),
                     onPressed: _save,
-                    style: FilledButton.styleFrom(backgroundColor: _amber, foregroundColor: Colors.white),
+                    style: FilledButton.styleFrom(backgroundColor: _amber, foregroundColor: const Color(0xFF141414)),
                     child: const Text('Save Title', style: TextStyle(fontWeight: FontWeight.w700)),
                   ),
                 ],
