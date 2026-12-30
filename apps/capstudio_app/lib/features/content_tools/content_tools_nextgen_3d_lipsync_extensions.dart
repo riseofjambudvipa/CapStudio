@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'content_tools_catalog.dart';
 
 /// Post-2027 Zero-GPL 3D/4D Gaussian Splatting & Zero-Shot Lip-Sync tools
-/// extending [ContentToolsCatalog.allTools] from 79 to 83 unique offline utilities.
+/// extending [ContentToolsCatalog.allTools] from 79 to 84 unique offline utilities.
 const List<ContentToolDefinition> kNextGen3dLipSyncContentTools =
     <ContentToolDefinition>[
       ContentToolDefinition(
@@ -79,6 +79,24 @@ const List<ContentToolDefinition> kNextGen3dLipSyncContentTools =
           'Verify Apache-2.0 gsplat license firewall and Naga-validated WGSL sort kernel',
           'Compute power-of-two bitonic compare-and-swap dispatch schedule within 128 MiB VRAM',
           'Emit deterministic back-to-front 4D splat ordering with camera frustum culling',
+        ],
+      ),
+      ContentToolDefinition(
+        id: 'gaussian_splat_flythrough',
+        title: '3DGS Camera Fly-Through (100+ FPS)',
+        description:
+            'Animate smooth Catmull-Rom 3D/4D Gaussian splat camera fly-throughs with frustum culling, bitonic depth sorting, studio relighting, and 0-LSB bypass via Apache-2.0 gsplat.',
+        category: ContentToolCategory.editing,
+        offlineCapable: true,
+        icon: Icons.videocam_rounded,
+        inputPlaceholder: 'splats=64; frames=12; fps=60; z_end=4.0',
+        defaultSampleInput:
+            'model=gsplat-webgpu-v1; splats=64; frames=12; fps=60; key_light=0.85',
+        estimatedSeconds: 2,
+        pipelineStages: <String>[
+          'Verify Apache-2.0 gsplat license firewall and <=128 MiB mobile VRAM cap',
+          'Evaluate Catmull-Rom 3D camera trajectory with frustum culling and bitonic depth sort',
+          'Verify 100+ FPS frame budget and 0-LSB bypass with RFC 6902 dry-run patch preview',
         ],
       ),
     ];

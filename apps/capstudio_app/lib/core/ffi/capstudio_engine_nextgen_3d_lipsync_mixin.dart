@@ -12,8 +12,9 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_bindings_nextgen_3d_lipsync.dart';
 
-/// Engine mixin exposing Real-Time 3D/4D Gaussian Splatting (`gsplat` Apache-2.0)
-/// WebGPU Bitonic Depth Sort, and Zero-Shot Lip-Sync (`MuseTalk` Apache-2.0) via C-ABI `#164–#167`.
+/// Engine mixin exposing Real-Time 3D/4D Gaussian Splatting (`gsplat` Apache-2.0),
+/// WebGPU Bitonic Depth Sort, Catmull-Rom Camera Fly-Through, and Zero-Shot
+/// Lip-Sync (`MuseTalk` Apache-2.0) via C-ABI `#164–#168`.
 mixin CapStudioEngineNextGen3dLipSyncMixin on ChangeNotifier {
   bool get isNativeLoaded;
   CapStudioEngineInfo get engineInfo;
@@ -116,6 +117,42 @@ mixin CapStudioEngineNextGen3dLipSyncMixin on ChangeNotifier {
           'camera_z': cameraZ,
           'near_plane': nearPlane,
           'far_plane': farPlane,
+          'model_id': modelId,
+          'license': license,
+        },
+      );
+
+  Map<String, Object?> evalGaussianSplatFlythrough({
+    int width = 1920,
+    int height = 1080,
+    double fps = 60.0,
+    int frameCount = 12,
+    int splatCount = 64,
+    double nearPlane = 0.1,
+    double farPlane = 500.0,
+    double keyLightIntensity = 0.85,
+    double rimLightIntensity = 0.25,
+    double cameraZStart = 0.0,
+    double cameraZEnd = 4.0,
+    bool bypass = false,
+    String modelId = 'gsplat-webgpu-v1',
+    String license = 'Apache-2.0',
+  }) =>
+      _callNextGen3dLipSyncJson(
+        (CapStudioFfiBindingsNextGen3dLipSync b) => b.gaussianSplatFlythroughJson,
+        <String, Object?>{
+          'width': width,
+          'height': height,
+          'fps': fps,
+          'frame_count': frameCount,
+          'splat_count': splatCount,
+          'near_plane': nearPlane,
+          'far_plane': farPlane,
+          'key_light_intensity': keyLightIntensity,
+          'rim_light_intensity': rimLightIntensity,
+          'camera_z_start': cameraZStart,
+          'camera_z_end': cameraZEnd,
+          'bypass': bypass,
           'model_id': modelId,
           'license': license,
         },

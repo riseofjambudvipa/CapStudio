@@ -25,6 +25,7 @@ pub mod error;
 pub mod film_emulation;
 pub mod film_halation_optics;
 pub mod gaussian_splat_3d;
+pub mod gaussian_splat_camera;
 pub mod gaussian_splat_sort;
 pub mod hdr_bt2446_sdr;
 pub mod hdr_tonemap;
@@ -60,6 +61,11 @@ pub use gaussian_splat_sort::{
     PADDING_SPLAT_INDEX, SORT_KEY_STRIDE_BYTES, SplatSortKey, encode_descending_depth_key,
     plan_bitonic_sort_passes, run_bitonic_depth_sort_cpu_oracle,
     validate_gaussian_splat_sort_wgsl,
+};
+pub use gaussian_splat_camera::{
+    CameraKeyframe3D, FlythroughConfig, FlythroughFrameMetrics, FlythroughReport,
+    MAX_FLYTHROUGH_FRAMES, MAX_FLYTHROUGH_KEYFRAMES, TARGET_100FPS_FRAME_BUDGET_MS,
+    evaluate_catmull_rom_camera, evaluate_gaussian_splat_flythrough,
 };
 pub use temporal_denoise::{
     MAX_TEMPORAL_DENOISE_DIM, MOBILE_TEMPORAL_VRAM_CAP_BYTES, TEMPORAL_DENOISE_WGSL,

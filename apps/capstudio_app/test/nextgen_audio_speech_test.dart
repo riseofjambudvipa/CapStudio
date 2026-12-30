@@ -39,13 +39,13 @@ void main() {
     expect(speechRes['mode'], 'dry_run');
   });
 
-  test('Creator Tools catalog expands to 83 unique tools with 12-locale + RTL parity', () {
+  test('Creator Tools catalog expands to 84 unique tools with 12-locale + RTL parity', () {
     expect(kNextGenAudioContentTools.length, 2);
-    expect(ContentToolsCatalog.allTools.length, 83);
+    expect(ContentToolsCatalog.allTools.length, 84);
     final Set<String> uniqueIds = ContentToolsCatalog.allTools
         .map((ContentToolDefinition t) => t.id)
         .toSet();
-    expect(uniqueIds.length, 83);
+    expect(uniqueIds.length, 84);
 
     for (final ContentToolDefinition tool in kNextGenAudioContentTools) {
       expect(tool.offlineCapable, isTrue);
@@ -64,8 +64,8 @@ void main() {
     expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
     for (final String locale in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(locale);
-      expect(l10n.t('tools_subtitle'), contains('83'));
-      expect(l10n.t('search_hint'), contains('83'));
+      expect(l10n.t('tools_subtitle'), contains('84'));
+      expect(l10n.t('search_hint'), contains('84'));
     }
     expect(CapStudioL10n('ar').isRtl, isTrue);
   });

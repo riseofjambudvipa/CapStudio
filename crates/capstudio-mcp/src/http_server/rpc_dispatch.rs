@@ -265,6 +265,10 @@ fn handle_tool_call(id: Value, params: &Value, state: &Mutex<Value>) -> Value {
             Ok(req) => tool_ok(id, "planned offline neural stem separation", crate::neural_stem_tool::execute_neural_stem_separate(&req)),
             Err(msg) => jsonrpc_err(id, -32602, msg),
         },
+        "scene.gaussian_splat_render" => match crate::gaussian_splat_tool::parse_gaussian_splat_request(&args) {
+            Ok(req) => tool_ok(id, "planned offline 3DGS render", crate::gaussian_splat_tool::execute_gaussian_splat_render(&req)),
+            Err(msg) => jsonrpc_err(id, -32602, msg),
+        },
         _ => jsonrpc_err(id, -32601, format!("Unhandled CapStudio MCP tool: {name}")),
     }
 }

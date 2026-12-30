@@ -220,16 +220,17 @@ void main() {
       'Zero-Shot Local Lip-Sync (MuseTalk)',
       'Multilingual Dubbing & Lip-Sync Localizer',
       '3DGS WebGPU Bitonic Depth Sort',
+      '3DGS Camera Fly-Through (100+ FPS)',
     ];
 
     test('contains all 30 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(83));
+      expect(ContentToolsCatalog.allTools.length, equals(84));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(83),
+        equals(84),
       );
       expect(
         ContentToolsCatalog.allTools

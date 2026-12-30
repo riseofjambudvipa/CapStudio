@@ -7,9 +7,9 @@ import 'package:capstudio_app/features/content_tools/content_tools_catalog.dart'
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('FFI bindings #164-#167 expose exact 3DGS, MuseTalk, Dubbing & Sort symbols (167/167)', () {
-    expect(CapStudioFfiBindingsNextGen3dLipSync.nextGen3dLipSyncSymbolCount, 4);
-    expect(CapStudioFfiBindingsNextGen3dLipSync.totalSymbolCount, 167);
+  test('FFI bindings #164-#168 expose exact 3DGS, MuseTalk, Dubbing, Sort & Fly-Through symbols (168/168)', () {
+    expect(CapStudioFfiBindingsNextGen3dLipSync.nextGen3dLipSyncSymbolCount, 5);
+    expect(CapStudioFfiBindingsNextGen3dLipSync.totalSymbolCount, 168);
     expect(
       CapStudioFfiBindingsNextGen3dLipSync.symbolNames,
       <String>[
@@ -17,11 +17,12 @@ void main() {
         'capstudio_musetalk_lipsync_json',
         'capstudio_dubbing_lipsync_localize_json',
         'capstudio_gaussian_splat_sort_json',
+        'capstudio_gaussian_splat_flythrough_json',
       ],
     );
   });
 
-  test('CapStudioEngineService dry-run returns structured payloads for #164-#167', () {
+  test('CapStudioEngineService dry-run returns structured payloads for #164-#168', () {
     final CapStudioEngineService engine = CapStudioEngineService();
 
     final Map<String, Object?> splat = engine.evalGaussianSplat3d(
@@ -66,23 +67,48 @@ void main() {
     expect(sortPayload['splat_count'], 64);
     expect(sortPayload['time_sec'], 0.25);
     expect(sortPayload['license'], 'Apache-2.0');
+
+    final Map<String, Object?> fly = engine.evalGaussianSplatFlythrough(
+      splatCount: 64,
+      frameCount: 16,
+      fps: 60.0,
+      cameraZEnd: 5.5,
+      bypass: false,
+    );
+    expect(fly['ok'], isFalse);
+    expect(fly['mode'], 'dry_run');
+    final Map<String, Object?> flyPayload = fly['payload']! as Map<String, Object?>;
+    expect(flyPayload['splat_count'], 64);
+    expect(flyPayload['frame_count'], 16);
+    expect(flyPayload['camera_z_end'], 5.5);
+    expect(flyPayload['license'], 'Apache-2.0');
+
+    final Map<String, Object?> blockedFly = engine.evalGaussianSplatFlythrough(
+      modelId: 'inria-3dgs',
+      license: 'CC-BY-NC-4.0',
+    );
+    expect(blockedFly['ok'], isFalse);
+    final Map<String, Object?> blockedPayload = blockedFly['payload']! as Map<String, Object?>;
+    expect(blockedPayload['model_id'], 'inria-3dgs');
+    expect(blockedPayload['license'], 'CC-BY-NC-4.0');
   });
 
-  test('ContentToolsCatalog expands to 83 unique offline tools with 12-locale L10n', () {
-    expect(ContentToolsCatalog.allTools.length, 83);
+  test('ContentToolsCatalog expands to 84 unique offline tools with 12-locale L10n', () {
+    expect(ContentToolsCatalog.allTools.length, 84);
     final Set<String> ids = ContentToolsCatalog.allTools
         .map((ContentToolDefinition t) => t.id)
         .toSet();
-    expect(ids.length, 83);
+    expect(ids.length, 84);
     expect(ids.contains('gaussian_splat_3d_relight'), isTrue);
     expect(ids.contains('musetalk_zero_shot_lipsync'), isTrue);
     expect(ids.contains('dubbing_lipsync_localize'), isTrue);
     expect(ids.contains('gaussian_splat_bitonic_sort'), isTrue);
+    expect(ids.contains('gaussian_splat_flythrough'), isTrue);
 
     for (final String code in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(code);
-      expect(l10n.t('tools_subtitle').contains('83'), isTrue, reason: 'locale=$code');
-      expect(l10n.t('search_hint').contains('83'), isTrue, reason: 'locale=$code');
+      expect(l10n.t('tools_subtitle').contains('84'), isTrue, reason: 'locale=$code');
+      expect(l10n.t('search_hint').contains('84'), isTrue, reason: 'locale=$code');
     }
     expect(CapStudioL10n('ar').isRtl, isTrue);
   });
