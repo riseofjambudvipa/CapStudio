@@ -93,12 +93,12 @@ void main() {
     expect(blockedPayload['license'], 'CC-BY-NC-4.0');
   });
 
-  test('ContentToolsCatalog expands to 84 unique offline tools with 12-locale L10n', () {
-    expect(ContentToolsCatalog.allTools.length, 84);
+  test('ContentToolsCatalog expands to 85 unique offline tools with 12-locale L10n', () {
+    expect(ContentToolsCatalog.allTools.length, 85);
     final Set<String> ids = ContentToolsCatalog.allTools
         .map((ContentToolDefinition t) => t.id)
         .toSet();
-    expect(ids.length, 84);
+    expect(ids.length, 85);
     expect(ids.contains('gaussian_splat_3d_relight'), isTrue);
     expect(ids.contains('musetalk_zero_shot_lipsync'), isTrue);
     expect(ids.contains('dubbing_lipsync_localize'), isTrue);
@@ -107,8 +107,8 @@ void main() {
 
     for (final String code in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(code);
-      expect(l10n.t('tools_subtitle').contains('84'), isTrue, reason: 'locale=$code');
-      expect(l10n.t('search_hint').contains('84'), isTrue, reason: 'locale=$code');
+      expect(l10n.t('tools_subtitle').contains('85'), isTrue, reason: 'locale=$code');
+      expect(l10n.t('search_hint').contains('85'), isTrue, reason: 'locale=$code');
     }
     expect(CapStudioL10n('ar').isRtl, isTrue);
   });

@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'content_tools_catalog.dart';
 
 /// Post-2027 Zero-GPL Neural Audio & Realtime Speech tools extending
-/// [ContentToolsCatalog.allTools] from 77 to 79 unique offline-capable utilities.
+/// [ContentToolsCatalog.allTools] with offline-capable audio & live captioning utilities.
 const List<ContentToolDefinition> kNextGenAudioContentTools =
     <ContentToolDefinition>[
       ContentToolDefinition(
@@ -43,6 +43,24 @@ const List<ContentToolDefinition> kNextGenAudioContentTools =
           'Verify Apache-2.0 Voxtral license firewall and streaming SHA-256 integrity',
           'Run energy/ZCR VAD on 80 ms audio chunks within <200 ms latency budget',
           'Emit partial and endpoint-finalized multilingual caption deltas',
+        ],
+      ),
+      ContentToolDefinition(
+        id: 'realtime_speech_live_captions',
+        title: 'Realtime Speech Live Captions (<200ms)',
+        description:
+            'Generate word-timed SRT and WebVTT live captions under 200 ms offline via Apache-2.0 Voxtral Mini 4B Realtime INT8 with 0-LSB silence bypass.',
+        category: ContentToolCategory.editing,
+        offlineCapable: true,
+        icon: Icons.closed_caption_rounded,
+        inputPlaceholder: 'model=voxtral-mini-4b-realtime-int8; format=srt; lang=en',
+        defaultSampleInput:
+            'model=voxtral-mini-4b-realtime-int8; chunk_ms=80; format=web_vtt; lang=hi',
+        estimatedSeconds: 1,
+        pipelineStages: <String>[
+          'Verify Apache-2.0/MIT license firewall and <=128 MiB mobile RAM budget',
+          'Stream 80 ms VAD chunks with sub-200 ms latency and 0-LSB silence bypass',
+          'Wrap and format word-timed SRT/WebVTT cues for live timeline caption tracks',
         ],
       ),
     ];

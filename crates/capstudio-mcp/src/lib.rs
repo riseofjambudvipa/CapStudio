@@ -12,6 +12,7 @@ pub mod dry_run;
 pub mod dubbing_lipsync_tool;
 pub mod error;
 pub mod gaussian_splat_tool;
+pub mod realtime_speech_tool;
 pub mod http_server;
 pub mod neural_stem_tool;
 pub mod protocol_2026;
@@ -32,6 +33,11 @@ pub use dubbing_lipsync_tool::{
     DubbingLipSyncRequest, DubbingShotKind, MAX_DUBBING_DURATION_MS, MAX_LOCALE_TAG_BYTES,
     MIN_DUBBING_DURATION_MS, dubbing_lipsync_tool_descriptor, execute_dubbing_lipsync,
     parse_dubbing_lipsync_request, validate_dubbing_lipsync_firewall,
+};
+pub use realtime_speech_tool::{
+    MAX_MCP_SPEECH_CHUNKS, MAX_MCP_SPEECH_LATENCY_MS, MOBILE_SPEECH_MCP_RAM_CAP_MIB,
+    RealtimeSpeechMcpRequest, execute_realtime_speech_tool, parse_realtime_speech_args,
+    realtime_speech_tool_descriptor, validate_realtime_speech_mcp_firewall,
 };
 pub use gaussian_splat_tool::{
     GaussianSplatMcpRequest, MAX_MCP_FLYTHROUGH_FRAMES, MAX_MCP_SPLAT_COUNT, MAX_MCP_SPLAT_DIM,

@@ -75,6 +75,7 @@ pub fn capstudio_mcp_tools() -> Vec<McpToolDescriptor> {
         crate::dubbing_lipsync_tool::dubbing_lipsync_tool_descriptor(),
         crate::neural_stem_tool::neural_stem_tool_descriptor(),
         crate::gaussian_splat_tool::gaussian_splat_tool_descriptor(),
+        crate::realtime_speech_tool::realtime_speech_tool_descriptor(),
     ]
 }
 

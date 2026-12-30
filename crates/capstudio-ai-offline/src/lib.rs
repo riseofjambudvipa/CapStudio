@@ -22,6 +22,7 @@ pub mod neural_vad;
 pub mod nextgen_post2027_onnx;
 pub mod nextgen_vision_onnx;
 pub mod onnx_manager;
+pub mod realtime_speech_captions;
 pub mod realtime_speech_voxtral;
 pub mod semantic_emoji;
 pub mod stt_diarization;
@@ -69,6 +70,11 @@ pub use neural_vad::{
     NEURAL_VAD_FRAME_MS, NEURAL_VAD_FRAME_SAMPLES, NEURAL_VAD_SAMPLE_RATE_HZ,
     NeuralVadAggressiveness, NeuralVadConfig, NeuralVadEngine, NeuralVadFrame,
     detect_neural_speech_segments, detect_neural_speech_segments_i16, merge_neural_vad_frames,
+};
+pub use realtime_speech_captions::{
+    MAX_CAPTION_STREAM_CHUNKS, MOBILE_SPEECH_RAM_CAP_MIB, RealtimeCaptionCue,
+    RealtimeCaptionFormat, RealtimeSpeechCaptionConfig, RealtimeSpeechCaptionReport,
+    evaluate_realtime_speech_captions,
 };
 pub use realtime_speech_voxtral::{
     BANNED_REALTIME_SPEECH_TOKENS, MAX_REALTIME_SPEECH_LATENCY_MS, MAX_SPEECH_CHUNK_MS,

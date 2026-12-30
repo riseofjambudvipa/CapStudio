@@ -269,6 +269,10 @@ fn handle_tool_call(id: Value, params: &Value, state: &Mutex<Value>) -> Value {
             Ok(req) => tool_ok(id, "planned offline 3DGS render", crate::gaussian_splat_tool::execute_gaussian_splat_render(&req)),
             Err(msg) => jsonrpc_err(id, -32602, msg),
         },
+        "audio.realtime_speech_transcribe" => match crate::realtime_speech_tool::execute_realtime_speech_tool(&args) {
+            Ok(out) => tool_ok(id, "planned offline realtime speech transcription", out),
+            Err(msg) => jsonrpc_err(id, -32602, msg),
+        },
         _ => jsonrpc_err(id, -32601, format!("Unhandled CapStudio MCP tool: {name}")),
     }
 }

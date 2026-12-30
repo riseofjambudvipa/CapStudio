@@ -52,6 +52,7 @@ pub mod ffi_m38_nextgen_studio;
 pub mod ffi_m39_pro_vfx_delivery;
 pub mod ffi_m40_nextgen_studio;
 pub mod ffi_nextgen_3d_lipsync;
+pub mod ffi_nextgen_speech_captions;
 pub mod ffi_nextgen_splat_flythrough;
 pub mod ffi_nextgen_splat_sort;
 pub mod ffi_nextgen_audio;
@@ -71,6 +72,7 @@ pub use ffi_nextgen_3d_lipsync::{
     capstudio_dubbing_lipsync_localize_json, capstudio_gaussian_splat_3d_json,
     capstudio_musetalk_lipsync_json,
 };
+pub use ffi_nextgen_speech_captions::capstudio_realtime_speech_captions_json;
 pub use ffi_nextgen_splat_flythrough::capstudio_gaussian_splat_flythrough_json;
 pub use ffi_nextgen_splat_sort::capstudio_gaussian_splat_sort_json;
 pub use ffi_nextgen_audio::{capstudio_neural_stem_separate_json, capstudio_realtime_speech_stream_json};

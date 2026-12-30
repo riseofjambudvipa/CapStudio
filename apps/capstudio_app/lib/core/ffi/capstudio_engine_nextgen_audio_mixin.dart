@@ -12,9 +12,9 @@ import 'capstudio_native_bridge.dart';
 
 export 'capstudio_ffi_bindings_nextgen_audio.dart';
 
-/// Engine mixin exposing Neural 4-Stem Separation (`HTDemucs` MIT) and
-/// Sub-200ms Realtime Streaming Speech (`Voxtral Mini 4B Realtime` Apache-2.0)
-/// via C-ABI symbols `#162–#163`.
+/// Engine mixin exposing Neural 4-Stem Separation (`HTDemucs` MIT),
+/// Sub-200ms Realtime Streaming Speech (`Voxtral Mini 4B Realtime` Apache-2.0),
+/// and Live Word-Timed SRT/WebVTT Captioning via C-ABI symbols `#162–#163`, `#169`.
 mixin CapStudioEngineNextGenAudioMixin on ChangeNotifier {
   bool get isNativeLoaded;
   CapStudioEngineInfo get engineInfo;
@@ -57,6 +57,30 @@ mixin CapStudioEngineNextGenAudioMixin on ChangeNotifier {
           'chunk_ms': chunkMs,
           'language_code': languageCode,
           'chunks': chunks,
+        },
+      );
+
+  Map<String, Object?> evalRealtimeSpeechCaptions({
+    String modelId = 'voxtral-mini-4b-realtime-int8',
+    String license = 'Apache-2.0',
+    int chunkMs = 80,
+    int chunkCount = 6,
+    int maxCharsPerLine = 42,
+    String languageCode = 'en',
+    String format = 'srt',
+    bool bypass = false,
+  }) =>
+      _callNextGenAudioJson(
+        (CapStudioFfiBindingsNextGenAudio b) => b.realtimeSpeechCaptionsJson,
+        <String, Object?>{
+          'model_id': modelId,
+          'license': license,
+          'chunk_ms': chunkMs,
+          'chunk_count': chunkCount,
+          'max_chars_per_line': maxCharsPerLine,
+          'language_code': languageCode,
+          'format': format,
+          'bypass': bypass,
         },
       );
 

@@ -9,7 +9,7 @@ use serde_json::json;
 #[test]
 fn mcp_tool_catalog_exposes_19_tools_including_dubbing_lipsync() {
     let tools = capstudio_mcp_tools();
-    assert_eq!(tools.len(), 20);
+    assert_eq!(tools.len(), 21);
     assert!(tools.iter().any(|t| t.name == "localization.dubbing_lipsync"));
 }
 
