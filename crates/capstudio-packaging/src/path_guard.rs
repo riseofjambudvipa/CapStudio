@@ -3,7 +3,7 @@
 //! Cross-platform `typed-path` Zip-Slip and path-portability guard for `.capstudio`
 //! project archives and `ADR-005` Ultra-HD Emoji Packs.
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use typed_path::{Utf8UnixComponent, Utf8UnixPath, Utf8WindowsComponent, Utf8WindowsPath};
 
 use crate::error::{PackagingError, PackagingResult};
@@ -15,9 +15,19 @@ const WINDOWS_RESERVED_NAMES: &[&str] = &[
 
 /// A validated, canonical forward-slash UTF-8 relative path safe for extraction on
 /// Windows, macOS, Linux, Android, iOS, and Web OPFS.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(transparent)]
 pub struct NormalizedArchivePath(String);
+
+impl<'de> Deserialize<'de> for NormalizedArchivePath {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let raw = String::deserialize(deserializer)?;
+        Self::parse(&raw).map_err(serde::de::Error::custom)
+    }
+}
 
 impl NormalizedArchivePath {
     /// Parses and validates `raw` against both Unix and Windows `typed-path` semantics,

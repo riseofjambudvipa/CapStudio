@@ -185,15 +185,31 @@ pub(crate) fn validate_job_id(job_id: &str) -> NotifyResult<()> {
 
 /// Scrubs accidental API keys or tokens from outbound notification text.
 #[must_use]
+fn is_windows_user_path(lower: &str) -> bool {
+    let bytes = lower.as_bytes();
+    bytes.len() >= 9
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && (lower[2..].starts_with("\\users\\") || lower[2..].starts_with("/users/"))
+}
+
 fn is_telegram_secret(tok: &str) -> bool {
-    let trimmed = tok.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | '{' | '}' | '(' | ')'));
+    let trimmed = tok.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | '{' | '}' | '(' | ')' | '[' | ']'));
     let lower = trimmed.to_ascii_lowercase();
-    let is_win_path = lower.len() >= 9
-        && lower.as_bytes()[0].is_ascii_alphabetic()
-        && lower.as_bytes()[1] == b':'
-        && (lower[2..].starts_with("\\users\\") || lower[2..].starts_with("/users/"));
+    let path_lower = lower
+        .strip_prefix("file://localhost")
+        .or_else(|| lower.strip_prefix("file://"))
+        .unwrap_or(&lower);
+    let path_lower = path_lower
+        .strip_prefix('/')
+        .filter(|rest| is_windows_user_path(rest))
+        .unwrap_or(path_lower);
     trimmed.starts_with("sk-")
+        || trimmed.starts_with("sk_live_")
+        || trimmed.starts_with("rk_live_")
         || trimmed.starts_with("ghp_")
+        || trimmed.starts_with("gho_")
+        || trimmed.starts_with("ghs_")
         || trimmed.starts_with("github_pat_")
         || trimmed.starts_with("AIza")
         || trimmed.starts_with("ya29.")
@@ -205,20 +221,36 @@ fn is_telegram_secret(tok: &str) -> bool {
         || trimmed.starts_with("ASIA")
         || trimmed.starts_with("glpat-")
         || trimmed.starts_with("hf_")
-        || lower.starts_with("/home/")
-        || lower.starts_with("/users/")
-        || is_win_path
+        || trimmed.starts_with("-----BEGIN")
+        || path_lower.starts_with("/home/")
+        || path_lower.starts_with("/users/")
+        || is_windows_user_path(path_lower)
         || (trimmed.starts_with("bot") && trimmed.contains(':') && trimmed.len() > 20)
 }
 
 pub fn scrub_secrets(input: &str) -> String {
+    let mut redact_next_bearer = false;
     input
         .split_whitespace()
         .map(|tok| {
+            if redact_next_bearer {
+                redact_next_bearer = false;
+                return "[REDACTED]".to_owned();
+            }
+            if tok.eq_ignore_ascii_case("bearer") {
+                redact_next_bearer = true;
+                return tok.to_owned();
+            }
             if let Some((prefix, val)) = tok.split_once('=')
                 && is_telegram_secret(val)
             {
                 format!("{prefix}=[REDACTED]")
+            } else if let Some((prefix, val)) = tok.split_once(':')
+                && !prefix.is_empty()
+                && !is_telegram_secret(tok)
+                && is_telegram_secret(val)
+            {
+                format!("{prefix}:[REDACTED]")
             } else if is_telegram_secret(tok) {
                 "[REDACTED]".to_owned()
             } else {

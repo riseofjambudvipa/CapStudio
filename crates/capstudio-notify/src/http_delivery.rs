@@ -127,8 +127,9 @@ impl NotifyHttpClient {
             .header("Content-Type", "application/json")
             .header("User-Agent", "CapStudio-Notify/0.1")
             .send_json(&prepared.payload_json)
-            .map_err(|e| NotifyError::HttpTransport {
-                detail: scrub_token(&scrub_secrets(&e.to_string()), webhook_url.trim()),
+            .map_err(|e| {
+                let scrubbed = scrub_discord_webhook_error(&e.to_string(), webhook_url.trim());
+                NotifyError::HttpTransport { detail: scrubbed }
             })?;
 
         let status = response.status().as_u16();
@@ -187,6 +188,17 @@ fn is_valid_telegram_bot_token(token: &str) -> bool {
         && secret
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+}
+
+fn scrub_discord_webhook_error(raw_error: &str, webhook_url: &str) -> String {
+    let mut scrubbed = scrub_token(&scrub_secrets(raw_error), webhook_url);
+    let path_only = webhook_url.split(['?', '#']).next().unwrap_or(webhook_url);
+    if let Some(token_seg) = path_only.rsplit('/').find(|seg| !seg.is_empty())
+        && token_seg.len() >= 16
+    {
+        scrubbed = scrub_token(&scrubbed, token_seg);
+    }
+    scrubbed
 }
 
 fn scrub_token(text: &str, secret: &str) -> String {

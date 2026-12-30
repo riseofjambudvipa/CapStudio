@@ -80,6 +80,15 @@ pub fn verify_emoji_pack(
             reason: "pack_id and assets list must be non-empty".to_owned(),
         });
     }
+    if manifest.pack_version.trim() != "1.0" {
+        return Err(PackagingError::InvalidEmojiPack {
+            pack_id: manifest.pack_id.clone(),
+            reason: format!(
+                "unsupported pack_version `{}`; expected `1.0`",
+                manifest.pack_version
+            ),
+        });
+    }
 
     if !ALLOWED_PACK_LICENSES
         .iter()
@@ -118,6 +127,15 @@ pub fn verify_emoji_pack(
         )?;
     }
 
+    for extra_path in extracted_files.keys() {
+        if !verified_files.contains_key(extra_path) {
+            return Err(PackagingError::InvalidEmojiPack {
+                pack_id: manifest.pack_id.clone(),
+                reason: format!("unverified extra file `{}` in emoji pack", extra_path.as_str()),
+            });
+        }
+    }
+
     Ok(VerifiedEmojiPack {
         manifest,
         verified_files,
@@ -144,6 +162,12 @@ fn verify_asset_file(
             path: safe_path.as_str().to_owned(),
             expected: expected_sha256.to_owned(),
             actual,
+        });
+    }
+    if verified_files.contains_key(&safe_path) {
+        return Err(PackagingError::InvalidEmojiPack {
+            pack_id: pack_id.to_owned(),
+            reason: format!("duplicate emoji asset path `{}`", safe_path.as_str()),
         });
     }
     verified_files.insert(safe_path, actual);

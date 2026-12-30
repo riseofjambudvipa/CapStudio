@@ -245,7 +245,13 @@ impl ResumableUploadSession {
                 header: format!("bytes=0-{byte_end_inclusive}"),
             });
         }
-        self.bytes_uploaded = byte_end_inclusive + 1;
+        let next_offset = byte_end_inclusive + 1;
+        if next_offset < self.bytes_uploaded {
+            return Err(YouTubeUploadError::InvalidRangeHeader {
+                header: format!("bytes=0-{byte_end_inclusive} regresses past {}", self.bytes_uploaded),
+            });
+        }
+        self.bytes_uploaded = next_offset;
         Ok(())
     }
 

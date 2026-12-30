@@ -143,6 +143,9 @@ pub fn parse_motion_spec(doc: &ParsedSkillDocument) -> SkillsResult<ParsedMotion
             continue;
         };
         if !payload.is_empty() {
+            if directives.len() >= MAX_MOTION_DIRECTIVES {
+                return Err(invalid("motion spec directive count must be within 1..=64"));
+            }
             directives.push(parse_directive_line(payload)?);
         }
     }

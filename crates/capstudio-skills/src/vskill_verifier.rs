@@ -78,20 +78,30 @@ pub fn compute_vskill_payload_sha256(
 /// Builds the canonical signing message authenticated by Ed25519.
 #[must_use]
 pub fn canonical_signing_message(manifest: &VskillManifest) -> Vec<u8> {
-    let perms: Vec<&str> = manifest
+    let perms = manifest
         .requested_permissions
         .iter()
         .map(|p| p.as_str())
-        .collect();
-    format!(
-        "{VSKILL_SIGNING_DOMAIN}:{}:{}:{}:{}:{}",
-        manifest.skill_id,
-        manifest.version,
-        manifest.license,
-        manifest.payload_sha256_hex,
-        perms.join(","),
-    )
-    .into_bytes()
+        .collect::<Vec<_>>()
+        .join(",");
+    let fields: [&str; 7] = [
+        VSKILL_SIGNING_DOMAIN,
+        &manifest.skill_id,
+        &manifest.version,
+        &manifest.license,
+        &manifest.publisher_key_id,
+        &manifest.payload_sha256_hex,
+        &perms,
+    ];
+    let mut out = Vec::new();
+    for field in fields {
+        let len = field.len().to_string();
+        out.extend_from_slice(len.as_bytes());
+        out.push(b':');
+        out.extend_from_slice(field.as_bytes());
+        out.push(b'\n');
+    }
+    out
 }
 
 /// Signs a `.vskill` bundle deterministically with an Ed25519 `SigningKey`.

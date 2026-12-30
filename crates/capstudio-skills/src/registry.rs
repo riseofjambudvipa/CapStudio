@@ -98,6 +98,20 @@ impl SandboxedSkillRegistry {
         }
 
         let skill_doc = parse_skill_markdown(&bundle.skill_markdown, SkillDocumentKind::Skill)?;
+        if skill_doc.name != bundle.manifest.skill_id {
+            return Err(SkillsError::InvalidFrontmatter {
+                reason: "SKILL.md name does not match signed manifest skill_id",
+            });
+        }
+        if !skill_doc
+            .license
+            .trim()
+            .eq_ignore_ascii_case(bundle.manifest.license.trim())
+        {
+            return Err(SkillsError::InvalidFrontmatter {
+                reason: "SKILL.md license does not match signed manifest license",
+            });
+        }
         let motion_doc = match bundle.motion_markdown.as_deref() {
             Some(md) => Some(parse_skill_markdown(md, SkillDocumentKind::Motion)?),
             None => None,
