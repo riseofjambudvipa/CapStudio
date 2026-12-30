@@ -371,7 +371,7 @@ class _C2paInterchangeCardState extends State<C2paInterchangeCard> {
           ),
           if (_controller.lastFfiSnapshot != null) ...<Widget>[
             const SizedBox(height: 3),
-            Text(_controller.lastFfiSnapshot!.statusLine, key: const Key('c2pa_ffi_status_text'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: _controller.lastFfiSnapshot!.usedNativeFfi ? StudioTokens.accentMint : glass.textMuted, fontSize: isMicro ? 8.5 : 10, fontWeight: FontWeight.w600)),
+            Text(_controller.lastFfiSnapshot!.statusLine, key: const Key('c2pa_ffi_status_text'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: _controller.lastFfiSnapshot!.usedNativeFfi ? adaptiveAccentInk(context, StudioTokens.accentMint) : glass.textMuted, fontSize: isMicro ? 8.5 : 10, fontWeight: FontWeight.w600)),
           ],
           if (snippet.isNotEmpty) ...<Widget>[
             const SizedBox(height: 4),

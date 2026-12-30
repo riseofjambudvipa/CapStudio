@@ -17,8 +17,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 import 'package:flutter/foundation.dart';
-
 import '../diagnostics/studio_logs_panel.dart';
 import '../editor/editor_studio_controller.dart';
 import '../settings/settings_controller.dart';
@@ -269,7 +269,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       onClearRangeMarkers: () => setState(() { _inPointMs = null; _outPointMs = null; }),
       onToggleShortcutsOverlay: () => setState(() => _showShortcutsOverlay = !_showShortcutsOverlay),
       onDismissShortcutsOverlay: _handleEscapeDismiss,
-      isShortcutsOverlayOpen: _showShortcutsOverlay || _isFullscreenPreview,
+      isShortcutsOverlayOpen: _showShortcutsOverlay,
       child: FocusTraversalGroup(
         policy: OrderedTraversalPolicy(),
         child: Stack(

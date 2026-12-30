@@ -299,12 +299,12 @@ class StudioHomeFilterBar extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: <Widget>[
-              const Icon(Icons.folder_outlined, size: 15, color: StudioTokens.textSecondary),
+              Icon(Icons.folder_outlined, size: 15, color: g.isLight ? g.textMuted : StudioTokens.textSecondary),
               const SizedBox(width: 6),
-              const Text(
+              Text(
                 'Folders',
                 style: TextStyle(
-                  color: StudioTokens.textSecondary,
+                  color: g.isLight ? g.textMuted : StudioTokens.textSecondary,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),

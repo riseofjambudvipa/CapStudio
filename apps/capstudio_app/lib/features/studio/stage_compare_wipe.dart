@@ -46,6 +46,7 @@ class StageColorCompareWipe extends StatelessWidget {
     if (!compareEnabled) return graded;
 
     final double frac = splitFraction.clamp(0.05, 0.95);
+    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints box) {
         final double w = box.maxWidth;
@@ -55,16 +56,16 @@ class StageColorCompareWipe extends StatelessWidget {
           key: const ValueKey<String>('stage_compare_wipe_stack'),
           fit: StackFit.expand,
           children: <Widget>[
-            // Left side (ungraded "Before" reference).
+            // Start side (ungraded "Before" reference).
             child,
-            // Right side (graded "After" preview clipped at splitFraction).
+            // End side (graded "After" preview clipped at splitFraction).
             ClipRect(
-              clipper: _RightSplitClipper(frac),
+              clipper: _RightSplitClipper(frac, isRtl: isRtl),
               child: graded,
             ),
             // Vertical split divider line.
-            Positioned(
-              left: (splitX - 1.0).clamp(0.0, w),
+            PositionedDirectional(
+              start: (splitX - 1.0).clamp(0.0, w),
               top: 0,
               bottom: 0,
               child: IgnorePointer(
@@ -99,8 +100,8 @@ class StageColorCompareWipe extends StatelessWidget {
               ),
             ],
             // Interactive drag handle centered on the split line.
-            Positioned(
-              left: (splitX - 18.0).clamp(0.0, (w - 36.0).clamp(0.0, w)),
+            PositionedDirectional(
+              start: (splitX - 18.0).clamp(0.0, (w - 36.0).clamp(0.0, w)),
               top: 0,
               bottom: 0,
               width: 36,
@@ -121,8 +122,9 @@ class StageColorCompareWipe extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   onHorizontalDragUpdate: (DragUpdateDetails d) {
                     if (w <= 0 || onSplitChanged == null) return;
+                    final double delta = isRtl ? -d.delta.dx : d.delta.dx;
                     final double next =
-                        ((splitX + d.delta.dx) / w).clamp(0.05, 0.95);
+                        ((splitX + delta) / w).clamp(0.05, 0.95);
                     onSplitChanged!(next);
                   },
                   onDoubleTap: () => onSplitChanged?.call(0.5),
@@ -189,14 +191,16 @@ class _CompareLabelBadge extends StatelessWidget {
 }
 
 class _RightSplitClipper extends CustomClipper<Rect> {
-  const _RightSplitClipper(this.fraction);
+  const _RightSplitClipper(this.fraction, {this.isRtl = false});
   final double fraction;
+  final bool isRtl;
 
   @override
-  Rect getClip(Size size) =>
-      Rect.fromLTRB(size.width * fraction, 0, size.width, size.height);
+  Rect getClip(Size size) => isRtl
+      ? Rect.fromLTRB(0, 0, size.width * (1.0 - fraction), size.height)
+      : Rect.fromLTRB(size.width * fraction, 0, size.width, size.height);
 
   @override
   bool shouldReclip(_RightSplitClipper oldClipper) =>
-      oldClipper.fraction != fraction;
+      oldClipper.fraction != fraction || oldClipper.isRtl != isRtl;
 }

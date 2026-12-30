@@ -21,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/ffi/capstudio_native_bridge.dart';
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 import '../editor/editor_studio_controller.dart';
 import 'pro_studio_timeline_painters.dart';
 
@@ -233,11 +234,12 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
   }
 
   Widget _buildTimelineToolbar({required CaptionWord? targetWord}) {
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
     final bool canSplit = targetWord != null && targetWord.durationMs >= 100;
     final List<Widget> left = <Widget>[
-      const Icon(Icons.view_timeline_outlined, size: 14, color: StudioTokens.accentCyan),
+      Icon(Icons.view_timeline_outlined, size: 14, color: adaptiveAccentInk(context, StudioTokens.accentCyan)),
       const SizedBox(width: 6),
-      const Text('Timeline', style: TextStyle(color: StudioTokens.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w600)),
+      Text('Timeline', style: TextStyle(color: g.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w600)),
       const SizedBox(width: 8),
       StudioBadgePill(
         label: targetWord != null ? 'Clip: ${targetWord.text}' : '60 FPS · Rational64',
@@ -264,7 +266,7 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
         padding: const EdgeInsets.symmetric(horizontal: 6),
         child: Text(
           '${_zoom.toStringAsFixed(1)}×', key: const ValueKey<String>('timeline_zoom_label'),
-          style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600),
+          style: TextStyle(color: g.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600),
         ),
       ),
       StudioGlassActionChip(
@@ -275,14 +277,14 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
       StudioGlassActionChip(
         key: const ValueKey<String>('timeline_zoom_fit_btn'),
         icon: Icons.fit_screen_rounded, label: 'Fit', enabled: _zoom > 1.0,
-        onTap: () => _adjustZoom(1.0 - _zoom), tooltip: 'Zoom to Fit (Shift+Z)',
+        onTap: () => _adjustZoom(1.0 - _zoom), tooltip: 'Zoom to Fit (0 / Shift+Z)',
       ),
       if (widget.onToggleSnap != null) ...<Widget>[
         const SizedBox(width: 6),
         StudioGlassActionChip(
           key: const ValueKey<String>('timeline_snap_toggle_btn'),
           icon: Icons.align_horizontal_center_rounded, label: 'Snap',
-          active: widget.snapEnabled, onTap: widget.onToggleSnap, tooltip: 'Magnetic Snap (G)',
+          active: widget.snapEnabled, onTap: widget.onToggleSnap, tooltip: 'Magnetic Snap (G / N)',
         ),
       ],
       if ((widget.inPointMs != null || widget.outPointMs != null) && widget.onClearRangeMarkers != null) ...<Widget>[
@@ -290,7 +292,7 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
         StudioGlassActionChip(
           key: const ValueKey<String>('timeline_clear_io_btn'),
           icon: Icons.clear_rounded, label: 'I/O', active: true,
-          accent: StudioTokens.accentAmber, onTap: widget.onClearRangeMarkers, tooltip: 'Clear In/Out Range',
+          accent: StudioTokens.accentAmber, onTap: widget.onClearRangeMarkers, tooltip: 'Clear In/Out Range (Alt+X)',
         ),
       ],
     ];

@@ -128,27 +128,28 @@ class _StudioShortcutHintFooter extends StatelessWidget {
 
   final VoidCallback onShowShortcuts;
 
-  Widget _hint(String keyLabel, String desc) {
+  Widget _hint(StudioGlassTheme g, String keyLabel, String desc) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.07),
+            color: g.elevatedSurface,
             borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: StudioTokens.borderGlass, width: 0.7),
+            border: Border.all(color: g.borderGlass, width: 0.7),
           ),
-          child: Text(keyLabel, style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 9.5, fontWeight: FontWeight.w600)),
+          child: Text(keyLabel, style: TextStyle(color: g.textPrimary, fontSize: 9.5, fontWeight: FontWeight.w600)),
         ),
         const SizedBox(width: 4),
-        Text(desc, style: const TextStyle(color: StudioTokens.textMuted, fontSize: 9.5)),
+        Text(desc, style: TextStyle(color: g.textMuted, fontSize: 9.5)),
       ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
     final String mod = studioPrimaryModLabel(context);
     return SizedBox(
       height: 22,
@@ -156,17 +157,17 @@ class _StudioShortcutHintFooter extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: <Widget>[
-            _hint('Space', 'Play/Pause'),
+            _hint(g, 'Space', 'Play/Pause'),
             const SizedBox(width: 12),
-            _hint('K', 'Pause'),
+            _hint(g, 'K', 'Pause'),
             const SizedBox(width: 12),
-            _hint('J/L', 'Shuttle'),
+            _hint(g, 'J/L', 'Shuttle'),
             const SizedBox(width: 12),
-            _hint('F', 'Fullscreen'),
+            _hint(g, 'F', 'Fullscreen'),
             const SizedBox(width: 12),
-            _hint('${mod}Z', 'Undo'),
+            _hint(g, '${mod}Z', 'Undo'),
             const SizedBox(width: 12),
-            _hint('${mod}Y', 'Redo'),
+            _hint(g, '${mod}Y', 'Redo'),
             const SizedBox(width: 12),
             Tooltip(
               message: 'All Keyboard Shortcuts (?)',
@@ -176,14 +177,14 @@ class _StudioShortcutHintFooter extends StatelessWidget {
                 child: InkWell(
                   onTap: onShowShortcuts,
                   borderRadius: BorderRadius.circular(4),
-                  child: _hint('?', 'All Shortcuts'),
+                  child: _hint(g, '?', 'All Shortcuts'),
                 ),
               ),
             ),
             const SizedBox(width: 14),
-            Container(width: 6, height: 6, decoration: const BoxDecoration(color: StudioTokens.accentMint, shape: BoxShape.circle)),
+            Container(width: 6, height: 6, decoration: BoxDecoration(color: adaptiveAccentInk(context, StudioTokens.accentMint), shape: BoxShape.circle)),
             const SizedBox(width: 5),
-            const Text('Saved · Local Offline', style: TextStyle(color: StudioTokens.textSecondary, fontSize: 9.5, fontWeight: FontWeight.w500)),
+            Text('Saved · Local Offline', style: TextStyle(color: g.textSecondary, fontSize: 9.5, fontWeight: FontWeight.w500)),
           ],
         ),
       ),

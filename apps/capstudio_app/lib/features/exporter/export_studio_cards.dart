@@ -56,6 +56,7 @@ class AudioMasteringCard extends StatelessWidget {
               min: ExportStudioController.minDuckingDb,
               max: ExportStudioController.maxDuckingDb,
               divisions: 48,
+              semanticFormatterCallback: (double v) => '${v.toStringAsFixed(1)} dB',
               onChanged: controller.setDuckingDb,
             ),
             Text(
@@ -70,6 +71,7 @@ class AudioMasteringCard extends StatelessWidget {
               min: ExportStudioController.minTruePeakDb,
               max: ExportStudioController.maxTruePeakDb,
               divisions: 29,
+              semanticFormatterCallback: (double v) => '${v.toStringAsFixed(1)} dBTP',
               onChanged: controller.setTruePeakCeilingDb,
             ),
             Wrap(

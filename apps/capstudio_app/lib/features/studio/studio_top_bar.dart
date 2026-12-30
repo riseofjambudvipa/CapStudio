@@ -268,7 +268,13 @@ class StudioTopBar extends StatelessWidget {
   );
 
   Widget _modeSwitcher(StudioGlassTheme g, {required bool compact, required bool iconOnly}) {
-    Widget seg(Key key, String label, IconData icon, bool active, VoidCallback onTap) => InkWell(
+    Widget seg(Key key, String label, IconData icon, bool active, VoidCallback onTap) => Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        selected: active,
+        label: label,
+        child: InkWell(
       key: key,
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
@@ -287,7 +293,7 @@ class StudioTopBar extends StatelessWidget {
           ],
         ]),
       ),
-    );
+    )));
     return Container(
       padding: const EdgeInsets.all(2.5),
       decoration: BoxDecoration(color: g.elevatedSurface, borderRadius: BorderRadius.circular(999), border: Border.all(color: g.borderGlass, width: 0.85)),

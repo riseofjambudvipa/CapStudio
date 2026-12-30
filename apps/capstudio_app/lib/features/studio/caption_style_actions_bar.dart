@@ -172,7 +172,11 @@ class _ActionPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return Semantics(
+      button: true,
+      selected: highlighted,
+      label: label.isEmpty ? 'Caption style action' : label,
+      child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
       child: Container(
@@ -191,21 +195,23 @@ class _ActionPill extends StatelessWidget {
             Icon(icon, size: 12.5, color: highlighted ? accent : accent.withValues(alpha: 0.9)),
             if (label.isNotEmpty) ...<Widget>[
               const SizedBox(width: 4),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: highlighted ? accent : StudioTokens.textPrimary,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: highlighted ? accent : StudioTokens.textPrimary,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
