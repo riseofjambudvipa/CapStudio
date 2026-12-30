@@ -349,7 +349,7 @@ class _MulticamDirectorCardState extends State<MulticamDirectorCard> {
                         return Expanded(
                           flex: cut.durationMs.clamp(1, 100000),
                           child: Container(
-                            margin: const EdgeInsets.only(right: 1),
+                            margin: const EdgeInsetsDirectional.only(end: 1),
                             color: _angleColor(cut.angleId),
                           ),
                         );

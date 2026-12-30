@@ -156,12 +156,16 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
           ),
         ),
         const SizedBox(height: 6),
-        Slider(
-          key: const Key('editor_playhead_slider'),
-          min: 0.0,
-          max: _controller.totalDurationMs.toDouble(),
-          value: _controller.playheadMs.clamp(0, _controller.totalDurationMs).toDouble(),
-          onChanged: (double v) => _controller.setPlayheadMs(v.round()),
+        Semantics(
+          label: 'Editor Playhead Position',
+          child: Slider(
+            key: const Key('editor_playhead_slider'),
+            min: 0.0,
+            max: _controller.totalDurationMs.toDouble(),
+            value: _controller.playheadMs.clamp(0, _controller.totalDurationMs).toDouble(),
+            semanticFormatterCallback: (double v) => '${v.round()} ms',
+            onChanged: (double v) => _controller.setPlayheadMs(v.round()),
+          ),
         ),
         Text(
           '${_controller.playheadMs}ms / ${_controller.totalDurationMs}ms · ${style.name}',
@@ -276,9 +280,9 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
         Text('Style Customizer', maxLines: 1, overflow: TextOverflow.ellipsis, style: isMicro ? text.labelLarge : text.titleMedium),
         const SizedBox(height: 4),
         Text('Scale: ${_controller.fontScale.toStringAsFixed(2)}x', maxLines: 1, overflow: TextOverflow.ellipsis, style: text.labelSmall),
-        Slider(key: const Key('editor_font_scale_slider'), min: 0.6, max: 2.0, value: _controller.fontScale, onChanged: _controller.setFontScale),
+        Semantics(label: 'Caption Font Scale', child: Slider(key: const Key('editor_font_scale_slider'), min: 0.6, max: 2.0, value: _controller.fontScale, semanticFormatterCallback: (double v) => '${v.toStringAsFixed(2)}x', onChanged: _controller.setFontScale)),
         Text('Stroke: ${_controller.strokeWidth.toStringAsFixed(1)}px', maxLines: 1, overflow: TextOverflow.ellipsis, style: text.labelSmall),
-        Slider(key: const Key('editor_stroke_width_slider'), min: 0.0, max: 8.0, value: _controller.strokeWidth, onChanged: _controller.setStrokeWidth),
+        Semantics(label: 'Caption Stroke Width', child: Slider(key: const Key('editor_stroke_width_slider'), min: 0.0, max: 8.0, value: _controller.strokeWidth, semanticFormatterCallback: (double v) => '${v.toStringAsFixed(1)} px', onChanged: _controller.setStrokeWidth)),
         Wrap(
           spacing: 6,
           runSpacing: 4,

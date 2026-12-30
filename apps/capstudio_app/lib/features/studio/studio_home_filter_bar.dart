@@ -109,22 +109,22 @@ class StudioHomeFilterBar extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: StudioTokens.bgWindow,
+                    color: g.windowSurface,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: StudioTokens.borderGlass),
+                    border: Border.all(color: g.borderGlass),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Icon(Icons.folder_copy_outlined, size: 14, color: amber),
+                      Icon(Icons.folder_copy_outlined, size: 14, color: amberFg),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
                           '$totalCount projects · Local Unlimited Studio',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: StudioTokens.textPrimary,
+                          style: TextStyle(
+                            color: g.textPrimary,
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
                           ),

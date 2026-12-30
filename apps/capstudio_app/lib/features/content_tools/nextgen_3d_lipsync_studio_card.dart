@@ -8,6 +8,7 @@ import '../../core/l10n/capstudio_l10n.dart';
 import '../../core/theme/studio_palettes.dart';
 import 'nextgen_dubbing_localize_section.dart';
 import 'nextgen_splat_sort_section.dart';
+import 'nextgen_splat_flythrough_section.dart';
 
 /// Interactive studio card exposing CapStudio's local Zero-GPL 3D/4D Gaussian
 /// Splatting (`gsplat` Apache-2.0, `#164`) and Zero-Shot Local Lip-Sync
@@ -170,6 +171,11 @@ class _NextGen3dLipSyncStudioCardState
                 ),
                 const SizedBox(height: 10),
                 NextGenSplatSortSection(
+                  engine: widget.engine, palette: p, compact: compact,
+                  accentInk: accentInk, onStatus: (String s) => setState(() => _statusLine = s),
+                ),
+                const SizedBox(height: 10),
+                NextGenSplatFlythroughSection(
                   engine: widget.engine, palette: p, compact: compact,
                   accentInk: accentInk, onStatus: (String s) => setState(() => _statusLine = s),
                 ),

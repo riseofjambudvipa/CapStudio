@@ -314,7 +314,7 @@ class CaptionEffectAccentBar extends StatelessWidget {
           width: barW,
           height: 5,
           child: Stack(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             children: <Widget>[
               Container(
                 height: 2,
@@ -334,8 +334,8 @@ class CaptionEffectAccentBar extends StatelessWidget {
                   ],
                 ),
               ),
-              Positioned(
-                left: barW * 0.56 - 2.5,
+              PositionedDirectional(
+                start: barW * 0.56 - 2.5,
                 child: Container(
                   width: 5,
                   height: 5,

@@ -144,6 +144,7 @@ class StudioShortcutHost extends StatelessWidget {
     const SingleActivator(LogicalKeyboardKey.digit0): const ZoomTimelineToFitIntent(),
     const SingleActivator(LogicalKeyboardKey.numpad0): const ZoomTimelineToFitIntent(),
     const SingleActivator(LogicalKeyboardKey.equal): const ZoomTimelineInIntent(),
+    const SingleActivator(LogicalKeyboardKey.equal, shift: true): const ZoomTimelineInIntent(),
     const SingleActivator(LogicalKeyboardKey.add): const ZoomTimelineInIntent(),
     const SingleActivator(LogicalKeyboardKey.numpadAdd): const ZoomTimelineInIntent(),
     const SingleActivator(LogicalKeyboardKey.minus): const ZoomTimelineOutIntent(),
@@ -221,7 +222,7 @@ class StudioShortcutHost extends StatelessWidget {
           ClearRangeMarkersIntent: _guarded<ClearRangeMarkersIntent>(onClearRangeMarkers),
           ToggleShortcutsOverlayIntent: _guarded<ToggleShortcutsOverlayIntent>(onToggleShortcutsOverlay, allowWhenOverlayOpen: true),
           DismissShortcutsOverlayIntent: CallbackAction<DismissShortcutsOverlayIntent>(onInvoke: (_) {
-            if (isShortcutsOverlayOpen) onDismissShortcutsOverlay();
+            if (!_isTextInputFocused()) onDismissShortcutsOverlay();
             return null;
           }),
         },
@@ -352,7 +353,7 @@ class StudioShortcutsOverlay extends StatelessWidget {
         _ShortcutEntry('S / B / C', 'Split / Blade at Playhead'),
         _ShortcutEntry('X / Del / Shift+Del / Backspace', 'Ripple Delete'),
         _ShortcutEntry('I / [ / O / ] / Alt+X', 'Set / Clear In-Out Range'),
-        _ShortcutEntry('⌘/Ctrl + Z / ⌘/Ctrl+Shift+Z / Y', 'Undo / Redo'),
+        _ShortcutEntry('⌘/Ctrl + Z / ⌘/Ctrl+Shift+Z / ⌘/Ctrl+Y', 'Undo / Redo'),
         _ShortcutEntry('= / + / - / 0 / Shift+Z', 'Zoom In / Out / Fit'),
         _ShortcutEntry('G / N / Shift+G', 'Toggle Snap / Safe Zone'),
       ],
@@ -363,7 +364,7 @@ class StudioShortcutsOverlay extends StatelessWidget {
         _ShortcutEntry('⌘/Ctrl + S', 'Save Project'),
         _ShortcutEntry('⌘/Ctrl + F', 'Find in Transcript'),
         _ShortcutEntry('⌘/Ctrl + E', 'Open Export Studio'),
-        _ShortcutEntry('? / Esc', 'Shortcuts / Close Overlay'),
+        _ShortcutEntry('? / Esc', 'Shortcuts / Close / Exit Fullscreen'),
       ],
     ),
   ];

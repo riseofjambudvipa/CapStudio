@@ -239,7 +239,7 @@ class StudioStageTransportBar extends StatelessWidget {
       PopupMenuItem<String>(
         value: val,
         enabled: enabled,
-        child: Row(children: <Widget>[Icon(icon, size: 16), const SizedBox(width: 8), Text(label)]),
+        child: Row(children: <Widget>[Icon(icon, size: 16), const SizedBox(width: 8), Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis))]),
       );
 
   Widget _buildQuickTuneMenu() => PopupMenuButton<String>(

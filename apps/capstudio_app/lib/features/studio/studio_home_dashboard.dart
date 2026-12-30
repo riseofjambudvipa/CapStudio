@@ -15,6 +15,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 import '../../core/theme/studio_palettes.dart';
 import '../onboarding/studio_onboarding_wizard.dart';
 import 'studio_home_action_pills.dart';

@@ -234,9 +234,9 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
       blurSigma: isMicro ? 0 : 14,
       child: Column(
         children: <Widget>[
-          Icon(inFolder ? Icons.folder_open_outlined : Icons.video_library_outlined, size: isMicro ? 20 : 36, color: StudioTokens.textMuted),
+          Icon(inFolder ? Icons.folder_open_outlined : Icons.video_library_outlined, size: isMicro ? 20 : 36, color: StudioGlassTheme.of(context).textMuted),
           const SizedBox(height: 8),
-          Text(msg, textAlign: TextAlign.center, style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 12)),
+          Text(msg, textAlign: TextAlign.center, style: TextStyle(color: StudioGlassTheme.of(context).textSecondary, fontSize: 12)),
           if (inFolder && onResetFolder != null) ...<Widget>[
             const SizedBox(height: 10),
             TextButton(
@@ -349,7 +349,7 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
                 key: ValueKey<String>('home_delete_project_${p.id}'),
                 onTap: () => store.deleteProject(p.id),
                 borderRadius: BorderRadius.circular(8),
-                child: Padding(padding: const EdgeInsets.all(8), child: Icon(Icons.delete_outline_rounded, size: isMicro ? 14 : 18, color: StudioTokens.textMuted)),
+                child: Padding(padding: const EdgeInsets.all(8), child: Icon(Icons.delete_outline_rounded, size: isMicro ? 14 : 18, color: StudioGlassTheme.of(context).textMuted)),
               ),
             ),
           ),
@@ -402,9 +402,9 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioTokens.textPrimary, fontWeight: FontWeight.w700, fontSize: isMicro ? 10.5 : 12.5)),
+                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioGlassTheme.of(context).textPrimary, fontWeight: FontWeight.w700, fontSize: isMicro ? 10.5 : 12.5)),
                       const SizedBox(height: 3),
-                      Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: StudioTokens.textMuted, fontSize: 10.5)),
+                      Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioGlassTheme.of(context).textMuted, fontSize: 10.5)),
                       if (!isMicro) ...<Widget>[const SizedBox(height: 6), StudioBadgePill(label: badgeLabel, accent: accent)],
                     ],
                   ),

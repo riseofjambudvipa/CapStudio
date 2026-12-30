@@ -194,8 +194,8 @@ class _TimelineStudioScreenState extends State<TimelineStudioScreen> {
                                   ),
                                 ),
                                 for (final TimelineClipView clip in track.clips)
-                                  Positioned(
-                                    left: laneBox.maxWidth * clip.startFraction,
+                                  PositionedDirectional(
+                                    start: laneBox.maxWidth * clip.startFraction,
                                     width: (laneBox.maxWidth *
                                             (clip.endFraction - clip.startFraction))
                                         .clamp(8.0, laneBox.maxWidth),
@@ -203,7 +203,7 @@ class _TimelineStudioScreenState extends State<TimelineStudioScreen> {
                                     bottom: 2,
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 4),
-                                      alignment: Alignment.centerLeft,
+                                      alignment: AlignmentDirectional.centerStart,
                                       decoration: BoxDecoration(
                                         color: Color(clip.colorValue),
                                         borderRadius: BorderRadius.circular(4),
