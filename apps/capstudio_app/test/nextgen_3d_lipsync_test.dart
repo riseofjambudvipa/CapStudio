@@ -7,14 +7,15 @@ import 'package:capstudio_app/features/content_tools/content_tools_catalog.dart'
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('FFI bindings #164-#165 expose exact 3DGS & MuseTalk symbols (165/165)', () {
-    expect(CapStudioFfiBindingsNextGen3dLipSync.nextGen3dLipSyncSymbolCount, 2);
-    expect(CapStudioFfiBindingsNextGen3dLipSync.totalSymbolCount, 165);
+  test('FFI bindings #164-#166 expose exact 3DGS, MuseTalk & Dubbing symbols (166/166)', () {
+    expect(CapStudioFfiBindingsNextGen3dLipSync.nextGen3dLipSyncSymbolCount, 3);
+    expect(CapStudioFfiBindingsNextGen3dLipSync.totalSymbolCount, 166);
     expect(
       CapStudioFfiBindingsNextGen3dLipSync.symbolNames,
       <String>[
         'capstudio_gaussian_splat_3d_json',
         'capstudio_musetalk_lipsync_json',
+        'capstudio_dubbing_lipsync_localize_json',
       ],
     );
   });
@@ -42,6 +43,17 @@ void main() {
     final Map<String, Object?> lsPayload = lipsync['payload']! as Map<String, Object?>;
     expect(lsPayload['model_id'], 'musetalk-1.5-int8');
     expect(lsPayload['blend_strength'], 0.8);
+
+    final Map<String, Object?> dub = engine.evalDubbingLipSyncLocalize(
+      sourceDurationMs: 240.0,
+      targetDurationMs: 200.0,
+      shotType: 'medium_wide',
+    );
+    expect(dub['ok'], isFalse);
+    expect(dub['mode'], 'dry_run');
+    final Map<String, Object?> dubPayload = dub['payload']! as Map<String, Object?>;
+    expect(dubPayload['shot_type'], 'medium_wide');
+    expect(dubPayload['license'], 'Apache-2.0');
   });
 
   test('ContentToolsCatalog expands to 81 unique offline tools with 12-locale L10n', () {

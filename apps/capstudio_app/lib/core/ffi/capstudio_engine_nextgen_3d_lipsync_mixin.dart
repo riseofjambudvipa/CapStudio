@@ -71,6 +71,34 @@ mixin CapStudioEngineNextGen3dLipSyncMixin on ChangeNotifier {
         },
       );
 
+  Map<String, Object?> evalDubbingLipSyncLocalize({
+    int width = 32,
+    int height = 32,
+    double sourceDurationMs = 220.0,
+    double targetDurationMs = 200.0,
+    String shotType = 'close_up',
+    double blendStrength = 0.85,
+    double audioAmplitude = 0.45,
+    bool bypass = false,
+    String modelId = 'musetalk-1.5-int8',
+    String license = 'Apache-2.0',
+  }) =>
+      _callNextGen3dLipSyncJson(
+        (CapStudioFfiBindingsNextGen3dLipSync b) => b.dubbingLipSyncLocalizeJson,
+        <String, Object?>{
+          'width': width,
+          'height': height,
+          'source_duration_ms': sourceDurationMs,
+          'target_duration_ms': targetDurationMs,
+          'shot_type': shotType,
+          'blend_strength': blendStrength,
+          'audio_amplitude': audioAmplitude,
+          'bypass': bypass,
+          'model_id': modelId,
+          'license': license,
+        },
+      );
+
   Map<String, Object?> _callNextGen3dLipSyncJson(
     CapStudioJsonFn Function(CapStudioFfiBindingsNextGen3dLipSync) selector,
     Map<String, Object?> payload,

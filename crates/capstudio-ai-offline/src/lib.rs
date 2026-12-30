@@ -19,6 +19,7 @@ pub mod error;
 pub mod hinglish_emoji;
 pub mod multimodal_embedding_registry;
 pub mod neural_vad;
+pub mod nextgen_post2027_onnx;
 pub mod nextgen_vision_onnx;
 pub mod onnx_manager;
 pub mod realtime_speech_voxtral;
