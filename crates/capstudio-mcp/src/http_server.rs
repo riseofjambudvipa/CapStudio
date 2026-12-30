@@ -51,7 +51,7 @@ fn tool_desc(name: &str, description: &str, input_schema: Value) -> McpToolDescr
     }
 }
 
-/// Returns all 18 CapStudio MCP studio tools exposed by the localhost MCP server.
+/// Returns all 19 CapStudio MCP studio tools exposed by the localhost MCP server.
 pub fn capstudio_mcp_tools() -> Vec<McpToolDescriptor> {
     let empty = || json!({"type": "object", "properties": {}});
     vec![
@@ -73,6 +73,7 @@ pub fn capstudio_mcp_tools() -> Vec<McpToolDescriptor> {
         tool_desc("diagnostics.redacted_report", "Generate a secret-redacted diagnostic report for troubleshooting.", empty()),
         crate::semantic_search_tool::semantic_search_tool_descriptor(),
         crate::dubbing_lipsync_tool::dubbing_lipsync_tool_descriptor(),
+        crate::neural_stem_tool::neural_stem_tool_descriptor(),
     ]
 }
 

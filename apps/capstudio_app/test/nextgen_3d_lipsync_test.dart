@@ -7,20 +7,21 @@ import 'package:capstudio_app/features/content_tools/content_tools_catalog.dart'
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('FFI bindings #164-#166 expose exact 3DGS, MuseTalk & Dubbing symbols (166/166)', () {
-    expect(CapStudioFfiBindingsNextGen3dLipSync.nextGen3dLipSyncSymbolCount, 3);
-    expect(CapStudioFfiBindingsNextGen3dLipSync.totalSymbolCount, 166);
+  test('FFI bindings #164-#167 expose exact 3DGS, MuseTalk, Dubbing & Sort symbols (167/167)', () {
+    expect(CapStudioFfiBindingsNextGen3dLipSync.nextGen3dLipSyncSymbolCount, 4);
+    expect(CapStudioFfiBindingsNextGen3dLipSync.totalSymbolCount, 167);
     expect(
       CapStudioFfiBindingsNextGen3dLipSync.symbolNames,
       <String>[
         'capstudio_gaussian_splat_3d_json',
         'capstudio_musetalk_lipsync_json',
         'capstudio_dubbing_lipsync_localize_json',
+        'capstudio_gaussian_splat_sort_json',
       ],
     );
   });
 
-  test('CapStudioEngineService dry-run returns structured payloads for #164-#165', () {
+  test('CapStudioEngineService dry-run returns structured payloads for #164-#167', () {
     final CapStudioEngineService engine = CapStudioEngineService();
 
     final Map<String, Object?> splat = engine.evalGaussianSplat3d(
@@ -54,22 +55,34 @@ void main() {
     final Map<String, Object?> dubPayload = dub['payload']! as Map<String, Object?>;
     expect(dubPayload['shot_type'], 'medium_wide');
     expect(dubPayload['license'], 'Apache-2.0');
+
+    final Map<String, Object?> sort = engine.evalGaussianSplatSort(
+      splatCount: 64,
+      timeSec: 0.25,
+    );
+    expect(sort['ok'], isFalse);
+    expect(sort['mode'], 'dry_run');
+    final Map<String, Object?> sortPayload = sort['payload']! as Map<String, Object?>;
+    expect(sortPayload['splat_count'], 64);
+    expect(sortPayload['time_sec'], 0.25);
+    expect(sortPayload['license'], 'Apache-2.0');
   });
 
-  test('ContentToolsCatalog expands to 82 unique offline tools with 12-locale L10n', () {
-    expect(ContentToolsCatalog.allTools.length, 82);
+  test('ContentToolsCatalog expands to 83 unique offline tools with 12-locale L10n', () {
+    expect(ContentToolsCatalog.allTools.length, 83);
     final Set<String> ids = ContentToolsCatalog.allTools
         .map((ContentToolDefinition t) => t.id)
         .toSet();
-    expect(ids.length, 82);
+    expect(ids.length, 83);
     expect(ids.contains('gaussian_splat_3d_relight'), isTrue);
     expect(ids.contains('musetalk_zero_shot_lipsync'), isTrue);
     expect(ids.contains('dubbing_lipsync_localize'), isTrue);
+    expect(ids.contains('gaussian_splat_bitonic_sort'), isTrue);
 
     for (final String code in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(code);
-      expect(l10n.t('tools_subtitle').contains('82'), isTrue, reason: 'locale=$code');
-      expect(l10n.t('search_hint').contains('82'), isTrue, reason: 'locale=$code');
+      expect(l10n.t('tools_subtitle').contains('83'), isTrue, reason: 'locale=$code');
+      expect(l10n.t('search_hint').contains('83'), isTrue, reason: 'locale=$code');
     }
     expect(CapStudioL10n('ar').isRtl, isTrue);
   });

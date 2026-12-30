@@ -261,6 +261,10 @@ fn handle_tool_call(id: Value, params: &Value, state: &Mutex<Value>) -> Value {
             }
             Err(msg) => jsonrpc_err(id, -32602, msg),
         },
+        "audio.neural_stem_separate" => match crate::neural_stem_tool::parse_neural_stem_request(&args) {
+            Ok(req) => tool_ok(id, "planned offline neural stem separation", crate::neural_stem_tool::execute_neural_stem_separate(&req)),
+            Err(msg) => jsonrpc_err(id, -32602, msg),
+        },
         _ => jsonrpc_err(id, -32601, format!("Unhandled CapStudio MCP tool: {name}")),
     }
 }

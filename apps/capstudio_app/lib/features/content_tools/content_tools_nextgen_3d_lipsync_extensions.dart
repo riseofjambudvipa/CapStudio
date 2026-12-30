@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'content_tools_catalog.dart';
 
 /// Post-2027 Zero-GPL 3D/4D Gaussian Splatting & Zero-Shot Lip-Sync tools
-/// extending [ContentToolsCatalog.allTools] from 79 to 82 unique offline utilities.
+/// extending [ContentToolsCatalog.allTools] from 79 to 83 unique offline utilities.
 const List<ContentToolDefinition> kNextGen3dLipSyncContentTools =
     <ContentToolDefinition>[
       ContentToolDefinition(
@@ -61,6 +61,24 @@ const List<ContentToolDefinition> kNextGen3dLipSyncContentTools =
           'Verify Apache-2.0 MuseTalk license firewall and <=128 MiB RAM cap',
           'Compute shot-aware WSOLA dubbing isochrony ratio and silence gates',
           'Synchronize dubbed speech with feathered mouth ROI or 0-LSB voice-over bypass',
+        ],
+      ),
+      ContentToolDefinition(
+        id: 'gaussian_splat_bitonic_sort',
+        title: '3DGS WebGPU Bitonic Depth Sort',
+        description:
+            'Plan and execute back-to-front WebGPU compute bitonic depth sorting for 3D/4D Gaussian splats under the 128 MiB mobile VRAM cap via Apache-2.0 gsplat.',
+        category: ContentToolCategory.editing,
+        offlineCapable: true,
+        icon: Icons.layers_rounded,
+        inputPlaceholder: 'splats=64; time_sec=0.0; near=0.1; far=500.0',
+        defaultSampleInput:
+            'model=gsplat-webgpu-v1; splats=64; time_sec=0.25; near=0.1; far=500.0',
+        estimatedSeconds: 1,
+        pipelineStages: <String>[
+          'Verify Apache-2.0 gsplat license firewall and Naga-validated WGSL sort kernel',
+          'Compute power-of-two bitonic compare-and-swap dispatch schedule within 128 MiB VRAM',
+          'Emit deterministic back-to-front 4D splat ordering with camera frustum culling',
         ],
       ),
     ];

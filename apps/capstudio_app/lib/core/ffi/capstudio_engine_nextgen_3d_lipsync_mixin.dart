@@ -13,7 +13,7 @@ import 'capstudio_native_bridge.dart';
 export 'capstudio_ffi_bindings_nextgen_3d_lipsync.dart';
 
 /// Engine mixin exposing Real-Time 3D/4D Gaussian Splatting (`gsplat` Apache-2.0)
-/// and Zero-Shot Local Lip-Sync (`MuseTalk` Apache-2.0) via C-ABI `#164–#165`.
+/// WebGPU Bitonic Depth Sort, and Zero-Shot Lip-Sync (`MuseTalk` Apache-2.0) via C-ABI `#164–#167`.
 mixin CapStudioEngineNextGen3dLipSyncMixin on ChangeNotifier {
   bool get isNativeLoaded;
   CapStudioEngineInfo get engineInfo;
@@ -94,6 +94,28 @@ mixin CapStudioEngineNextGen3dLipSyncMixin on ChangeNotifier {
           'blend_strength': blendStrength,
           'audio_amplitude': audioAmplitude,
           'bypass': bypass,
+          'model_id': modelId,
+          'license': license,
+        },
+      );
+
+  Map<String, Object?> evalGaussianSplatSort({
+    int splatCount = 8,
+    double timeSec = 0.0,
+    double cameraZ = 0.0,
+    double nearPlane = 0.1,
+    double farPlane = 500.0,
+    String modelId = 'gsplat-webgpu-v1',
+    String license = 'Apache-2.0',
+  }) =>
+      _callNextGen3dLipSyncJson(
+        (CapStudioFfiBindingsNextGen3dLipSync b) => b.gaussianSplatSortJson,
+        <String, Object?>{
+          'splat_count': splatCount,
+          'time_sec': timeSec,
+          'camera_z': cameraZ,
+          'near_plane': nearPlane,
+          'far_plane': farPlane,
           'model_id': modelId,
           'license': license,
         },

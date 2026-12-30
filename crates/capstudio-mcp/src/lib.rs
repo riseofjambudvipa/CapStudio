@@ -12,6 +12,7 @@ pub mod dry_run;
 pub mod dubbing_lipsync_tool;
 pub mod error;
 pub mod http_server;
+pub mod neural_stem_tool;
 pub mod protocol_2026;
 pub mod protocol_2026_tasks;
 /// Closed-loop MCP review-to-edit orchestrator (`M38.1`).
@@ -30,6 +31,11 @@ pub use dubbing_lipsync_tool::{
     DubbingLipSyncRequest, DubbingShotKind, MAX_DUBBING_DURATION_MS, MAX_LOCALE_TAG_BYTES,
     MIN_DUBBING_DURATION_MS, dubbing_lipsync_tool_descriptor, execute_dubbing_lipsync,
     parse_dubbing_lipsync_request, validate_dubbing_lipsync_firewall,
+};
+pub use neural_stem_tool::{
+    MAX_STEM_DURATION_MS, MAX_STEM_GAIN, MIN_STEM_DURATION_MS, MOBILE_STEM_RAM_CAP_BYTES,
+    NeuralStemMode, NeuralStemRequest, execute_neural_stem_separate, neural_stem_tool_descriptor,
+    parse_neural_stem_request, validate_neural_stem_firewall,
 };
 pub use error::{McpError, McpResult};
 pub use http_server::{
