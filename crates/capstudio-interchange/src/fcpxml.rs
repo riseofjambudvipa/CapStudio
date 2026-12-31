@@ -36,7 +36,7 @@ impl FcpxmlTime {
         }
         let r = timebase.reduced();
         Self {
-            numerator: frames * i64::from(r.denominator),
+            numerator: frames.saturating_mul(i64::from(r.denominator)),
             denominator: i64::from(r.numerator),
         }
     }

@@ -110,6 +110,9 @@ pub fn validate_realtime_speech_mcp_firewall(
         ));
     }
 
+    if !model_id.is_ascii() || !license.is_ascii() {
+        return Err("realtime speech model_id and license must be ASCII".to_owned());
+    }
     let allowed_lic = match lic_norm.as_str() {
         "apache20" => "Apache-2.0",
         "mit" => "MIT",

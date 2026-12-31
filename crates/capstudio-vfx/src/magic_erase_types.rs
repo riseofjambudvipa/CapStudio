@@ -124,50 +124,58 @@ impl MagicEraseConfig {
                 reason: "temporal_sigma must be in 0.5..=8.0",
             });
         }
-        if self.strokes.len() > MAX_MAGIC_ERASE_STROKES {
-            return Err(VfxError::InvalidConfig {
-                reason: "too many magic erase brush strokes (max 128)",
-            });
-        }
-        if self.boxes.len() > MAX_MAGIC_ERASE_BOXES {
-            return Err(VfxError::InvalidConfig {
-                reason: "too many magic erase boxes (max 32)",
-            });
-        }
-        for s in &self.strokes {
-            if s.points.is_empty() || s.points.len() > MAX_STROKE_POINTS {
-                return Err(VfxError::InvalidConfig {
-                    reason: "brush stroke must have 1..=512 points",
-                });
-            }
-            if !s.radius_norm.is_finite() || !(0.002..=0.25).contains(&s.radius_norm) {
-                return Err(VfxError::InvalidConfig {
-                    reason: "brush radius_norm must be in 0.002..=0.25",
-                });
-            }
-            for &[x, y] in &s.points {
-                if !x.is_finite() || !y.is_finite() {
-                    return Err(VfxError::InvalidConfig {
-                        reason: "brush stroke coordinates must be finite",
-                    });
-                }
-            }
-        }
-        for b in &self.boxes {
-            if !b.x.is_finite()
-                || !b.y.is_finite()
-                || !b.width.is_finite()
-                || !b.height.is_finite()
-                || b.width <= 0.0
-                || b.height <= 0.0
-            {
-                return Err(VfxError::InvalidConfig {
-                    reason: "magic erase box dimensions must be finite and positive",
-                });
-            }
-        }
-        Ok(())
+        validate_strokes_and_boxes(&self.strokes, &self.boxes)
     }
+}
+
+/// Validates brush strokes and box masks before rasterization or inpainting.
+pub(crate) fn validate_strokes_and_boxes(
+    strokes: &[MagicEraseStroke],
+    boxes: &[MagicEraseBox],
+) -> VfxResult<()> {
+    if strokes.len() > MAX_MAGIC_ERASE_STROKES {
+        return Err(VfxError::InvalidConfig {
+            reason: "too many magic erase brush strokes (max 128)",
+        });
+    }
+    if boxes.len() > MAX_MAGIC_ERASE_BOXES {
+        return Err(VfxError::InvalidConfig {
+            reason: "too many magic erase boxes (max 32)",
+        });
+    }
+    for s in strokes {
+        if s.points.is_empty() || s.points.len() > MAX_STROKE_POINTS {
+            return Err(VfxError::InvalidConfig {
+                reason: "brush stroke must have 1..=512 points",
+            });
+        }
+        if !s.radius_norm.is_finite() || !(0.002..=0.25).contains(&s.radius_norm) {
+            return Err(VfxError::InvalidConfig {
+                reason: "brush radius_norm must be in 0.002..=0.25",
+            });
+        }
+        for &[x, y] in &s.points {
+            if !x.is_finite() || !y.is_finite() {
+                return Err(VfxError::InvalidConfig {
+                    reason: "brush stroke coordinates must be finite",
+                });
+            }
+        }
+    }
+    for b in boxes {
+        if !b.x.is_finite()
+            || !b.y.is_finite()
+            || !b.width.is_finite()
+            || !b.height.is_finite()
+            || b.width <= 0.0
+            || b.height <= 0.0
+        {
+            return Err(VfxError::InvalidConfig {
+                reason: "magic erase box dimensions must be finite and positive",
+            });
+        }
+    }
+    Ok(())
 }
 
 /// Telemetry returned by `run_temporal_magic_erase_rgba8`.

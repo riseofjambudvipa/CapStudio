@@ -125,6 +125,9 @@ pub fn validate_gaussian_splat_mcp_firewall(
         ));
     }
 
+    if !model_id.is_ascii() || !license.is_ascii() {
+        return Err("3DGS model_id and license must be ASCII".to_owned());
+    }
     let is_supported = model_norm.contains("gsplat") || model_norm.contains("capstudio3dgs");
     if is_supported && (lic_norm == "apache20" || lic_norm == "apache2") {
         return Ok("Apache-2.0");
@@ -167,10 +170,12 @@ pub fn parse_gaussian_splat_request(args: &Value) -> Result<GaussianSplatMcpRequ
         return Err(format!("width and height must be within 16..={MAX_MCP_SPLAT_DIM}"));
     }
 
-    let splat_count = args.get("splat_count").and_then(Value::as_u64).unwrap_or(256) as usize;
-    if splat_count == 0 || splat_count > MAX_MCP_SPLAT_COUNT {
+    let splat_count_u64 = args.get("splat_count").and_then(Value::as_u64).unwrap_or(256);
+    if splat_count_u64 == 0 || splat_count_u64 > MAX_MCP_SPLAT_COUNT as u64 {
         return Err(format!("splat_count must be within 1..={MAX_MCP_SPLAT_COUNT}"));
     }
+    let splat_count = usize::try_from(splat_count_u64)
+        .map_err(|_| format!("splat_count must be within 1..={MAX_MCP_SPLAT_COUNT}"))?;
 
     let frame_count = args.get("frame_count").and_then(Value::as_u64).unwrap_or(30);
     if frame_count == 0 || frame_count > u64::from(MAX_MCP_FLYTHROUGH_FRAMES) {
@@ -221,8 +226,16 @@ pub fn parse_gaussian_splat_request(args: &Value) -> Result<GaussianSplatMcpRequ
 /// Executes deterministic 3D/4D Gaussian Splatting render planning and emits optional RFC 6902 patch.
 #[must_use]
 pub fn execute_gaussian_splat_render(req: &GaussianSplatMcpRequest) -> Value {
-    let spdx = validate_gaussian_splat_mcp_firewall(&req.model_id, &req.license)
-        .unwrap_or("Apache-2.0");
+    let spdx = match validate_gaussian_splat_mcp_firewall(&req.model_id, &req.license) {
+        Ok(lic) => lic,
+        Err(reason) => {
+            return json!({
+                "ok": false,
+                "blocked": true,
+                "error": reason
+            });
+        }
+    };
     let padded_n = req.splat_count.next_power_of_two().max(2);
     let log_n = padded_n.trailing_zeros() as usize;
     let bitonic_passes = if req.bypass { 0 } else { log_n * (log_n + 1) / 2 };

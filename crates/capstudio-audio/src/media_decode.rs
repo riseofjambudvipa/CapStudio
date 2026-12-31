@@ -282,10 +282,11 @@ pub fn extract_waveform_peaks(
     bucket_count: usize,
 ) -> Result<Vec<WaveformPeak>, AudioError> {
     validate_pcm_buffer(pcm)?;
-    if bucket_count == 0 {
-        return Err(AudioError::InvalidArgument(
-            "bucket_count must be greater than zero".to_string(),
-        ));
+    const MAX_WAVEFORM_BUCKETS: usize = 1_000_000;
+    if bucket_count == 0 || bucket_count > MAX_WAVEFORM_BUCKETS {
+        return Err(AudioError::InvalidArgument(format!(
+            "bucket_count must be within 1..={MAX_WAVEFORM_BUCKETS}"
+        )));
     }
 
     let total_frames = pcm.frame_count();
@@ -299,8 +300,9 @@ pub fn extract_waveform_peaks(
     let mut peaks = Vec::with_capacity(bucket_count);
 
     for bucket in 0..bucket_count {
-        let start_frame = ((bucket * total_frames) / bucket_count).min(total_frames - 1);
-        let end_frame = (((bucket + 1) * total_frames) / bucket_count)
+        let start_frame = ((((bucket as u128) * (total_frames as u128)) / (bucket_count as u128)) as usize)
+            .min(total_frames - 1);
+        let end_frame = (((((bucket + 1) as u128) * (total_frames as u128)) / (bucket_count as u128)) as usize)
             .max(start_frame + 1)
             .min(total_frames);
 

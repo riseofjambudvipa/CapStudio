@@ -101,6 +101,9 @@ pub fn normalize_audio_model_token(raw: &str) -> String {
 /// Validates that a neural stem model ID and SPDX license clear CapStudio's
 /// Zero-GPL / commercial-safe license firewall.
 pub fn validate_neural_stem_model(model_id: &str, spdx_license: &str) -> AudioResult<()> {
+    if !model_id.is_ascii() || !spdx_license.is_ascii() {
+        return Err(AudioError::InvalidArgument("neural stem model_id and license must be ASCII".to_owned()));
+    }
     let norm_id = normalize_audio_model_token(model_id);
     let norm_lic = normalize_audio_model_token(spdx_license);
     if norm_id.is_empty() {

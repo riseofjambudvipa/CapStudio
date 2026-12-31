@@ -289,10 +289,11 @@ pub fn align_dubbing_isochrony(
             "dub_pcm exceeds {MAX_DUBBING_SEGMENT_SECS}s safety cap"
         )));
     }
-    if !cfg.target_duration_ms.is_finite() || cfg.target_duration_ms <= 0.0 {
-        return Err(AudioError::InvalidArgument(
-            "target_duration_ms must be finite and > 0".to_owned(),
-        ));
+    let max_target_ms = MAX_DUBBING_SEGMENT_SECS * 1000.0;
+    if !cfg.target_duration_ms.is_finite() || !(20.0..=max_target_ms).contains(&cfg.target_duration_ms) {
+        return Err(AudioError::InvalidArgument(format!(
+            "target_duration_ms must be finite and in 20.0..={max_target_ms}"
+        )));
     }
     if !cfg.pitch_shift_semitones.is_finite() || !(-6.0..=6.0).contains(&cfg.pitch_shift_semitones) {
         return Err(AudioError::InvalidArgument(

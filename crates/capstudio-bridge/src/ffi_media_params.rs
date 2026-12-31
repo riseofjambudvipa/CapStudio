@@ -140,6 +140,17 @@ impl SampleMp4ExportParams {
                 self.audio_channels
             ));
         }
+        const MAX_TOTAL_RGBA_BYTES: u64 = 128 * 1024 * 1024;
+        let total_rgba_bytes = u64::from(self.width)
+            .checked_mul(u64::from(self.height))
+            .and_then(|px| px.checked_mul(4))
+            .and_then(|frame_bytes| frame_bytes.checked_mul(u64::from(self.frame_count)))
+            .ok_or_else(|| "export RGBA byte calculation overflow".to_owned())?;
+        if total_rgba_bytes > MAX_TOTAL_RGBA_BYTES {
+            return Err(format!(
+                "export RGBA sequence ({total_rgba_bytes} bytes) exceeds 128 MiB safety budget"
+            ));
+        }
         Ok(())
     }
 }

@@ -333,34 +333,40 @@
     workerScope.postMessage({ type: "cancelled", segmentsWritten: written });
   }
 
-  workerScope.onmessage = async (event) => {
-    const msg = event.data || {};
-    try {
-      if (msg.type === "probe") {
-        workerScope.postMessage({ type: "probeResult", probe: probeWorkerCapabilities() });
-      } else if (msg.type === "start") {
-        await startSession(msg);
-      } else if (msg.type === "frame") {
-        try {
-          if (activeSession && !activeSession.cancelled && !activeSession.finalizing) {
-            if (activeSession.videoEncoder && msg.videoFrame) {
-              activeSession.videoEncoder.encode(msg.videoFrame, { keyFrame: Boolean(msg.keyFrame) });
-            } else if (msg.fallbackBytes instanceof Uint8Array && msg.fallbackBytes.byteLength > 0) {
-              commitSegmentBytes(activeSession, wrapFmp4MediaChunk(activeSession.sequenceNumber + 1, msg.fallbackBytes));
-            }
-          }
-        } finally {
-          if (msg.videoFrame && typeof msg.videoFrame.close === "function") {
-            try { msg.videoFrame.close(); } catch (_) {}
+  let commandQueue = Promise.resolve();
+
+  async function handleMessage(msg) {
+    if (msg.type === "probe") {
+      workerScope.postMessage({ type: "probeResult", probe: probeWorkerCapabilities() });
+    } else if (msg.type === "start") {
+      await startSession(msg);
+    } else if (msg.type === "frame") {
+      try {
+        if (activeSession && !activeSession.cancelled && !activeSession.finalizing) {
+          if (activeSession.videoEncoder && msg.videoFrame) {
+            activeSession.videoEncoder.encode(msg.videoFrame, { keyFrame: Boolean(msg.keyFrame) });
+          } else if (msg.fallbackBytes instanceof Uint8Array && msg.fallbackBytes.byteLength > 0) {
+            commitSegmentBytes(activeSession, wrapFmp4MediaChunk(activeSession.sequenceNumber + 1, msg.fallbackBytes));
           }
         }
-      } else if (msg.type === "finalize") {
-        await finalizeSession();
-      } else if (msg.type === "cancel") {
-        await cancelSession();
+      } finally {
+        if (msg.videoFrame && typeof msg.videoFrame.close === "function") {
+          try { msg.videoFrame.close(); } catch (_) {}
+        }
       }
-    } catch (err) {
-      workerScope.postMessage({ type: "error", message: err instanceof Error ? err.message : String(err) });
+    } else if (msg.type === "finalize") {
+      await finalizeSession();
+    } else if (msg.type === "cancel") {
+      await cancelSession();
     }
+  }
+
+  workerScope.onmessage = (event) => {
+    const msg = event.data || {};
+    commandQueue = commandQueue
+      .then(() => handleMessage(msg))
+      .catch((err) => {
+        workerScope.postMessage({ type: "error", message: err instanceof Error ? err.message : String(err) });
+      });
   };
 })(typeof self !== "undefined" ? self : globalThis);

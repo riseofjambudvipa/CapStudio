@@ -176,6 +176,9 @@ pub fn validate_post2027_model(
     estimated_ram_mb: u32,
     max_ram_mb: u32,
 ) -> OfflineAiResult<()> {
+    if !model_id.is_ascii() || !license_spdx.is_ascii() {
+        return Err(OfflineAiError::InvalidArgument("model_id and license_spdx must be ASCII".to_owned()));
+    }
     let norm_id = normalize_token(model_id);
     let norm_lic = normalize_token(license_spdx);
     if norm_id.is_empty() {
@@ -268,6 +271,14 @@ pub fn probe_post2027_adapter(
         let file = File::open(path).map_err(|e| {
             OfflineAiError::InvalidArgument(format!("failed opening model_path: {e}"))
         })?;
+        let meta = file.metadata().map_err(|e| {
+            OfflineAiError::InvalidArgument(format!("failed reading model_path metadata: {e}"))
+        })?;
+        if !meta.is_file() {
+            return Err(OfflineAiError::InvalidArgument(
+                "model_path must reference a regular file".to_owned(),
+            ));
+        }
         let actual = stream_sha256_file_bounded(file, MAX_POST2027_ONNX_FILE_BYTES)?;
         if !actual.eq_ignore_ascii_case(expected.trim()) {
             return Err(OfflineAiError::IntegrityMismatch {

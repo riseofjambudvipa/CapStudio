@@ -270,7 +270,8 @@ impl ProjectStore {
                 WHERE project_id = ?1 AND model_id = ?2 AND vector_dim = ?3
                 "#,
             )?;
-            let rows = stmt.query_map(params![project_id, model_id, q_vec.len() as u32], |row| {
+            let q_dim = u32::try_from(q_vec.len()).map_err(|_| StorageError::InvalidInput("query vector dim overflow".to_owned()))?;
+            let rows = stmt.query_map(params![project_id, model_id, q_dim], |row| {
                 Ok((
                     row.get::<_, String>(0)?,
                     row.get::<_, u32>(1)?,

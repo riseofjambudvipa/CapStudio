@@ -307,6 +307,17 @@ pub fn evaluate_gaussian_splat_flythrough(
             reason: "splat count exceeds WebGPU bitonic sort cap (65536)".to_owned(),
         });
     }
+    const MAX_CPU_FLYTHROUGH_WORK: usize = 65_536;
+    if !config.bypass
+        && (config.frame_count as usize)
+            .saturating_mul(splats.len())
+            > MAX_CPU_FLYTHROUGH_WORK
+    {
+        return Err(ShaderError::InvalidUniform {
+            field: "frame_count",
+            reason: "frame_count * splat_count exceeds synchronous CPU oracle cap (65536)".to_owned(),
+        });
+    }
     let vram_bytes = estimate_gaussian_splat_vram_bytes(config.width, config.height, splats.len());
     if vram_bytes > MOBILE_3DGS_VRAM_CAP_BYTES {
         return Err(ShaderError::InvalidUniform {

@@ -292,6 +292,9 @@ pub unsafe extern "C" fn capstudio_dubbing_lipsync_localize_json(
             if !source_duration_ms.is_finite() || !(20.0..=5_000.0).contains(&source_duration_ms) {
                 return Err("source_duration_ms must be finite and in 20.0..=5000.0".to_owned());
             }
+            if !target_duration_ms.is_finite() || !(20.0..=5_000.0).contains(&target_duration_ms) {
+                return Err("target_duration_ms must be finite and in 20.0..=5000.0".to_owned());
+            }
             if !audio_amplitude.is_finite() || !(0.0..=1.0).contains(&audio_amplitude) {
                 return Err("audio_amplitude must be finite and in 0.0..=1.0".to_owned());
             }

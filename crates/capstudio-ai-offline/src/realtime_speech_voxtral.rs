@@ -112,6 +112,9 @@ pub fn normalize_speech_token(raw: &str) -> String {
 
 /// Enforces CapStudio's Zero-GPL / commercial-safe firewall on speech models.
 pub fn validate_realtime_speech_model(model_id: &str, spdx_license: &str) -> OfflineAiResult<()> {
+    if !model_id.is_ascii() || !spdx_license.is_ascii() {
+        return Err(OfflineAiError::InvalidArgument("realtime speech model_id and license must be ASCII".to_owned()));
+    }
     let norm_id = normalize_speech_token(model_id);
     let norm_lic = normalize_speech_token(spdx_license);
     if norm_id.is_empty() {

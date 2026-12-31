@@ -47,6 +47,9 @@ pub fn fit_room_tone_ar_model(samples: &[f32], order: usize) -> AudioResult<Room
         )));
     }
 
+    if samples.iter().any(|s| !s.is_finite()) {
+        return Err(AudioError::InvalidArgument("room-tone excerpt contains non-finite samples".to_owned()));
+    }
     let n = samples.len();
     let mean = samples.iter().map(|&s| f64::from(s)).sum::<f64>() / n as f64;
     let mut windowed = Vec::with_capacity(n);
@@ -110,9 +113,18 @@ pub fn synthesize_room_tone_ar(
     fade_samples: usize,
     seed: u64,
 ) -> AudioResult<Vec<f32>> {
-    if num_samples == 0 {
+    const MAX_ROOM_TONE_SAMPLES: usize = 48_000 * 60;
+    if num_samples == 0 || num_samples > MAX_ROOM_TONE_SAMPLES {
+        return Err(AudioError::InvalidArgument(format!(
+            "num_samples must be in 1..={MAX_ROOM_TONE_SAMPLES}"
+        )));
+    }
+    if !model.innovation_std.is_finite()
+        || !model.target_rms.is_finite()
+        || model.ar_coeffs.iter().any(|c| !c.is_finite())
+    {
         return Err(AudioError::InvalidArgument(
-            "num_samples must be > 0".to_owned(),
+            "room-tone model contains non-finite parameters".to_owned(),
         ));
     }
     let p = model.order;
@@ -143,7 +155,8 @@ pub fn synthesize_room_tone_ar(
     let mut raw = Vec::with_capacity(num_samples);
     let mut energy = 0.0_f64;
 
-    for idx in 0..(warmup + num_samples) {
+    let total_steps = warmup.checked_add(num_samples).ok_or_else(|| AudioError::InvalidArgument("room-tone sample count overflow".to_owned()))?;
+    for idx in 0..total_steps {
         let mut y = next_gauss() * model.innovation_std;
         for k in 0..p {
             y -= model.ar_coeffs[k] * hist[k];

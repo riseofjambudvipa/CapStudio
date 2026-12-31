@@ -131,7 +131,11 @@ pub unsafe extern "C" fn capstudio_realtime_speech_captions_json(
             return error_json("null request_json pointer");
         }
         // SAFETY: Non-null pointer validated above; caller guarantees NUL-terminated C string.
-        let raw = match unsafe { CStr::from_ptr(request_json) }.to_str() {
+        let bytes = unsafe { CStr::from_ptr(request_json) }.to_bytes();
+        if bytes.len() > MAX_FFI_JSON_BYTES {
+            return error_json("request_json exceeds 4 MiB limit");
+        }
+        let raw = match std::str::from_utf8(bytes) {
             Ok(s) => s,
             Err(_) => return error_json("request_json is not valid UTF-8"),
         };

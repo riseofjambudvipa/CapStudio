@@ -141,6 +141,9 @@ pub fn validate_gaussian_splat_wgsl() -> ShaderResult<()> {
 
 /// Enforces CapStudio's separator-resistant Zero-GPL & commercial-safe firewall for 3DGS models.
 pub fn validate_gaussian_splat_license(model_id: &str, license: &str) -> ShaderResult<String> {
+    if !model_id.is_ascii() || !license.is_ascii() {
+        return Err(ShaderError::InvalidUniform { field: "model_id", reason: "model_id and license must be ASCII".to_owned() });
+    }
     let norm_id = normalize_token(model_id);
     let norm_lic = normalize_token(license);
     if norm_id.is_empty() || norm_lic.is_empty() {

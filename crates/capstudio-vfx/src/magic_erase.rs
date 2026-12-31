@@ -21,6 +21,7 @@ pub fn rasterize_magic_erase_mask(
     boxes: &[MagicEraseBox],
 ) -> VfxResult<Vec<f32>> {
     validate_dims(width, height)?;
+    crate::magic_erase_types::validate_strokes_and_boxes(strokes, boxes)?;
     let n = (width as usize).saturating_mul(height as usize);
     let mut mask = match base_mask {
         Some(m) => {

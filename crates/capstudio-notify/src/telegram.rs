@@ -248,52 +248,54 @@ pub fn scrub_secrets(input: &str) -> String {
                 redact_next_bearer = true;
                 return tok.to_owned();
             }
-            if tok.contains("/bot") && tok.contains(':') {
+            let mut working = tok.to_owned();
+            let mut url_changed = false;
+            if working.contains("/bot") && working.contains(':') {
                 let mut parts: Vec<String> = Vec::new();
-                let mut changed = false;
-                for seg in tok.split('/') {
+                let mut bot_changed = false;
+                for seg in working.split('/') {
                     if seg.starts_with("bot") && seg.contains(':') && seg.len() > 20 {
                         parts.push("[REDACTED]".to_owned());
-                        changed = true;
+                        bot_changed = true;
                     } else {
                         parts.push(seg.to_owned());
                     }
                 }
-                if changed {
-                    return parts.join("/");
+                if bot_changed {
+                    working = parts.join("/");
+                    url_changed = true;
                 }
             }
-            if let Some((scheme_user, host_rest)) = tok.split_once('@')
+            if let Some((scheme_user, host_rest)) = working.split_once('@')
                 && scheme_user.contains("://")
                 && let Some((scheme_or_user, cred)) = scheme_user.rsplit_once(':')
                 && !cred.is_empty()
             {
-                return format!("{scheme_or_user}:[REDACTED]@{host_rest}");
+                working = format!("{scheme_or_user}:[REDACTED]@{host_rest}");
+                url_changed = true;
             }
-            if tok.contains('?') || tok.contains('&') {
-                let (base, q_opt) = match tok.split_once('?') {
-                    Some((b, q)) => (b, Some(q)),
-                    None => (tok, None),
-                };
-                if let Some(q) = q_opt {
-                    let mut changed = false;
-                    let rebuilt_q: Vec<String> = q
-                        .split('&')
-                        .map(|pair| {
-                            if let Some((k, v)) = pair.split_once('=')
-                                && is_telegram_secret(v)
-                            {
-                                changed = true;
-                                format!("{k}=[REDACTED]")
-                            } else {
-                                pair.to_owned()
-                            }
-                        })
-                        .collect();
-                    if changed {
-                        return format!("{base}?{}", rebuilt_q.join("&"));
-                    }
+            if let Some((base, q)) = working.split_once('?') {
+                let mut q_changed = false;
+                let rebuilt_q: Vec<String> = q
+                    .split('&')
+                    .map(|pair| {
+                        if let Some((k, v)) = pair.split_once('=')
+                            && is_telegram_secret(v)
+                        {
+                            q_changed = true;
+                            format!("{k}=[REDACTED]")
+                        } else {
+                            pair.to_owned()
+                        }
+                    })
+                    .collect();
+                if q_changed {
+                    working = format!("{base}?{}", rebuilt_q.join("&"));
+                    url_changed = true;
                 }
+            }
+            if url_changed {
+                return working;
             }
             if let Some((prefix, val)) = tok.split_once('=')
                 && is_telegram_secret(val)
