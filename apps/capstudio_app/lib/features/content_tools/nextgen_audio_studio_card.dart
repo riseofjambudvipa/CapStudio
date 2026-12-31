@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/l10n/capstudio_l10n.dart';
 import '../../core/theme/studio_palettes.dart';
+import 'nextgen_neural_stem_six_section.dart';
 import 'nextgen_speech_captions_section.dart';
 
 /// Interactive studio card exposing CapStudio's local Zero-GPL Next-Gen Audio &
@@ -133,11 +134,9 @@ class _NextGenAudioStudioCardState extends State<NextGenAudioStudioCard> {
                 const SizedBox(height: 10),
                 _buildSpeechSection(p, compact),
                 const SizedBox(height: 10),
-                NextGenSpeechCaptionsSection(
-                  engine: widget.engine, palette: p, compact: compact,
-                  accentInk: highContrastInkFor(p.accent),
-                  onStatus: (String s) => setState(() => _statusLine = s),
-                ),
+                NextGenNeuralStemSixSection(engine: widget.engine, palette: p, compact: compact, accentInk: highContrastInkFor(p.accent), onStatus: (String s) => setState(() => _statusLine = s)),
+                const SizedBox(height: 10),
+                NextGenSpeechCaptionsSection(engine: widget.engine, palette: p, compact: compact, accentInk: highContrastInkFor(p.accent), onStatus: (String s) => setState(() => _statusLine = s)),
                 const SizedBox(height: 10),
                 Semantics(
                   liveRegion: true,

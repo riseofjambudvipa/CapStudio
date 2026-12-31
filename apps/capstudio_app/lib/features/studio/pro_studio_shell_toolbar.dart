@@ -113,6 +113,7 @@ class _ProStudioToolbar extends StatelessWidget {
           StudioGlassActionChip(
             icon: isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
             label: isPlaying ? 'Pause' : 'Play',
+            tooltip: isPlaying ? 'Pause (Space)' : 'Play (Space)',
             active: isPlaying,
             onTap: onTogglePlay,
           ),

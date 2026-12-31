@@ -143,6 +143,7 @@ class _ProStudioTimelineDockState extends State<ProStudioTimelineDock> {
   }
 
   CaptionWord? _resolveTargetWord() {
+    if (_selectedTrackClip != null) return null;
     if (_selectedWordId != null) {
       for (final CaptionWord w in widget.controller.words) {
         if (w.id == _selectedWordId) return w;

@@ -366,6 +366,7 @@ class StudioShortcutHintBar extends StatelessWidget {
                 key: const ValueKey<String>('studio_hint_bar_help_btn'),
                 icon: Icons.keyboard_rounded,
                 label: '?',
+                tooltip: 'Keyboard Shortcuts (?)',
                 onTap: onOpenShortcuts,
               ),
           ],
