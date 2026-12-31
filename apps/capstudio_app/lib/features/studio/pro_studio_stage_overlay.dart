@@ -209,11 +209,11 @@ class StageAmbientOrb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Positioned(
+    return PositionedDirectional(
       top: top,
-      right: right,
+      end: right,
       bottom: bottom,
-      left: left,
+      start: left,
       child: Container(
         width: size,
         height: size,

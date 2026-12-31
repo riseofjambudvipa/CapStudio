@@ -65,6 +65,7 @@ void main() {
     expect(find.textContaining('IntelliSearch [transcript]'), findsOneWidget);
 
     await tester.tapAt(tester.getTopLeft(find.byKey(const ValueKey<String>('prompt_mask_tap_canvas'))) + const Offset(18, 18));
+    await tester.ensureVisible(find.byKey(const ValueKey<String>('prompt_mask_frames_inc_btn')));
     await tester.tap(find.byKey(const ValueKey<String>('prompt_mask_frames_inc_btn')));
     await tester.tap(find.byKey(const ValueKey<String>('run_prompt_mask_btn')));
     await tester.pump();

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 
 /// Structured telemetry returned by `capstudio_hdr_pipeline_probe_json`.
 class HdrPipelineProbeTelemetry {
@@ -221,13 +222,13 @@ class _ProM7HdrCardState extends State<ProM7HdrCard> {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 10.5),
+                style: TextStyle(color: StudioGlassTheme.of(context).textSecondary, fontSize: 10.5),
               ),
             ),
             Text(
               val,
-              style: const TextStyle(
-                color: StudioTokens.accentCyan,
+              style: TextStyle(
+                color: adaptiveAccentInk(context),
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
               ),
@@ -239,11 +240,22 @@ class _ProM7HdrCardState extends State<ProM7HdrCard> {
             trackHeight: 2.5,
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5.5),
             overlayShape: const RoundSliderOverlayShape(overlayRadius: 11),
-            activeTrackColor: StudioTokens.accentCyan,
-            inactiveTrackColor: StudioTokens.borderGlass,
-            thumbColor: StudioTokens.accentCyan,
+            activeTrackColor: adaptiveAccentInk(context),
+            inactiveTrackColor: StudioGlassTheme.of(context).borderGlass,
+            thumbColor: adaptiveAccentInk(context),
           ),
-          child: Slider(key: key, value: v, min: min, max: max, onChanged: onChanged),
+          child: Semantics(
+            label: label,
+            value: val,
+            child: Slider(
+              key: key,
+              value: v,
+              min: min,
+              max: max,
+              semanticFormatterCallback: (double x) => x.toStringAsFixed(2),
+              onChanged: onChanged,
+            ),
+          ),
         ),
       ],
     );
@@ -251,15 +263,16 @@ class _ProM7HdrCardState extends State<ProM7HdrCard> {
 
   @override
   Widget build(BuildContext context) {
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
     final Color badgeColor =
-        _telemetry.usedNativeFfi ? StudioTokens.accentMint : StudioTokens.textMuted;
+        _telemetry.usedNativeFfi ? adaptiveAccentInk(context, StudioTokens.accentMint) : g.textMuted;
     return StudioGlassPanel(
       key: const ValueKey<String>('m16_hdr_pipeline_card'),
       radius: 12,
       padding: const EdgeInsets.all(10),
       blurSigma: 0,
-      color: StudioTokens.cardBg,
-      borderColor: StudioTokens.borderGlass,
+      color: g.elevatedSurface,
+      borderColor: g.borderGlass,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[

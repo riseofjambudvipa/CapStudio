@@ -15,6 +15,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 
 /// Draggable splitter handle separating adjacent NLE panes.
 class StudioSplitDivider extends StatefulWidget {
@@ -242,7 +243,7 @@ class StudioStageTransportBar extends StatelessWidget {
         child: Row(children: <Widget>[Icon(icon, size: 16), const SizedBox(width: 8), Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis))]),
       );
 
-  Widget _buildQuickTuneMenu() => PopupMenuButton<String>(
+  Widget _buildQuickTuneMenu(BuildContext context) => PopupMenuButton<String>(
         key: const ValueKey<String>('stage_quick_tune_menu'),
         tooltip: 'Quick Tune',
         onSelected: (String v) {
@@ -258,7 +259,7 @@ class StudioStageTransportBar extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.06),
+            color: StudioGlassTheme.of(context).elevatedSurface,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: StudioTokens.borderGlass, width: 0.8),
           ),
@@ -339,7 +340,7 @@ class StudioStageTransportBar extends StatelessWidget {
                     data: sliderTheme,
                     child: Semantics(label: 'Playback Timeline Scrubber', child: Slider(
                       value: curMs.toDouble(), min: 0, max: maxMs.toDouble(),
-                      activeColor: StudioTokens.accentCyan, inactiveColor: Colors.white12,
+                      activeColor: adaptiveAccentInk(context), inactiveColor: StudioGlassTheme.of(context).borderGlass,
                       semanticFormatterCallback: (double v) => '${(v / 1000).toStringAsFixed(1)}s',
                       onChanged: (double v) => onScrubMs(v.round()),
                     )),
@@ -379,7 +380,7 @@ class StudioStageTransportBar extends StatelessWidget {
                     child: Semantics(label: 'Preview Volume', child: Slider(
                       key: const ValueKey<String>('stage_volume_slider'),
                       value: isMuted ? 0.0 : volume.clamp(0.0, 1.0), min: 0.0, max: 1.0,
-                      activeColor: StudioTokens.accentCyan, inactiveColor: Colors.white12,
+                      activeColor: adaptiveAccentInk(context), inactiveColor: StudioGlassTheme.of(context).borderGlass,
                       semanticFormatterCallback: (double v) => '${(v * 100).round()}%',
                       onChanged: onVolumeChanged,
                     )),
@@ -398,7 +399,7 @@ class StudioStageTransportBar extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: StudioGlassTheme.of(context).elevatedSurface,
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(color: StudioTokens.borderGlass, width: 0.8),
                     ),
@@ -407,7 +408,7 @@ class StudioStageTransportBar extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
               ],
-              if (hasQuickTune && w >= 360) ...<Widget>[_buildQuickTuneMenu(), const SizedBox(width: 4)],
+              if (hasQuickTune && w >= 360) ...<Widget>[_buildQuickTuneMenu(context), const SizedBox(width: 4)],
               if (w >= 380) ...<Widget>[
                 StudioGlassActionChip(icon: Icons.undo_rounded, tooltip: 'Undo', enabled: canUndo, onTap: canUndo ? onUndo : null),
                 const SizedBox(width: 4),

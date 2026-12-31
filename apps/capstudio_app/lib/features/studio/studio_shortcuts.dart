@@ -43,6 +43,8 @@ class SetInPointIntent extends Intent { const SetInPointIntent(); }
 class SetOutPointIntent extends Intent { const SetOutPointIntent(); }
 class JumpStartIntent extends Intent { const JumpStartIntent(); }
 class JumpEndIntent extends Intent { const JumpEndIntent(); }
+class NudgeFrameBackwardIntent extends Intent { const NudgeFrameBackwardIntent(); } class NudgeFrameForwardIntent extends Intent { const NudgeFrameForwardIntent(); }
+class JumpToInPointIntent extends Intent { const JumpToInPointIntent(); } class JumpToOutPointIntent extends Intent { const JumpToOutPointIntent(); }
 class JumpPrevEditIntent extends Intent { const JumpPrevEditIntent(); }
 class JumpNextEditIntent extends Intent { const JumpNextEditIntent(); }
 class ToggleFullscreenIntent extends Intent { const ToggleFullscreenIntent(); }
@@ -76,6 +78,8 @@ class StudioShortcutHost extends StatelessWidget {
     this.onSetOutPoint,
     this.onJumpStart,
     this.onJumpEnd,
+    this.onNudgeFrameBackward, this.onNudgeFrameForward,
+    this.onJumpToInPoint, this.onJumpToOutPoint,
     this.onJumpPrevEdit,
     this.onJumpNextEdit,
     this.onStepLarge,
@@ -111,6 +115,7 @@ class StudioShortcutHost extends StatelessWidget {
   final VoidCallback? onSetOutPoint;
   final VoidCallback? onJumpStart;
   final VoidCallback? onJumpEnd;
+  final VoidCallback? onNudgeFrameBackward, onNudgeFrameForward, onJumpToInPoint, onJumpToOutPoint;
   final VoidCallback? onJumpPrevEdit;
   final VoidCallback? onJumpNextEdit;
   final ValueChanged<int>? onStepLarge;
@@ -140,6 +145,10 @@ class StudioShortcutHost extends StatelessWidget {
     const SingleActivator(LogicalKeyboardKey.arrowRight): const StepForwardIntent(),
     const SingleActivator(LogicalKeyboardKey.arrowLeft, shift: true): const StepLargeBackwardIntent(),
     const SingleActivator(LogicalKeyboardKey.arrowRight, shift: true): const StepLargeForwardIntent(),
+    const SingleActivator(LogicalKeyboardKey.comma): const NudgeFrameBackwardIntent(),
+    const SingleActivator(LogicalKeyboardKey.period): const NudgeFrameForwardIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyI, shift: true): const JumpToInPointIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyO, shift: true): const JumpToOutPointIntent(),
     const SingleActivator(LogicalKeyboardKey.arrowUp): const JumpPrevEditIntent(),
     const SingleActivator(LogicalKeyboardKey.arrowDown): const JumpNextEditIntent(),
     const SingleActivator(LogicalKeyboardKey.keyZ, control: true): const StudioUndoIntent(),
@@ -226,6 +235,10 @@ class StudioShortcutHost extends StatelessWidget {
           SetOutPointIntent: _guarded<SetOutPointIntent>(onSetOutPoint),
           JumpStartIntent: _guarded<JumpStartIntent>(onJumpStart),
           JumpEndIntent: _guarded<JumpEndIntent>(onJumpEnd),
+          NudgeFrameBackwardIntent: _guarded<NudgeFrameBackwardIntent>(onNudgeFrameBackward),
+          NudgeFrameForwardIntent: _guarded<NudgeFrameForwardIntent>(onNudgeFrameForward),
+          JumpToInPointIntent: _guarded<JumpToInPointIntent>(onJumpToInPoint),
+          JumpToOutPointIntent: _guarded<JumpToOutPointIntent>(onJumpToOutPoint),
           JumpPrevEditIntent: _guarded<JumpPrevEditIntent>(onJumpPrevEdit),
           JumpNextEditIntent: _guarded<JumpNextEditIntent>(onJumpNextEdit),
           ToggleFullscreenIntent: _guarded<ToggleFullscreenIntent>(onToggleFullscreen),
@@ -351,7 +364,7 @@ class StudioShortcutsOverlay extends StatelessWidget {
       items: <_ShortcutEntry>[
         _ShortcutEntry('Space', 'Play / Pause'),
         _ShortcutEntry('J / K / L', 'Shuttle Reverse / Pause / Forward'),
-        _ShortcutEntry('← / →', 'Step ±100ms Backward / Forward'),
+        _ShortcutEntry(', / .  |  ← / →', 'Nudge ±1f (17ms) / Step ±100ms'),
         _ShortcutEntry('Shift + ← / →', 'Large Step ±1000ms'),
         _ShortcutEntry('↑ / ↓', 'Prev / Next Edit Point'),
         _ShortcutEntry('Home / End', 'Jump to Start / End'),
@@ -364,7 +377,7 @@ class StudioShortcutsOverlay extends StatelessWidget {
       items: <_ShortcutEntry>[
         _ShortcutEntry('S / B / C', 'Split / Blade at Playhead'),
         _ShortcutEntry('X / Del / Shift+Del / Backspace', 'Ripple Delete'),
-        _ShortcutEntry('I / [ / O / ] / Alt+X / Shift+X', 'Set / Clear In-Out Range'),
+        _ShortcutEntry('I / [ / O / ] / Shift+I/O / Shift+X', 'Set / Jump / Clear In-Out'),
         _ShortcutEntry('⌘/Ctrl + Z / ⌘/Ctrl+Shift+Z / ⌘/Ctrl+Y', 'Undo / Redo'),
         _ShortcutEntry('= / + / - / 0 / Shift+Z', 'Zoom In / Out / Fit'),
         _ShortcutEntry('G / N / Shift+G', 'Toggle Snap / Safe Zone'),

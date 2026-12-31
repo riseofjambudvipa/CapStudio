@@ -221,13 +221,15 @@ Widget _buildCustomizerSlider(
   int divisions,
   ValueChanged<double> onChanged,
 ) {
+  final StudioGlassTheme g = StudioGlassTheme.of(context);
+  final Color ink = adaptiveAccentInk(context);
   return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
       Row(
         children: <Widget>[
-          Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 11, fontWeight: FontWeight.w600))),
-          Text(valueLabel, style: const TextStyle(color: StudioTokens.accentCyan, fontSize: 11, fontWeight: FontWeight.w600)),
+          Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: g.textSecondary, fontSize: 11, fontWeight: FontWeight.w600))),
+          Text(valueLabel, style: TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w600)),
         ],
       ),
       SliderTheme(
@@ -236,7 +238,21 @@ Widget _buildCustomizerSlider(
           thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
           overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
         ),
-        child: Slider(key: sliderKey, value: value.clamp(min, max), min: min, max: max, divisions: divisions, activeColor: StudioTokens.accentCyan, inactiveColor: Colors.white12, onChanged: onChanged),
+        child: Semantics(
+          label: label,
+          value: valueLabel,
+          child: Slider(
+            key: sliderKey,
+            value: value.clamp(min, max),
+            min: min,
+            max: max,
+            divisions: divisions,
+            activeColor: ink,
+            inactiveColor: g.borderGlass,
+            semanticFormatterCallback: (double v) => v.toStringAsFixed(1),
+            onChanged: onChanged,
+          ),
+        ),
       ),
     ],
   );
