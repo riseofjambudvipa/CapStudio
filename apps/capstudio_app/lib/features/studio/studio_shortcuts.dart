@@ -16,6 +16,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
+
+part 'studio_shortcuts_overlay.dart';
 
 class TogglePlayPauseIntent extends Intent { const TogglePlayPauseIntent(); }
 class ShuttleReverseIntent extends Intent { const ShuttleReverseIntent(); }
@@ -50,6 +53,11 @@ class JumpNextEditIntent extends Intent { const JumpNextEditIntent(); }
 class ToggleFullscreenIntent extends Intent { const ToggleFullscreenIntent(); }
 class ToggleMuteIntent extends Intent { const ToggleMuteIntent(); }
 class ClearRangeMarkersIntent extends Intent { const ClearRangeMarkersIntent(); }
+class NudgeFiveFramesBackwardIntent extends Intent { const NudgeFiveFramesBackwardIntent(); }
+class NudgeFiveFramesForwardIntent extends Intent { const NudgeFiveFramesForwardIntent(); }
+class PlayInToOutIntent extends Intent { const PlayInToOutIntent(); }
+class ToggleCaptionsVisibilityIntent extends Intent { const ToggleCaptionsVisibilityIntent(); }
+class ToggleTimelineVisibilityIntent extends Intent { const ToggleTimelineVisibilityIntent(); }
 
 /// Wraps the Pro Studio workspace with creator NLE keyboard shortcuts.
 class StudioShortcutHost extends StatelessWidget {
@@ -90,6 +98,10 @@ class StudioShortcutHost extends StatelessWidget {
     this.onToggleSafeZone,
     this.onToggleMute,
     this.onClearRangeMarkers,
+    this.onNudgeFrameLarge,
+    this.onPlayInToOut,
+    this.onToggleCaptionsVisible,
+    this.onToggleTimeline,
   });
 
   final Widget child;
@@ -126,6 +138,10 @@ class StudioShortcutHost extends StatelessWidget {
   final VoidCallback? onToggleSafeZone;
   final VoidCallback? onToggleMute;
   final VoidCallback? onClearRangeMarkers;
+  final ValueChanged<int>? onNudgeFrameLarge;
+  final VoidCallback? onPlayInToOut;
+  final VoidCallback? onToggleCaptionsVisible;
+  final VoidCallback? onToggleTimeline;
 
   static bool _isTextInputFocused() {
     final BuildContext? ctx = FocusManager.instance.primaryFocus?.context;
@@ -147,6 +163,11 @@ class StudioShortcutHost extends StatelessWidget {
     const SingleActivator(LogicalKeyboardKey.arrowRight, shift: true): const StepLargeForwardIntent(),
     const SingleActivator(LogicalKeyboardKey.comma): const NudgeFrameBackwardIntent(),
     const SingleActivator(LogicalKeyboardKey.period): const NudgeFrameForwardIntent(),
+    const SingleActivator(LogicalKeyboardKey.comma, shift: true): const NudgeFiveFramesBackwardIntent(),
+    const SingleActivator(LogicalKeyboardKey.period, shift: true): const NudgeFiveFramesForwardIntent(),
+    const SingleActivator(LogicalKeyboardKey.space, alt: true, shift: true): const PlayInToOutIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyV, shift: true): const ToggleCaptionsVisibilityIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyT, shift: true): const ToggleTimelineVisibilityIntent(),
     const SingleActivator(LogicalKeyboardKey.keyI, shift: true): const JumpToInPointIntent(),
     const SingleActivator(LogicalKeyboardKey.keyO, shift: true): const JumpToOutPointIntent(),
     const SingleActivator(LogicalKeyboardKey.arrowUp): const JumpPrevEditIntent(),
@@ -244,6 +265,11 @@ class StudioShortcutHost extends StatelessWidget {
           ToggleFullscreenIntent: _guarded<ToggleFullscreenIntent>(onToggleFullscreen),
           ToggleMuteIntent: _guarded<ToggleMuteIntent>(onToggleMute),
           ClearRangeMarkersIntent: _guarded<ClearRangeMarkersIntent>(onClearRangeMarkers),
+          NudgeFiveFramesBackwardIntent: _guarded<NudgeFiveFramesBackwardIntent>(onNudgeFrameLarge == null ? null : () => onNudgeFrameLarge!(-1)),
+          NudgeFiveFramesForwardIntent: _guarded<NudgeFiveFramesForwardIntent>(onNudgeFrameLarge == null ? null : () => onNudgeFrameLarge!(1)),
+          PlayInToOutIntent: _guarded<PlayInToOutIntent>(onPlayInToOut),
+          ToggleCaptionsVisibilityIntent: _guarded<ToggleCaptionsVisibilityIntent>(onToggleCaptionsVisible),
+          ToggleTimelineVisibilityIntent: _guarded<ToggleTimelineVisibilityIntent>(onToggleTimeline),
           ToggleShortcutsOverlayIntent: _guarded<ToggleShortcutsOverlayIntent>(onToggleShortcutsOverlay, allowWhenOverlayOpen: true),
           DismissShortcutsOverlayIntent: CallbackAction<DismissShortcutsOverlayIntent>(onInvoke: (_) {
             if (!_isTextInputFocused()) onDismissShortcutsOverlay();
@@ -345,151 +371,3 @@ class StudioShortcutHintBar extends StatelessWidget {
   }
 }
 
-class _ShortcutEntry {
-  const _ShortcutEntry(this.keys, this.description);
-  final String keys;
-  final String description;
-}
-
-/// Clean Liquid Glass modal cheat-sheet listing all Pro Studio shortcuts.
-class StudioShortcutsOverlay extends StatelessWidget {
-  const StudioShortcutsOverlay({super.key, required this.onClose});
-
-  final VoidCallback onClose;
-
-  static const List<({String title, List<_ShortcutEntry> items})> _sections =
-      <({String title, List<_ShortcutEntry> items})>[
-    (
-      title: 'Playback & Shuttle',
-      items: <_ShortcutEntry>[
-        _ShortcutEntry('Space', 'Play / Pause'),
-        _ShortcutEntry('J / K / L', 'Shuttle Reverse / Pause / Forward'),
-        _ShortcutEntry(', / .  |  ← / →', 'Nudge ±1f (17ms) / Step ±100ms'),
-        _ShortcutEntry('Shift + ← / →', 'Large Step ±1000ms'),
-        _ShortcutEntry('↑ / ↓', 'Prev / Next Edit Point'),
-        _ShortcutEntry('Home / End', 'Jump to Start / End'),
-        _ShortcutEntry('M', 'Mute / Unmute Preview'),
-        _ShortcutEntry('F', 'Toggle Fullscreen Preview'),
-      ],
-    ),
-    (
-      title: 'Editing & Timeline',
-      items: <_ShortcutEntry>[
-        _ShortcutEntry('S / B / C', 'Split / Blade at Playhead'),
-        _ShortcutEntry('X / Del / Shift+Del / Backspace', 'Ripple Delete'),
-        _ShortcutEntry('I / [ / O / ] / Shift+I/O / Shift+X', 'Set / Jump / Clear In-Out'),
-        _ShortcutEntry('⌘/Ctrl + Z / ⌘/Ctrl+Shift+Z / ⌘/Ctrl+Y', 'Undo / Redo'),
-        _ShortcutEntry('= / + / - / 0 / Shift+Z', 'Zoom In / Out / Fit'),
-        _ShortcutEntry('G / N / Shift+G', 'Toggle Snap / Safe Zone'),
-      ],
-    ),
-    (
-      title: 'Project & Export',
-      items: <_ShortcutEntry>[
-        _ShortcutEntry('⌘/Ctrl + S', 'Save Project'),
-        _ShortcutEntry('⌘/Ctrl + F', 'Find in Transcript'),
-        _ShortcutEntry('⌘/Ctrl + E', 'Open Export Studio'),
-        _ShortcutEntry('? / Esc', 'Shortcuts / Close / Exit Fullscreen'),
-      ],
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Positioned.fill(
-      key: const ValueKey<String>('studio_shortcuts_overlay'),
-      child: Semantics(
-        scopesRoute: true,
-        explicitChildNodes: true,
-        namesRoute: true,
-        label: 'Keyboard Shortcuts',
-        child: FocusScope(
-          autofocus: true,
-          child: GestureDetector(
-            onTap: onClose,
-            child: Container(
-              color: Colors.black.withValues(alpha: 0.56),
-              alignment: Alignment.center,
-              padding: const EdgeInsets.all(12),
-              child: GestureDetector(
-                onTap: () {},
-                child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520, maxHeight: 480),
-              child: StudioGlassPanel(
-                radius: 20,
-                padding: const EdgeInsets.all(14),
-                color: StudioTokens.bgWindow,
-                borderColor: StudioTokens.borderSpecular,
-                glow: true,
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          const Icon(Icons.keyboard_rounded, size: 17, color: StudioTokens.accentCyan),
-                          const SizedBox(width: 8),
-                          const Expanded(
-                            child: Text(
-                              'Keyboard Shortcuts',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: StudioTokens.textPrimary, fontSize: 14, fontWeight: FontWeight.w700),
-                            ),
-                          ),
-                          StudioGlassActionChip(
-                            key: const ValueKey<String>('studio_shortcuts_close_btn'),
-                            icon: Icons.close_rounded,
-                            tooltip: 'Close Shortcuts',
-                            onTap: onClose,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      for (final ({String title, List<_ShortcutEntry> items}) sec in _sections) ...<Widget>[
-                        Padding(
-                          padding: const EdgeInsets.only(top: 6, bottom: 4),
-                          child: Text(sec.title.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: StudioTokens.accentCyan, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
-                        ),
-                        for (final _ShortcutEntry item in sec.items)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 3),
-                            child: Wrap(
-                              alignment: WrapAlignment.spaceBetween,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: 8,
-                              runSpacing: 4,
-                              children: <Widget>[
-                                Text(
-                                  item.description,
-                                  style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w500),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.08),
-                                    borderRadius: BorderRadius.circular(7),
-                                    border: Border.all(color: StudioTokens.borderSpecular, width: 0.8),
-                                  ),
-                                  child: Text(item.keys,
-                                      style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 10, fontWeight: FontWeight.w600, fontFeatures: <FontFeature>[FontFeature.tabularFigures()])),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

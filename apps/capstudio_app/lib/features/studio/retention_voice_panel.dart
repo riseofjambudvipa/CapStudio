@@ -267,7 +267,7 @@ class _RetentionVoicePanelState extends State<RetentionVoicePanel> {
   Widget _meterBar(double value, Color color, bool micro) => ClipRRect(
         borderRadius: BorderRadius.circular(999),
         child: SizedBox(height: micro ? 6 : 8, child: LinearProgressIndicator(
-          value: value, backgroundColor: Colors.white.withValues(alpha: 0.08), valueColor: AlwaysStoppedAnimation<Color>(color),
+          value: value, backgroundColor: StudioGlassTheme.of(context).borderGlass, valueColor: AlwaysStoppedAnimation<Color>(adaptiveAccentInk(context, color)),
         )),
       );
 
@@ -285,41 +285,62 @@ class _RetentionVoicePanelState extends State<RetentionVoicePanel> {
             key: key, icon: icon, label: label, active: active, enabled: enabled, accent: accent, onTap: onTap),
       );
 
-  Widget _header(String title, String badge) => Wrap(
-        alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 4,
-        children: <Widget>[
-          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 12, fontWeight: FontWeight.w700)),
-          _fitBadge(label: badge, accent: StudioTokens.accentCyan),
-        ],
-      );
+  Widget _header(String title, String badge) {
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 4,
+      children: <Widget>[
+        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: glass.textPrimary, fontSize: 12, fontWeight: FontWeight.w700)),
+        _fitBadge(label: badge, accent: StudioTokens.accentCyan),
+      ],
+    );
+  }
 
-  Widget _slider(String label, String val, Key key, double value, double min, double max, ValueChanged<double> onChanged) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(children: <Widget>[
-            Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600))),
-            const SizedBox(width: 6),
-            Text(val, style: TextStyle(color: adaptiveAccentInk(context), fontSize: 10.5, fontWeight: FontWeight.w700)),
-          ]),
-          SliderTheme(
+  Widget _slider(String label, String val, Key key, double value, double min, double max, ValueChanged<double> onChanged) {
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
+    final Color ink = adaptiveAccentInk(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(children: <Widget>[
+          Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: glass.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600))),
+          const SizedBox(width: 6),
+          Text(val, style: TextStyle(color: ink, fontSize: 10.5, fontWeight: FontWeight.w700)),
+        ]),
+        Semantics(
+          label: label,
+          value: val,
+          slider: true,
+          child: SliderTheme(
             data: SliderTheme.of(context).copyWith(
               trackHeight: 3, thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-              overlayShape: const RoundSliderOverlayShape(overlayRadius: 12), activeTrackColor: StudioTokens.accentCyan,
-              inactiveTrackColor: Colors.white.withValues(alpha: 0.12), thumbColor: StudioTokens.textPrimary,
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 12), activeTrackColor: ink,
+              inactiveTrackColor: glass.borderGlass, thumbColor: glass.textPrimary,
             ),
-            child: Slider(key: key, value: value, min: min, max: max, onChanged: onChanged),
+            child: Slider(
+              key: key,
+              value: value,
+              min: min,
+              max: max,
+              semanticFormatterCallback: (double v) => max <= 1.0 ? '${(v * 100).round()} percent' : '${v.toStringAsFixed(1)} decibels',
+              onChanged: onChanged,
+            ),
           ),
-        ],
-      );
+        ),
+      ],
+    );
+  }
 
-  Widget _toggle(String label, bool value, Key key, ValueChanged<bool> onChanged) => Row(
-        children: <Widget>[
-          Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 11, fontWeight: FontWeight.w600))),
-          Switch(key: key, value: value, activeThumbColor: StudioTokens.accentCyan, onChanged: onChanged),
-        ],
-      );
+  Widget _toggle(String label, bool value, Key key, ValueChanged<bool> onChanged) {
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
+    return Row(
+      children: <Widget>[
+        Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: glass.textSecondary, fontSize: 11, fontWeight: FontWeight.w600))),
+        Switch(key: key, value: value, activeThumbColor: adaptiveAccentInk(context), onChanged: onChanged),
+      ],
+    );
+  }
 }

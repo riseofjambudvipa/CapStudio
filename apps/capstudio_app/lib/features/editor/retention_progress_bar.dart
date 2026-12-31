@@ -198,6 +198,7 @@ class RetentionProgressBarOverlay extends StatelessWidget {
           painter: _RetentionProgressBarPainter(
             visualProgress: evaluateRetentionProgress(progress, config.curve),
             config: config,
+            textDirection: Directionality.of(context),
           ),
           child: const SizedBox.expand(),
         ),
@@ -222,10 +223,12 @@ class _RetentionProgressBarPainter extends CustomPainter {
   const _RetentionProgressBarPainter({
     required this.visualProgress,
     required this.config,
+    required this.textDirection,
   });
 
   final double visualProgress;
   final RetentionProgressBarConfig config;
+  final TextDirection textDirection;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -264,19 +267,20 @@ class _RetentionProgressBarPainter extends CustomPainter {
     final Paint fillPaint = Paint()
       ..style = PaintingStyle.fill
       ..shader = LinearGradient(
-        begin: Alignment.centerLeft,
-        end: Alignment.centerRight,
+        begin: AlignmentDirectional.centerStart,
+        end: AlignmentDirectional.centerEnd,
         colors: <Color>[
           config.gradientStartColor,
           config.gradientEndColor,
         ],
-      ).createShader(fillRect);
+      ).createShader(fillRect, textDirection: textDirection);
     canvas.drawRect(fillRect, fillPaint);
   }
 
   @override
   bool shouldRepaint(covariant _RetentionProgressBarPainter oldDelegate) {
     return oldDelegate.visualProgress != visualProgress ||
-        oldDelegate.config != config;
+        oldDelegate.config != config ||
+        oldDelegate.textDirection != textDirection;
   }
 }

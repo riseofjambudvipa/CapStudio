@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 import 'm24_visual_cards.dart';
 import '../editor/widgets/m26_visual_cards.dart';
 import 'm25_visual_cards.dart';
@@ -83,6 +84,8 @@ Widget buildProM7LutFxTab(
         spacing: 6,
         runSpacing: 6,
         children: List<Widget>.generate(kProM7Luts.length, (int idx) {
+          final StudioGlassTheme glass = StudioGlassTheme.of(context);
+          final Color cyanInk = adaptiveAccentInk(context, StudioTokens.accentCyan);
           final ProM7LutPreset item = kProM7Luts[idx];
           final bool active = idx == lutIdx;
           return InkWell(
@@ -92,10 +95,10 @@ Widget buildProM7LutFxTab(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               decoration: BoxDecoration(
-                color: active ? StudioTokens.accentCyan.withValues(alpha: 0.16) : Colors.white.withValues(alpha: 0.04),
+                color: active ? cyanInk.withValues(alpha: 0.16) : glass.elevatedSurface,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: active ? StudioTokens.accentCyan.withValues(alpha: 0.65) : StudioTokens.borderGlass,
+                  color: active ? cyanInk.withValues(alpha: 0.65) : glass.borderGlass,
                 ),
               ),
               child: Row(
@@ -113,7 +116,7 @@ Widget buildProM7LutFxTab(
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: active ? StudioTokens.textPrimary : StudioTokens.textSecondary,
+                        color: active ? glass.textPrimary : glass.textSecondary,
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
                       ),
@@ -154,24 +157,24 @@ Widget buildProM7LutFxTab(
                 radius: 12,
                 padding: const EdgeInsets.all(8),
                 blurSigma: 0,
-                borderColor: active ? StudioTokens.accentCyan : StudioTokens.borderGlass,
-                color: active ? StudioTokens.accentIndigo.withValues(alpha: 0.22) : StudioTokens.cardBg,
+                borderColor: active ? adaptiveAccentInk(context, StudioTokens.accentCyan) : StudioGlassTheme.of(context).borderGlass,
+                color: active ? StudioTokens.accentIndigo.withValues(alpha: 0.18) : StudioGlassTheme.of(context).elevatedSurface,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Icon(tx.icon, size: 15, color: active ? StudioTokens.accentCyan : StudioTokens.textMuted),
+                    Icon(tx.icon, size: 15, color: active ? adaptiveAccentInk(context, StudioTokens.accentCyan) : StudioGlassTheme.of(context).textMuted),
                     const SizedBox(height: 4),
                     Text(
                       tx.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 11, fontWeight: FontWeight.w600),
+                      style: TextStyle(color: StudioGlassTheme.of(context).textPrimary, fontSize: 11, fontWeight: FontWeight.w600),
                     ),
                     Text(
                       tx.detail,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: StudioTokens.textMuted, fontSize: 9.5),
+                      style: TextStyle(color: StudioGlassTheme.of(context).textMuted, fontSize: 9.5),
                     ),
                   ],
                 ),

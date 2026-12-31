@@ -130,8 +130,8 @@ class ProStageCanvasFrame extends StatelessWidget {
                     StageAmbientOrb(top: -40, right: -30, size: 170, color: StudioTokens.accentAmber.withValues(alpha: 0.14)),
                     StageAmbientOrb(bottom: -50, left: -30, size: 190, color: StudioTokens.accentViolet.withValues(alpha: 0.10)),
                   ])),
-            Positioned(
-              top: 0, left: 0, right: 0,
+            PositionedDirectional(
+              top: 0, start: 0, end: 0,
               child: Semantics(
                 label: 'Playback progress',
                 child: LinearProgressIndicator(
@@ -146,8 +146,8 @@ class ProStageCanvasFrame extends StatelessWidget {
               showVerticalCenter: isDraggingCaption && snappedX,
               showHorizontalCenter: isDraggingCaption && snappedY,
             ),
-            Positioned(
-              top: 10, left: 10, right: 10,
+            PositionedDirectional(
+              top: 10, start: 10, end: 10,
               child: w < 230
                   ? SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
@@ -162,8 +162,8 @@ class ProStageCanvasFrame extends StatelessWidget {
                       modePill,
                     ]),
             ),
-            Positioned(
-              bottom: 10, left: 10, right: 10,
+            PositionedDirectional(
+              bottom: 10, start: 10, end: 10,
               child: StageAudioColorStatusBadges(
                 cleanAudioEnabled: cleanAudioEnabled,
                 colorAdjustments: colorAdjustments,
@@ -172,8 +172,8 @@ class ProStageCanvasFrame extends StatelessWidget {
               ),
             ),
             if (isCaptionsVisible)
-              Positioned(
-                left: 10, right: 10, top: overlayTop,
+              PositionedDirectional(
+                start: 10, end: 10, top: overlayTop,
                 child: Transform.translate(
                   offset: Offset(horizShift, 0),
                   child: ProStageCaptionOverlay(

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/l10n/capstudio_l10n.dart';
 import '../../core/theme/studio_palettes.dart';
+import 'creator_polish_studio_card.dart';
 import 'magic_erase_brush_canvas_card.dart';
 import 'magic_erase_fx_card.dart';
 import 'multi_roll_director_card.dart';
@@ -58,6 +59,7 @@ class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
     'Next-Gen Vision',
     'Next-Gen Audio',
     '3DGS & Lip-Sync',
+    'Creator Polish',
   ];
 
   @override
@@ -181,8 +183,14 @@ class _ProStudioLabsSheetState extends State<ProStudioLabsSheet> {
           l10n: widget.l10n,
           palette: widget.palette,
         );
-      default:
+      case 12:
         return NextGen3dLipSyncStudioCard(
+          engine: widget.engine,
+          l10n: widget.l10n,
+          palette: widget.palette,
+        );
+      default:
+        return CreatorPolishStudioCard(
           engine: widget.engine,
           l10n: widget.l10n,
           palette: widget.palette,
