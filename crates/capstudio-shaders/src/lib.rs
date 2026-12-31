@@ -246,6 +246,13 @@ pub use cine_focus::{
     CineFocusUniforms, MAX_CINE_FOCUS_DIM, MOBILE_CINE_FOCUS_VRAM_CAP_BYTES,
     apply_cine_focus_rgba8, cine_focus_vram_bytes, validate_cine_focus_wgsl,
 };
+/// Keyframed CineFocus rack-focus pull and depth-normal virtual relighting trajectory.
+pub mod cine_focus_rack;
+pub use cine_focus_rack::{
+    CineFocusRackConfig, CineFocusRackKeyframe, CineFocusRackReport, CineFocusRackSample,
+    DEFAULT_CINE_FOCUS_MODEL_ID, MAX_CINE_FOCUS_RACK_FRAMES, MAX_CINE_FOCUS_RACK_KEYFRAMES,
+    evaluate_cine_focus_rack, validate_cine_focus_depth_license,
+};
 
 #[cfg(test)]
 mod tests {

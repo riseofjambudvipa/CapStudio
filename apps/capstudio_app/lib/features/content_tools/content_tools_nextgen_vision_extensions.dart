@@ -62,4 +62,22 @@ const List<ContentToolDefinition> kNextGenVisionContentTools =
           'Propagate R8 alpha strip via optical-flow occlusion gate into SHA-256 cache',
         ],
       ),
+      ContentToolDefinition(
+        id: 'cine_focus_rack_relight',
+        title: 'CineFocus Keyframe Rack-Focus & Relight',
+        description:
+            'Animate smooth cubic rack-focus pulls and directional Sobel depth-normal key-light sweeps via Apache-2.0 Video Depth Anything Small within a 32 MiB mobile VRAM cap.',
+        category: ContentToolCategory.creation,
+        offlineCapable: true,
+        icon: Icons.center_focus_strong_rounded,
+        inputPlaceholder: 'start_depth=0.25; end_depth=0.78; f_stop=2.0; frames=12',
+        defaultSampleInput:
+            'start_depth=0.25; end_depth=0.78; f_stop=2.0; azimuth=35..115; frames=12',
+        estimatedSeconds: 2,
+        pipelineStages: <String>[
+          'Validate Apache-2.0 Small depth model & 32 MiB mobile VRAM ceiling',
+          'Interpolate smoothstep rack-focus plane and key-light azimuth keyframes',
+          'Verify Naga WGSL parity, scene-cut resets, and 0-LSB bypass flag',
+        ],
+      ),
     ];

@@ -69,6 +69,43 @@ mixin CapStudioEngineNextGenVisionMixin on ChangeNotifier {
         },
       );
 
+
+  Map<String, Object?> evalCineFocusRack({
+    String modelId = 'video-depth-anything-small-int8',
+    String license = 'Apache-2.0',
+    int width = 1920,
+    int height = 1080,
+    int fps = 30,
+    int frameCount = 12,
+    double startFocusDepth = 0.25,
+    double endFocusDepth = 0.78,
+    double apertureFstop = 2.0,
+    double startAzimuthDeg = 35.0,
+    double endAzimuthDeg = 115.0,
+    double relightIntensity = 0.55,
+    bool bypass = false,
+    bool sceneCutReset = false,
+  }) =>
+      _callNextGenVisionJson(
+        (CapStudioFfiBindingsNextGenVision b) => b.cineFocusRackJson,
+        <String, Object?>{
+          'model_id': modelId,
+          'license': license,
+          'width': width,
+          'height': height,
+          'fps': fps,
+          'frame_count': frameCount,
+          'start_focus_depth': startFocusDepth,
+          'end_focus_depth': endFocusDepth,
+          'aperture_fstop': apertureFstop,
+          'start_azimuth_deg': startAzimuthDeg,
+          'end_azimuth_deg': endAzimuthDeg,
+          'relight_intensity': relightIntensity,
+          'bypass': bypass,
+          'scene_cut_reset': sceneCutReset,
+        },
+      );
+
   Map<String, Object?> _callNextGenVisionJson(
     CapStudioJsonFn Function(CapStudioFfiBindingsNextGenVision) selector,
     Map<String, Object?> payload,

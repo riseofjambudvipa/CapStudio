@@ -8,6 +8,7 @@
 #![deny(missing_docs)]
 
 pub mod chat_edit_verifier;
+pub mod cine_focus_tool;
 pub mod dry_run;
 pub mod dubbing_lipsync_tool;
 pub mod error;
@@ -33,6 +34,11 @@ pub use dubbing_lipsync_tool::{
     DubbingLipSyncRequest, DubbingShotKind, MAX_DUBBING_DURATION_MS, MAX_LOCALE_TAG_BYTES,
     MIN_DUBBING_DURATION_MS, dubbing_lipsync_tool_descriptor, execute_dubbing_lipsync,
     parse_dubbing_lipsync_request, validate_dubbing_lipsync_firewall,
+};
+pub use cine_focus_tool::{
+    CineFocusMcpRequest, MAX_MCP_CINE_FOCUS_DIM, MAX_MCP_CINE_FOCUS_FRAMES,
+    MOBILE_CINE_FOCUS_MCP_VRAM_CAP_BYTES, cine_focus_tool_descriptor,
+    execute_cine_focus_relight, parse_cine_focus_request, validate_cine_focus_mcp_firewall,
 };
 pub use realtime_speech_tool::{
     MAX_MCP_SPEECH_CHUNKS, MAX_MCP_SPEECH_LATENCY_MS, MOBILE_SPEECH_MCP_RAM_CAP_MIB,

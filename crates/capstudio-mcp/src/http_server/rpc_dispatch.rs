@@ -273,6 +273,10 @@ fn handle_tool_call(id: Value, params: &Value, state: &Mutex<Value>) -> Value {
             Ok(out) => tool_ok(id, "planned offline realtime speech transcription", out),
             Err(msg) => jsonrpc_err(id, -32602, msg),
         },
+        "vfx.cine_focus_relight" => match crate::cine_focus_tool::parse_cine_focus_request(&args) {
+            Ok(req) => tool_ok(id, "planned offline CineFocus rack-focus relighting", crate::cine_focus_tool::execute_cine_focus_relight(&req)),
+            Err(msg) => jsonrpc_err(id, -32602, msg),
+        },
         _ => jsonrpc_err(id, -32601, format!("Unhandled CapStudio MCP tool: {name}")),
     }
 }

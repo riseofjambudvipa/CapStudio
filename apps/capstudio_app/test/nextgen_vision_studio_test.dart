@@ -19,8 +19,8 @@ import 'package:capstudio_app/features/editor/editor_studio_controller.dart';
 
 void main() {
   test('Next-Gen Vision FFI bindings declare symbols #159-#161', () {
-    expect(CapStudioFfiBindingsNextGenVision.nextGenVisionSymbolCount, 3);
-    expect(CapStudioFfiBindingsNextGenVision.totalSymbolCount, 161);
+    expect(CapStudioFfiBindingsNextGenVision.nextGenVisionSymbolCount, 4);
+    expect(CapStudioFfiBindingsNextGenVision.totalSymbolCount, 170);
     expect(
       CapStudioFfiBindingsNextGenVision.symbolNames,
       containsAll(<String>[
@@ -188,13 +188,13 @@ void main() {
     expect(scrubbedMs, isNotNull);
   });
 
-  test('Next-Gen Vision catalog expands to 85 unique tools with 12-locale L10n parity', () {
-    expect(kNextGenVisionContentTools.length, 3);
-    expect(ContentToolsCatalog.allTools.length, 85);
+  test('Next-Gen Vision catalog expands to 86 unique tools with 12-locale L10n parity', () {
+    expect(kNextGenVisionContentTools.length, 4);
+    expect(ContentToolsCatalog.allTools.length, 86);
     final Set<String> uniqueIds = ContentToolsCatalog.allTools
         .map((ContentToolDefinition tool) => tool.id)
         .toSet();
-    expect(uniqueIds.length, 85);
+    expect(uniqueIds.length, 86);
 
     for (final ContentToolDefinition tool in kNextGenVisionContentTools) {
       expect(tool.offlineCapable, isTrue);
@@ -213,9 +213,32 @@ void main() {
     expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
     for (final String locale in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(locale);
-      expect(l10n.t('tools_subtitle'), contains('85'));
-      expect(l10n.t('search_hint'), contains('85'));
+      expect(l10n.t('tools_subtitle'), contains('86'));
+      expect(l10n.t('search_hint'), contains('86'));
     }
     expect(CapStudioL10n('ar').isRtl, isTrue);
+  });
+
+  test('evalCineFocusRack dry-run and catalog 86th tool parity', () {
+    final CapStudioEngineService engine = CapStudioEngineService();
+    final Map<String, Object?> res = engine.evalCineFocusRack(
+      startFocusDepth: 0.25,
+      endFocusDepth: 0.78,
+      frameCount: 12,
+      bypass: true,
+    );
+    expect(res['mode'], 'dry_run');
+    final Map<String, Object?> payload = res['payload']! as Map<String, Object?>;
+    expect(payload['model_id'], 'video-depth-anything-small-int8');
+    expect(payload['license'], 'Apache-2.0');
+    expect(payload['bypass'], isTrue);
+    expect(
+      ContentToolsCatalog.allTools.any((ContentToolDefinition t) => t.id == 'cine_focus_rack_relight'),
+      isTrue,
+    );
+    expect(
+      CapStudioFfiBindingsNextGenVision.symbolNames,
+      contains('capstudio_cine_focus_rack_json'),
+    );
   });
 }
