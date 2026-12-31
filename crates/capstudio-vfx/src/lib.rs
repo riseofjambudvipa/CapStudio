@@ -19,6 +19,7 @@ pub mod musetalk_lipsync;
 pub mod planar_homography;
 pub mod prompt_mask;
 pub mod prompt_mask_flow;
+pub mod prompt_mask_track;
 pub mod rolling_shutter_crop;
 pub mod roto_bezier_mask;
 mod roto_bezier_sdf;
@@ -72,6 +73,11 @@ pub use musetalk_lipsync::{
 };
 pub use prompt_mask::{BilateralPromptDecoder, MAX_PROMPT_BOXES, MAX_PROMPT_MASK_DIM, MAX_PROMPT_MASK_PIXELS, MAX_PROMPT_POINTS, MaskDecoderBackend, MaskPromptSet, PromptBox, PromptMaskConfig, PromptPoint, PromptPointLabel, R8AlphaStrip, generate_refined_keyframe_mask};
 pub use prompt_mask_flow::{AlphaStripMemoryCache, BROX_GAMMA_1, BROX_GAMMA_2, MAX_FB_THRESHOLD_PX, MAX_PROPAGATE_FRAMES, PropagatedFrameMask, PropagationConfig, PropagationReport, ReinvokeReason, derive_alpha_strip_sha256, propagate_prompt_masks};
+pub use prompt_mask_track::{
+    DEFAULT_PROMPT_MASK_MODEL_ID, MAX_PROMPT_MASK_TRACK_DIM, MAX_PROMPT_MASK_TRACK_FRAMES,
+    MOBILE_PROMPT_MASK_RAM_CAP_BYTES, PromptMaskTrackConfig, PromptMaskTrackFrameTelemetry,
+    PromptMaskTrackReport, evaluate_prompt_mask_track, validate_prompt_mask_model_firewall,
+};
 pub use planar_homography::{
     estimate_planar_homography_ransac, warp_corner_pin_rgba8, Homography3x3, HomographyReport,
     PlanarHomographyConfig, Point2D, PointCorrespondence, MAX_RANSAC_ITERATIONS,

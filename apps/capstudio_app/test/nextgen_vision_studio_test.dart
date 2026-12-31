@@ -19,8 +19,8 @@ import 'package:capstudio_app/features/editor/editor_studio_controller.dart';
 
 void main() {
   test('Next-Gen Vision FFI bindings declare symbols #159-#161', () {
-    expect(CapStudioFfiBindingsNextGenVision.nextGenVisionSymbolCount, 4);
-    expect(CapStudioFfiBindingsNextGenVision.totalSymbolCount, 170);
+    expect(CapStudioFfiBindingsNextGenVision.nextGenVisionSymbolCount, 5);
+    expect(CapStudioFfiBindingsNextGenVision.totalSymbolCount, 171);
     expect(
       CapStudioFfiBindingsNextGenVision.symbolNames,
       containsAll(<String>[
@@ -189,13 +189,13 @@ void main() {
     expect(scrubbedMs, isNotNull);
   });
 
-  test('Next-Gen Vision catalog expands to 86 unique tools with 12-locale L10n parity', () {
-    expect(kNextGenVisionContentTools.length, 4);
-    expect(ContentToolsCatalog.allTools.length, 86);
+  test('Next-Gen Vision catalog expands to 87 unique tools with 12-locale L10n parity', () {
+    expect(kNextGenVisionContentTools.length, 5);
+    expect(ContentToolsCatalog.allTools.length, 87);
     final Set<String> uniqueIds = ContentToolsCatalog.allTools
         .map((ContentToolDefinition tool) => tool.id)
         .toSet();
-    expect(uniqueIds.length, 86);
+    expect(uniqueIds.length, 87);
 
     for (final ContentToolDefinition tool in kNextGenVisionContentTools) {
       expect(tool.offlineCapable, isTrue);
@@ -214,13 +214,13 @@ void main() {
     expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
     for (final String locale in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(locale);
-      expect(l10n.t('tools_subtitle'), contains('86'));
-      expect(l10n.t('search_hint'), contains('86'));
+      expect(l10n.t('tools_subtitle'), contains('87'));
+      expect(l10n.t('search_hint'), contains('87'));
     }
     expect(CapStudioL10n('ar').isRtl, isTrue);
   });
 
-  test('evalCineFocusRack dry-run and catalog 86th tool parity', () {
+  test('evalCineFocusRack dry-run and catalog 87th tool parity', () {
     final CapStudioEngineService engine = CapStudioEngineService();
     final Map<String, Object?> res = engine.evalCineFocusRack(
       startFocusDepth: 0.25,
@@ -240,6 +240,29 @@ void main() {
     expect(
       CapStudioFfiBindingsNextGenVision.symbolNames,
       contains('capstudio_cine_focus_rack_json'),
+    );
+  });
+
+  test('evalPromptMaskTrack dry-run and catalog 87th tool parity', () {
+    final CapStudioEngineService engine = CapStudioEngineService();
+    final Map<String, Object?> res = engine.evalPromptMaskTrack(
+      frameCount: 16,
+      sceneCutReset: true,
+      bypass: false,
+    );
+    expect(res['mode'], 'dry_run');
+    final Map<String, Object?> payload = res['payload']! as Map<String, Object?>;
+    expect(payload['model_id'], 'sam2.1-hiera-tiny-int8');
+    expect(payload['license'], 'Apache-2.0');
+    expect(payload['frame_count'], 16);
+    expect(payload['scene_cut_reset'], isTrue);
+    expect(
+      ContentToolsCatalog.allTools.any((ContentToolDefinition t) => t.id == 'prompt_mask_temporal_track'),
+      isTrue,
+    );
+    expect(
+      CapStudioFfiBindingsNextGenVision.symbolNames,
+      contains('capstudio_prompt_mask_track_json'),
     );
   });
 }

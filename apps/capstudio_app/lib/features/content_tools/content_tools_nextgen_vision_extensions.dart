@@ -80,4 +80,22 @@ const List<ContentToolDefinition> kNextGenVisionContentTools =
           'Verify Naga WGSL parity, scene-cut resets, and 0-LSB bypass flag',
         ],
       ),
+      ContentToolDefinition(
+        id: 'prompt_mask_temporal_track',
+        title: 'Prompt-to-Mask Temporal Track & Alpha Cache',
+        description:
+            'Track interactive SAM 2.1 Hiera-Tiny Apache-2.0 masks across shots with Brox occlusion gating, scene-cut re-keyframing, 0-LSB bypass, and SHA-256 R8 alpha caching.',
+        category: ContentToolCategory.editing,
+        offlineCapable: true,
+        icon: Icons.layers_outlined,
+        inputPlaceholder: 'x=0.50; y=0.50; frames=16; scene_cut=true',
+        defaultSampleInput:
+            'model=sam2.1-hiera-tiny-int8; x=0.50; y=0.50; frames=16; scene_cut=true',
+        estimatedSeconds: 2,
+        pipelineStages: <String>[
+          'Validate Apache-2.0 SAM 2.1 Hiera-Tiny model & 128 MiB mobile RAM ceiling',
+          'Propagate guided-filter R8 alpha strips with Brox cycle-consistency & scene-cut resets',
+          'Persist deterministic SHA-256 content-addressed alpha strips for instant replay',
+        ],
+      ),
     ];

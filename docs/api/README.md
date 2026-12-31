@@ -10,7 +10,7 @@ Every subsystem in CapStudio communicates through typed, serializable contracts 
 - **`SecretRedactor` Trait**: Mandatory pre-flight scrubber stripping API keys, Bearer tokens, emails, and cross-platform home paths before any outbound cloud request.
 
 ## Boundary & Interop Contracts
-- **Flutter↔Rust FFI (`capstudio-bridge`)**: Compiled `cdylib`/`staticlib` exporting `170/170` panic-safe `capstudio_*` C-ABI symbols (`#1–#170` spanning Core/Pro NLE/AI/M1–M40, with conditional pure-Dart Web fallback via `dart.library.js_interop`), Android `SurfaceProducerRegistry` pause/resume generation guard, and 6-platform `OsPlatformAdapter` checks (Android 16 KB/API 36, Web OPFS COOP/COEP, `50 MiB` `ImageCache` ceiling).
+- **Flutter↔Rust FFI (`capstudio-bridge`)**: Compiled `cdylib`/`staticlib` exporting `171/171` panic-safe `capstudio_*` C-ABI symbols (`#1–#171` spanning Core/Pro NLE/AI/M1–M40, with conditional pure-Dart Web fallback via `dart.library.js_interop`), Android `SurfaceProducerRegistry` pause/resume generation guard, and 6-platform `OsPlatformAdapter` checks (Android 16 KB/API 36, Web OPFS COOP/COEP, `50 MiB` `ImageCache` ceiling).
 - **Offline-First CRDT & Pro NLE Interchange (`capstudio-collab`, `capstudio-interchange`)**: `loro 1.21.1` `LoroTree` collaborative timeline sync (binary delta export/import, nested compound clips, 500-edit convergence) and pure-Rust SMPTE ST 12-1 Drop-Frame/NDF timecode + bidirectional OpenTimelineIO (`.otio`) & FCPXML 1.11 interchange.
 - **Sandboxed WASM Plugins & `#![no_std]` SDK (`capstudio-plugin-wasm`, `capstudio-plugin-sdk`)**: Zero-JIT `wasmi 2.0.6` sandbox enforcing SHA-256 verification, deterministic fuel traps, 64 MiB `ResourceLimiter`, and deny-by-default zero-network/zero-FS host imports paired with the zero-dependency `#![no_std]` guest ABI (`VskillDescriptor`, `CapabilityFlag`, `PluginStatus`, `capstudio::log_metric`).
 - **Automated Quality & Memory Gates (`capstudio-qa`)**: Perceptual visual regression (`ssimulacra2 0.5.1` + `image-compare 0.5.0` `rgba_hybrid_compare`), ITU-R BT.1359 5-pulse flash/beep A/V sync analyzer (`< 15.0 ms` skew, `<= ±2.0 ms` 10 s drift), deterministic CPU `bench_suite` with warmup + `p95_ms` (wired to `capstudio-cli bench` & `capstudio-cli qa-audit`), and feature-gated `dhat 0.3.3` zero-leak heap gate (`curr_blocks == 0`, verified through M40 across all probe suites).
@@ -19,7 +19,7 @@ Every subsystem in CapStudio communicates through typed, serializable contracts 
 - **Opt-In Anonymous Diagnostics (`capstudio-diagnostics`)**: `ADR-004` zero-silent-telemetry `BugReportBuilder` and `DiagnosticRedactor` requiring explicit user opt-in before generating a capped pre-filled GitHub Issue URL or local Markdown export.
 - **Provenance & Publishing (`capstudio-c2pa`, `capstudio-upload-youtube`, `capstudio-upload-social`)**: C2PA 2.4/2.5 `c2pa.hash.bmff.v3` Ed25519 Content Credentials (with CLI `c2pa-sign --require-prod-key` production key gate), YouTube Data API v3 resumable uploader (`containsSyntheticMedia`), and 5-platform social adapters enforcing mandatory human approval gates.
 
-## C-ABI FFI Endpoint Registry (`170/170` Verified Symbols)
+## C-ABI FFI Endpoint Registry (`171/171` Verified Symbols)
 
 | Group | Count | Symbols |
 |---|---|---|
@@ -48,3 +48,4 @@ Every subsystem in CapStudio communicates through typed, serializable contracts 
 | `168` | `capstudio_gaussian_splat_flythrough_json` | Catmull-Rom 3D/4D Gaussian Splatting Camera Fly-Through, Frustum Culling & 100+ FPS / <= 128 MiB VRAM Verifier (`capstudio-shaders`, `gsplat` Apache-2.0, 20th MCP tool `scene.gaussian_splat_render`) |
 | `169` | `capstudio_realtime_speech_captions_json` | Sub-200ms Realtime Streaming Speech-to-Caption SRT/WebVTT Generator & Commercial License Firewall (`capstudio-ai-offline`, `Voxtral Mini 4B Realtime` Apache-2.0 / `Whisper Large-v3-Turbo` MIT, 21st MCP tool `audio.realtime_speech_transcribe`) |
 | `170` | `capstudio_cine_focus_rack_json` | Keyframed CineFocus Rack-Focus Pull & Sobel Depth-Normal Relighting (`capstudio-shaders`, `Video Depth Anything Small` / `Depth Anything V2 Small` Apache-2.0, `<= 32 MiB` VRAM cap, 22nd MCP tool `vfx.cine_focus_relight`) |
+| `171` | `capstudio_prompt_mask_track_json` | Prompt-to-Mask Temporal Object Tracking & SHA-256 R8 Alpha Strip Cache (`capstudio-vfx`, `SAM 2.1 Hiera-Tiny` Apache-2.0, `<= 128 MiB` RAM cap, 23rd MCP tool `vfx.prompt_mask_track`) |

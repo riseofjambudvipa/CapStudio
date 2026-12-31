@@ -277,6 +277,10 @@ fn handle_tool_call(id: Value, params: &Value, state: &Mutex<Value>) -> Value {
             Ok(req) => tool_ok(id, "planned offline CineFocus rack-focus relighting", crate::cine_focus_tool::execute_cine_focus_relight(&req)),
             Err(msg) => jsonrpc_err(id, -32602, msg),
         },
+        "vfx.prompt_mask_track" => match crate::prompt_mask_tool::parse_prompt_mask_request(&args) {
+            Ok(req) => tool_ok(id, "planned offline Prompt-to-Mask temporal tracking", crate::prompt_mask_tool::execute_prompt_mask_track(&req)),
+            Err(msg) => jsonrpc_err(id, -32602, msg),
+        },
         _ => jsonrpc_err(id, -32601, format!("Unhandled CapStudio MCP tool: {name}")),
     }
 }

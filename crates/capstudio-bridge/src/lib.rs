@@ -53,6 +53,7 @@ pub mod ffi_m39_pro_vfx_delivery;
 pub mod ffi_m40_nextgen_studio;
 pub mod ffi_nextgen_3d_lipsync;
 pub mod ffi_nextgen_cine_focus_rack;
+pub mod ffi_nextgen_prompt_mask_track;
 pub mod ffi_nextgen_speech_captions;
 pub mod ffi_nextgen_splat_flythrough;
 pub mod ffi_nextgen_splat_sort;
@@ -74,6 +75,7 @@ pub use ffi_nextgen_3d_lipsync::{
     capstudio_musetalk_lipsync_json,
 };
 pub use ffi_nextgen_cine_focus_rack::capstudio_cine_focus_rack_json;
+pub use ffi_nextgen_prompt_mask_track::capstudio_prompt_mask_track_json;
 pub use ffi_nextgen_speech_captions::capstudio_realtime_speech_captions_json;
 pub use ffi_nextgen_splat_flythrough::capstudio_gaussian_splat_flythrough_json;
 pub use ffi_nextgen_splat_sort::capstudio_gaussian_splat_sort_json;

@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 #[test]
 fn cine_focus_tool_is_registered_as_22nd_tool_and_plans_dry_run_patch() {
     let tools = capstudio_mcp_tools();
-    assert_eq!(tools.len(), 22);
+    assert_eq!(tools.len(), 23);
     assert!(tools.iter().any(|t| t.name == "vfx.cine_focus_relight"));
 
     let req = parse_cine_focus_request(&json!({

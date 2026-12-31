@@ -106,6 +106,38 @@ mixin CapStudioEngineNextGenVisionMixin on ChangeNotifier {
         },
       );
 
+  Map<String, Object?> evalPromptMaskTrack({
+    String modelId = 'sam2.1-hiera-tiny-int8',
+    String license = 'Apache-2.0',
+    int width = 1280,
+    int height = 720,
+    int frameCount = 16,
+    double pointXNorm = 0.5,
+    double pointYNorm = 0.5,
+    bool positivePrompt = true,
+    double occlusionReinvokeRatio = 0.15,
+    int guidedRadius = 4,
+    bool sceneCutReset = false,
+    bool bypass = false,
+  }) =>
+      _callNextGenVisionJson(
+        (CapStudioFfiBindingsNextGenVision b) => b.promptMaskTrackJson,
+        <String, Object?>{
+          'model_id': modelId,
+          'license': license,
+          'width': width,
+          'height': height,
+          'frame_count': frameCount,
+          'point_x_norm': pointXNorm,
+          'point_y_norm': pointYNorm,
+          'positive_prompt': positivePrompt,
+          'occlusion_reinvoke_ratio': occlusionReinvokeRatio,
+          'guided_radius': guidedRadius,
+          'scene_cut_reset': sceneCutReset,
+          'bypass': bypass,
+        },
+      );
+
   Map<String, Object?> _callNextGenVisionJson(
     CapStudioJsonFn Function(CapStudioFfiBindingsNextGenVision) selector,
     Map<String, Object?> payload,
