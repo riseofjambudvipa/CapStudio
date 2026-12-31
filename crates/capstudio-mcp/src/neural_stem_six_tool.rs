@@ -97,6 +97,15 @@ pub fn validate_neural_stem_six_firewall(model_id: &str, license: &str) -> Resul
             "unapproved SPDX license for 6-stem model {model_id}: {license}"
         ));
     }
+    let approved_family = norm_id.contains("htdemucs")
+        || norm_id.contains("demucsv4")
+        || norm_id.contains("capstudiospectral")
+        || norm_id.contains("spectralfallback");
+    if !approved_family {
+        return Err(format!(
+            "unapproved 6-stem model family (expected HTDemucs/Demucs-v4 or CapStudio spectral fallback): {model_id}"
+        ));
+    }
     Ok(())
 }
 
@@ -152,8 +161,17 @@ pub fn parse_neural_stem_six_request(args: &Value) -> Result<NeuralStemSixReques
         .get("clip_id")
         .and_then(Value::as_str)
         .map(str::trim)
-        .filter(|s| !s.is_empty() && s.len() <= 128 && s.is_ascii())
-        .ok_or_else(|| "clip_id must be a non-empty ASCII string (<= 128 bytes)".to_owned())?
+        .filter(|s| {
+            !s.is_empty()
+                && s.len() <= 128
+                && s.is_ascii()
+                && !s.contains('/')
+                && !s.contains('~')
+                && !s.bytes().any(|b| b.is_ascii_control())
+        })
+        .ok_or_else(|| {
+            "clip_id must be a non-empty ASCII string (<= 128 bytes) without '/', '~', or control chars".to_owned()
+        })?
         .to_owned();
 
     let model_id = args

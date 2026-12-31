@@ -9,7 +9,7 @@ use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -323,7 +323,16 @@ fn read_bounded_line(reader: &mut BufReader<&mut TcpStream>, remaining: usize) -
     Ok(Some(line))
 }
 
+fn refresh_deadline(stream: &TcpStream, deadline: Instant) -> Result<(), ParseOutcome> {
+    let rem = deadline.checked_duration_since(Instant::now()).filter(|d| !d.is_zero())
+        .ok_or_else(|| ParseOutcome::Error(408, "Request Timeout", "HTTP request exceeded deadline".to_string()))?;
+    let _ = stream.set_read_timeout(Some(rem));
+    Ok(())
+}
+
 fn read_http_request(stream: &mut TcpStream) -> ParseOutcome {
+    let deadline = Instant::now() + Duration::from_secs(5);
+    if let Err(err) = refresh_deadline(stream, deadline) { return err; }
     let mut reader = BufReader::new(stream);
     let req_line = match read_bounded_line(&mut reader, MAX_HEADER_BYTES) {
         Ok(None) => return ParseOutcome::Error(400, "Bad Request", "empty HTTP request".to_string()),
@@ -348,6 +357,7 @@ fn read_http_request(stream: &mut TcpStream) -> ParseOutcome {
     let mut headers = HashMap::new();
     let mut header_bytes = req_line.len();
     loop {
+        if let Err(err) = refresh_deadline(reader.get_ref(), deadline) { return err; }
         let remaining = MAX_HEADER_BYTES.saturating_sub(header_bytes);
         let line = match read_bounded_line(&mut reader, remaining) {
             Ok(None) => break,
@@ -399,8 +409,11 @@ fn read_http_request(stream: &mut TcpStream) -> ParseOutcome {
     };
 
     let mut body = vec![0_u8; content_length];
-    if content_length > 0 && let Err(err) = reader.read_exact(&mut body) {
-        return ParseOutcome::Error(400, "Bad Request", format!("incomplete body: {err}"));
+    if content_length > 0 {
+        if let Err(err) = refresh_deadline(reader.get_ref(), deadline) { return err; }
+        if let Err(err) = reader.read_exact(&mut body) {
+            return ParseOutcome::Error(400, "Bad Request", format!("incomplete body: {err}"));
+        }
     }
 
     ParseOutcome::Ok(ParsedHttpRequest {

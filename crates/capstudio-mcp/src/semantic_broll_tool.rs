@@ -93,6 +93,14 @@ pub fn validate_semantic_broll_firewall(model_id: &str, license: &str) -> Result
             "unapproved SPDX license for IntelliSearch B-roll model {model_id}: {license}"
         ));
     }
+    let approved_family = norm_id.contains("siglip2")
+        || norm_id.contains("siglip")
+        || norm_id.contains("capstudiointellisearch");
+    if !approved_family {
+        return Err(format!(
+            "unapproved IntelliSearch B-roll model family (expected Apache-2.0 SigLIP 2): {model_id}"
+        ));
+    }
     Ok(())
 }
 

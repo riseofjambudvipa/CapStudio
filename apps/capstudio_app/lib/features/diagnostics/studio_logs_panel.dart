@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/studio_glass.dart';
+import 'diagnostics_controller.dart';
 
 /// Severity level for CapStudio diagnostic log entries.
 enum StudioLogLevel { error, warning, action, info, debug }
@@ -129,7 +130,8 @@ class _StudioLogsPanelState extends State<StudioLogsPanel> {
     for (final StudioLogEntry e in filtered) {
       buf.writeln(e.formatLine());
     }
-    await Clipboard.setData(ClipboardData(text: buf.toString()));
+    final String scrubbed = const DiagnosticRedactor().redact(buf.toString()).redactedText;
+    await Clipboard.setData(ClipboardData(text: scrubbed));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

@@ -17,6 +17,9 @@ pub(crate) enum JsonValue {
 }
 
 const MAX_NESTING_DEPTH: usize = 32;
+const MAX_JSON_BYTES: usize = 4 * 1024 * 1024;
+const MAX_COLLECTION_LEN: usize = 262_144;
+const MAX_JSON_NODES: usize = 524_288;
 
 impl JsonValue {
     pub(crate) fn as_object(&self) -> Result<&[(String, JsonValue)], String> {
@@ -99,10 +102,10 @@ impl JsonValue {
 
 /// Parses a JSON string into a [`JsonValue`].
 pub(crate) fn parse_json(input: &str) -> Result<JsonValue, String> {
-    let mut parser = Parser {
-        bytes: input.as_bytes(),
-        pos: 0,
-    };
+    if input.len() > MAX_JSON_BYTES {
+        return Err(format!("JSON input ({} bytes) exceeds {} byte limit", input.len(), MAX_JSON_BYTES));
+    }
+    let mut parser = Parser { bytes: input.as_bytes(), pos: 0, nodes: 0 };
     let val = parser.parse_value(0)?;
     parser.skip_ws();
     if parser.pos != parser.bytes.len() {
@@ -155,6 +158,7 @@ pub(crate) fn json_string(s: &str) -> String {
 struct Parser<'a> {
     bytes: &'a [u8],
     pos: usize,
+    nodes: usize,
 }
 
 impl<'a> Parser<'a> {
@@ -186,6 +190,10 @@ impl<'a> Parser<'a> {
     fn parse_value(&mut self, depth: usize) -> Result<JsonValue, String> {
         if depth > MAX_NESTING_DEPTH {
             return Err("JSON nesting depth exceeded".to_string());
+        }
+        self.nodes += 1;
+        if self.nodes > MAX_JSON_NODES {
+            return Err(format!("JSON node count exceeds maximum ({MAX_JSON_NODES})"));
         }
         self.skip_ws();
         match self.peek() {
@@ -313,6 +321,9 @@ impl<'a> Parser<'a> {
             return Ok(JsonValue::Array(items));
         }
         loop {
+            if items.len() >= MAX_COLLECTION_LEN {
+                return Err(format!("JSON array length exceeds maximum ({MAX_COLLECTION_LEN})"));
+            }
             items.push(self.parse_value(depth)?);
             self.skip_ws();
             match self.next_byte() {
@@ -332,6 +343,9 @@ impl<'a> Parser<'a> {
             return Ok(JsonValue::Object(entries));
         }
         loop {
+            if entries.len() >= MAX_COLLECTION_LEN {
+                return Err(format!("JSON object key count exceeds maximum ({MAX_COLLECTION_LEN})"));
+            }
             self.skip_ws();
             let key = self.parse_string()?;
             self.skip_ws();

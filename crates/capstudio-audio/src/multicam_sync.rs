@@ -165,8 +165,14 @@ fn gcc_phat_lag(
     low_hz: f64,
     high_hz: f64,
 ) -> AudioResult<(f64, f64)> {
+    const MAX_FFT_LEN: usize = 1 << 22;
     let win_len = ref_win.len().min(tgt_win.len());
-    let n = (win_len * 2).next_power_of_two().max(MIN_FFT_LEN);
+    let n = win_len
+        .checked_mul(2)
+        .and_then(usize::checked_next_power_of_two)
+        .filter(|&len| len <= MAX_FFT_LEN)
+        .ok_or_else(|| AudioError::InvalidArgument(format!("multicam sync FFT window ({win_len}) exceeds cap")))?
+        .max(MIN_FFT_LEN);
     let (mut x_re, mut x_im) = (vec![0.0_f64; n], vec![0.0_f64; n]);
     let (mut y_re, mut y_im) = (vec![0.0_f64; n], vec![0.0_f64; n]);
     let denom_w = (win_len.saturating_sub(1)).max(1) as f64;
@@ -281,6 +287,10 @@ pub fn sync_multicam_audio(request: &MulticamSyncRequest) -> AudioResult<Multica
     }
     if !cfg.min_psr.is_finite() || cfg.min_psr <= 0.0 {
         return Err(AudioError::InvalidArgument("min_psr must be finite and > 0.0".to_string()));
+    }
+    const MAX_MULTICAM_SYNC_SAMPLES: usize = 48_000 * 60;
+    if request.reference.len() > MAX_MULTICAM_SYNC_SAMPLES || request.target.len() > MAX_MULTICAM_SYNC_SAMPLES {
+        return Err(AudioError::InvalidArgument(format!("multicam sync input exceeds {MAX_MULTICAM_SYNC_SAMPLES} samples")));
     }
     let overlap = request.reference.len().min(request.target.len());
     if overlap < MIN_FFT_LEN {

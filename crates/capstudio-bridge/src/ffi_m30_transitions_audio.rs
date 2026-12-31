@@ -263,7 +263,12 @@ pub unsafe extern "C" fn capstudio_sroll_foley_render(
 ) -> *mut c_char {
     run_guarded(request_json, |req| {
         let duration_ms = req.get("duration_ms").and_then(Value::as_u64).unwrap_or(1000);
-        let sr = req.get("sample_rate_hz").and_then(Value::as_u64).unwrap_or(48_000) as u32;
+        if !(100..=600_000).contains(&duration_ms) {
+            return Err(format!("duration_ms ({duration_ms}) must be within 100..=600000"));
+        }
+        let sr_raw = req.get("sample_rate_hz").and_then(Value::as_u64).unwrap_or(48_000);
+        let sr = u32::try_from(sr_raw)
+            .map_err(|_| format!("sample_rate_hz ({sr_raw}) exceeds u32 range"))?;
         let lpf = req
             .get("lpf_cutoff_hz")
             .and_then(Value::as_f64)
@@ -275,7 +280,7 @@ pub unsafe extern "C" fn capstudio_sroll_foley_render(
             ..Default::default()
         };
         let t_mid = (duration_ms / 3).min(duration_ms);
-        let t_late = ((duration_ms * 2) / 3).min(duration_ms);
+        let t_late = (duration_ms.saturating_mul(2) / 3).min(duration_ms);
         let events = [
             SRollFoleyEvent { timestamp_ms: 0, kind: SRollFoleyEventKind::Click, duration_ms: 8, gain_offset_db: 0.0 },
             SRollFoleyEvent { timestamp_ms: t_mid, kind: SRollFoleyEventKind::Whoosh, duration_ms: 200, gain_offset_db: 0.0 },

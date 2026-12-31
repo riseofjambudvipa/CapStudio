@@ -34,6 +34,8 @@ pub const RENDER_ERR_COMPOSITOR_FAILED: i64 = -5;
 pub const RENDER_ERR_INTERNAL_PANIC: i64 = -99;
 
 const MAX_WAVEFORM_BUCKETS: u32 = 16_384;
+const MAX_SCENE_JSON_BYTES: usize = 4 * 1024 * 1024;
+const MAX_PREVIEW_LAYERS: usize = 256;
 const ALLOWED_AUDIO_EXTENSIONS: &[&str] = &[
     "wav", "flac", "mp3", "ogg", "aac", "m4a", "mp4", "opus", "aiff", "aif", "webm", "mkv",
 ];
@@ -89,6 +91,9 @@ fn build_preview_plan(
     }
 
     let layers = if let Some(custom_layers) = &spec.layers {
+        if custom_layers.len() > MAX_PREVIEW_LAYERS {
+            return Err("custom preview layer count exceeds maximum (256)");
+        }
         custom_layers.clone()
     } else {
         let accent_rgba = spec
@@ -191,7 +196,11 @@ pub unsafe extern "C" fn capstudio_render_frame_rgba(
             PreviewSceneSpec::default()
         } else {
             // SAFETY: Non-null pointer checked above; caller guarantees NUL-terminated C string.
-            let Ok(raw) = unsafe { CStr::from_ptr(scene_json) }.to_str() else {
+            let raw_cstr = unsafe { CStr::from_ptr(scene_json) };
+            if raw_cstr.to_bytes().len() > MAX_SCENE_JSON_BYTES {
+                return RENDER_ERR_INVALID_SCENE_JSON;
+            }
+            let Ok(raw) = raw_cstr.to_str() else {
                 return RENDER_ERR_INVALID_SCENE_JSON;
             };
             let trimmed = raw.trim();

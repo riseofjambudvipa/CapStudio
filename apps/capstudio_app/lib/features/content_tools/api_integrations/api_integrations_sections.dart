@@ -20,27 +20,30 @@ class McpClientConfigCard extends StatelessWidget {
   const McpClientConfigCard({
     super.key,
     required this.apiKey,
+    this.displayApiKey,
     required this.selectedTabIndex,
     required this.onTabChanged,
     required this.onCopy,
   });
 
   final String apiKey;
+  final String? displayApiKey;
   final int selectedTabIndex;
   final ValueChanged<int> onTabChanged;
   final ValueChanged<String> onCopy;
 
-  String _snippetForIndex(int index) => switch (index) {
-        0 => buildClaudeCliSnippet(apiKey),
-        1 => buildClaudeDesktopJson(apiKey),
-        2 => buildCursorJson(apiKey),
-        _ => buildAntigravityJson(apiKey),
+  String _snippetForIndex(int index, String keyText) => switch (index) {
+        0 => buildClaudeCliSnippet(keyText),
+        1 => buildClaudeDesktopJson(keyText),
+        2 => buildCursorJson(keyText),
+        _ => buildAntigravityJson(keyText),
       };
 
   @override
   Widget build(BuildContext context) {
     final int safeIndex = selectedTabIndex.clamp(0, kMcpClientTabs.length - 1);
-    final String snippet = _snippetForIndex(safeIndex);
+    final String copySnippet = _snippetForIndex(safeIndex, apiKey);
+    final String visibleSnippet = _snippetForIndex(safeIndex, displayApiKey ?? apiKey);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
@@ -59,7 +62,7 @@ class McpClientConfigCard extends StatelessWidget {
                 style: TextStyle(color: StudioTokens.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
               ),
               TextButton.icon(
-                onPressed: () => onCopy(snippet),
+                onPressed: () => onCopy(copySnippet),
                 icon: const Icon(Icons.copy_rounded, size: 16),
                 label: const Text('Copy'),
                 style: TextButton.styleFrom(
@@ -102,7 +105,7 @@ class McpClientConfigCard extends StatelessWidget {
               border: Border.all(color: StudioTokens.borderGlass),
             ),
             child: SelectableText(
-              snippet,
+              visibleSnippet,
               style: const TextStyle(color: StudioTokens.textSecondary, fontFamily: 'monospace', fontSize: 12, height: 1.45),
             ),
           ),

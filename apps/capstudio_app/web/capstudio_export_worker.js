@@ -313,18 +313,14 @@
     const session = activeSession;
     if (session.finalizing || session.cancelled) return;
     session.finalizing = true;
+    let flushSucceeded = false;
     try {
       if (session.videoEncoder) { await session.videoEncoder.flush(); }
       if (session.audioEncoder) { await session.audioEncoder.flush(); }
       if (session.syncHandle && !session.cancelled) { session.syncHandle.flush(); }
+      if (!session.cancelled) { flushSucceeded = true; }
     } finally {
-      try { if (session.videoEncoder) session.videoEncoder.close(); } catch (_) {}
-      try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
-      try { if (session.syncHandle) session.syncHandle.close(); } catch (_) {}
-      if (session.canvas) {
-        try { session.canvas.width = 0; session.canvas.height = 0; } catch (_) {}
-        session.canvas = null;
-      }
+      await teardownSessionResources(session, !flushSucceeded);
       if (activeSession === session) activeSession = null;
     }
     if (session.cancelled) return;

@@ -85,6 +85,7 @@ class _ApiIntegrationsScreenState extends State<ApiIntegrationsScreen> {
                   const SizedBox(height: 14),
                   McpClientConfigCard(
                     apiKey: _apiKey,
+                    displayApiKey: _obscureKey ? _displayKey : _apiKey,
                     selectedTabIndex: _selectedClientTab,
                     onTabChanged: (int idx) {
                       setState(() => _selectedClientTab = idx);
