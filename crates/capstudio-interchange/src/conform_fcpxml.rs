@@ -136,8 +136,9 @@ pub fn import_fcpxml_conform(xml_text: &str) -> Result<(ConformClip, ConformRepo
     if xml_text.len() > MAX_FCPXML_BYTES {
         return Err(InterchangeError::FcpxmlParse("FCPXML input exceeds 16 MiB cap".into()));
     }
-    let upper_check = xml_text.to_ascii_uppercase();
-    if xml_text.contains('\0') || upper_check.contains("<!ENTITY") || upper_check.contains("<!DOCTYPE") {
+    let xml_bytes = xml_text.as_bytes();
+    let has_icase = |pat: &[u8]| xml_bytes.windows(pat.len()).any(|w| w.eq_ignore_ascii_case(pat));
+    if xml_text.contains('\0') || has_icase(b"<!ENTITY") || has_icase(b"<!DOCTYPE") {
         return Err(InterchangeError::FcpxmlParse("forbidden NUL or DTD/ENTITY declaration in FCPXML".into()));
     }
     let mut reader = Reader::from_str(xml_text);
@@ -202,6 +203,10 @@ pub fn import_fcpxml_conform(xml_text: &str) -> Result<(ConformClip, ConformRepo
                 let tag = e.name().as_ref().to_owned();
                 match tag.as_str() {
                     "timept" if in_timemap => {
+                        const MAX_TIMEMAP_POINTS: usize = 4_096;
+                        if timemap_points.len() >= MAX_TIMEMAP_POINTS {
+                            return Err(InterchangeError::FcpxmlParse("FCPXML <timeMap> exceeds 4096 timept cap".into()));
+                        }
                         let time = attr_value(&e, "time")?.unwrap_or_default();
                         let value = attr_value(&e, "value")?.unwrap_or_default();
                         let interp = attr_value(&e, "interp")?.unwrap_or_else(|| "linear".into());

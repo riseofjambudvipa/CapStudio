@@ -15,6 +15,7 @@ use capstudio_storage::{ProjectRecord, ProjectStore};
 use capstudio_timeline::TimelineEngine;
 use serde_json::json;
 
+pub(crate) const MAX_FFI_PAYLOAD_BYTES: usize = 16 * 1024 * 1024;
 const ACTIVE_SESSION_PROJECT_ID: &str = "active-session";
 const ACTIVE_SESSION_PROJECT_NAME: &str = "CapStudio Live Session";
 
@@ -162,6 +163,9 @@ pub unsafe extern "C" fn capstudio_engine_execute_json(
 
         // SAFETY: Non-null pointer validated above; caller guarantees NUL-terminated C string.
         let raw_cstr = unsafe { CStr::from_ptr(cmd_json) };
+        if raw_cstr.to_bytes().len() > MAX_FFI_PAYLOAD_BYTES {
+            return error_json("command json exceeds 16 MiB FFI payload cap");
+        }
         let cmd_str = match raw_cstr.to_str() {
             Ok(s) => s,
             Err(err) => return error_json(&format!("invalid utf-8 in command json: {err}")),
@@ -268,6 +272,9 @@ pub unsafe extern "C" fn capstudio_redact_text(input: *const c_char) -> *mut c_c
         }
         // SAFETY: Non-null pointer validated above; caller guarantees NUL-terminated C string.
         let raw_cstr = unsafe { CStr::from_ptr(input) };
+        if raw_cstr.to_bytes().len() > MAX_FFI_PAYLOAD_BYTES {
+            return ptr::null_mut();
+        }
         let Ok(text) = raw_cstr.to_str() else {
             return ptr::null_mut();
         };

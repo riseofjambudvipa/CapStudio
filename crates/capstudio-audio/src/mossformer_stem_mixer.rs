@@ -161,8 +161,8 @@ impl PermissiveAudioModelRegistry {
     /// list, SHA-256 hex digest format, sample rate bounds, and sequential RAM cap.
     pub fn validate_descriptor(&self, descriptor: &AudioModelDescriptor) -> AudioResult<()> {
         let model_id = descriptor.model_id.trim();
-        if model_id.is_empty() {
-            return Err(AudioError::InvalidArgument("model_id must not be empty".into()));
+        if model_id.is_empty() || !model_id.is_ascii() {
+            return Err(AudioError::InvalidArgument("model_id must be non-empty ASCII".into()));
         }
         let model_lower = model_id.to_ascii_lowercase();
         let model_compact: String = model_id
@@ -185,8 +185,8 @@ impl PermissiveAudioModelRegistry {
             )));
         }
         let license = descriptor.spdx_license.trim();
-        if license.is_empty() {
-            return Err(AudioError::InvalidArgument("spdx_license must not be empty".into()));
+        if license.is_empty() || !license.is_ascii() {
+            return Err(AudioError::InvalidArgument("spdx_license must be non-empty ASCII".into()));
         }
         let license_lower = license.to_ascii_lowercase();
         if let Some(banned) = BANNED_LICENSE_PATTERNS.iter().find(|p| license_lower.contains(**p)) {

@@ -71,10 +71,11 @@ pub struct LineageVerifyReport {
     pub violations: Vec<String>,
 }
 
-fn hashes_match_constant_time(a: &str, b: &str) -> bool {
+pub(crate) fn hex_digests_match_constant_time(a: &str, b: &str) -> bool {
     let ab = a.as_bytes();
     let bb = b.as_bytes();
-    if ab.len() != 64 || bb.len() != 64
+    if ab.is_empty()
+        || ab.len() != bb.len()
         || !ab.iter().all(u8::is_ascii_hexdigit)
         || !bb.iter().all(u8::is_ascii_hexdigit)
     {
@@ -85,6 +86,10 @@ fn hashes_match_constant_time(a: &str, b: &str) -> bool {
         diff |= x.to_ascii_lowercase() ^ y.to_ascii_lowercase();
     }
     diff == 0
+}
+
+fn hashes_match_constant_time(a: &str, b: &str) -> bool {
+    a.len() == 64 && hex_digests_match_constant_time(a, b)
 }
 
 fn has_cycle(nodes: &HashMap<&str, &C2paManifestNode>) -> bool {

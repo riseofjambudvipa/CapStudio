@@ -23,6 +23,10 @@ pub const ISOLATE_FFT_SIZE: usize = 1_024;
 pub const ISOLATE_HOP_SIZE: usize = 256;
 /// Minimum allowed Berouti spectral floor (`beta`).
 pub const MIN_SPECTRAL_FLOOR_BETA: f32 = 0.005;
+/// Maximum mono sample count per Dynamic EQ + Dialogue Isolate call (60s @ 48 kHz).
+pub const MAX_DYNAMIC_EQ_SAMPLES: usize = 48_000 * 60;
+/// Maximum simultaneous Dynamic EQ bands per call.
+pub const MAX_DYNAMIC_EQ_BANDS: usize = 64;
 
 #[inline]
 fn ms_to_coeff(ms: f64, sr: f64) -> f64 {
@@ -202,10 +206,12 @@ fn apply_stft_berouti_isolation(buf: &mut [f64], cfg: &DialogueIsolateConfig) ->
     }
     let (n, hop) = (ISOLATE_FFT_SIZE, ISOLATE_HOP_SIZE);
     let alpha = (cfg.over_subtraction_alpha as f64).clamp(1.0, 6.0);
-    let beta = cfg.spectral_floor_beta.max(MIN_SPECTRAL_FLOOR_BETA) as f64;
+    let beta = (cfg.spectral_floor_beta as f64).clamp(MIN_SPECTRAL_FLOOR_BETA as f64, 1.0);
     let hann: Vec<f64> = (0..n).map(|i| 0.5 * (1.0 - (TAU * i as f64 / n as f64).cos())).collect();
     let frame_count = (buf.len() - n) / hop + 1;
-    let total_bins = frame_count * n;
+    let total_bins = frame_count
+        .checked_mul(n)
+        .ok_or_else(|| AudioError::InvalidArgument("STFT bin count overflow".into()))?;
     let mut frames_re = vec![0.0_f64; total_bins];
     let mut frames_im = vec![0.0_f64; total_bins];
     let mut frame_energies = Vec::with_capacity(frame_count);
@@ -273,11 +279,30 @@ pub fn process_dynamic_eq_isolate(request: &DynamicEqIsolateRequest) -> AudioRes
     if !(8_000..=384_000).contains(&request.sample_rate) {
         return Err(AudioError::InvalidSampleRate(request.sample_rate));
     }
+    if request.samples.len() > MAX_DYNAMIC_EQ_SAMPLES {
+        return Err(AudioError::InvalidArgument(format!(
+            "samples length {} exceeds {MAX_DYNAMIC_EQ_SAMPLES} cap",
+            request.samples.len()
+        )));
+    }
+    if request.eq_bands.len() > MAX_DYNAMIC_EQ_BANDS {
+        return Err(AudioError::InvalidArgument(format!(
+            "eq_bands length {} exceeds {MAX_DYNAMIC_EQ_BANDS} cap",
+            request.eq_bands.len()
+        )));
+    }
+    if !request.isolate.spectral_floor_beta.is_finite()
+        || !(0.0..=1.0).contains(&request.isolate.spectral_floor_beta)
+    {
+        return Err(AudioError::InvalidArgument(
+            "spectral_floor_beta must be finite in [0.0, 1.0]".into(),
+        ));
+    }
     let sr = request.sample_rate as f64;
     let mut work: Vec<f64> = request.samples.iter().map(|&s| flush_denormal(s as f64)).collect();
     let eq_max_reduction_db: Vec<f32> = request.eq_bands.iter().map(|b| apply_dynamic_eq_band(&mut work, sr, b)).collect();
     let deesser_max_reduction_db = apply_split_deesser(&mut work, sr, &request.deesser);
-    let effective_beta = request.isolate.spectral_floor_beta.max(MIN_SPECTRAL_FLOOR_BETA);
+    let effective_beta = request.isolate.spectral_floor_beta.clamp(MIN_SPECTRAL_FLOOR_BETA, 1.0);
     let stft_frames_processed = apply_stft_berouti_isolation(&mut work, &request.isolate)?;
 
     let mut peak_abs = 0.0_f32;

@@ -132,6 +132,11 @@ pub struct MuseTalkLipSyncReport {
 
 /// Enforces CapStudio's separator-resistant Zero-GPL & commercial-safe firewall for lip-sync models.
 pub fn validate_musetalk_license(model_id: &str, license: &str) -> VfxResult<String> {
+    if !model_id.is_ascii() || !license.is_ascii() {
+        return Err(VfxError::InvalidConfig {
+            reason: "lip-sync model_id and license must be strictly ASCII",
+        });
+    }
     let norm_id = normalize_token(model_id);
     let norm_lic = normalize_token(license);
     if norm_id.is_empty() || norm_lic.is_empty() {
@@ -168,14 +173,20 @@ pub fn validate_musetalk_license(model_id: &str, license: &str) -> VfxResult<Str
         });
     }
 
-    const ALLOWED_LICENSES: &[&str] = &["apache20", "mit", "bsd3clause", "bsd2clause", "cc010"];
-    if !ALLOWED_LICENSES.iter().any(|a| norm_lic == *a) {
+    const ALLOWED_LICENSES: &[(&str, &str)] = &[
+        ("apache20", "Apache-2.0"),
+        ("mit", "MIT"),
+        ("bsd3clause", "BSD-3-Clause"),
+        ("bsd2clause", "BSD-2-Clause"),
+        ("cc010", "CC0-1.0"),
+    ];
+    let Some((_, canonical)) = ALLOWED_LICENSES.iter().find(|(k, _)| norm_lic == *k) else {
         return Err(VfxError::InvalidConfig {
             reason: "lip-sync license is not in the permissive commercial-safe allowlist",
         });
-    }
+    };
 
-    Ok(license.trim().to_owned())
+    Ok((*canonical).to_owned())
 }
 
 /// Analyzes mono PCM audio into frame-synchronized [`MuseTalkMouthState`] trajectories.

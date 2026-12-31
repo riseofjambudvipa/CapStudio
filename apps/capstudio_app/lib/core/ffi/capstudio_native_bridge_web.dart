@@ -45,7 +45,7 @@ class CapStudioNativeBridge {
   CapStudioEngineSession createSession() => _webUnsupported('createSession');
   Map<String, Object?> listProviders() => _webUnsupported('listProviders');
   static final RegExp _webSecretPattern = RegExp(
-    r'(?:-----BEGIN\s+[A-Z0-9 ]+-----[\s\S]*?-----END\s+[A-Z0-9 ]+-----|-----BEGIN\s+[A-Z0-9 ]+-----[\s\S]*|(?:Bearer|Basic|Token)\s+[A-Za-z0-9._~+/=-]{6,}|(?:[?&](?:api_key|access_token|token|secret|password)=)[^\s&#]+|["\x27]?(?:api[_-]?key|access[_-]?token|token|secret|password)["\x27]?\s*[=:]\s*["\x27]?[^\s,;}"\x27]+["\x27]?|(?:sk-or-|sk-|ghp_|github_pat_|AIza|ya29\.|eyJ|gsk_|xox[bp]-|AKIA|ASIA|glpat-|hf_)[A-Za-z0-9._~+/=-]*|(?:file://(?:localhost)?/?)?(?:[A-Za-z]:[/\\]Users[/\\]|/(?:home|Users)/)[^\s,;:"\x27)]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})',
+    r'(?:-----BEGIN\s+[A-Z0-9 ]+-----[\s\S]*?-----END\s+[A-Z0-9 ]+-----|-----BEGIN\s+[A-Z0-9 ]+-----[\s\S]*|(?:Bearer|Basic|Token)\s+[A-Za-z0-9._~+/=-]{3,}|(?:[?&](?:api_key|access_token|token|secret|password)=)[^\s&#]+|["\x27]?(?:api[_-]?key|access[_-]?token|token|secret|password)["\x27]?\s*[=:]\s*(?:"(?:\\.|[^"\\])*"|\x27(?:\\.|[^\x27\\])*\x27|[^\s,;}"\x27]+)|(?:sk-or-|sk-|ghp_|github_pat_|AIza|ya29\.|eyJ|gsk_|xox[bp]-|AKIA|ASIA|glpat-|hf_)[A-Za-z0-9._~+/=-]*|"(?:file://(?:localhost)?/?)?(?:[A-Za-z]:[/\\]Users[/\\]|/(?:home|Users)/)[^"\r\n]+"|\x27(?:file://(?:localhost)?/?)?(?:[A-Za-z]:[/\\]Users[/\\]|/(?:home|Users)/)[^\x27\r\n]+\x27|(?:file://(?:localhost)?/?)?(?:[A-Za-z]:[/\\]Users[/\\]|/(?:home|Users)/)[^\s,;:"\x27)]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})',
     caseSensitive: false,
   );
 

@@ -64,6 +64,9 @@
     if (!isValidDimensions(width, height)) {
       throw new Error("Invalid canvas surface dimensions");
     }
+    if (registry.has(canvasId)) {
+      releaseSurface(canvasId);
+    }
 
     const caps = probeCapabilities();
     let backend = "headlessRgba";

@@ -373,6 +373,7 @@ class CapStudioEngineService extends ChangeNotifier
     required int height,
     SurfacePixelFormat pixelFormat = SurfacePixelFormat.rgba8UnormSrgb,
   }) {
+    final int? previousSurfaceId = _activeSurfaceId;
     final SurfaceLifecycleStatus status = _requireBridge().registerSurface(
       flutterTextureId: flutterTextureId,
       width: width,
@@ -380,6 +381,9 @@ class CapStudioEngineService extends ChangeNotifier
       pixelFormat: pixelFormat,
     );
     if (status.ok) {
+      if (previousSurfaceId != null && previousSurfaceId != status.surfaceId) {
+        _requireBridge().releaseSurface(previousSurfaceId);
+      }
       _activeSurfaceId = status.surfaceId;
       notifyListeners();
     }

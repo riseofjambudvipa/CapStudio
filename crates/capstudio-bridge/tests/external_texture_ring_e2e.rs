@@ -239,9 +239,7 @@ fn generation_fencing_blocks_stale_writes_after_cleanup_and_resumes_on_next_gene
         .destroy_surface(desc.surface_id)
         .expect("destroy surface");
     assert_eq!(destroyed.state, SurfaceState::Destroyed);
-    let ring = registry.swap_ring_mut(desc.surface_id).expect("swap ring");
-    assert!(!ring.is_active());
-    assert!(ring.acquire_write_slot().is_err());
+    assert!(registry.swap_ring_mut(desc.surface_id).is_err());
 }
 
 #[test]

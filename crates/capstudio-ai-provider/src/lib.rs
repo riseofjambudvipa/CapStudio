@@ -89,6 +89,9 @@ fn push_redacted_token(out: &mut String, token: &str) {
             rebuilt.push_str(":[REDACTED]@");
             rebuilt.push_str(host_rest);
             changed = true;
+        } else if is_sensitive_token(base) {
+            rebuilt.push_str("[REDACTED]");
+            changed = true;
         } else {
             rebuilt.push_str(base);
         }

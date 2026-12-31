@@ -326,6 +326,9 @@ fn invoke_json_ffi(
         }
         // SAFETY: Caller guarantees a valid NUL-terminated C string when non-null.
         let raw = unsafe { CStr::from_ptr(request_json) };
+        if raw.to_bytes().len() > crate::ffi_abi::MAX_FFI_PAYLOAD_BYTES {
+            return error_json("request_json exceeds 16 MiB FFI payload cap");
+        }
         let Ok(spec) = raw.to_str() else {
             return error_json("request_json must be valid UTF-8");
         };

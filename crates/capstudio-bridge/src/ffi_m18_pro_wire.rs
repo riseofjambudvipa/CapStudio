@@ -348,11 +348,22 @@ fn handle_wasm_execute_dry_run(request_json: &str) -> Result<String, String> {
     }
 
     let defaults = WasmSandboxConfig::default();
+    let fuel_budget = req.fuel_budget.unwrap_or(defaults.fuel_budget);
+    let max_memory_bytes = req.max_memory_bytes.unwrap_or(defaults.max_memory_bytes);
+    let max_table_elements = req.max_table_elements.unwrap_or(defaults.max_table_elements);
+    let max_metric_logs = req.max_metric_logs.unwrap_or(defaults.max_metric_logs);
+    if fuel_budget == 0 || fuel_budget > defaults.fuel_budget
+        || max_memory_bytes == 0 || max_memory_bytes > defaults.max_memory_bytes
+        || max_table_elements == 0 || max_table_elements > defaults.max_table_elements
+        || max_metric_logs == 0 || max_metric_logs > defaults.max_metric_logs
+    {
+        return Err("WASM sandbox overrides must be within 1..=default safety caps".to_string());
+    }
     let cfg = WasmSandboxConfig {
-        fuel_budget: req.fuel_budget.unwrap_or(defaults.fuel_budget),
-        max_memory_bytes: req.max_memory_bytes.unwrap_or(defaults.max_memory_bytes),
-        max_table_elements: req.max_table_elements.unwrap_or(defaults.max_table_elements),
-        max_metric_logs: req.max_metric_logs.unwrap_or(defaults.max_metric_logs),
+        fuel_budget,
+        max_memory_bytes,
+        max_table_elements,
+        max_metric_logs,
         ..defaults
     };
     let runtime = WasmPluginRuntime::new(cfg).map_err(|e| e.to_string())?;

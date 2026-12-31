@@ -192,6 +192,10 @@
     try { if (session.videoEncoder) session.videoEncoder.close(); } catch (_) {}
     try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
     try { if (session.syncHandle) session.syncHandle.close(); } catch (_) {}
+    if (session.canvas) {
+      try { session.canvas.width = 0; session.canvas.height = 0; } catch (_) {}
+      session.canvas = null;
+    }
     session.videoEncoder = null;
     session.audioEncoder = null;
     const hadSyncHandle = Boolean(session.syncHandle);
@@ -219,6 +223,7 @@
       chunk.copyTo(buf);
       commitSegmentBytes(session, wrapFmp4MediaChunk(session.sequenceNumber + 1, buf));
     } catch (err) {
+      session.cancelled = true;
       workerScope.postMessage({ type: "error", message: err instanceof Error ? err.message : String(err) });
       enqueueCancel();
     }
@@ -242,7 +247,7 @@
     const probe = probeWorkerCapabilities();
     const session = {
       outputFilename, width, height, mode: probe.mode,
-      cancelled: false, finalizing: false, sequenceNumber: 0, bytesWritten: 0,
+      cancelled: false, teardownStarted: false, finalizing: false, sequenceNumber: 0, bytesWritten: 0,
       syncHandle: null, canvas: null, videoEncoder: null, audioEncoder: null,
       fallbackChunks: [],
     };
@@ -256,6 +261,7 @@
         session.videoEncoder = new VideoEncoder({
           output: (chunk) => safeCommitEncodedChunk(session, chunk),
           error: (err) => {
+            session.cancelled = true;
             workerScope.postMessage({ type: "error", message: String(err) });
             enqueueCancel();
           },
@@ -265,6 +271,7 @@
           session.audioEncoder = new AudioEncoder({
             output: (chunk) => safeCommitEncodedChunk(session, chunk),
             error: (err) => {
+              session.cancelled = true;
               workerScope.postMessage({ type: "error", message: String(err) });
               enqueueCancel();
             },
@@ -314,6 +321,10 @@
       try { if (session.videoEncoder) session.videoEncoder.close(); } catch (_) {}
       try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
       try { if (session.syncHandle) session.syncHandle.close(); } catch (_) {}
+      if (session.canvas) {
+        try { session.canvas.width = 0; session.canvas.height = 0; } catch (_) {}
+        session.canvas = null;
+      }
       if (activeSession === session) activeSession = null;
     }
     if (session.cancelled) return;
@@ -342,8 +353,9 @@
     }
     if (!activeSession) return;
     const session = activeSession;
-    if (session.cancelled) return;
+    if (session.teardownStarted) return;
     session.cancelled = true;
+    session.teardownStarted = true;
     if (activeSession === session) activeSession = null;
     pendingTeardown = teardownSessionResources(session, true);
     await pendingTeardown;

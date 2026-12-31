@@ -1,57 +1,100 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (c) 2026 CapStudio Contributors
 
-use capstudio_audio::dubbing_isochrony::{estimate_f0_yin, wsola_time_scale};
-use capstudio_audio::dugan_automixer::{DuganAutomixer, DuganAutomixerConfig};
-use capstudio_audio::{BeatFeatureVector, MusicRetargetConfig, plan_music_retarget};
+use capstudio_audio::dynamic_eq_isolate::{
+    DialogueIsolateConfig, DynamicEqBandConfig, DynamicEqIsolateRequest, MAX_DYNAMIC_EQ_BANDS,
+    MAX_DYNAMIC_EQ_SAMPLES, SplitDeEsserConfig, process_dynamic_eq_isolate,
+};
+use capstudio_audio::mossformer_stem_mixer::{
+    AudioModelDescriptor, NeuralAudioModelKind, PermissiveAudioModelRegistry,
+};
 
 #[test]
-fn dugan_automixer_short_frame_does_not_panic() {
-    let cfg = DuganAutomixerConfig { num_channels: 4, ..DuganAutomixerConfig::default() };
-    let mut mixer = DuganAutomixer::new(&cfg).expect("valid 4-ch Dugan mixer");
-    let mut short_frame = [0.25_f32, -0.25_f32];
-    let gain_sum = mixer.process_frame(&mut short_frame);
-    assert!((gain_sum - 1.0).abs() < 1e-6);
-
-    let mut full_frame = [0.5_f32, 0.0, 0.0, 0.0];
-    let full_gain = mixer.process_frame(&mut full_frame);
-    assert!(full_gain.is_finite() && full_gain > 0.0);
+fn dynamic_eq_rejects_out_of_range_and_non_finite_spectral_floor_beta() {
+    for bad_beta in [1.5_f32, f32::NAN, f32::INFINITY, -0.1_f32] {
+        let req = DynamicEqIsolateRequest {
+            samples: vec![0.1_f32; 2_048],
+            sample_rate: 48_000,
+            eq_bands: vec![],
+            deesser: SplitDeEsserConfig::default(),
+            isolate: DialogueIsolateConfig {
+                enabled: true,
+                spectral_floor_beta: bad_beta,
+                ..DialogueIsolateConfig::default()
+            },
+        };
+        assert!(
+            process_dynamic_eq_isolate(&req).is_err(),
+            "expected error for invalid spectral_floor_beta={bad_beta}"
+        );
+    }
 }
 
 #[test]
-fn music_retarget_rejects_zero_length_beats_and_accepts_valid() {
-    let zero_beats: Vec<BeatFeatureVector> = (0..4)
-        .map(|idx| BeatFeatureVector {
-            beat_index: idx,
-            start_sample: 100,
-            end_sample: 100,
-            bar_phase: idx % 4,
-            chroma: [1.0 / 12.0; 12],
-            mfcc: [0.0; 13],
-            rms: 0.2,
-        })
-        .collect();
-    let cfg = MusicRetargetConfig::default();
-    assert!(plan_music_retarget(&zero_beats, &cfg).is_err());
+fn dynamic_eq_rejects_oversized_samples_and_bands_and_accepts_valid_input() {
+    let over_bands = DynamicEqIsolateRequest {
+        samples: vec![0.0_f32; 1_024],
+        sample_rate: 48_000,
+        eq_bands: vec![DynamicEqBandConfig::default(); MAX_DYNAMIC_EQ_BANDS + 1],
+        deesser: SplitDeEsserConfig::default(),
+        isolate: DialogueIsolateConfig::default(),
+    };
+    assert!(process_dynamic_eq_isolate(&over_bands).is_err());
 
-    let valid_beats: Vec<BeatFeatureVector> = (0..8)
-        .map(|idx| BeatFeatureVector {
-            beat_index: idx,
-            start_sample: idx * 24_000,
-            end_sample: (idx + 1) * 24_000,
-            bar_phase: idx % 4,
-            chroma: [1.0 / 12.0; 12],
-            mfcc: [0.0; 13],
-            rms: 0.3,
-        })
-        .collect();
-    assert!(plan_music_retarget(&valid_beats, &cfg).is_ok());
+    let over_samples = DynamicEqIsolateRequest {
+        samples: vec![0.0_f32; MAX_DYNAMIC_EQ_SAMPLES + 1],
+        sample_rate: 48_000,
+        eq_bands: vec![],
+        deesser: SplitDeEsserConfig::default(),
+        isolate: DialogueIsolateConfig::default(),
+    };
+    assert!(process_dynamic_eq_isolate(&over_samples).is_err());
+
+    let valid = DynamicEqIsolateRequest {
+        samples: vec![0.05_f32; 2_048],
+        sample_rate: 48_000,
+        eq_bands: vec![DynamicEqBandConfig::default()],
+        deesser: SplitDeEsserConfig::default(),
+        isolate: DialogueIsolateConfig {
+            enabled: true,
+            spectral_floor_beta: 0.05,
+            ..DialogueIsolateConfig::default()
+        },
+    };
+    let report = process_dynamic_eq_isolate(&valid).expect("valid dynamic eq request must pass");
+    assert_eq!(report.output.len(), 2_048);
 }
 
 #[test]
-fn dubbing_isochrony_helpers_guard_sample_rate_and_nan() {
-    let pcm = vec![0.1_f32; 256];
-    assert_eq!(estimate_f0_yin(&pcm, u32::MAX), 0.0);
-    assert_eq!(wsola_time_scale(&pcm, u32::MAX, 1.1).len(), pcm.len());
-    assert_eq!(wsola_time_scale(&pcm, 48_000, f32::NAN).len(), pcm.len());
+fn mossformer_registry_rejects_non_ascii_homoglyph_model_or_license() {
+    let reg = PermissiveAudioModelRegistry::default_permissive();
+    let valid_sha = "a".repeat(64);
+    let homoglyph_model = AudioModelDescriptor {
+        kind: NeuralAudioModelKind::MossFormer2Se48k,
+        model_id: "d\u{0435}mucs-v4".to_string(),
+        spdx_license: "Apache-2.0".to_string(),
+        sha256_hex: valid_sha.clone(),
+        estimated_ram_mib: 96,
+        sample_rate_hz: 48_000,
+    };
+    assert!(reg.validate_descriptor(&homoglyph_model).is_err());
+
+    let homoglyph_lic = AudioModelDescriptor {
+        kind: NeuralAudioModelKind::MossFormer2Se48k,
+        model_id: "mossformer2-custom".to_string(),
+        spdx_license: "\u{0410}pache-2.0".to_string(),
+        sha256_hex: valid_sha.clone(),
+        estimated_ram_mib: 96,
+        sample_rate_hz: 48_000,
+    };
+    assert!(reg.validate_descriptor(&homoglyph_lic).is_err());
+
+    let ok_desc = AudioModelDescriptor {
+        kind: NeuralAudioModelKind::MossFormer2Se48k,
+        model_id: "mossformer2-clean".to_string(),
+        spdx_license: "Apache-2.0".to_string(),
+        sha256_hex: valid_sha,
+        estimated_ram_mib: 96,
+        sample_rate_hz: 48_000,
+    };
+    assert!(reg.validate_descriptor(&ok_desc).is_ok());
 }

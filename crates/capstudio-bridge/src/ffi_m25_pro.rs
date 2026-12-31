@@ -260,6 +260,7 @@ fn handle_fdn_reverb(request_json: &str) -> Result<String, String> {
             .map_err(|e| e.to_string())?;
         r
     } else {
+        const MAX_FDN_STEREO_SAMPLES: usize = 48_000 * 10 * 2;
         let stereo = req.samples.unwrap_or_else(|| {
             let frames = 2_048_usize;
             let mut buf = Vec::with_capacity(frames * 2);
@@ -273,6 +274,9 @@ fn handle_fdn_reverb(request_json: &str) -> Result<String, String> {
             }
             buf
         });
+        if stereo.len() > MAX_FDN_STEREO_SAMPLES || !stereo.len().is_multiple_of(2) {
+            return Err(format!("FDN stereo samples {} invalid or exceed {MAX_FDN_STEREO_SAMPLES} cap", stereo.len()));
+        }
         process_fdn_reverb_stereo(&stereo, &cfg).map_err(|e| e.to_string())?
     };
     Ok(json!({

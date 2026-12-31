@@ -301,7 +301,7 @@ impl ContentCredentialsVerifier for Ed25519C2paVerifier {
             claim.bmff_hash.exclusions.clone(),
         )?;
 
-        if recomputed.hash_hex != claim.bmff_hash.hash_hex {
+        if !crate::lineage_verify::hex_digests_match_constant_time(&recomputed.hash_hex, &claim.bmff_hash.hash_hex) {
             return Err(C2paError::BmffHashMismatch {
                 expected: claim.bmff_hash.hash_hex,
                 actual: recomputed.hash_hex,

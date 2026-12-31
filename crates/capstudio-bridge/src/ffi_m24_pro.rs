@@ -214,11 +214,15 @@ fn handle_guided_matte(request_json: &str) -> Result<String, String> {
 
 fn handle_phase_vocoder(request_json: &str) -> Result<String, String> {
     let req: PhaseVocoderReq = parse_req(request_json, "phase vocoder")?;
+    const MAX_PHASE_VOCODER_SAMPLES: usize = 48_000 * 10;
     let samples = req.samples.unwrap_or_else(|| {
         (0..4_096)
             .map(|i| ((TAU * 440.0 * i as f64 / f64::from(req.sample_rate_hz.max(1))).sin() * 0.5) as f32)
             .collect()
     });
+    if samples.len() > MAX_PHASE_VOCODER_SAMPLES {
+        return Err(format!("phase vocoder samples {} exceed {MAX_PHASE_VOCODER_SAMPLES} cap", samples.len()));
+    }
     let pv_req = PhaseVocoderRequest {
         samples,
         sample_rate: req.sample_rate_hz,

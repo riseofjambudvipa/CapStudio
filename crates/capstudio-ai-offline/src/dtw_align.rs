@@ -154,8 +154,19 @@ pub fn dtw_align_tokens(
         ));
     }
 
+    // Guard DP and cost-matrix bounds before any large allocation.
+    const MAX_DTW_DP_CELLS: usize = 4_000_000;
+    let rows_dp = num_tokens.checked_add(1).ok_or_else(|| DtwAlignError::InvalidParameter("DP row count overflow".into()))?;
+    let cols_dp = num_frames.checked_add(1).ok_or_else(|| DtwAlignError::InvalidParameter("DP col count overflow".into()))?;
+    let dp_cells = rows_dp.checked_mul(cols_dp).ok_or_else(|| DtwAlignError::InvalidParameter("DP table size overflow".into()))?;
+    if dp_cells > MAX_DTW_DP_CELLS {
+        return Err(DtwAlignError::InvalidParameter(format!("DP table cells {dp_cells} exceed {MAX_DTW_DP_CELLS} cap")));
+    }
+
     // Validate finiteness and build negated z-scored cost matrix.
-    let mut costs = vec![0.0_f64; expected];
+    let mut costs = Vec::new();
+    costs.try_reserve_exact(expected).map_err(|_| DtwAlignError::InvalidParameter("cost matrix allocation failed".into()))?;
+    costs.resize(expected, 0.0_f64);
     for r in 0..num_tokens {
         let row_start = r * num_frames;
         let row = &attention[row_start..row_start + num_frames];
@@ -187,13 +198,6 @@ pub fn dtw_align_tokens(
     }
 
     // Standard monotonic DTW forward pass (1-indexed DP table).
-    const MAX_DTW_DP_CELLS: usize = 4_000_000;
-    let rows_dp = num_tokens.checked_add(1).ok_or_else(|| DtwAlignError::InvalidParameter("DP row count overflow".into()))?;
-    let cols_dp = num_frames.checked_add(1).ok_or_else(|| DtwAlignError::InvalidParameter("DP col count overflow".into()))?;
-    let dp_cells = rows_dp.checked_mul(cols_dp).ok_or_else(|| DtwAlignError::InvalidParameter("DP table size overflow".into()))?;
-    if dp_cells > MAX_DTW_DP_CELLS {
-        return Err(DtwAlignError::InvalidParameter(format!("DP table cells {dp_cells} exceed {MAX_DTW_DP_CELLS} cap")));
-    }
     let mut dp = Vec::new();
     dp.try_reserve_exact(dp_cells).map_err(|_| DtwAlignError::InvalidParameter("DP table allocation failed".into()))?;
     dp.resize(dp_cells, f64::INFINITY);

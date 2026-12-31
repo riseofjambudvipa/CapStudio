@@ -169,12 +169,15 @@ fn is_loopback_uri(uri: &Uri) -> bool {
 }
 
 fn is_loopback_http(url: &str) -> bool {
+    if url.bytes().any(|b| b < 0x20 || b == 0x7f) {
+        return false;
+    }
     let lower = url.trim().to_ascii_lowercase();
     let Some(rest) = lower.strip_prefix("http://") else {
         return false;
     };
     let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
-    if authority.is_empty() || authority.contains('@') {
+    if authority.is_empty() || authority.contains('@') || authority.contains('\\') {
         return false;
     }
     let host = authority

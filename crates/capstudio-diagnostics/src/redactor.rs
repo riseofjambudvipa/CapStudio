@@ -91,28 +91,48 @@ fn push_redacted_token(out: &mut String, token: &str, prev_was_bearer: bool) -> 
         return (true, false);
     }
 
-    if token.eq_ignore_ascii_case("bearer") {
+    if token.eq_ignore_ascii_case("bearer") || token.to_ascii_lowercase().ends_with(":bearer") {
         out.push_str(token);
         return (false, true);
     }
 
-    if let Some((base, query)) = token.split_once('?') {
+    if token.contains('?') || (token.contains("://") && token.contains('@')) {
         let mut changed = false;
         let mut rebuilt = String::with_capacity(token.len());
-        rebuilt.push_str(base);
-        rebuilt.push('?');
-        for (idx, pair) in query.split('&').enumerate() {
-            if idx > 0 {
-                rebuilt.push('&');
-            }
-            if let Some((k, v)) = pair.split_once('=')
-                && (is_sensitive_token(v) || is_email_token(v))
-            {
-                rebuilt.push_str(k);
-                rebuilt.push_str("=[REDACTED]");
-                changed = true;
-            } else {
-                rebuilt.push_str(pair);
+        let (base, query_opt) = match token.split_once('?') {
+            Some((b, q)) => (b, Some(q)),
+            None => (token, None),
+        };
+        if let Some((scheme_user, host_rest)) = base.split_once('@')
+            && scheme_user.contains("://")
+            && let Some((scheme_or_user, cred)) = scheme_user.rsplit_once(':')
+            && !cred.is_empty()
+        {
+            rebuilt.push_str(scheme_or_user);
+            rebuilt.push_str(":[REDACTED]@");
+            rebuilt.push_str(host_rest);
+            changed = true;
+        } else if is_sensitive_token(base) || is_email_token(base) {
+            rebuilt.push_str("[REDACTED]");
+            changed = true;
+        } else {
+            rebuilt.push_str(base);
+        }
+        if let Some(query) = query_opt {
+            rebuilt.push('?');
+            for (idx, pair) in query.split('&').enumerate() {
+                if idx > 0 {
+                    rebuilt.push('&');
+                }
+                if let Some((k, v)) = pair.split_once('=')
+                    && (is_sensitive_token(v) || is_email_token(v))
+                {
+                    rebuilt.push_str(k);
+                    rebuilt.push_str("=[REDACTED]");
+                    changed = true;
+                } else {
+                    rebuilt.push_str(pair);
+                }
             }
         }
         if changed {

@@ -276,6 +276,12 @@ pub fn scrub_secrets(input: &str) -> String {
             }
             if let Some((base, q)) = working.split_once('?') {
                 let mut q_changed = false;
+                let safe_base = if is_telegram_secret(base) {
+                    q_changed = true;
+                    "[REDACTED]"
+                } else {
+                    base
+                };
                 let rebuilt_q: Vec<String> = q
                     .split('&')
                     .map(|pair| {
@@ -290,7 +296,7 @@ pub fn scrub_secrets(input: &str) -> String {
                     })
                     .collect();
                 if q_changed {
-                    working = format!("{base}?{}", rebuilt_q.join("&"));
+                    working = format!("{safe_base}?{}", rebuilt_q.join("&"));
                     url_changed = true;
                 }
             }

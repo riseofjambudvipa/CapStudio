@@ -137,7 +137,7 @@ pub struct ConformReport {
 }
 
 impl ConformReport {
-    /// Appends a diagnostic entry to the report.
+    /// Appends a bounded diagnostic entry to the report (capped to prevent OOM amplification).
     pub fn push(
         &mut self,
         severity: ConformSeverity,
@@ -145,12 +145,26 @@ impl ConformReport {
         context: impl Into<String>,
         message: impl Into<String>,
     ) {
-        self.diagnostics.push(ConformDiagnostic {
-            severity,
-            code: code.into(),
-            context: context.into(),
-            message: message.into(),
-        });
+        const MAX_CONFORM_DIAGNOSTICS: usize = 1_024;
+        const MAX_CONTEXT_BYTES: usize = 256;
+        if self.diagnostics.len() >= MAX_CONFORM_DIAGNOSTICS {
+            if self.diagnostics.len() == MAX_CONFORM_DIAGNOSTICS {
+                self.diagnostics.push(ConformDiagnostic {
+                    severity: ConformSeverity::Warning,
+                    code: "CONFORM_DIAGNOSTICS_TRUNCATED".into(),
+                    context: String::new(),
+                    message: format!("Diagnostic report truncated at {MAX_CONFORM_DIAGNOSTICS} entries"),
+                });
+            }
+            return;
+        }
+        let mut ctx = context.into();
+        if ctx.len() > MAX_CONTEXT_BYTES {
+            let mut end = MAX_CONTEXT_BYTES;
+            while end > 0 && !ctx.is_char_boundary(end) { end -= 1; }
+            ctx.truncate(end);
+        }
+        self.diagnostics.push(ConformDiagnostic { severity, code: code.into(), context: ctx, message: message.into() });
     }
 
     /// Returns `true` if no `Warning` or `LossyDrop` diagnostics were recorded.
@@ -415,9 +429,9 @@ fn parse_otio_source_range(obj: &Map<String, Value>) -> Result<(u64, f64)> {
     let rate = dur.get("rate").and_then(Value::as_f64).ok_or_else(|| {
         InterchangeError::InvalidRationalTime("OTIO duration.rate must be numeric".into())
     })?;
-    if !val.is_finite() || val < 1.0 || val.fract() != 0.0 {
+    if !val.is_finite() || val < 1.0 || val > 9_007_199_254_740_992.0 || val.fract() != 0.0 {
         return Err(InterchangeError::InvalidRationalTime(format!(
-            "OTIO duration.value must be a positive integer frame count, got {val}"
+            "OTIO duration.value must be an exact positive integer frame count, got {val}"
         )));
     }
     Ok((val as u64, rate))
@@ -430,10 +444,11 @@ fn parse_otio_audio_role(
 ) -> Option<AudioRoleLane> {
     let cap = obj.get("metadata").and_then(|m| m.get("capstudio"))?;
     let role_str = cap.get("audio_role").and_then(Value::as_str)?;
-    let lane = cap
-        .get("audio_lane")
-        .and_then(Value::as_i64)
-        .unwrap_or(0) as i32;
+    let raw_lane = cap.get("audio_lane").and_then(Value::as_i64).unwrap_or(0);
+    let Ok(lane) = i32::try_from(raw_lane) else {
+        report.push(ConformSeverity::Warning, "OTIO_AUDIO_LANE_OUT_OF_RANGE", clip_name, format!("Audio lane `{raw_lane}` exceeds i32 bounds"));
+        return None;
+    };
     match AudioRoleLane::from_role_and_lane(role_str, lane) {
         Some(role) => Some(role),
         None => {
