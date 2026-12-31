@@ -63,13 +63,13 @@ void main() {
     expect((bypassRes['payload']! as Map<String, Object?>)['bypass'], isTrue);
   });
 
-  test('Creator Tools catalog expands to 89 unique tools with 12-locale + RTL parity', () {
+  test('Creator Tools catalog expands to 90 unique tools with 12-locale + RTL parity', () {
     expect(kNextGenAudioContentTools.length, 4);
-    expect(ContentToolsCatalog.allTools.length, 89);
+    expect(ContentToolsCatalog.allTools.length, 90);
     final Set<String> uniqueIds = ContentToolsCatalog.allTools
         .map((ContentToolDefinition t) => t.id)
         .toSet();
-    expect(uniqueIds.length, 89);
+    expect(uniqueIds.length, 90);
 
     for (final ContentToolDefinition tool in kNextGenAudioContentTools) {
       expect(tool.offlineCapable, isTrue);
@@ -89,13 +89,13 @@ void main() {
     expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
     for (final String locale in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(locale);
-      expect(l10n.t('tools_subtitle'), contains('89'));
-      expect(l10n.t('search_hint'), contains('89'));
+      expect(l10n.t('tools_subtitle'), contains('90'));
+      expect(l10n.t('search_hint'), contains('90'));
     }
     expect(CapStudioL10n('ar').isRtl, isTrue);
   });
 
-  test('evalNeuralStemSixRemix dry-run and catalog 89th tool parity', () {
+  test('evalNeuralStemSixRemix dry-run and catalog 90th tool parity', () {
     final CapStudioEngineService engine = CapStudioEngineService();
     final Map<String, Object?> res = engine.evalNeuralStemSixRemix(
       guitarGain: 0.7,

@@ -23,6 +23,7 @@ pub mod protocol_2026_tasks;
 /// Closed-loop MCP review-to-edit orchestrator (`M38.1`).
 pub mod review_edit_loop;
 pub mod security;
+pub mod nextgen_onnx_tool;
 pub mod semantic_broll_tool;
 pub mod semantic_search_tool;
 pub mod vskill;
@@ -84,6 +85,11 @@ pub use json_patch::Patch as JsonPatch;
 pub use review_edit_loop::{
     MAX_LOOP_REVIEW_ITEMS, ReviewEditLoop, ReviewLoopItem, ReviewPatchProposal,
     ReviewResolutionReceipt,
+};
+pub use nextgen_onnx_tool::{
+    MAX_MCP_ONNX_STAGES, NextGenOnnxMcpStage, NextGenOnnxPlanMcpRequest,
+    ONNX_MCP_RAM_CEILING_MIB, execute_nextgen_onnx_plan, nextgen_onnx_tool_descriptor,
+    parse_nextgen_onnx_request, validate_nextgen_onnx_mcp_stage,
 };
 pub use semantic_broll_tool::{
     BROLL_MCP_RAM_CEILING_MIB, DEFAULT_BROLL_MCP_MODEL, MAX_MCP_BROLL_CUES,

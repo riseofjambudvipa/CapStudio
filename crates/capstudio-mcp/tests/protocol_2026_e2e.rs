@@ -198,7 +198,7 @@ fn tasks_extension_lifecycle_cancellation_and_bounded_queue() {
 
     // Cannot update progress before task enters Running.
     assert!(matches!(
-        orch.update_progress(&t1.task_id, 25),
+        orch.update_progress(&t1.task_id, 26),
         Err(McpError::InvalidArgument(_))
     ));
 

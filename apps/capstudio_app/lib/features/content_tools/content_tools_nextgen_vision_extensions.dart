@@ -116,4 +116,22 @@ const List<ContentToolDefinition> kNextGenVisionContentTools =
           'Schedule non-overlapping, beat-snapped B-roll cutaways with RFC 6902 dry-run patch',
         ],
       ),
+      ContentToolDefinition(
+        id: 'nextgen_onnx_pipeline_planner',
+        title: 'Next-Gen ONNX LRU Pipeline Planner',
+        description:
+            'Plan sequential LRU residency across all 7 commercial-safe 2027 & Post-2027 INT8 ONNX models (SigLIP 2, SAM 2.1, Video Depth Anything Small, HTDemucs, Voxtral Realtime, gsplat, MuseTalk) under 128 MiB RAM.',
+        category: ContentToolCategory.editing,
+        offlineCapable: true,
+        icon: Icons.memory_rounded,
+        inputPlaceholder: 'ram_ceiling_mib=128; stages=siglip2,sam21,depth_small; bypass=false',
+        defaultSampleInput:
+            'ram_ceiling_mib=128; stages=siglip2-base-patch16-int8,sam2.1-hiera-tiny-int8,video-depth-anything-small-int8',
+        estimatedSeconds: 1,
+        pipelineStages: <String>[
+          'Enforce positive commercial-safe model-family allowlist & SPDX firewall',
+          'Simulate deterministic sequential LRU eviction under 128 MiB mobile RAM ceiling',
+          'Emit verified residency schedule with 0-LSB bypass & RFC 6902 dry-run patch',
+        ],
+      ),
     ];

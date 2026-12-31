@@ -19,8 +19,8 @@ import 'package:capstudio_app/features/editor/editor_studio_controller.dart';
 
 void main() {
   test('Next-Gen Vision FFI bindings declare symbols #159-#161', () {
-    expect(CapStudioFfiBindingsNextGenVision.nextGenVisionSymbolCount, 6);
-    expect(CapStudioFfiBindingsNextGenVision.totalSymbolCount, 173);
+    expect(CapStudioFfiBindingsNextGenVision.nextGenVisionSymbolCount, 7);
+    expect(CapStudioFfiBindingsNextGenVision.totalSymbolCount, 174);
     expect(
       CapStudioFfiBindingsNextGenVision.symbolNames,
       containsAll(<String>[
@@ -189,13 +189,13 @@ void main() {
     expect(scrubbedMs, isNotNull);
   });
 
-  test('Next-Gen Vision catalog expands to 89 unique tools with 12-locale L10n parity', () {
-    expect(kNextGenVisionContentTools.length, 6);
-    expect(ContentToolsCatalog.allTools.length, 89);
+  test('Next-Gen Vision catalog expands to 90 unique tools with 12-locale L10n parity', () {
+    expect(kNextGenVisionContentTools.length, 7);
+    expect(ContentToolsCatalog.allTools.length, 90);
     final Set<String> uniqueIds = ContentToolsCatalog.allTools
         .map((ContentToolDefinition tool) => tool.id)
         .toSet();
-    expect(uniqueIds.length, 89);
+    expect(uniqueIds.length, 90);
 
     for (final ContentToolDefinition tool in kNextGenVisionContentTools) {
       expect(tool.offlineCapable, isTrue);
@@ -214,8 +214,8 @@ void main() {
     expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
     for (final String locale in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(locale);
-      expect(l10n.t('tools_subtitle'), contains('89'));
-      expect(l10n.t('search_hint'), contains('89'));
+      expect(l10n.t('tools_subtitle'), contains('90'));
+      expect(l10n.t('search_hint'), contains('90'));
     }
     expect(CapStudioL10n('ar').isRtl, isTrue);
   });
@@ -266,7 +266,7 @@ void main() {
     );
   });
 
-  test('evalSemanticBrollPlan dry-run and catalog 89th tool parity', () {
+  test('evalSemanticBrollPlan dry-run and catalog 90th tool parity', () {
     final CapStudioEngineService engine = CapStudioEngineService();
     final Map<String, Object?> res = engine.evalSemanticBrollPlan(
       minCutawayMs: 1200,

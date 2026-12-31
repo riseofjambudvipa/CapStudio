@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('M31 expands tools catalog to 38 and FFI symbols by +5 to 124', () {
-    expect(ContentToolsCatalog.allTools.length, 89);
+    expect(ContentToolsCatalog.allTools.length, 90);
     expect(CapStudioFfiBindingsM31.m31SymbolCount, 5);
     expect(CapStudioFfiBindingsM31.totalSymbolCount, 124);
     expect(CapStudioFfiBindingsM31.symbolNames.toSet().length, 5);

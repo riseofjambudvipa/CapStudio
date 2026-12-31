@@ -5,11 +5,11 @@ import 'dart:ffi';
 
 import 'capstudio_ffi_bindings.dart';
 
-/// Next-Gen Vision Studio C-ABI symbol bindings (`#159–#161`, `#170–#171`, `#173`),
-/// bringing total Dart-bound C-ABI symbols to 173/173.
+/// Next-Gen Vision Studio C-ABI symbol bindings (`#159–#161`, `#170–#171`, `#173–#174`),
+/// bringing total Dart-bound C-ABI symbols to 174/174.
 class CapStudioFfiBindingsNextGenVision {
-  static const int nextGenVisionSymbolCount = 6;
-  static const int totalSymbolCount = 173;
+  static const int nextGenVisionSymbolCount = 7;
+  static const int totalSymbolCount = 174;
 
   static const List<String> symbolNames = <String>[
     'capstudio_cine_focus_json',
@@ -18,6 +18,7 @@ class CapStudioFfiBindingsNextGenVision {
     'capstudio_cine_focus_rack_json',
     'capstudio_prompt_mask_track_json',
     'capstudio_semantic_broll_plan_json',
+    'capstudio_nextgen_onnx_plan_json',
   ];
 
   CapStudioFfiBindingsNextGenVision(DynamicLibrary lib)
@@ -26,7 +27,8 @@ class CapStudioFfiBindingsNextGenVision {
         promptToMaskJson = _jsonFn(lib, 'capstudio_prompt_to_mask_json'),
         cineFocusRackJson = _jsonFn(lib, 'capstudio_cine_focus_rack_json'),
         promptMaskTrackJson = _jsonFn(lib, 'capstudio_prompt_mask_track_json'),
-        semanticBrollPlanJson = _jsonFn(lib, 'capstudio_semantic_broll_plan_json');
+        semanticBrollPlanJson = _jsonFn(lib, 'capstudio_semantic_broll_plan_json'),
+        nextGenOnnxPlanJson = _jsonFn(lib, 'capstudio_nextgen_onnx_plan_json');
 
   static CapStudioJsonFn _jsonFn(DynamicLibrary lib, String name) =>
       lib.lookup<NativeFunction<CapStudioJsonFn>>(name).asFunction();
@@ -37,4 +39,5 @@ class CapStudioFfiBindingsNextGenVision {
   final CapStudioJsonFn cineFocusRackJson;
   final CapStudioJsonFn promptMaskTrackJson;
   final CapStudioJsonFn semanticBrollPlanJson;
+  final CapStudioJsonFn nextGenOnnxPlanJson;
 }

@@ -80,6 +80,7 @@ pub fn capstudio_mcp_tools() -> Vec<McpToolDescriptor> {
         crate::prompt_mask_tool::prompt_mask_tool_descriptor(),
         crate::neural_stem_six_tool::neural_stem_six_tool_descriptor(),
         crate::semantic_broll_tool::semantic_broll_tool_descriptor(),
+        crate::nextgen_onnx_tool::nextgen_onnx_tool_descriptor(),
     ]
 }
 

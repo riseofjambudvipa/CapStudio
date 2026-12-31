@@ -166,6 +166,20 @@ mixin CapStudioEngineNextGenVisionMixin on ChangeNotifier {
         },
       );
 
+  Map<String, Object?> evalNextGenOnnxPlan({
+    int ramCeilingMib = 128,
+    bool bypass = false,
+    List<Map<String, Object?>>? stages,
+  }) =>
+      _callNextGenVisionJson(
+        (CapStudioFfiBindingsNextGenVision b) => b.nextGenOnnxPlanJson,
+        <String, Object?>{
+          'ram_ceiling_mib': ramCeilingMib,
+          'bypass': bypass,
+          'stages': ?stages,
+        },
+      );
+
   Map<String, Object?> _callNextGenVisionJson(
     CapStudioJsonFn Function(CapStudioFfiBindingsNextGenVision) selector,
     Map<String, Object?> payload,
