@@ -219,19 +219,35 @@ fn is_vowel_grapheme(token: &str) -> bool {
 ///
 /// Recognizes English digraphs (`sh`, `ch`, `th`, `ph`, `oo`, `ee`, `ea`, `ou`, `ow`)
 /// before falling back to single ASCII letters.
+/// Maximum UTF-8 byte length accepted by [`text_to_grapheme_cues`] to prevent unbounded allocation.
+pub const MAX_GRAPHEME_INPUT_BYTES: usize = 4_096;
+
 pub fn text_to_grapheme_cues(text: &str, duration_ms: u64) -> Vec<PhonemeCue> {
-    if duration_ms == 0 {
+    if duration_ms == 0 || text.is_empty() {
         return Vec::new();
     }
-    let lower = text.to_ascii_lowercase();
+    let bounded = if text.len() > MAX_GRAPHEME_INPUT_BYTES {
+        let mut cut = MAX_GRAPHEME_INPUT_BYTES;
+        while cut > 0 && !text.is_char_boundary(cut) {
+            cut -= 1;
+        }
+        &text[..cut]
+    } else {
+        text
+    };
+    let lower = bounded.to_ascii_lowercase();
     let bytes = lower.as_bytes();
     let mut extracted: Vec<String> = Vec::new();
     let mut i = 0;
     while i < bytes.len() {
         if i + 1 < bytes.len() {
-            let pair = &lower[i..i + 2];
-            if matches!(pair, "sh" | "ch" | "th" | "ph" | "oo" | "ee" | "ea" | "ou" | "ow") {
-                extracted.push(pair.to_owned());
+            let pair = &bytes[i..i + 2];
+            if matches!(
+                pair,
+                b"sh" | b"ch" | b"th" | b"ph" | b"oo" | b"ee" | b"ea" | b"ou" | b"ow"
+            ) && let Ok(token) = std::str::from_utf8(pair)
+            {
+                extracted.push(token.to_owned());
                 i += 2;
                 continue;
             }

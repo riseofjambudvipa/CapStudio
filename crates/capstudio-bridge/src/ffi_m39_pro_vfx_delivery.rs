@@ -145,6 +145,9 @@ pub extern "C" fn capstudio_podcast_multicam_lipsync_json(
             .get("phrase")
             .and_then(Value::as_str)
             .unwrap_or("hello capstudio");
+        if phrase.len() > capstudio_code2video::lipsync_viseme::MAX_GRAPHEME_INPUT_BYTES {
+            return Err("phrase exceeds 4096-byte lip-sync limit".to_string());
+        }
         let enabled = req.get("enabled").and_then(Value::as_bool).unwrap_or(true);
         let cfg = PodcastCamConfig {
             enabled,

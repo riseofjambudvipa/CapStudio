@@ -226,6 +226,11 @@ pub fn warp_bidirectional_rgba8(
             ),
         });
     }
+    if flow_uv.iter().any(|mv| !mv[0].is_finite() || !mv[1].is_finite()) {
+        return Err(ShaderError::InvalidBuffer {
+            reason: "flow_uv contains non-finite (NaN or Inf) motion vectors".to_string(),
+        });
+    }
 
     let w = width as usize;
     let h = height as usize;

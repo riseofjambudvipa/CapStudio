@@ -433,13 +433,48 @@ pub fn validate_imf_package(
     }
 }
 
-/// JSON-in / JSON-out entry point for probing and validating an IMF package (M26.6 FFI bridge).
+/// Maximum IMF probe JSON envelope size (16 MiB).
+pub const MAX_IMF_PROBE_JSON_BYTES: usize = 16 * 1024 * 1024;
+/// Maximum number of Base64 payload entries accepted in a single IMF probe request.
+pub const MAX_IMF_PAYLOAD_ENTRIES: usize = 256;
+/// Maximum cumulative decoded Base64 payload bytes accepted in a single IMF probe request (8 MiB).
+pub const MAX_IMF_PAYLOAD_DECODED_BYTES: usize = 8 * 1024 * 1024;
+
+/// JSON-in / JSON-out entry point for probing and validating an IMF package.
 pub fn probe_imf_package_json(request_json: &str) -> Result<String> {
+    if request_json.len() > MAX_IMF_PROBE_JSON_BYTES {
+        return Err(InterchangeError::ImfParse(format!(
+            "IMF probe request JSON exceeds {} byte limit",
+            MAX_IMF_PROBE_JSON_BYTES
+        )));
+    }
     let req: ImfProbeRequest = serde_json::from_str(request_json)?;
     let (am, pkl, cpl) = (parse_asset_map_xml(&req.asset_map_xml)?, parse_pkl_xml(&req.pkl_xml)?, parse_cpl_xml(&req.cpl_xml)?);
-    let decoded = if let Some(ref raw_map) = req.payloads_base64 {
+    let decoded = if let Some(raw_map) = req.payloads_base64 {
+        if raw_map.len() > MAX_IMF_PAYLOAD_ENTRIES {
+            return Err(InterchangeError::ImfParse(format!(
+                "IMF probe payloads_base64 exceeds {} entry limit",
+                MAX_IMF_PAYLOAD_ENTRIES
+            )));
+        }
         let mut out = BTreeMap::new();
-        for (k, v) in raw_map { out.insert(k.clone(), base64_decode(v)?); }
+        let mut total_bytes: usize = 0;
+        for (k, v) in raw_map {
+            if v.len() > (MAX_IMF_PAYLOAD_DECODED_BYTES / 3).saturating_mul(4).saturating_add(16) {
+                return Err(InterchangeError::ImfParse(
+                    "IMF probe base64 payload entry exceeds maximum decoded size".to_owned(),
+                ));
+            }
+            let bytes = base64_decode(&v)?;
+            total_bytes = total_bytes.saturating_add(bytes.len());
+            if total_bytes > MAX_IMF_PAYLOAD_DECODED_BYTES {
+                return Err(InterchangeError::ImfParse(format!(
+                    "IMF probe cumulative decoded payloads exceed {} byte limit",
+                    MAX_IMF_PAYLOAD_DECODED_BYTES
+                )));
+            }
+            out.insert(k, bytes);
+        }
         Some(out)
     } else { None };
     Ok(serde_json::to_string(&validate_imf_package(&am, &pkl, &cpl, decoded.as_ref()))?)

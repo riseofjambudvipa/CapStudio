@@ -11,7 +11,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{VfxError, VfxResult};
 use crate::planar_homography::{Homography3x3, Point2D};
-pub use crate::roto_bezier_sdf::{Affine2D, RotoTransform};
+pub use crate::roto_bezier_sdf::{
+    MAX_TOTAL_ROTO_SEGMENTS,Affine2D, RotoTransform};
 use crate::roto_bezier_sdf::{
     combine_alpha_layer, compute_metrics, rasterize_contours_into_buffer, transform_vertices,
     FlattenedContour,
@@ -326,6 +327,7 @@ pub fn rasterize_roto_mask(config: &RotoMaskConfig) -> VfxResult<RotoMaskResult>
     let mut accum = vec![0.0_f32; pixel_count];
     let mut scratch = vec![0.0_f32; pixel_count];
     let mut total_segments = 0_usize;
+    let mut remaining_segments = MAX_TOTAL_ROTO_SEGMENTS;
 
     for (idx, subpath) in config.subpaths.iter().enumerate() {
         let (pose_verts, hom) = subpath.evaluate_pose(config.time_sec)?;
@@ -335,14 +337,16 @@ pub fn rasterize_roto_mask(config: &RotoMaskConfig) -> VfxResult<RotoMaskResult>
             &transformed_main,
             config.flatness_tol_px,
             config.max_subdivision_depth,
-        ));
+            &mut remaining_segments,
+        )?);
         for hole in &subpath.holes {
             let transformed_hole = transform_vertices(hole, &hom)?;
             contours.push(FlattenedContour::from_bezier_vertices(
                 &transformed_hole,
                 config.flatness_tol_px,
                 config.max_subdivision_depth,
-            ));
+                &mut remaining_segments,
+            )?);
         }
         for c in &contours {
             total_segments = total_segments.saturating_add(c.segment_count());

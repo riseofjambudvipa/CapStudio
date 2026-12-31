@@ -28,10 +28,13 @@ class DiagnosticRedactor {
 
   static final List<RegExp> _patterns = <RegExp>[
     RegExp(r'-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----'),
+    RegExp(r'-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*'),
     RegExp(r'(?:Bearer|Basic|Token)\s+[A-Za-z0-9._\-+/=]+', caseSensitive: false),
-    RegExp(r'(?:sk-|ghp_|github_pat_|AIza|ya29\.|AKIA|hf_|eyJ)[A-Za-z0-9_\-\.]{6,}'),
     RegExp(
-      r'(?:api[_-]?key|token|secret|password)\s*[=:]\s*[^\s,;]+',
+      r'(?:sk-or-|sk-|ghp_|github_pat_|AIza|ya29\.|AKIA|ASIA|xox[bp]-|glpat-|gsk_|hf_|eyJ)[A-Za-z0-9_\-\.]{6,}',
+    ),
+    RegExp(
+      r'["\x27]?(?:api[_-]?key|access[_-]?token|token|secret|password)["\x27]?\s*[=:]\s*["\x27]?[^\s,;}"\x27]+["\x27]?',
       caseSensitive: false,
     ),
     RegExp(r'file://[^\s"]+'),
@@ -46,10 +49,16 @@ class DiagnosticRedactor {
 
     for (final String phrase in sensitivePhrases) {
       final String trimmed = phrase.trim();
-      if (trimmed.isNotEmpty && current.contains(trimmed)) {
-        final int matches = trimmed.allMatches(current).length;
-        count += matches;
-        current = current.replaceAll(trimmed, '[REDACTED_PROJECT]');
+      if (trimmed.isNotEmpty) {
+        final RegExp phraseRe = RegExp(
+          RegExp.escape(trimmed),
+          caseSensitive: false,
+        );
+        final int matches = phraseRe.allMatches(current).length;
+        if (matches > 0) {
+          count += matches;
+          current = current.replaceAll(phraseRe, '[REDACTED_PROJECT]');
+        }
       }
     }
 

@@ -194,29 +194,45 @@ pub fn validate_ttml_imsc11(xml: &str) -> InterchangeResult<TtmlValidationReport
     {
         return Err(InterchangeError::TtmlValidation("TTML missing required IMSC 1.1 namespace or contentProfiles".to_owned(),));
     }
-    let mut depth: usize = 0;
+    let mut tag_stack: Vec<&str> = Vec::new();
     let mut max_depth: usize = 0;
     let mut cue_count: usize = 0;
     let mut language = String::new();
     for seg in xml.split('<').skip(1) {
-        let Some(tag_body) = seg.split('>').next() else {
+        let Some((tag_body, _)) = seg.split_once('>') else {
             return Err(InterchangeError::TtmlParse("unclosed XML tag".to_owned()));
         };
         let trimmed = tag_body.trim();
         if trimmed.starts_with('?') || trimmed.starts_with("!--") {
             continue;
         }
-        if trimmed.starts_with('/') {
-            depth = depth.saturating_sub(1);
+        if let Some(close_raw) = trimmed.strip_prefix('/') {
+            let close_name = close_raw.split_whitespace().next().unwrap_or("");
+            match tag_stack.pop() {
+                Some(open_name) if open_name == close_name => {}
+                _ => {
+                    return Err(InterchangeError::TtmlParse(format!(
+                        "mismatched or unexpected closing XML tag </{close_name}>"
+                    )));
+                }
+            }
             continue;
         }
         let self_closing = trimmed.ends_with('/');
+        let tag_name = trimmed
+            .trim_end_matches('/')
+            .split_whitespace()
+            .next()
+            .unwrap_or("");
+        if tag_name.is_empty() {
+            return Err(InterchangeError::TtmlParse("empty XML tag name".to_owned()));
+        }
         if !self_closing {
-            depth += 1;
-            if depth > MAX_TTML_DEPTH {
+            tag_stack.push(tag_name);
+            if tag_stack.len() > MAX_TTML_DEPTH {
                 return Err(InterchangeError::TtmlValidation(format!("TTML nesting depth exceeded {MAX_TTML_DEPTH}")));
             }
-            max_depth = max_depth.max(depth);
+            max_depth = max_depth.max(tag_stack.len());
         }
         if trimmed.starts_with("tt ") || trimmed == "tt" {
             if let Some(lang) = extract_attr(trimmed, "xml:lang") {
@@ -237,7 +253,7 @@ pub fn validate_ttml_imsc11(xml: &str) -> InterchangeResult<TtmlValidationReport
             cue_count += 1;
         }
     }
-    if depth != 0 {
+    if !tag_stack.is_empty() {
         return Err(InterchangeError::TtmlParse("TTML XML has unclosed elements".to_owned(),));
     }
     if language.is_empty() {

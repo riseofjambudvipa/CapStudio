@@ -180,6 +180,37 @@
 
   let sessionStarting = false;
   let cancelRequestedWhileStarting = false;
+  let pendingTeardown = Promise.resolve();
+
+  function enqueueCancel() {
+    commandQueue = commandQueue
+      .then(() => cancelSession())
+      .catch(() => {});
+  }
+
+  async function teardownSessionResources(session, removeOpfsEntry) {
+    try { if (session.videoEncoder) session.videoEncoder.close(); } catch (_) {}
+    try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
+    try { if (session.syncHandle) session.syncHandle.close(); } catch (_) {}
+    session.videoEncoder = null;
+    session.audioEncoder = null;
+    const hadSyncHandle = Boolean(session.syncHandle);
+    session.syncHandle = null;
+    if (
+      removeOpfsEntry &&
+      hadSyncHandle &&
+      typeof navigator !== "undefined" &&
+      navigator.storage &&
+      typeof navigator.storage.getDirectory === "function"
+    ) {
+      try {
+        const root = await navigator.storage.getDirectory();
+        if (typeof root.removeEntry === "function") {
+          await root.removeEntry(session.outputFilename);
+        }
+      } catch (_) {}
+    }
+  }
 
   function safeCommitEncodedChunk(session, chunk) {
     if (session.cancelled) return;
@@ -189,11 +220,12 @@
       commitSegmentBytes(session, wrapFmp4MediaChunk(session.sequenceNumber + 1, buf));
     } catch (err) {
       workerScope.postMessage({ type: "error", message: err instanceof Error ? err.message : String(err) });
-      void cancelSession();
+      enqueueCancel();
     }
   }
 
   async function startSession(msg) {
+    await pendingTeardown;
     if (activeSession || sessionStarting) {
       throw new Error("An export session is already active; cancel or finalize it first");
     }
@@ -225,7 +257,7 @@
           output: (chunk) => safeCommitEncodedChunk(session, chunk),
           error: (err) => {
             workerScope.postMessage({ type: "error", message: String(err) });
-            void cancelSession();
+            enqueueCancel();
           },
         });
         session.videoEncoder.configure({ codec: videoCodec, width, height, bitrate, framerate });
@@ -234,7 +266,7 @@
             output: (chunk) => safeCommitEncodedChunk(session, chunk),
             error: (err) => {
               workerScope.postMessage({ type: "error", message: String(err) });
-              void cancelSession();
+              enqueueCancel();
             },
           });
           session.audioEncoder.configure({
@@ -244,16 +276,9 @@
       } catch (err) {
         const wasCancelled = cancelRequestedWhileStarting;
         cancelRequestedWhileStarting = false;
-        try { if (session.videoEncoder) session.videoEncoder.close(); } catch (_) {}
-        try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
-        try { if (session.syncHandle) session.syncHandle.close(); } catch (_) {}
         try {
-          if (session.syncHandle && typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.getDirectory === "function") {
-            try {
-              const root = await navigator.storage.getDirectory();
-              if (typeof root.removeEntry === "function") await root.removeEntry(outputFilename);
-            } catch (_) {}
-          }
+          pendingTeardown = teardownSessionResources(session, true);
+          await pendingTeardown;
         } finally {
           sessionStarting = false;
         }
@@ -267,6 +292,8 @@
     sessionStarting = false;
     if (cancelRequestedWhileStarting) {
       cancelRequestedWhileStarting = false;
+      pendingTeardown = teardownSessionResources(session, true);
+      await pendingTeardown;
       workerScope.postMessage({ type: "cancelled", segmentsWritten: 0 });
       return;
     }
@@ -318,17 +345,8 @@
     if (session.cancelled) return;
     session.cancelled = true;
     if (activeSession === session) activeSession = null;
-    try { if (session.videoEncoder) session.videoEncoder.close(); } catch (_) {}
-    try { if (session.audioEncoder) session.audioEncoder.close(); } catch (_) {}
-    try { if (session.syncHandle) session.syncHandle.close(); } catch (_) {}
-    if (session.syncHandle && typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.getDirectory === "function") {
-      try {
-        const root = await navigator.storage.getDirectory();
-        if (typeof root.removeEntry === "function") {
-          await root.removeEntry(session.outputFilename);
-        }
-      } catch (_) {}
-    }
+    pendingTeardown = teardownSessionResources(session, true);
+    await pendingTeardown;
     const written = session.sequenceNumber;
     workerScope.postMessage({ type: "cancelled", segmentsWritten: written });
   }

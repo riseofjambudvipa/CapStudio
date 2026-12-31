@@ -395,8 +395,17 @@ pub fn inspect_ale(req: &AleDailiesRequest) -> Result<AleDailiesReport> {
     })
 }
 
-/// JSON-in / JSON-out entry point for FFI bridge (`M25.6`) and CLI inspection (`M25.7`).
+/// Maximum JSON envelope size accepted by [`capstudio_ale_dailies_json`].
+pub const MAX_ALE_JSON_BYTES: usize = MAX_ALE_BYTES + 65_536;
+
+/// JSON-in / JSON-out entry point for FFI bridge and CLI inspection.
 pub fn capstudio_ale_dailies_json(request_json: &str) -> Result<String> {
+    if request_json.len() > MAX_ALE_JSON_BYTES {
+        return Err(ale_err(format!(
+            "ALE request JSON exceeds {} byte limit",
+            MAX_ALE_JSON_BYTES
+        )));
+    }
     let req: AleDailiesRequest = serde_json::from_str(request_json)?;
     let report = inspect_ale(&req)?;
     Ok(serde_json::to_string(&report)?)

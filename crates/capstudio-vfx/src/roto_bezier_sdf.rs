@@ -144,14 +144,28 @@ pub(crate) struct FlattenedContour {
     pub(crate) max_y: f64,
 }
 
+/// Hard global flattened-segment budget across all subpaths/holes to prevent CPU/memory DoS.
+pub const MAX_TOTAL_ROTO_SEGMENTS: usize = 16_384;
+/// Maximum absolute coordinate magnitude accepted for projected Bézier control points.
+const MAX_ROTO_COORD_ABS: f64 = 1.0e7;
+
+#[inline]
+fn is_bounded_point(p: Point2D) -> bool {
+    p.x.is_finite()
+        && p.y.is_finite()
+        && p.x.abs() <= MAX_ROTO_COORD_ABS
+        && p.y.abs() <= MAX_ROTO_COORD_ABS
+}
+
 impl FlattenedContour {
     pub(crate) fn from_bezier_vertices(
         vertices: &[RotoVertex],
         flatness_tol_px: f64,
         max_depth: u8,
-    ) -> Self {
-        let mut points = Vec::with_capacity(vertices.len().saturating_mul(8));
-        let (count, tol_sq) = (vertices.len(), flatness_tol_px * flatness_tol_px);
+        remaining_segments: &mut usize,
+    ) -> VfxResult<Self> {
+        let mut points = Vec::with_capacity(vertices.len().saturating_mul(8).min(4096));
+        let count = vertices.len();
 
         for i in 0..count {
             let (v0, v1) = (&vertices[i], &vertices[(i + 1) % count]);
@@ -159,10 +173,29 @@ impl FlattenedContour {
             let p1 = Point2D { x: v0.anchor.x + v0.out_offset.x, y: v0.anchor.y + v0.out_offset.y };
             let p2 = Point2D { x: v1.anchor.x + v1.in_offset.x, y: v1.anchor.y + v1.in_offset.y };
             let p3 = v1.anchor;
+            if !is_bounded_point(p0)
+                || !is_bounded_point(p1)
+                || !is_bounded_point(p2)
+                || !is_bounded_point(p3)
+            {
+                return Err(VfxError::InvalidConfig {
+                    reason: "projected Bézier control point is non-finite or exceeds coordinate bound",
+                });
+            }
             if points.is_empty() {
                 points.push(p0);
             }
-            subdivide_cubic(p0, p1, p2, p3, tol_sq, 0, max_depth, &mut points);
+            subdivide_cubic(
+                p0,
+                p1,
+                p2,
+                p3,
+                flatness_tol_px,
+                0,
+                max_depth,
+                remaining_segments,
+                &mut points,
+            )?;
         }
 
         if points.len() > 2
@@ -180,7 +213,7 @@ impl FlattenedContour {
             max_x = max_x.max(p.x);
             max_y = max_y.max(p.y);
         }
-        Self { points, min_x, min_y, max_x, max_y }
+        Ok(Self { points, min_x, min_y, max_x, max_y })
     }
 
     pub(crate) fn segment_count(&self) -> usize {
@@ -194,20 +227,27 @@ fn subdivide_cubic(
     p1: Point2D,
     p2: Point2D,
     p3: Point2D,
-    tol_sq: f64,
+    flatness_tol_px: f64,
     depth: u8,
     max_depth: u8,
+    remaining_segments: &mut usize,
     out: &mut Vec<Point2D>,
-) {
-    if depth >= max_depth || is_cubic_flat(p0, p1, p2, p3, tol_sq) {
+) -> VfxResult<()> {
+    if depth >= max_depth || is_cubic_flat(p0, p1, p2, p3, flatness_tol_px) {
+        if *remaining_segments == 0 {
+            return Err(VfxError::InvalidConfig {
+                reason: "flattened Bézier segment budget exceeded",
+            });
+        }
+        *remaining_segments -= 1;
         out.push(p3);
-        return;
+        return Ok(());
     }
     let (p01, p12, p23) = (midpoint(p0, p1), midpoint(p1, p2), midpoint(p2, p3));
     let (p012, p123) = (midpoint(p01, p12), midpoint(p12, p23));
     let p0123 = midpoint(p012, p123);
-    subdivide_cubic(p0, p01, p012, p0123, tol_sq, depth + 1, max_depth, out);
-    subdivide_cubic(p0123, p123, p23, p3, tol_sq, depth + 1, max_depth, out);
+    subdivide_cubic(p0, p01, p012, p0123, flatness_tol_px, depth + 1, max_depth, remaining_segments, out)?;
+    subdivide_cubic(p0123, p123, p23, p3, flatness_tol_px, depth + 1, max_depth, remaining_segments, out)
 }
 
 #[inline]
@@ -216,10 +256,10 @@ fn midpoint(a: Point2D, b: Point2D) -> Point2D {
 }
 
 #[inline]
-fn is_cubic_flat(p0: Point2D, p1: Point2D, p2: Point2D, p3: Point2D, tol_sq: f64) -> bool {
+fn is_cubic_flat(p0: Point2D, p1: Point2D, p2: Point2D, p3: Point2D, flatness_tol_px: f64) -> bool {
     let (ux, uy) = (3.0 * p1.x - 2.0 * p0.x - p3.x, 3.0 * p1.y - 2.0 * p0.y - p3.y);
     let (vx, vy) = (3.0 * p2.x - 2.0 * p3.x - p0.x, 3.0 * p2.y - 2.0 * p3.y - p0.y);
-    (ux * ux + uy * uy).max(vx * vx + vy * vy) <= 16.0 * tol_sq
+    ux.hypot(uy).max(vx.hypot(vy)) <= 4.0 * flatness_tol_px
 }
 
 #[inline]

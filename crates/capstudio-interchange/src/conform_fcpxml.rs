@@ -136,7 +136,8 @@ pub fn import_fcpxml_conform(xml_text: &str) -> Result<(ConformClip, ConformRepo
     if xml_text.len() > MAX_FCPXML_BYTES {
         return Err(InterchangeError::FcpxmlParse("FCPXML input exceeds 16 MiB cap".into()));
     }
-    if xml_text.contains('\0') || xml_text.contains("<!ENTITY") || xml_text.contains("<!DOCTYPE") {
+    let upper_check = xml_text.to_ascii_uppercase();
+    if xml_text.contains('\0') || upper_check.contains("<!ENTITY") || upper_check.contains("<!DOCTYPE") {
         return Err(InterchangeError::FcpxmlParse("forbidden NUL or DTD/ENTITY declaration in FCPXML".into()));
     }
     let mut reader = Reader::from_str(xml_text);
