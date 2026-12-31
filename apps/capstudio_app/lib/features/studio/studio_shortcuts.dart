@@ -58,6 +58,9 @@ class NudgeFiveFramesForwardIntent extends Intent { const NudgeFiveFramesForward
 class PlayInToOutIntent extends Intent { const PlayInToOutIntent(); }
 class ToggleCaptionsVisibilityIntent extends Intent { const ToggleCaptionsVisibilityIntent(); }
 class ToggleTimelineVisibilityIntent extends Intent { const ToggleTimelineVisibilityIntent(); }
+class RippleTrimStartIntent extends Intent { const RippleTrimStartIntent(); }
+class RippleTrimEndIntent extends Intent { const RippleTrimEndIntent(); }
+class ToggleCleanAudioIntent extends Intent { const ToggleCleanAudioIntent(); }
 
 /// Wraps the Pro Studio workspace with creator NLE keyboard shortcuts.
 class StudioShortcutHost extends StatelessWidget {
@@ -102,6 +105,9 @@ class StudioShortcutHost extends StatelessWidget {
     this.onPlayInToOut,
     this.onToggleCaptionsVisible,
     this.onToggleTimeline,
+    this.onRippleTrimStart,
+    this.onRippleTrimEnd,
+    this.onToggleCleanAudio,
   });
 
   final Widget child;
@@ -142,6 +148,9 @@ class StudioShortcutHost extends StatelessWidget {
   final VoidCallback? onPlayInToOut;
   final VoidCallback? onToggleCaptionsVisible;
   final VoidCallback? onToggleTimeline;
+  final VoidCallback? onRippleTrimStart;
+  final VoidCallback? onRippleTrimEnd;
+  final VoidCallback? onToggleCleanAudio;
 
   static bool _isTextInputFocused() {
     final BuildContext? ctx = FocusManager.instance.primaryFocus?.context;
@@ -153,7 +162,7 @@ class StudioShortcutHost extends StatelessWidget {
   }
 
   static final Map<ShortcutActivator, Intent> _shortcutMap = <ShortcutActivator, Intent>{
-    const SingleActivator(LogicalKeyboardKey.space): const TogglePlayPauseIntent(),
+    const SingleActivator(LogicalKeyboardKey.space, includeRepeats: false): const TogglePlayPauseIntent(),
     const SingleActivator(LogicalKeyboardKey.keyJ): const ShuttleReverseIntent(),
     const SingleActivator(LogicalKeyboardKey.keyK): const ShuttlePauseIntent(),
     const SingleActivator(LogicalKeyboardKey.keyL): const ShuttleForwardIntent(),
@@ -166,8 +175,9 @@ class StudioShortcutHost extends StatelessWidget {
     const SingleActivator(LogicalKeyboardKey.comma, shift: true): const NudgeFiveFramesBackwardIntent(),
     const SingleActivator(LogicalKeyboardKey.period, shift: true): const NudgeFiveFramesForwardIntent(),
     const SingleActivator(LogicalKeyboardKey.space, alt: true, shift: true): const PlayInToOutIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyV, shift: true): const ToggleCaptionsVisibilityIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyT, shift: true): const ToggleTimelineVisibilityIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyV, shift: true, includeRepeats: false): const ToggleCaptionsVisibilityIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyT, shift: true, includeRepeats: false): const ToggleTimelineVisibilityIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyS, shift: true, includeRepeats: false): const ToggleCleanAudioIntent(),
     const SingleActivator(LogicalKeyboardKey.keyI, shift: true): const JumpToInPointIntent(),
     const SingleActivator(LogicalKeyboardKey.keyO, shift: true): const JumpToOutPointIntent(),
     const SingleActivator(LogicalKeyboardKey.arrowUp): const JumpPrevEditIntent(),
@@ -187,22 +197,24 @@ class StudioShortcutHost extends StatelessWidget {
     const SingleActivator(LogicalKeyboardKey.numpadAdd): const ZoomTimelineInIntent(),
     const SingleActivator(LogicalKeyboardKey.minus): const ZoomTimelineOutIntent(),
     const SingleActivator(LogicalKeyboardKey.numpadSubtract): const ZoomTimelineOutIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyG): const ToggleSnapIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyN): const ToggleSnapIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyG, shift: true): const ToggleSafeZoneIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyG, includeRepeats: false): const ToggleSnapIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyN, includeRepeats: false): const ToggleSnapIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyG, shift: true, includeRepeats: false): const ToggleSafeZoneIntent(),
     const SingleActivator(LogicalKeyboardKey.keyS, control: true): const SaveProjectIntent(),
     const SingleActivator(LogicalKeyboardKey.keyS, meta: true): const SaveProjectIntent(),
     const SingleActivator(LogicalKeyboardKey.keyF, control: true): const FindInStudioIntent(),
     const SingleActivator(LogicalKeyboardKey.keyF, meta: true): const FindInStudioIntent(),
     const SingleActivator(LogicalKeyboardKey.keyE, control: true): const ExportProjectIntent(),
     const SingleActivator(LogicalKeyboardKey.keyE, meta: true): const ExportProjectIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyS): const SplitAtPlayheadIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyB): const SplitAtPlayheadIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyC): const SplitAtPlayheadIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyB, control: true): const SplitAtPlayheadIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyB, meta: true): const SplitAtPlayheadIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyK, control: true): const SplitAtPlayheadIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyK, meta: true): const SplitAtPlayheadIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyS, includeRepeats: false): const SplitAtPlayheadIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyB, includeRepeats: false): const SplitAtPlayheadIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyC, includeRepeats: false): const SplitAtPlayheadIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyB, control: true, includeRepeats: false): const SplitAtPlayheadIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyB, meta: true, includeRepeats: false): const SplitAtPlayheadIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyK, control: true, includeRepeats: false): const SplitAtPlayheadIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyK, meta: true, includeRepeats: false): const SplitAtPlayheadIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyQ, includeRepeats: false): const RippleTrimStartIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyW, includeRepeats: false): const RippleTrimEndIntent(),
     const SingleActivator(LogicalKeyboardKey.keyX): const RippleDeleteIntent(),
     const SingleActivator(LogicalKeyboardKey.delete): const RippleDeleteIntent(),
     const SingleActivator(LogicalKeyboardKey.delete, shift: true): const RippleDeleteIntent(),
@@ -213,13 +225,13 @@ class StudioShortcutHost extends StatelessWidget {
     const SingleActivator(LogicalKeyboardKey.bracketRight): const SetOutPointIntent(),
     const SingleActivator(LogicalKeyboardKey.home): const JumpStartIntent(),
     const SingleActivator(LogicalKeyboardKey.end): const JumpEndIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyF): const ToggleFullscreenIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyM): const ToggleMuteIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyF, includeRepeats: false): const ToggleFullscreenIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyM, includeRepeats: false): const ToggleMuteIntent(),
     const SingleActivator(LogicalKeyboardKey.keyX, alt: true): const ClearRangeMarkersIntent(),
     const SingleActivator(LogicalKeyboardKey.keyX, shift: true): const ClearRangeMarkersIntent(),
-    const SingleActivator(LogicalKeyboardKey.slash, shift: true): const ToggleShortcutsOverlayIntent(),
-    const SingleActivator(LogicalKeyboardKey.question): const ToggleShortcutsOverlayIntent(),
-    const SingleActivator(LogicalKeyboardKey.question, shift: true): const ToggleShortcutsOverlayIntent(),
+    const SingleActivator(LogicalKeyboardKey.slash, shift: true, includeRepeats: false): const ToggleShortcutsOverlayIntent(),
+    const SingleActivator(LogicalKeyboardKey.question, includeRepeats: false): const ToggleShortcutsOverlayIntent(),
+    const SingleActivator(LogicalKeyboardKey.question, shift: true, includeRepeats: false): const ToggleShortcutsOverlayIntent(),
     const SingleActivator(LogicalKeyboardKey.escape): const DismissShortcutsOverlayIntent(),
   };
 
@@ -274,6 +286,9 @@ class StudioShortcutHost extends StatelessWidget {
           PlayInToOutIntent: _guarded<PlayInToOutIntent>(onPlayInToOut),
           ToggleCaptionsVisibilityIntent: _guarded<ToggleCaptionsVisibilityIntent>(onToggleCaptionsVisible),
           ToggleTimelineVisibilityIntent: _guarded<ToggleTimelineVisibilityIntent>(onToggleTimeline),
+          RippleTrimStartIntent: _guarded<RippleTrimStartIntent>(onRippleTrimStart),
+          RippleTrimEndIntent: _guarded<RippleTrimEndIntent>(onRippleTrimEnd),
+          ToggleCleanAudioIntent: _guarded<ToggleCleanAudioIntent>(onToggleCleanAudio),
           ToggleShortcutsOverlayIntent: _guarded<ToggleShortcutsOverlayIntent>(onToggleShortcutsOverlay, allowWhenOverlayOpen: true),
           DismissShortcutsOverlayIntent: CallbackAction<DismissShortcutsOverlayIntent>(onInvoke: (_) {
             if (!_isTextInputFocused()) onDismissShortcutsOverlay();

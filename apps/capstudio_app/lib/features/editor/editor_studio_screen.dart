@@ -143,7 +143,7 @@ class _EditorStudioScreenState extends State<EditorStudioScreen> {
           key: const Key('editor_preview_canvas'),
           height: isMicro ? 96.0 : 210.0,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: <Color>[Color(0xFF0F172A), Color(0xFF1E293B)]),
+            gradient: const LinearGradient(begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd, colors: <Color>[Color(0xFF0F172A), Color(0xFF1E293B)]),
             borderRadius: BorderRadius.circular(8),
           ),
           child: CaptionOverlay(

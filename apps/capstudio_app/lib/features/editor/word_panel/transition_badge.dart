@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/studio_glass.dart';
+import '../../../core/theme/studio_glass_theme.dart';
 
 /// Descriptor for one inter-chunk transition preset mapped to Studio SFX IDs.
 class ChunkTransitionOption {
@@ -54,6 +55,8 @@ class TransitionBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
+    final Color amberInk = adaptiveAccentInk(context, StudioTokens.accentAmber);
     final ChunkTransitionOption active = _current;
     final bool hasTransition = active.id != 'none';
     return Center(
@@ -70,13 +73,17 @@ class TransitionBadge extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Icon(opt.icon, size: 15, color: opt.id == active.id ? StudioTokens.accentAmber : StudioTokens.textSecondary),
+                      Icon(opt.icon, size: 15, color: opt.id == active.id ? amberInk : g.textSecondary),
                       const SizedBox(width: 8),
-                      Text(
-                        opt.label,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: opt.id == active.id ? FontWeight.w700 : FontWeight.w500,
+                      Flexible(
+                        child: Text(
+                          opt.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: opt.id == active.id ? FontWeight.w700 : FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],
@@ -87,12 +94,10 @@ class TransitionBadge extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: StudioTokens.bgWindow,
+              color: g.windowSurface,
               borderRadius: BorderRadius.circular(999),
               border: Border.all(
-                color: hasTransition
-                    ? StudioTokens.borderSpecular
-                    : StudioTokens.borderGlass,
+                color: hasTransition ? g.borderSpecular : g.borderGlass,
                 width: 0.85,
               ),
             ),
@@ -102,7 +107,7 @@ class TransitionBadge extends StatelessWidget {
                 Icon(
                   active.icon,
                   size: 12.5,
-                  color: hasTransition ? StudioTokens.textPrimary : StudioTokens.textMuted,
+                  color: hasTransition ? g.textPrimary : g.textMuted,
                 ),
                 const SizedBox(width: 5),
                 Flexible(
@@ -111,7 +116,7 @@ class TransitionBadge extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: hasTransition ? StudioTokens.textPrimary : StudioTokens.textMuted,
+                      color: hasTransition ? g.textPrimary : g.textMuted,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,
                     ),

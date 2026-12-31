@@ -146,12 +146,16 @@ class SafeZoneSelectorButton extends StatelessWidget {
               color: isActive ? StudioTokens.accentCyan : StudioTokens.textSecondary,
             ),
             const SizedBox(width: 5),
-            Text(
-              'Safe: ${activeZone.label}',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: isActive ? StudioTokens.textPrimary : StudioTokens.textSecondary,
+            Flexible(
+              child: Text(
+                'Safe: ${activeZone.label}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: isActive ? StudioTokens.textPrimary : StudioTokens.textSecondary,
+                ),
               ),
             ),
           ],

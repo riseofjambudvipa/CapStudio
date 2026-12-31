@@ -8,6 +8,7 @@ import '../../core/l10n/capstudio_l10n.dart';
 import '../../core/theme/studio_palettes.dart';
 import 'nextgen_cine_focus_rack_section.dart';
 import 'nextgen_prompt_mask_track_section.dart';
+import 'nextgen_onnx_pipeline_section.dart';
 import 'nextgen_semantic_broll_plan_section.dart';
 
 /// Interactive studio card exposing CapStudio's local Apache-2.0 Next-Gen Vision
@@ -195,6 +196,8 @@ class _NextGenVisionStudioCardState extends State<NextGenVisionStudioCard> {
                   accentColor: accentColor,
                   onStatus: (String msg) => setState(() => _statusLine = msg),
                 ),
+                const SizedBox(height: 8),
+                NextGenOnnxPipelineSection(engine: widget.engine, compact: compact, textColor: textColor, mutedColor: mutedColor, borderColor: borderColor, accentColor: accentColor, onStatus: (String msg) => setState(() => _statusLine = msg)),
                 const SizedBox(height: 6),
                 Semantics(
                   liveRegion: true,

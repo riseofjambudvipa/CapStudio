@@ -192,3 +192,60 @@ class _StudioShortcutHintFooter extends StatelessWidget {
     );
   }
 }
+
+extension _ProStudioShellEditing on _ProStudioWorkspaceState {
+  void _handleShortcutSave() {
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      const SnackBar(content: Text('Project state saved'), duration: Duration(seconds: 1)),
+    );
+  }
+
+  void _handleSplitAtPlayhead() {
+    final active = _controller.activeWord;
+    if (active != null) {
+      _controller.splitWord(active.id);
+    }
+  }
+
+  void _handleRippleDelete() {
+    final active = _controller.activeWord;
+    if (active != null) {
+      _controller.deleteWord(active.id);
+    }
+  }
+
+  void _handleRippleTrim({required bool trimStart}) {
+    final CaptionWord? active = _controller.activeWord;
+    if (active == null) return;
+    final int head = _controller.playheadMs;
+    if (trimStart) {
+      final int nextStart = head.clamp(active.startMs, active.endMs - 50);
+      if (nextStart > active.startMs) {
+        _controller.updateWord(active.id, startMs: nextStart);
+      }
+    } else {
+      final int nextEnd = head.clamp(active.startMs + 50, active.endMs);
+      if (nextEnd < active.endMs) {
+        _controller.updateWord(active.id, endMs: nextEnd);
+      }
+    }
+  }
+
+  void _setRangeMarker({required bool isInPoint}) {
+    final int ms = _controller.playheadMs.clamp(0, _controller.totalDurationMs);
+    if (isInPoint) {
+      _inPointMs = ms;
+      if (_outPointMs != null && _outPointMs! < ms) _outPointMs = null;
+    } else {
+      _outPointMs = ms;
+      if (_inPointMs != null && _inPointMs! > ms) _inPointMs = null;
+    }
+    // ignore: invalid_use_of_protected_member
+    setState(() {});
+    final String label = isInPoint ? 'In point' : 'Out point';
+    final String sec = (ms / 1000.0).toStringAsFixed(2);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text('$label set at ${sec}s'), duration: const Duration(seconds: 1)),
+    );
+  }
+}

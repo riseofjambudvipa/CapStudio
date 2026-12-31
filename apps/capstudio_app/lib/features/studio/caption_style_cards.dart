@@ -289,7 +289,7 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text(cat == null ? 'All' : cat.label, style: TextStyle(color: pillFg, fontSize: 11, fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
+                      Flexible(child: Text(cat == null ? 'All' : cat.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: pillFg, fontSize: 11, fontWeight: active ? FontWeight.w700 : FontWeight.w500))),
                       if (showNewBadge) ...<Widget>[
                         const SizedBox(width: 4),
                         Container(
@@ -375,7 +375,7 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
                   child: Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: recipe.cardGradient, begin: Alignment.topLeft, end: Alignment.bottomRight),
+                      gradient: LinearGradient(colors: recipe.cardGradient, begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Stack(
@@ -418,7 +418,7 @@ class _ProCaptionStyleBrowserState extends State<ProCaptionStyleBrowser> {
                                   children: <Widget>[
                                     Icon(Icons.tune_rounded, size: 8.5, color: Color(0xFF141414)),
                                     SizedBox(width: 2),
-                                    Text('Edit', style: TextStyle(color: Color(0xFF141414), fontSize: 8.2, fontWeight: FontWeight.w800)),
+                                    Flexible(child: Text('Edit', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Color(0xFF141414), fontSize: 8.2, fontWeight: FontWeight.w800))),
                                   ],
                                 ),
                               ),

@@ -146,6 +146,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
     setState(() => _showShortcutsOverlay = false);
     _shortcutFocusNode.requestFocus();
   }
+  void _toggleShortcutsOverlay() => _showShortcutsOverlay ? _closeShortcutsOverlay() : setState(() => _showShortcutsOverlay = true);
   void _handleEscapeDismiss() {
     if (_showShortcutsOverlay) { _closeShortcutsOverlay(); }
     else if (_isFullscreenPreview) { setState(() => _isFullscreenPreview = false); }
@@ -281,7 +282,10 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       onPlayInToOut: () { _controller.setPlayheadMs(_inPointMs ?? 0); setState(() { _isPlaying = true; _shuttleRate = 1.0; }); },
       onToggleCaptionsVisible: () => setState(() => _isCaptionsVisible = !_isCaptionsVisible),
       onToggleTimeline: () => setState(() => _isTimelineVisible = !_isTimelineVisible),
-      onToggleShortcutsOverlay: () => _showShortcutsOverlay ? _closeShortcutsOverlay() : setState(() => _showShortcutsOverlay = true),
+      onRippleTrimStart: () => _handleRippleTrim(trimStart: true),
+      onRippleTrimEnd: () => _handleRippleTrim(trimStart: false),
+      onToggleCleanAudio: () => setState(() => _cleanAudioEnabled = !_cleanAudioEnabled),
+      onToggleShortcutsOverlay: _toggleShortcutsOverlay,
       onDismissShortcutsOverlay: _handleEscapeDismiss,
       isShortcutsOverlayOpen: _showShortcutsOverlay,
       child: FocusTraversalGroup(
@@ -334,43 +338,6 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
     );
   }
 
-  void _handleShortcutSave() {
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      const SnackBar(content: Text('Project state saved'), duration: Duration(seconds: 1)),
-    );
-  }
-
-  void _handleSplitAtPlayhead() {
-    final active = _controller.activeWord;
-    if (active != null) {
-      _controller.splitWord(active.id);
-    }
-  }
-
-  void _handleRippleDelete() {
-    final active = _controller.activeWord;
-    if (active != null) {
-      _controller.deleteWord(active.id);
-    }
-  }
-
-  void _setRangeMarker({required bool isInPoint}) {
-    final int ms = _controller.playheadMs.clamp(0, _controller.totalDurationMs);
-    setState(() {
-      if (isInPoint) {
-        _inPointMs = ms;
-        if (_outPointMs != null && _outPointMs! < ms) _outPointMs = null;
-      } else {
-        _outPointMs = ms;
-        if (_inPointMs != null && _inPointMs! > ms) _inPointMs = null;
-      }
-    });
-    final String label = isInPoint ? 'In point' : 'Out point';
-    final String sec = (ms / 1000.0).toStringAsFixed(2);
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(content: Text('$label set at ${sec}s'), duration: const Duration(seconds: 1)),
-    );
-  }
 
   Widget _buildDesktopThreePaneStudio(double width, double height) {
     return ProStudioDesktopPane(
@@ -394,7 +361,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       inspectorBody: _buildInspectorBody(),
       previewStage: _buildPreviewStage(),
       shortcutFooter: _StudioShortcutHintFooter(
-        onShowShortcuts: () => setState(() => _showShortcutsOverlay = !_showShortcutsOverlay),
+        onShowShortcuts: _toggleShortcutsOverlay,
       ),
       onSelectTab: _selectTab,
       onInspectorWidthChanged: (double w) => setState(() => _inspectorWidth = w),
@@ -480,7 +447,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       showLogsTab: _showLogsTab,
       onSelectTab: _selectTab,
       onImportMedia: _handleImportMedia,
-      onToggleShortcuts: () => setState(() => _showShortcutsOverlay = !_showShortcutsOverlay),
+      onToggleShortcuts: _toggleShortcutsOverlay,
       onTogglePlay: _togglePlayPause,
     );
   }

@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/studio_glass.dart';
+import '../../../core/theme/studio_glass_theme.dart';
 import '../editor_studio_controller.dart';
 
 /// Compact search, collapsible Find & Replace, and bulk timing shift bar.
@@ -80,21 +81,24 @@ class _WordPanelSearchBarState extends State<WordPanelSearchBar> {
     setState(() {});
   }
 
-  InputDecoration _dec(String hint, {bool icon = false}) => InputDecoration(
+  InputDecoration _dec(StudioGlassTheme g, String hint, {bool icon = false}) => InputDecoration(
         isDense: true,
         hintText: hint,
-        hintStyle: const TextStyle(color: StudioTokens.textMuted, fontSize: 11.5),
-        prefixIcon: icon ? const Icon(Icons.search_rounded, size: 15, color: StudioTokens.textMuted) : null,
+        hintStyle: TextStyle(color: g.textMuted, fontSize: 11.5),
+        prefixIcon: icon ? Icon(Icons.search_rounded, size: 15, color: g.textMuted) : null,
         prefixIconConstraints: const BoxConstraints(minWidth: 28, minHeight: 28),
         contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(7),
-          borderSide: const BorderSide(color: StudioTokens.borderGlass),
+          borderSide: BorderSide(color: g.borderGlass),
         ),
       );
 
   @override
   Widget build(BuildContext context) {
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
+    final Color cyanInk = adaptiveAccentInk(context, StudioTokens.accentCyan);
+    final Color amberInk = adaptiveAccentInk(context, StudioTokens.accentAmber);
     final bool micro = widget.isMicro;
     final List<CaptionWord> allWords = widget.controller.words;
     final int matchCount = _countMatches(allWords);
@@ -103,9 +107,9 @@ class _WordPanelSearchBarState extends State<WordPanelSearchBar> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: micro ? 6 : 10, vertical: micro ? 5 : 8),
       decoration: BoxDecoration(
-        color: StudioTokens.cardElevated,
+        color: g.elevatedSurface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: StudioTokens.borderGlass, width: 0.9),
+        border: Border.all(color: g.borderGlass, width: 0.9),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -126,31 +130,31 @@ class _WordPanelSearchBarState extends State<WordPanelSearchBar> {
                     widget.onQueryChanged?.call(v);
                     setState(() {});
                   },
-                  style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 12),
-                  decoration: _dec(micro ? 'Search' : 'Search words...', icon: true),
+                  style: TextStyle(color: g.textPrimary, fontSize: 12),
+                  decoration: _dec(g, micro ? 'Search' : 'Search words...', icon: true),
                 ),
               ),
               if (!micro) ...<Widget>[
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
                   decoration: BoxDecoration(
-                    color: hasQuery ? StudioTokens.accentCyan.withValues(alpha: 0.14) : StudioTokens.borderGlass,
+                    color: hasQuery ? cyanInk.withValues(alpha: 0.14) : g.borderGlass,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
                     hasQuery ? '$matchCount/${allWords.length}' : '${allWords.length}w',
                     style: TextStyle(
-                      color: hasQuery ? StudioTokens.accentCyan : StudioTokens.textMuted,
+                      color: hasQuery ? cyanInk : g.textMuted,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-                _chip(const ValueKey<String>('word_panel_replace_toggle'), 'Replace',
+                _chip(g, amberInk, const ValueKey<String>('word_panel_replace_toggle'), 'Replace',
                     active: _showReplace, onTap: () => setState(() => _showReplace = !_showReplace)),
-                _chip(const ValueKey<String>('word_panel_shift_minus_100'), '-100ms',
+                _chip(g, amberInk, const ValueKey<String>('word_panel_shift_minus_100'), '-100ms',
                     onTap: () => _shiftAllTimings(-100)),
-                _chip(const ValueKey<String>('word_panel_shift_plus_100'), '+100ms',
+                _chip(g, amberInk, const ValueKey<String>('word_panel_shift_plus_100'), '+100ms',
                     onTap: () => _shiftAllTimings(100)),
               ],
             ],
@@ -169,8 +173,8 @@ class _WordPanelSearchBarState extends State<WordPanelSearchBar> {
                     child: TextField(
                     key: const ValueKey<String>('word_panel_replace_input'),
                     controller: _replaceController,
-                    style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 12),
-                    decoration: _dec('Replace with...'),
+                    style: TextStyle(color: g.textPrimary, fontSize: 12),
+                    decoration: _dec(g, 'Replace with...'),
                   ),
                   ),
                 ),
@@ -191,8 +195,8 @@ class _WordPanelSearchBarState extends State<WordPanelSearchBar> {
     );
   }
 
-  Widget _chip(Key key, String label, {bool active = false, required VoidCallback onTap}) {
-    final Color fg = active ? StudioTokens.accentAmber : StudioTokens.textSecondary;
+  Widget _chip(StudioGlassTheme g, Color amberInk, Key key, String label, {bool active = false, required VoidCallback onTap}) {
+    final Color fg = active ? amberInk : g.textSecondary;
     return InkWell(
       key: key,
       onTap: onTap,
@@ -202,7 +206,7 @@ class _WordPanelSearchBarState extends State<WordPanelSearchBar> {
         decoration: BoxDecoration(
           color: active ? fg.withValues(alpha: 0.14) : Colors.transparent,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: active ? fg.withValues(alpha: 0.5) : StudioTokens.borderGlass, width: 0.8),
+          border: Border.all(color: active ? fg.withValues(alpha: 0.5) : g.borderGlass, width: 0.8),
         ),
         child: Text(label, style: TextStyle(color: fg, fontSize: 10.5, fontWeight: FontWeight.w700)),
       ),

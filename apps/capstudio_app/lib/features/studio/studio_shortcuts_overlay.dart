@@ -36,6 +36,7 @@ class StudioShortcutsOverlay extends StatelessWidget {
       items: <_ShortcutEntry>[
         _ShortcutEntry('S / B / C / ⌘/Ctrl+B / ⌘/Ctrl+K', 'Split / Blade at Playhead'),
         _ShortcutEntry('X / Del / Shift+Del / Backspace', 'Ripple Delete'),
+        _ShortcutEntry('Q / W', 'Ripple Trim Start / End to Playhead'),
         _ShortcutEntry(
           'I / [ / O / ] / Shift+I/O / Alt+X / Shift+X',
           'Set / Jump / Clear In-Out',
@@ -44,6 +45,7 @@ class StudioShortcutsOverlay extends StatelessWidget {
         _ShortcutEntry('= / + / - / 0 / Shift+Z', 'Zoom In / Out / Fit'),
         _ShortcutEntry('G / N / Shift+G', 'Toggle Snap / Safe Zone'),
         _ShortcutEntry('Shift+V / Shift+T', 'Toggle Captions / Timeline Dock'),
+        _ShortcutEntry('Shift+S', 'Toggle Clean Audio'),
       ],
     ),
     (

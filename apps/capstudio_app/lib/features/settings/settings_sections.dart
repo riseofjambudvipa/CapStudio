@@ -208,6 +208,7 @@ Widget buildTranscriptionSettingsSection(
               divisions: 15,
               value: ctrl.whisperThreads.toDouble(),
               activeColor: glass.accent,
+              semanticFormatterCallback: (double v) => '${v.round()} threads',
               onChanged: (double v) => ctrl.setWhisperThreads(v.round()),
             ),
             _toggleRow(
@@ -258,7 +259,9 @@ Widget buildTranscriptionSettingsSection(
               max: 16,
               divisions: 16,
               value: ctrl.exportThreads.clamp(0, 16).toDouble(),
-              activeColor: StudioTokens.accentAmber,
+              activeColor: glass.accent,
+              semanticFormatterCallback: (double v) =>
+                  v.round() == 0 ? 'Auto' : '${v.round()} threads',
               onChanged: (double v) => ctrl.setExportThreads(v.round()),
             ),
           ],
