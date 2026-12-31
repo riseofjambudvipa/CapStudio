@@ -9,14 +9,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('Next-Gen Audio FFI bindings declare symbols #162-#163, #169 (169/169 total)', () {
-    expect(CapStudioFfiBindingsNextGenAudio.nextGenAudioSymbolCount, 3);
-    expect(CapStudioFfiBindingsNextGenAudio.totalSymbolCount, 169);
+    expect(CapStudioFfiBindingsNextGenAudio.nextGenAudioSymbolCount, 4);
+    expect(CapStudioFfiBindingsNextGenAudio.totalSymbolCount, 172);
     expect(
       CapStudioFfiBindingsNextGenAudio.symbolNames,
       equals(const <String>[
         'capstudio_neural_stem_separate_json',
         'capstudio_realtime_speech_stream_json',
         'capstudio_realtime_speech_captions_json',
+        'capstudio_neural_stem_six_json',
       ]),
     );
   });
@@ -62,13 +63,13 @@ void main() {
     expect((bypassRes['payload']! as Map<String, Object?>)['bypass'], isTrue);
   });
 
-  test('Creator Tools catalog expands to 87 unique tools with 12-locale + RTL parity', () {
-    expect(kNextGenAudioContentTools.length, 3);
-    expect(ContentToolsCatalog.allTools.length, 87);
+  test('Creator Tools catalog expands to 88 unique tools with 12-locale + RTL parity', () {
+    expect(kNextGenAudioContentTools.length, 4);
+    expect(ContentToolsCatalog.allTools.length, 88);
     final Set<String> uniqueIds = ContentToolsCatalog.allTools
         .map((ContentToolDefinition t) => t.id)
         .toSet();
-    expect(uniqueIds.length, 87);
+    expect(uniqueIds.length, 88);
 
     for (final ContentToolDefinition tool in kNextGenAudioContentTools) {
       expect(tool.offlineCapable, isTrue);
@@ -88,9 +89,26 @@ void main() {
     expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
     for (final String locale in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(locale);
-      expect(l10n.t('tools_subtitle'), contains('87'));
-      expect(l10n.t('search_hint'), contains('87'));
+      expect(l10n.t('tools_subtitle'), contains('88'));
+      expect(l10n.t('search_hint'), contains('88'));
     }
     expect(CapStudioL10n('ar').isRtl, isTrue);
+  });
+
+  test('evalNeuralStemSixRemix dry-run and catalog 88th tool parity', () {
+    final CapStudioEngineService engine = CapStudioEngineService();
+    final Map<String, Object?> res = engine.evalNeuralStemSixRemix(
+      guitarGain: 0.7,
+      vocalDuckDb: 9.0,
+    );
+    expect(res['mode'], 'dry_run');
+    final Map<String, Object?> payload = res['payload']! as Map<String, Object?>;
+    expect(payload['model_id'], 'htdemucs-6s-int8');
+    expect(payload['guitar_gain'], 0.7);
+    expect(payload['vocal_duck_db'], 9.0);
+    expect(
+      ContentToolsCatalog.allTools.any((ContentToolDefinition t) => t.id == 'neural_stem_six_remix'),
+      isTrue,
+    );
   });
 }

@@ -16,6 +16,7 @@ pub mod error;
 pub mod gaussian_splat_tool;
 pub mod realtime_speech_tool;
 pub mod http_server;
+pub mod neural_stem_six_tool;
 pub mod neural_stem_tool;
 pub mod protocol_2026;
 pub mod protocol_2026_tasks;
@@ -40,6 +41,10 @@ pub use cine_focus_tool::{
     CineFocusMcpRequest, MAX_MCP_CINE_FOCUS_DIM, MAX_MCP_CINE_FOCUS_FRAMES,
     MOBILE_CINE_FOCUS_MCP_VRAM_CAP_BYTES, cine_focus_tool_descriptor,
     execute_cine_focus_relight, parse_cine_focus_request, validate_cine_focus_mcp_firewall,
+};
+pub use neural_stem_six_tool::{
+    NeuralStemSixRequest, execute_neural_stem_six_remix, neural_stem_six_tool_descriptor,
+    parse_neural_stem_six_request, validate_neural_stem_six_firewall,
 };
 pub use prompt_mask_tool::{
     MAX_MCP_PROMPT_MASK_DIM, MAX_MCP_PROMPT_MASK_FRAMES, MOBILE_PROMPT_MASK_MCP_RAM_CAP_BYTES,

@@ -24,10 +24,10 @@ void main() {
 
   test('M33 creator tools extend ContentToolsCatalog to 46 unique tools', () {
     expect(kM33ExtendedContentTools.length, 4);
-    expect(ContentToolsCatalog.allTools.length, 87);
+    expect(ContentToolsCatalog.allTools.length, 88);
     final Set<String> ids =
         ContentToolsCatalog.allTools.map((ContentToolDefinition t) => t.id).toSet();
-    expect(ids.length, 87);
+    expect(ids.length, 88);
     expect(
       ids,
       containsAll(<String>[

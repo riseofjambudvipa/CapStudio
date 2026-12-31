@@ -13,7 +13,7 @@ use serde_json::json;
 #[test]
 fn prompt_mask_tool_is_registered_as_23rd_mcp_tool() {
     let tools = capstudio_mcp_tools();
-    assert_eq!(tools.len(), 23);
+    assert_eq!(tools.len(), 24);
     assert!(tools.iter().any(|t| t.name == "vfx.prompt_mask_track"));
     let desc = prompt_mask_tool_descriptor();
     assert_eq!(desc.name, "vfx.prompt_mask_track");

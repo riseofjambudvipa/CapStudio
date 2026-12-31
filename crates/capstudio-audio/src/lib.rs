@@ -50,6 +50,7 @@ pub mod multiband_dynamics;
 pub mod multicam_sync;
 pub mod music_retarget;
 pub mod neural_stem_separator;
+pub mod neural_stem_six;
 mod music_retarget_dsp;
 pub mod parametric_eq_deesser;
 pub mod phase_vocoder_stretch;

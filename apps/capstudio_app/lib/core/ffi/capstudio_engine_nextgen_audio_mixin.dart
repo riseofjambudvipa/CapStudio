@@ -84,6 +84,40 @@ mixin CapStudioEngineNextGenAudioMixin on ChangeNotifier {
         },
       );
 
+  Map<String, Object?> evalNeuralStemSixRemix({
+    String modelId = 'htdemucs-6s-int8',
+    String license = 'MIT',
+    int sampleRateHz = 48000,
+    int estimatedRamMib = 112,
+    double vocalsGain = 1.0,
+    double drumsGain = 1.0,
+    double bassGain = 1.0,
+    double guitarGain = 1.0,
+    double pianoGain = 1.0,
+    double otherGain = 1.0,
+    String? soloStem,
+    double vocalDuckDb = 0.0,
+    bool bypass = false,
+  }) =>
+      _callNextGenAudioJson(
+        (CapStudioFfiBindingsNextGenAudio b) => b.neuralStemSixJson,
+        <String, Object?>{
+          'model_id': modelId,
+          'license': license,
+          'sample_rate_hz': sampleRateHz,
+          'estimated_ram_mib': estimatedRamMib,
+          'vocals_gain': vocalsGain,
+          'drums_gain': drumsGain,
+          'bass_gain': bassGain,
+          'guitar_gain': guitarGain,
+          'piano_gain': pianoGain,
+          'other_gain': otherGain,
+          'solo_stem': ?soloStem,
+          'vocal_duck_db': vocalDuckDb,
+          'bypass': bypass,
+        },
+      );
+
   Map<String, Object?> _callNextGenAudioJson(
     CapStudioJsonFn Function(CapStudioFfiBindingsNextGenAudio) selector,
     Map<String, Object?> payload,

@@ -189,13 +189,13 @@ void main() {
     expect(scrubbedMs, isNotNull);
   });
 
-  test('Next-Gen Vision catalog expands to 87 unique tools with 12-locale L10n parity', () {
+  test('Next-Gen Vision catalog expands to 88 unique tools with 12-locale L10n parity', () {
     expect(kNextGenVisionContentTools.length, 5);
-    expect(ContentToolsCatalog.allTools.length, 87);
+    expect(ContentToolsCatalog.allTools.length, 88);
     final Set<String> uniqueIds = ContentToolsCatalog.allTools
         .map((ContentToolDefinition tool) => tool.id)
         .toSet();
-    expect(uniqueIds.length, 87);
+    expect(uniqueIds.length, 88);
 
     for (final ContentToolDefinition tool in kNextGenVisionContentTools) {
       expect(tool.offlineCapable, isTrue);
@@ -214,8 +214,8 @@ void main() {
     expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
     for (final String locale in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(locale);
-      expect(l10n.t('tools_subtitle'), contains('87'));
-      expect(l10n.t('search_hint'), contains('87'));
+      expect(l10n.t('tools_subtitle'), contains('88'));
+      expect(l10n.t('search_hint'), contains('88'));
     }
     expect(CapStudioL10n('ar').isRtl, isTrue);
   });

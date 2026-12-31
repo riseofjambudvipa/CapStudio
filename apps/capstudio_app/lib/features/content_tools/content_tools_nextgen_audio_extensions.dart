@@ -63,4 +63,22 @@ const List<ContentToolDefinition> kNextGenAudioContentTools =
           'Wrap and format word-timed SRT/WebVTT cues for live timeline caption tracks',
         ],
       ),
+      ContentToolDefinition(
+        id: 'neural_stem_six_remix',
+        title: '6-Stem Neural Remix & Vocal Duck',
+        description:
+            'Separate vocals, drums, bass, guitar, piano, and other offline via MIT HTDemucs-6s INT8 with dialogue-priority instrumental ducking and 0-LSB bypass.',
+        category: ContentToolCategory.editing,
+        offlineCapable: true,
+        icon: Icons.equalizer_rounded,
+        inputPlaceholder: 'model=htdemucs-6s-int8; guitar=0.7; vocal_duck_db=9.0',
+        defaultSampleInput:
+            'model=htdemucs-6s-int8; vocals=1.0; guitar=0.7; piano=0.8; vocal_duck_db=9.0',
+        estimatedSeconds: 2,
+        pipelineStages: <String>[
+          'Verify MIT HTDemucs-6s license firewall and <=128 MiB mobile RAM budget',
+          'Separate mono PCM into 6 sample-conserving stems (vocals/drums/bass/guitar/piano/other)',
+          'Apply per-stem solo/gain remix and vocal-priority instrumental ducking with 0-LSB bypass',
+        ],
+      ),
     ];
