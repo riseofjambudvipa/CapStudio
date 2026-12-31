@@ -138,6 +138,34 @@ mixin CapStudioEngineNextGenVisionMixin on ChangeNotifier {
         },
       );
 
+  Map<String, Object?> evalSemanticBrollPlan({
+    String modelId = 'google/siglip2-base-patch16-224',
+    String license = 'Apache-2.0',
+    int estimatedRamMib = 92,
+    int minCutawayMs = 1200,
+    int maxCutawayMs = 4500,
+    int minGapMs = 500,
+    int snapToleranceMs = 180,
+    int maxCutaways = 16,
+    bool allowRepeatMedia = false,
+    bool bypass = false,
+  }) =>
+      _callNextGenVisionJson(
+        (CapStudioFfiBindingsNextGenVision b) => b.semanticBrollPlanJson,
+        <String, Object?>{
+          'model_id': modelId,
+          'license': license,
+          'estimated_ram_mib': estimatedRamMib,
+          'min_cutaway_ms': minCutawayMs,
+          'max_cutaway_ms': maxCutawayMs,
+          'min_gap_ms': minGapMs,
+          'snap_tolerance_ms': snapToleranceMs,
+          'max_cutaways': maxCutaways,
+          'allow_repeat_media': allowRepeatMedia,
+          'bypass': bypass,
+        },
+      );
+
   Map<String, Object?> _callNextGenVisionJson(
     CapStudioJsonFn Function(CapStudioFfiBindingsNextGenVision) selector,
     Map<String, Object?> payload,

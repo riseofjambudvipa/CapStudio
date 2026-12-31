@@ -25,12 +25,12 @@ void main() {
     );
   });
 
-  test('M40 creator tools extend ContentToolsCatalog to 88 unique tools & 12-locale RTL parity', () {
+  test('M40 creator tools extend ContentToolsCatalog to 89 unique tools & 12-locale RTL parity', () {
     expect(kM40ExtendedContentTools.length, 4);
-    expect(ContentToolsCatalog.allTools.length, 88);
+    expect(ContentToolsCatalog.allTools.length, 89);
     final Set<String> ids =
         ContentToolsCatalog.allTools.map((ContentToolDefinition t) => t.id).toSet();
-    expect(ids.length, 88);
+    expect(ids.length, 89);
     expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
     for (final String loc in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l = CapStudioL10n(loc);
@@ -42,8 +42,8 @@ void main() {
       expect(l.t('m40_tab_quality'), isNotEmpty);
       expect(l.t('m40_run'), isNotEmpty);
       expect(l.t('m40_ready'), isNotEmpty);
-      expect(l.t('tools_subtitle'), contains('88'));
-      expect(l.t('search_hint'), contains('88'));
+      expect(l.t('tools_subtitle'), contains('89'));
+      expect(l.t('search_hint'), contains('89'));
     }
     expect(CapStudioL10n('ar').isRtl, isTrue);
   });

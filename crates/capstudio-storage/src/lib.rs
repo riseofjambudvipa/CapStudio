@@ -35,6 +35,8 @@ pub use store::{
 pub mod hybrid_rrf;
 /// SQLite Schema v3 local multimodal media index and SHA-256 alpha cache.
 pub mod media_index;
+/// IntelliSearch Semantic Auto-B-Roll Cutaway Planner.
+pub mod semantic_broll_plan;
 
 pub use hybrid_rrf::{
     DEFAULT_RRF_K, HybridRrfConfig, HybridRrfHit, QuantizedInt8Vector, TranscriptRankEntry,
@@ -44,6 +46,12 @@ pub use hybrid_rrf::{
 pub use media_index::{
     AlphaStripCacheRecord, KeyframeEmbeddingRecord, MAX_INLINE_ALPHA_BYTES, MAX_SEARCH_QUERY_BYTES,
     TranscriptSegmentRecord, VectorQuantFormat, sanitize_fts5_query,
+};
+pub use semantic_broll_plan::{
+    BrollCandidate, BrollCueWindow, BrollPlanConfig, BrollPlanReport, DEFAULT_BROLL_RRF_K,
+    DEFAULT_SIGLIP2_LICENSE, DEFAULT_SIGLIP2_MODEL_ID, DEFAULT_SIGLIP2_RAM_MIB, MAX_BROLL_BEATS,
+    MAX_BROLL_CANDIDATES, MAX_BROLL_CUES, MAX_BROLL_RAM_MIB, PlannedBrollCutaway,
+    plan_semantic_broll_cutaways, validate_broll_model_firewall,
 };
 
 #[cfg(test)]

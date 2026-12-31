@@ -216,6 +216,7 @@ void main() {
       'Prompt-to-Mask Interactive Rotoscoping',
           'CineFocus Keyframe Rack-Focus & Relight',
           'Prompt-to-Mask Temporal Track & Alpha Cache',
+      'IntelliSearch Auto-B-Roll Cutaway Planner',
       'Neural 4-Stem Audio Separator (HTDemucs)',
       'Realtime Sub-200ms Speech Stream (Voxtral)',
       'Realtime Speech Live Captions (<200ms)',
@@ -228,13 +229,13 @@ void main() {
     ];
 
     test('contains all 30 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(88));
+      expect(ContentToolsCatalog.allTools.length, equals(89));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(88),
+        equals(89),
       );
       expect(
         ContentToolsCatalog.allTools

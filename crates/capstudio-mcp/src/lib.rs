@@ -23,6 +23,7 @@ pub mod protocol_2026_tasks;
 /// Closed-loop MCP review-to-edit orchestrator (`M38.1`).
 pub mod review_edit_loop;
 pub mod security;
+pub mod semantic_broll_tool;
 pub mod semantic_search_tool;
 pub mod vskill;
 
@@ -83,6 +84,11 @@ pub use json_patch::Patch as JsonPatch;
 pub use review_edit_loop::{
     MAX_LOOP_REVIEW_ITEMS, ReviewEditLoop, ReviewLoopItem, ReviewPatchProposal,
     ReviewResolutionReceipt,
+};
+pub use semantic_broll_tool::{
+    BROLL_MCP_RAM_CEILING_MIB, DEFAULT_BROLL_MCP_MODEL, MAX_MCP_BROLL_CUES,
+    SemanticBrollPlanRequest, execute_semantic_broll_plan, parse_semantic_broll_request,
+    semantic_broll_tool_descriptor, validate_semantic_broll_firewall,
 };
 pub use semantic_search_tool::{
     MAX_SEMANTIC_MEDIA_IDS, MAX_SEMANTIC_QUERY_BYTES, MAX_SEMANTIC_TOP_K, SEMANTIC_RRF_K,

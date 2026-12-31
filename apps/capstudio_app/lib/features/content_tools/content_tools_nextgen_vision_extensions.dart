@@ -98,4 +98,22 @@ const List<ContentToolDefinition> kNextGenVisionContentTools =
           'Persist deterministic SHA-256 content-addressed alpha strips for instant replay',
         ],
       ),
+          ContentToolDefinition(
+        id: 'semantic_broll_auto_plan',
+        title: 'IntelliSearch Auto-B-Roll Cutaway Planner',
+        description:
+            'Assemble non-overlapping, beat-snapped B-roll cutaways offline from transcript cues using Apache-2.0 SigLIP 2 INT8 + FTS5 BM25 Hybrid RRF within 128 MiB RAM and exact 0-LSB bypass.',
+        category: ContentToolCategory.editing,
+        offlineCapable: true,
+        icon: Icons.auto_awesome_motion_rounded,
+        inputPlaceholder: 'min_ms=1200; max_ms=4500; snap_ms=180; gap_ms=500',
+        defaultSampleInput:
+            'model=siglip2-base-patch16-224; min_ms=1200; max_ms=4500; snap_ms=180; bypass=false',
+        estimatedSeconds: 2,
+        pipelineStages: <String>[
+          'Validate Apache-2.0 SigLIP 2 INT8 model & 128 MiB mobile RAM ceiling',
+          'Fuse visual cosine similarity & FTS5 BM25 scores via Hybrid RRF (k=60)',
+          'Schedule non-overlapping, beat-snapped B-roll cutaways with RFC 6902 dry-run patch',
+        ],
+      ),
     ];

@@ -285,6 +285,10 @@ fn handle_tool_call(id: Value, params: &Value, state: &Mutex<Value>) -> Value {
             Ok(req) => tool_ok(id, "planned offline 6-stem neural remix", crate::neural_stem_six_tool::execute_neural_stem_six_remix(&req)),
             Err(msg) => jsonrpc_err(id, -32602, msg),
         },
+        "media.semantic_broll_plan" => match crate::semantic_broll_tool::parse_semantic_broll_request(&args) {
+            Ok(req) => tool_ok(id, "planned offline semantic B-roll cutaways", crate::semantic_broll_tool::execute_semantic_broll_plan(&req)),
+            Err(msg) => jsonrpc_err(id, -32602, msg),
+        },
         _ => jsonrpc_err(id, -32601, format!("Unhandled CapStudio MCP tool: {name}")),
     }
 }

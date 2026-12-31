@@ -37,7 +37,7 @@
 | `crates/capstudio-upload-youtube` | 4 | Official YouTube Data API v3 resumable uploader (`containsSyntheticMedia`, 256 KiB chunk resume) |
 | `crates/capstudio-upload-social` | 4 | Official IG/FB Reels, TikTok (`is_aigc`), X, and LinkedIn adapters with mandatory human approval gate |
 | `crates/capstudio-c2pa` | 4 | C2PA 2.4/2.5 `c2pa.hash.bmff.v3` ISO-BMFF hard-binding hasher, JUMBF embedder, Ed25519 signer/verifier |
-| `crates/capstudio-bridge` | 4 | Compiled `cdylib`/`staticlib` C-ABI FFI router (`172/172` `capstudio_*` symbols spanning timeline, media/probe, preview/waveforms/async export, Pro NLE FX, broadcast QC, offline AI, CRDT, and perceptual rate control), Android `SurfaceProducerRegistry`, and 6-platform OS compliance guards |
+| `crates/capstudio-bridge` | 4 | Compiled `cdylib`/`staticlib` C-ABI FFI router (`173/173` `capstudio_*` symbols spanning timeline, media/probe, preview/waveforms/async export, Pro NLE FX, broadcast QC, offline AI, CRDT, and perceptual rate control), Android `SurfaceProducerRegistry`, and 6-platform OS compliance guards |
 
 ## 6-Platform Flutter Application (`apps/capstudio_app`)
 

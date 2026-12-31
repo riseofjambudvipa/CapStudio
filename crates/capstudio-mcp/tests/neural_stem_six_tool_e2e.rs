@@ -13,7 +13,7 @@ use serde_json::json;
 #[test]
 fn registry_contains_24th_tool_neural_stem_six_remix() {
     let tools = capstudio_mcp_tools();
-    assert_eq!(tools.len(), 24, "expected 24 CapStudio MCP tools");
+    assert_eq!(tools.len(), 25, "expected 25 CapStudio MCP tools");
     assert!(
         tools.iter().any(|t| t.name == "audio.neural_stem_six_remix"),
         "audio.neural_stem_six_remix must be registered"

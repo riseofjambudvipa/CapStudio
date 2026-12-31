@@ -10,7 +10,7 @@ Every subsystem in CapStudio communicates through typed, serializable contracts 
 - **`SecretRedactor` Trait**: Mandatory pre-flight scrubber stripping API keys, Bearer tokens, emails, and cross-platform home paths before any outbound cloud request.
 
 ## Boundary & Interop Contracts
-- **Flutter↔Rust FFI (`capstudio-bridge`)**: Compiled `cdylib`/`staticlib` exporting `172/172` panic-safe `capstudio_*` C-ABI symbols (`#1–#172` spanning Core/Pro NLE/AI/M1–M40, with conditional pure-Dart Web fallback via `dart.library.js_interop`), Android `SurfaceProducerRegistry` pause/resume generation guard, and 6-platform `OsPlatformAdapter` checks (Android 16 KB/API 36, Web OPFS COOP/COEP, `50 MiB` `ImageCache` ceiling).
+- **Flutter↔Rust FFI (`capstudio-bridge`)**: Compiled `cdylib`/`staticlib` exporting `173/173` panic-safe `capstudio_*` C-ABI symbols (`#1–#173` spanning Core/Pro NLE/AI/M1–M40, with conditional pure-Dart Web fallback via `dart.library.js_interop`), Android `SurfaceProducerRegistry` pause/resume generation guard, and 6-platform `OsPlatformAdapter` checks (Android 16 KB/API 36, Web OPFS COOP/COEP, `50 MiB` `ImageCache` ceiling).
 - **Offline-First CRDT & Pro NLE Interchange (`capstudio-collab`, `capstudio-interchange`)**: `loro 1.21.1` `LoroTree` collaborative timeline sync (binary delta export/import, nested compound clips, 500-edit convergence) and pure-Rust SMPTE ST 12-1 Drop-Frame/NDF timecode + bidirectional OpenTimelineIO (`.otio`) & FCPXML 1.11 interchange.
 - **Sandboxed WASM Plugins & `#![no_std]` SDK (`capstudio-plugin-wasm`, `capstudio-plugin-sdk`)**: Zero-JIT `wasmi 2.0.6` sandbox enforcing SHA-256 verification, deterministic fuel traps, 64 MiB `ResourceLimiter`, and deny-by-default zero-network/zero-FS host imports paired with the zero-dependency `#![no_std]` guest ABI (`VskillDescriptor`, `CapabilityFlag`, `PluginStatus`, `capstudio::log_metric`).
 - **Automated Quality & Memory Gates (`capstudio-qa`)**: Perceptual visual regression (`ssimulacra2 0.5.1` + `image-compare 0.5.0` `rgba_hybrid_compare`), ITU-R BT.1359 5-pulse flash/beep A/V sync analyzer (`< 15.0 ms` skew, `<= ±2.0 ms` 10 s drift), deterministic CPU `bench_suite` with warmup + `p95_ms` (wired to `capstudio-cli bench` & `capstudio-cli qa-audit`), and feature-gated `dhat 0.3.3` zero-leak heap gate (`curr_blocks == 0`, verified through M40 across all probe suites).
@@ -19,7 +19,7 @@ Every subsystem in CapStudio communicates through typed, serializable contracts 
 - **Opt-In Anonymous Diagnostics (`capstudio-diagnostics`)**: `ADR-004` zero-silent-telemetry `BugReportBuilder` and `DiagnosticRedactor` requiring explicit user opt-in before generating a capped pre-filled GitHub Issue URL or local Markdown export.
 - **Provenance & Publishing (`capstudio-c2pa`, `capstudio-upload-youtube`, `capstudio-upload-social`)**: C2PA 2.4/2.5 `c2pa.hash.bmff.v3` Ed25519 Content Credentials (with CLI `c2pa-sign --require-prod-key` production key gate), YouTube Data API v3 resumable uploader (`containsSyntheticMedia`), and 5-platform social adapters enforcing mandatory human approval gates.
 
-## C-ABI FFI Endpoint Registry (`172/172` Verified Symbols)
+## C-ABI FFI Endpoint Registry (`173/173` Verified Symbols)
 
 | Group | Count | Symbols |
 |---|---|---|
@@ -50,3 +50,4 @@ Every subsystem in CapStudio communicates through typed, serializable contracts 
 | `170` | `capstudio_cine_focus_rack_json` | Keyframed CineFocus Rack-Focus Pull & Sobel Depth-Normal Relighting (`capstudio-shaders`, `Video Depth Anything Small` / `Depth Anything V2 Small` Apache-2.0, `<= 32 MiB` VRAM cap, 22nd MCP tool `vfx.cine_focus_relight`) |
 | `171` | `capstudio_prompt_mask_track_json` | Prompt-to-Mask Temporal Object Tracking & SHA-256 R8 Alpha Strip Cache (`capstudio-vfx`, `SAM 2.1 Hiera-Tiny` Apache-2.0, `<= 128 MiB` RAM cap, 23rd MCP tool `vfx.prompt_mask_track`) |
 | `172` | `capstudio_neural_stem_six_json` | 6-Stem Neural Audio Separation & Dialogue-Priority Stem Ducking Bus (`capstudio-audio`, `HTDemucs-6s` MIT, `<= 128 MiB` RAM cap, `0-LSB` bypass, 24th MCP tool `audio.neural_stem_six_remix`) |
+| `173` | `capstudio_semantic_broll_plan_json` | IntelliSearch Semantic Auto-B-Roll Cutaway Planner (`capstudio-storage`, `SigLIP 2` Apache-2.0 INT8 + FTS5 BM25 Hybrid RRF, beat-grid snapping, `<= 128 MiB` RAM cap, `0-LSB` bypass, 25th MCP tool `media.semantic_broll_plan`) |

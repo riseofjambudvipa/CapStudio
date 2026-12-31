@@ -19,8 +19,8 @@ import 'package:capstudio_app/features/editor/editor_studio_controller.dart';
 
 void main() {
   test('Next-Gen Vision FFI bindings declare symbols #159-#161', () {
-    expect(CapStudioFfiBindingsNextGenVision.nextGenVisionSymbolCount, 5);
-    expect(CapStudioFfiBindingsNextGenVision.totalSymbolCount, 171);
+    expect(CapStudioFfiBindingsNextGenVision.nextGenVisionSymbolCount, 6);
+    expect(CapStudioFfiBindingsNextGenVision.totalSymbolCount, 173);
     expect(
       CapStudioFfiBindingsNextGenVision.symbolNames,
       containsAll(<String>[
@@ -189,13 +189,13 @@ void main() {
     expect(scrubbedMs, isNotNull);
   });
 
-  test('Next-Gen Vision catalog expands to 88 unique tools with 12-locale L10n parity', () {
-    expect(kNextGenVisionContentTools.length, 5);
-    expect(ContentToolsCatalog.allTools.length, 88);
+  test('Next-Gen Vision catalog expands to 89 unique tools with 12-locale L10n parity', () {
+    expect(kNextGenVisionContentTools.length, 6);
+    expect(ContentToolsCatalog.allTools.length, 89);
     final Set<String> uniqueIds = ContentToolsCatalog.allTools
         .map((ContentToolDefinition tool) => tool.id)
         .toSet();
-    expect(uniqueIds.length, 88);
+    expect(uniqueIds.length, 89);
 
     for (final ContentToolDefinition tool in kNextGenVisionContentTools) {
       expect(tool.offlineCapable, isTrue);
@@ -214,8 +214,8 @@ void main() {
     expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
     for (final String locale in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(locale);
-      expect(l10n.t('tools_subtitle'), contains('88'));
-      expect(l10n.t('search_hint'), contains('88'));
+      expect(l10n.t('tools_subtitle'), contains('89'));
+      expect(l10n.t('search_hint'), contains('89'));
     }
     expect(CapStudioL10n('ar').isRtl, isTrue);
   });
@@ -263,6 +263,30 @@ void main() {
     expect(
       CapStudioFfiBindingsNextGenVision.symbolNames,
       contains('capstudio_prompt_mask_track_json'),
+    );
+  });
+
+  test('evalSemanticBrollPlan dry-run and catalog 89th tool parity', () {
+    final CapStudioEngineService engine = CapStudioEngineService();
+    final Map<String, Object?> res = engine.evalSemanticBrollPlan(
+      minCutawayMs: 1200,
+      maxCutawayMs: 4200,
+      snapToleranceMs: 180,
+      bypass: true,
+    );
+    expect(res['mode'], 'dry_run');
+    final Map<String, Object?> payload = res['payload']! as Map<String, Object?>;
+    expect(payload['model_id'], 'google/siglip2-base-patch16-224');
+    expect(payload['license'], 'Apache-2.0');
+    expect(payload['snap_tolerance_ms'], 180);
+    expect(payload['bypass'], isTrue);
+    expect(
+      ContentToolsCatalog.allTools.any((ContentToolDefinition t) => t.id == 'semantic_broll_auto_plan'),
+      isTrue,
+    );
+    expect(
+      CapStudioFfiBindingsNextGenVision.symbolNames,
+      contains('capstudio_semantic_broll_plan_json'),
     );
   });
 }

@@ -57,7 +57,7 @@ fn realtime_speech_mcp_firewall_blocks_noncommercial_and_permits_voxtral_and_whi
 #[test]
 fn realtime_speech_mcp_tool_registers_as_21st_tool_and_dispatches_over_loopback() {
     let tools = capstudio_mcp_tools();
-    assert_eq!(tools.len(), 24);
+    assert_eq!(tools.len(), 25);
     assert!(tools.iter().any(|t| t.name == "audio.realtime_speech_transcribe"));
 
     let server = LocalMcpHttpServer::bind_loopback(0, "capstudio_speech_e2e_session_01".to_string())

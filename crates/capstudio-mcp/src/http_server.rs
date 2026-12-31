@@ -51,7 +51,7 @@ fn tool_desc(name: &str, description: &str, input_schema: Value) -> McpToolDescr
     }
 }
 
-/// Returns all 24 CapStudio MCP studio tools exposed by the localhost MCP server.
+/// Returns all 25 CapStudio MCP studio tools exposed by the localhost MCP server.
 pub fn capstudio_mcp_tools() -> Vec<McpToolDescriptor> {
     let empty = || json!({"type": "object", "properties": {}});
     vec![
@@ -79,6 +79,7 @@ pub fn capstudio_mcp_tools() -> Vec<McpToolDescriptor> {
         crate::cine_focus_tool::cine_focus_tool_descriptor(),
         crate::prompt_mask_tool::prompt_mask_tool_descriptor(),
         crate::neural_stem_six_tool::neural_stem_six_tool_descriptor(),
+        crate::semantic_broll_tool::semantic_broll_tool_descriptor(),
     ]
 }
 
