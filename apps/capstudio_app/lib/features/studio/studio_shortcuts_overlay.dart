@@ -34,7 +34,7 @@ class StudioShortcutsOverlay extends StatelessWidget {
     (
       title: 'Editing & Timeline',
       items: <_ShortcutEntry>[
-        _ShortcutEntry('S / B / C', 'Split / Blade at Playhead'),
+        _ShortcutEntry('S / B / C / ⌘/Ctrl+B / ⌘/Ctrl+K', 'Split / Blade at Playhead'),
         _ShortcutEntry('X / Del / Shift+Del / Backspace', 'Ripple Delete'),
         _ShortcutEntry(
           'I / [ / O / ] / Shift+I/O / Alt+X / Shift+X',

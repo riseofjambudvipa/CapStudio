@@ -7,6 +7,7 @@ import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/l10n/capstudio_l10n.dart';
 import '../../core/theme/studio_palettes.dart';
 import 'nextgen_cine_focus_rack_section.dart';
+import 'nextgen_prompt_mask_track_section.dart';
 
 /// Interactive studio card exposing CapStudio's local Apache-2.0 Next-Gen Vision
 /// engines: CineFocus Depth-of-Field, IntelliSearch Hybrid RRF, and Prompt-to-Mask.
@@ -181,6 +182,16 @@ class _NextGenVisionStudioCardState extends State<NextGenVisionStudioCard> {
                 _buildIntelliSearchSection(compact, textColor, accentColor),
                 const SizedBox(height: 8),
                 _buildPromptMaskSection(compact, textColor, borderColor, accentColor),
+                const SizedBox(height: 8),
+                NextGenPromptMaskTrackSection(
+                  engine: widget.engine,
+                  compact: compact,
+                  textColor: textColor,
+                  mutedColor: mutedColor,
+                  borderColor: borderColor,
+                  accentColor: accentColor,
+                  onStatus: (String msg) => setState(() => _statusLine = msg),
+                ),
                 const SizedBox(height: 6),
                 Semantics(
                   liveRegion: true,

@@ -167,7 +167,7 @@ class _StudioShortcutHintFooter extends StatelessWidget {
             const SizedBox(width: 12),
             _hint(g, '${mod}Z', 'Undo'),
             const SizedBox(width: 12),
-            _hint(g, '${mod}Y', 'Redo'),
+            _hint(g, '${mod}Shift+Z / ${mod}Y', 'Redo'),
             const SizedBox(width: 12),
             Tooltip(
               message: 'All Keyboard Shortcuts (?)',

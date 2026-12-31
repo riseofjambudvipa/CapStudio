@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 
 /// Chroma Key presets supported by `capstudio_chroma_key_preview_json`.
 enum ChromaKeyPreset {
@@ -251,16 +252,20 @@ class _ChromaKeyCardState extends State<ChromaKeyCard> {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints box) {
         final bool micro = box.maxWidth < 200;
+        final StudioGlassTheme glass = StudioGlassTheme.of(context);
         final Color statusColor = !_snap.usedNativeFfi
-            ? StudioTokens.textMuted
-            : (_snap.ok ? StudioTokens.accentMint : StudioTokens.accentAmber);
+            ? glass.textMuted
+            : adaptiveAccentInk(
+                context,
+                _snap.ok ? StudioTokens.accentMint : StudioTokens.accentAmber,
+              );
 
         return StudioGlassPanel(
           key: const ValueKey<String>('m17_chroma_key_card'),
           radius: 14,
           blurSigma: 0,
           padding: EdgeInsets.all(micro ? 8 : 10),
-          borderColor: StudioTokens.borderGlass,
+          borderColor: glass.borderGlass,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
@@ -270,10 +275,10 @@ class _ChromaKeyCardState extends State<ChromaKeyCard> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: <Widget>[
                   Icon(Icons.auto_fix_high_rounded, size: 15, color: _preset.swatch),
-                  const Text(
+                  Text(
                     'Chroma Key · Despill',
                     style: TextStyle(
-                      color: StudioTokens.textPrimary,
+                      color: glass.textPrimary,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -294,9 +299,9 @@ class _ChromaKeyCardState extends State<ChromaKeyCard> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                       decoration: BoxDecoration(
-                        color: active ? p.swatch.withValues(alpha: 0.22) : StudioTokens.cardBg,
+                        color: active ? p.swatch.withValues(alpha: 0.22) : glass.elevatedSurface,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: active ? p.swatch : StudioTokens.borderGlass),
+                        border: Border.all(color: active ? p.swatch : glass.borderGlass),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -312,8 +317,8 @@ class _ChromaKeyCardState extends State<ChromaKeyCard> {
                               micro ? p.id.toUpperCase() : p.label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: StudioTokens.textPrimary,
+                              style: TextStyle(
+                                color: glass.textPrimary,
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -390,7 +395,7 @@ class _ChromaKeyCardState extends State<ChromaKeyCard> {
           text,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: accent, fontSize: 9.5, fontWeight: FontWeight.w600),
+          style: TextStyle(color: adaptiveAccentInk(context, accent), fontSize: 9.5, fontWeight: FontWeight.w600),
         ),
       );
 
@@ -402,48 +407,57 @@ class _ChromaKeyCardState extends State<ChromaKeyCard> {
     double max,
     bool micro,
     ValueChanged<double> onChanged,
-  ) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Flexible(
-                child: Text(label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: StudioTokens.textMuted, fontSize: 10)),
+  ) {
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
+    final String fmtVal = value.toStringAsFixed(2);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: glass.textMuted, fontSize: 10)),
+            ),
+            Text(
+              fmtVal,
+              style: TextStyle(
+                color: glass.textPrimary,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
               ),
-              Text(
-                value.toStringAsFixed(2),
-                style: const TextStyle(
-                  color: StudioTokens.textPrimary,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(
-            height: micro ? 22 : 26,
-            child: SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                trackHeight: 2.5,
-                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5.5),
-                overlayShape: const RoundSliderOverlayShape(overlayRadius: 10),
-              ),
+            ),
+          ],
+        ),
+        SizedBox(
+          height: micro ? 22 : 26,
+          child: SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 2.5,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5.5),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 10),
+            ),
+            child: Semantics(
+              slider: true,
+              label: label,
+              value: fmtVal,
               child: Slider(
                 key: key,
                 value: value.clamp(min, max),
                 min: min,
                 max: max,
                 activeColor: _preset.swatch,
-                inactiveColor: StudioTokens.borderGlass,
+                inactiveColor: glass.borderGlass,
+                semanticFormatterCallback: (double v) => v.toStringAsFixed(2),
                 onChanged: onChanged,
               ),
             ),
           ),
-        ],
-      );
+        ),
+      ],
+    );
+  }
 }

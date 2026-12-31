@@ -142,12 +142,13 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
 
   void _toggleFullscreenPreview() => setState(() => _isFullscreenPreview = !_isFullscreenPreview);
 
+  void _closeShortcutsOverlay() {
+    setState(() => _showShortcutsOverlay = false);
+    _shortcutFocusNode.requestFocus();
+  }
   void _handleEscapeDismiss() {
-    if (_showShortcutsOverlay) {
-      setState(() => _showShortcutsOverlay = false);
-    } else if (_isFullscreenPreview) {
-      setState(() => _isFullscreenPreview = false);
-    }
+    if (_showShortcutsOverlay) { _closeShortcutsOverlay(); }
+    else if (_isFullscreenPreview) { setState(() => _isFullscreenPreview = false); }
   }
 
   @override
@@ -280,7 +281,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
       onPlayInToOut: () { _controller.setPlayheadMs(_inPointMs ?? 0); setState(() { _isPlaying = true; _shuttleRate = 1.0; }); },
       onToggleCaptionsVisible: () => setState(() => _isCaptionsVisible = !_isCaptionsVisible),
       onToggleTimeline: () => setState(() => _isTimelineVisible = !_isTimelineVisible),
-      onToggleShortcutsOverlay: () => setState(() => _showShortcutsOverlay = !_showShortcutsOverlay),
+      onToggleShortcutsOverlay: () => _showShortcutsOverlay ? _closeShortcutsOverlay() : setState(() => _showShortcutsOverlay = true),
       onDismissShortcutsOverlay: _handleEscapeDismiss,
       isShortcutsOverlayOpen: _showShortcutsOverlay,
       child: FocusTraversalGroup(
@@ -326,7 +327,7 @@ class _ProStudioWorkspaceState extends State<ProStudioWorkspace> {
               },
             ),
             if (_showShortcutsOverlay)
-              StudioShortcutsOverlay(onClose: () => setState(() => _showShortcutsOverlay = false)),
+              StudioShortcutsOverlay(onClose: _closeShortcutsOverlay),
           ],
         ),
       ),

@@ -283,9 +283,9 @@ Future<QuickBrandKit?> showBrandKitsQuickDialog(BuildContext context) {
       return AlertDialog(
         backgroundColor: StudioTokens.bgWindow,
         insetPadding: EdgeInsets.symmetric(horizontal: tight ? 6 : 12, vertical: tight ? 6 : 12),
-        titlePadding: EdgeInsets.fromLTRB(tight ? 10 : 20, tight ? 10 : 18, tight ? 10 : 20, 6),
-        contentPadding: EdgeInsets.fromLTRB(tight ? 8 : 16, 4, tight ? 8 : 16, 8),
-        actionsPadding: EdgeInsets.fromLTRB(8, 0, 8, tight ? 4 : 8),
+        titlePadding: EdgeInsetsDirectional.fromSTEB(tight ? 10 : 20, tight ? 10 : 18, tight ? 10 : 20, 6),
+        contentPadding: EdgeInsetsDirectional.fromSTEB(tight ? 8 : 16, 4, tight ? 8 : 16, 8),
+        actionsPadding: EdgeInsetsDirectional.fromSTEB(8, 0, 8, tight ? 4 : 8),
         title: Text('Brand Kits', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioTokens.textPrimary, fontSize: tight ? 12 : 15, fontWeight: FontWeight.w700)),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),
@@ -339,9 +339,9 @@ Future<CommunityStylePack?> showCommunityPacksDialog(BuildContext context) {
       return AlertDialog(
         backgroundColor: StudioTokens.bgWindow,
         insetPadding: EdgeInsets.symmetric(horizontal: tight ? 6 : 12, vertical: tight ? 6 : 12),
-        titlePadding: EdgeInsets.fromLTRB(tight ? 10 : 20, tight ? 10 : 18, tight ? 10 : 20, 6),
-        contentPadding: EdgeInsets.fromLTRB(tight ? 8 : 16, 4, tight ? 8 : 16, 8),
-        actionsPadding: EdgeInsets.fromLTRB(8, 0, 8, tight ? 4 : 8),
+        titlePadding: EdgeInsetsDirectional.fromSTEB(tight ? 10 : 20, tight ? 10 : 18, tight ? 10 : 20, 6),
+        contentPadding: EdgeInsetsDirectional.fromSTEB(tight ? 8 : 16, 4, tight ? 8 : 16, 8),
+        actionsPadding: EdgeInsetsDirectional.fromSTEB(8, 0, 8, tight ? 4 : 8),
         title: Text('Community Style Packs', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioTokens.textPrimary, fontSize: tight ? 12 : 15, fontWeight: FontWeight.w700)),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),

@@ -42,15 +42,21 @@ class TransitionsGalleryCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: text.bodySmall,
             ),
-            Slider(
-              key: const Key('transition_duration_slider'),
-              value: controller.transitionDurationMs.toDouble(),
-              min: EditorPanelsController.minTransitionDurationMs.toDouble(),
-              max: EditorPanelsController.maxTransitionDurationMs.toDouble(),
-              divisions: 40,
-              onChanged: active.id == 'none'
-                  ? null
-                  : (double v) => controller.setTransitionDurationMs(v.round()),
+            Semantics(
+              slider: true,
+              label: 'Transition duration',
+              value: '${controller.transitionDurationMs} ms',
+              child: Slider(
+                key: const Key('transition_duration_slider'),
+                value: controller.transitionDurationMs.toDouble(),
+                min: EditorPanelsController.minTransitionDurationMs.toDouble(),
+                max: EditorPanelsController.maxTransitionDurationMs.toDouble(),
+                divisions: 40,
+                semanticFormatterCallback: (double v) => '${v.round()} ms',
+                onChanged: active.id == 'none'
+                    ? null
+                    : (double v) => controller.setTransitionDurationMs(v.round()),
+              ),
             ),
             Wrap(
               spacing: 4,
@@ -225,13 +231,19 @@ class HookTitleEditorCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: text.bodySmall,
             ),
-            Slider(
-              key: const Key('hook_duration_slider'),
-              value: hook.durationMs.toDouble(),
-              min: EditorPanelsController.minHookDurationMs.toDouble(),
-              max: EditorPanelsController.maxHookDurationMs.toDouble(),
-              divisions: 29,
-              onChanged: (double v) => controller.setHookDurationMs(v.round()),
+            Semantics(
+              slider: true,
+              label: 'Hook title duration',
+              value: '${(hook.durationMs / 1000).toStringAsFixed(1)}s',
+              child: Slider(
+                key: const Key('hook_duration_slider'),
+                value: hook.durationMs.toDouble(),
+                min: EditorPanelsController.minHookDurationMs.toDouble(),
+                max: EditorPanelsController.maxHookDurationMs.toDouble(),
+                divisions: 29,
+                semanticFormatterCallback: (double v) => '${(v / 1000).toStringAsFixed(1)}s',
+                onChanged: (double v) => controller.setHookDurationMs(v.round()),
+              ),
             ),
             Text('Safe Zone', style: text.labelMedium),
             const SizedBox(height: 4),
@@ -434,12 +446,18 @@ class _ShaderSliderRow extends StatelessWidget {
             Text(valueLabel, style: text.labelSmall),
           ],
         ),
-        Slider(
-          key: sliderKey,
-          value: value,
-          min: min,
-          max: max,
-          onChanged: onChanged,
+        Semantics(
+          slider: true,
+          label: label,
+          value: valueLabel,
+          child: Slider(
+            key: sliderKey,
+            value: value,
+            min: min,
+            max: max,
+            semanticFormatterCallback: (_) => valueLabel,
+            onChanged: onChanged,
+          ),
         ),
       ],
     );

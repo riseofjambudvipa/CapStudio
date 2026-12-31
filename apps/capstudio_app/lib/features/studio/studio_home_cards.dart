@@ -389,8 +389,8 @@ extension _StudioHomeCardsX on _StudioHomeDashboardState {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: <Color>[accent.withValues(alpha: 0.25), const Color(0xFF141417)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+                      begin: AlignmentDirectional.topStart,
+                      end: AlignmentDirectional.bottomEnd,
                     ),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: StudioTokens.borderSpecular, width: 0.85),

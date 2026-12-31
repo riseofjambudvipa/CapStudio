@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 
 /// Shared compact action chip that scales down gracefully on micro viewports.
 Widget buildProM7FitChip({
@@ -27,28 +28,36 @@ Widget buildProM7FitChip({
       ),
     );
 
-/// Shared inspector section header with overflow-safe badge pill.
-Widget buildProM7Header(String title, String badge) => Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 6,
-      runSpacing: 4,
-      children: <Widget>[
-        Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: StudioTokens.textPrimary,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        StudioBadgePill(label: badge, accent: StudioTokens.accentCyan),
-      ],
+/// Shared inspector section header with overflow-safe badge pill and PaperLight WCAG-AA ink.
+Widget buildProM7Header(String title, String badge) => Builder(
+      builder: (BuildContext context) {
+        final StudioGlassTheme glass = StudioGlassTheme.of(context);
+        return Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 6,
+          runSpacing: 4,
+          children: <Widget>[
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: glass.textPrimary,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            StudioBadgePill(
+              label: badge,
+              accent: adaptiveAccentInk(context, StudioTokens.accentCyan),
+            ),
+          ],
+        );
+      },
     );
 
-/// Shared compact Liquid Glass slider row.
+/// Shared compact Liquid Glass slider row with PaperLight WCAG-AA contrast & slider semantics.
 Widget buildProM7Slider(
   BuildContext context, {
   required String label,
@@ -58,100 +67,115 @@ Widget buildProM7Slider(
   required double min,
   required double max,
   required ValueChanged<double> onChanged,
-}) =>
-    Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: StudioTokens.textSecondary,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              valueText,
+}) {
+  final StudioGlassTheme glass = StudioGlassTheme.of(context);
+  final Color accentInk = adaptiveAccentInk(context, StudioTokens.accentCyan);
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: adaptiveAccentInk(context),
+                color: glass.textSecondary,
                 fontSize: 10.5,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
-          ],
-        ),
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            trackHeight: 3,
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-            overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
-            activeTrackColor: StudioTokens.accentCyan,
-            inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
-            thumbColor: StudioTokens.textPrimary,
           ),
-          child: Semantics(
-            slider: true,
-            label: label,
-            value: valueText,
-            child: Slider(
-              key: key,
-              value: value,
-              min: min,
-              max: max,
-              semanticFormatterCallback: (_) => valueText,
-              onChanged: onChanged,
+          const SizedBox(width: 6),
+          Text(
+            valueText,
+            style: TextStyle(
+              color: accentInk,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
             ),
           ),
+        ],
+      ),
+      SliderTheme(
+        data: SliderTheme.of(context).copyWith(
+          trackHeight: 3,
+          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+          overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+          activeTrackColor: accentInk,
+          inactiveTrackColor: glass.borderGlass,
+          thumbColor: glass.textPrimary,
         ),
-      ],
-    );
+        child: Semantics(
+          slider: true,
+          label: label,
+          value: valueText,
+          child: Slider(
+            key: key,
+            value: value,
+            min: min,
+            max: max,
+            semanticFormatterCallback: (_) => valueText,
+            onChanged: onChanged,
+          ),
+        ),
+      ),
+    ],
+  );
+}
 
-/// Shared compact switch toggle row.
+/// Shared compact switch toggle row with PaperLight WCAG-AA contrast.
 Widget buildProM7Toggle({
   required String label,
   required bool value,
   required Key key,
   required ValueChanged<bool> onChanged,
 }) =>
-    Row(
-      children: <Widget>[
-        Expanded(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: StudioTokens.textSecondary,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+    Builder(
+      builder: (BuildContext context) {
+        final StudioGlassTheme glass = StudioGlassTheme.of(context);
+        return Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: glass.textSecondary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
-          ),
-        ),
-        Switch(
-          key: key,
-          value: value,
-          activeThumbColor: StudioTokens.accentCyan,
-          onChanged: onChanged,
-        ),
-      ],
+            Switch(
+              key: key,
+              value: value,
+              activeThumbColor: adaptiveAccentInk(context, StudioTokens.accentCyan),
+              onChanged: onChanged,
+            ),
+          ],
+        );
+      },
     );
 
-/// Shared FFI telemetry status line.
-Widget buildProM7FfiLine(Key key, String text, bool live) => Text(
-      text,
-      key: key,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        color: live ? StudioTokens.accentMint : StudioTokens.textMuted,
-        fontSize: 10,
-        fontWeight: FontWeight.w600,
-      ),
+/// Shared FFI telemetry status line with PaperLight WCAG-AA contrast.
+Widget buildProM7FfiLine(Key key, String text, bool live) => Builder(
+      builder: (BuildContext context) {
+        final StudioGlassTheme glass = StudioGlassTheme.of(context);
+        return Text(
+          text,
+          key: key,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: live
+                ? adaptiveAccentInk(context, StudioTokens.accentMint)
+                : glass.textMuted,
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+          ),
+        );
+      },
     );
