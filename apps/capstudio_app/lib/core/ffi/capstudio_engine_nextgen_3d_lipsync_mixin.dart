@@ -158,6 +158,43 @@ mixin CapStudioEngineNextGen3dLipSyncMixin on ChangeNotifier {
         },
       );
 
+
+  Map<String, Object?> evalRender3dSplatRelight({
+    String modelId = 'gsplat-webgpu-v1',
+    String license = 'Apache-2.0',
+    int estimatedVramMib = 96,
+    int splatCount = 64,
+    int frameCount = 12,
+    double fps = 60.0,
+    double arcHeight = 2.5,
+    double keyLightIntensity = 0.90,
+    double keyAzimuthDeg = 45.0,
+    double keyKelvin = 5600.0,
+    double fillLightIntensity = 0.35,
+    double rimLightIntensity = 0.40,
+    double? cutawayPlaneX,
+    bool bypass = false,
+  }) =>
+      _callNextGen3dLipSyncJson(
+        (CapStudioFfiBindingsNextGen3dLipSync b) => b.render3dSplatRelightJson,
+        <String, Object?>{
+          'model_id': modelId,
+          'license': license,
+          'estimated_vram_mib': estimatedVramMib,
+          'splat_count': splatCount,
+          'frame_count': frameCount,
+          'fps': fps,
+          'arc_height': arcHeight,
+          'key_light_intensity': keyLightIntensity,
+          'key_azimuth_deg': keyAzimuthDeg,
+          'key_kelvin': keyKelvin,
+          'fill_light_intensity': fillLightIntensity,
+          'rim_light_intensity': rimLightIntensity,
+          'cutaway_plane_x': cutawayPlaneX,
+          'bypass': bypass,
+        },
+      );
+
   Map<String, Object?> _callNextGen3dLipSyncJson(
     CapStudioJsonFn Function(CapStudioFfiBindingsNextGen3dLipSync) selector,
     Map<String, Object?> payload,

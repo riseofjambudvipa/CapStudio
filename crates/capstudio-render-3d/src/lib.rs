@@ -8,12 +8,18 @@ pub mod camera;
 pub mod csg;
 pub mod error;
 pub mod math;
+pub mod splat_relight;
 
 pub use actor::{ActorGesture, ActorStyle, SkeletonPose3d, evaluate_actor_pose};
 pub use camera::{CameraPose, EvaluatedCameraFrame, ParabolicFlyToRig};
 pub use csg::{CsgNode, StencilClipSample};
 pub use error::{Render3dError, Render3dResult};
 pub use math::{Mat4, Vec3};
+pub use splat_relight::{
+    RENDER_3D_MAX_FRAMES, RENDER_3D_MAX_SPLATS, RENDER_3D_SPLAT_MAX_VRAM_MIB,
+    RENDER_3D_TARGET_FRAME_MS, SplatRelightFrameSummary, SplatStudioRelightReport,
+    SplatStudioRelightRequest, evaluate_splat_studio_relight, validate_splat_relight_firewall,
+};
 
 #[cfg(test)]
 mod tests {

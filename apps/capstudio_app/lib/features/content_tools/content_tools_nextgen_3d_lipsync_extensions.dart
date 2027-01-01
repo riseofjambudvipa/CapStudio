@@ -99,4 +99,22 @@ const List<ContentToolDefinition> kNextGen3dLipSyncContentTools =
           'Verify 100+ FPS frame budget and 0-LSB bypass with RFC 6902 dry-run patch preview',
         ],
       ),
+      ContentToolDefinition(
+        id: 'render_3d_splat_relight',
+        title: '3DGS Virtual Studio Relight & Fly-To',
+        description:
+            'Run 100+ FPS 3-point virtual studio relighting, parabolic flyTo camera arcs, and CSG cutaway clipping on 3D/4D Gaussian splats (Apache-2.0 gsplat, <=128 MiB VRAM, 0-LSB bypass).',
+        category: ContentToolCategory.editing,
+        offlineCapable: true,
+        icon: Icons.wb_incandescent_rounded,
+        inputPlaceholder: 'splats=1024; frames=12; kelvin=3200; cutaway=0.0',
+        defaultSampleInput:
+            'model=gsplat-webgpu-v1; splats=1024; key_light=0.90; kelvin=5600',
+        estimatedSeconds: 2,
+        pipelineStages: <String>[
+          'Verify Apache-2.0 gsplat positive allowlist and <=128 MiB mobile VRAM cap',
+          'Evaluate parabolic flyTo camera trajectory and optional CSG cutaway stencil clip',
+          'Shade 3-point linear studio relighting (key/fill/rim) with 0-LSB bypass proof',
+        ],
+      ),
     ];

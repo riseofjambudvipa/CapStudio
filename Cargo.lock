@@ -352,6 +352,7 @@ dependencies = [
  "capstudio-publish",
  "capstudio-qa",
  "capstudio-render",
+ "capstudio-render-3d",
  "capstudio-shaders",
  "capstudio-skills",
  "capstudio-storage",

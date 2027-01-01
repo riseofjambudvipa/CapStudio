@@ -24,6 +24,7 @@ pub mod protocol_2026_tasks;
 pub mod review_edit_loop;
 pub mod security;
 pub mod mask_composite_tool;
+pub mod render_3d_relight_tool;
 pub mod nextgen_onnx_tool;
 pub mod semantic_broll_tool;
 pub mod semantic_search_tool;
@@ -91,6 +92,11 @@ pub use mask_composite_tool::{
     MCP_MASK_COMPOSITE_MAX_RAM_MIB, MaskCompositeToolRequest, execute_mask_composite_tool,
     mask_composite_tool_descriptor, parse_mask_composite_request,
     validate_mask_composite_mcp_firewall,
+};
+pub use render_3d_relight_tool::{
+    MCP_RENDER_3D_RELIGHT_MAX_VRAM_MIB, Render3dRelightToolRequest, execute_render_3d_relight_tool,
+    parse_render_3d_relight_request, render_3d_relight_tool_descriptor,
+    validate_render_3d_relight_mcp_firewall,
 };
 pub use nextgen_onnx_tool::{
     MAX_MCP_ONNX_STAGES, NextGenOnnxMcpStage, NextGenOnnxPlanMcpRequest,

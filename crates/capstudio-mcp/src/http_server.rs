@@ -82,6 +82,7 @@ pub fn capstudio_mcp_tools() -> Vec<McpToolDescriptor> {
         crate::semantic_broll_tool::semantic_broll_tool_descriptor(),
         crate::nextgen_onnx_tool::nextgen_onnx_tool_descriptor(),
         crate::mask_composite_tool::mask_composite_tool_descriptor(),
+        crate::render_3d_relight_tool::render_3d_relight_tool_descriptor(),
     ]
 }
 

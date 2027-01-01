@@ -23,6 +23,7 @@ capstudio-storage = { path = "../capstudio-storage" }
 capstudio-diagnostics = { path = "../capstudio-diagnostics" }
 capstudio-container = { path = "../capstudio-container" }
 capstudio-render = { path = "../capstudio-render" }
+capstudio-render-3d = { path = "../capstudio-render-3d" }
 capstudio-shaders = { path = "../capstudio-shaders" }
 capstudio-ai-offline = { path = "../capstudio-ai-offline" }
 capstudio-publish = { path = "../capstudio-publish" }
