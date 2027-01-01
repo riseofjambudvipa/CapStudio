@@ -5,7 +5,6 @@ import 'package:capstudio_app/core/ffi/capstudio_engine_service.dart';
 import 'package:capstudio_app/core/ffi/capstudio_ffi_bindings.dart';
 import 'package:capstudio_app/core/ffi/capstudio_native_bridge.dart';
 import 'package:capstudio_app/core/l10n/capstudio_l10n.dart';
-import 'package:capstudio_app/core/l10n/capstudio_l10n_m22_strings.dart';
 import 'package:capstudio_app/features/exporter/edl_hdr10plus_card.dart';
 import 'package:capstudio_app/features/studio/ambisonics_foa_card.dart';
 import 'package:capstudio_app/features/studio/asc_cdl_rgc_card.dart';
@@ -134,12 +133,12 @@ void main() {
   group('M22.6 12-Locale L10n & RTL Parity', () {
     test('all 12 locales have 100% key parity including M22 keys', () {
       expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
-      final Set<String> enM22 = kCapStudioL10nM22Strings['en']!.keys.toSet();
+      final Set<String> enM22 = CapStudioL10n.translations['en']!.keys.where((String k) => k.startsWith('m22_')).toSet();
       expect(enM22.length, 15);
       for (final String locale in CapStudioL10n.supportedLocales) {
-        final Map<String, String>? table = kCapStudioL10nM22Strings[locale];
+        final Map<String, String>? table = CapStudioL10n.translations[locale];
         expect(table, isNotNull, reason: 'Missing M22 locale $locale');
-        expect(table!.keys.toSet(), equals(enM22));
+        expect(table!.keys.where((String k) => k.startsWith('m22_')).toSet(), equals(enM22));
       }
 
       final CapStudioL10n ar = CapStudioL10n('ar');

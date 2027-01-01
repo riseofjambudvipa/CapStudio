@@ -3,7 +3,6 @@
 
 import 'package:capstudio_app/core/ffi/capstudio_engine_service.dart';
 import 'package:capstudio_app/core/l10n/capstudio_l10n.dart';
-import 'package:capstudio_app/core/l10n/capstudio_l10n_m29_strings.dart';
 import 'package:capstudio_app/features/content_tools/content_tools_catalog.dart';
 import 'package:capstudio_app/features/content_tools/magic_erase_fx_card.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,10 +25,10 @@ void main() {
 
   test('M29 L10n strings maintain 100% key parity across all 12 locales + ar RTL',
       () {
-    expect(kCapStudioL10nM29Strings.length, 12);
-    final Set<String> enKeys = kCapStudioL10nM29Strings['en']!.keys.toSet();
+    expect(CapStudioL10n.translations.length, 12);
+    final Set<String> enKeys = CapStudioL10n.translations['en']!.keys.where((String k) => k.startsWith('m29_')).toSet();
     for (final String code in CapStudioL10n.supportedLocales) {
-      expect(kCapStudioL10nM29Strings[code]!.keys.toSet(), enKeys);
+      expect(CapStudioL10n.translations[code]!.keys.where((String k) => k.startsWith('m29_')).toSet(), enKeys);
       final CapStudioL10n l10n = CapStudioL10n(code);
       expect(l10n.t('m29_multi_roll_title').isNotEmpty, isTrue);
       expect(l10n.t('m29_magic_erase_title').isNotEmpty, isTrue);

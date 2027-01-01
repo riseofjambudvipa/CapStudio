@@ -6,7 +6,6 @@ import 'package:capstudio_app/core/ffi/capstudio_ffi_bindings.dart';
 import 'package:capstudio_app/core/ffi/capstudio_ffi_bindings_m26.dart';
 import 'package:capstudio_app/core/ffi/capstudio_native_bridge.dart';
 import 'package:capstudio_app/core/l10n/capstudio_l10n.dart';
-import 'package:capstudio_app/core/l10n/capstudio_l10n_m26_strings.dart';
 import 'package:capstudio_app/features/editor/widgets/m26_pro_cards.dart';
 import 'package:capstudio_app/features/editor/widgets/m26_visual_cards.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -142,12 +141,12 @@ void main() {
   group('M26.6 12-Locale L10n, RTL, A11y & 4-Viewport Zero-Overflow UI', () {
     test('all 12 locales have 100% key parity including M26 keys', () {
       expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
-      final Set<String> enM26 = kCapStudioL10nM26Strings['en']!.keys.toSet();
+      final Set<String> enM26 = CapStudioL10n.translations['en']!.keys.where((String k) => k.startsWith('m26_')).toSet();
       expect(enM26.length, 15);
       for (final String locale in CapStudioL10n.supportedLocales) {
-        final Map<String, String>? table = kCapStudioL10nM26Strings[locale];
+        final Map<String, String>? table = CapStudioL10n.translations[locale];
         expect(table, isNotNull, reason: 'Missing M26 locale $locale');
-        expect(table!.keys.toSet(), equals(enM26));
+        expect(table!.keys.where((String k) => k.startsWith('m26_')).toSet(), equals(enM26));
       }
       expect(CapStudioL10n('hi').t('m26_wheels_title'), isNotEmpty);
       expect(CapStudioL10n('ar').t('m26_imf_title'), isNotEmpty);

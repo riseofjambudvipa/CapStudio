@@ -7,7 +7,6 @@ import 'package:capstudio_app/core/ffi/capstudio_ffi_bindings_m26.dart';
 import 'package:capstudio_app/core/ffi/capstudio_ffi_bindings_m27.dart';
 import 'package:capstudio_app/core/ffi/capstudio_native_bridge.dart';
 import 'package:capstudio_app/core/l10n/capstudio_l10n.dart';
-import 'package:capstudio_app/core/l10n/capstudio_l10n_m27_strings.dart';
 import 'package:capstudio_app/features/studio/m27_pro_cards.dart';
 import 'package:capstudio_app/features/studio/m27_visual_cards.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -168,12 +167,12 @@ void main() {
   group('M27.6 12-Locale L10n, RTL, A11y & 4-Viewport Zero-Overflow UI', () {
     test('all 12 locales have 100% key parity including M27 keys', () {
       expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
-      final Set<String> enM27 = kCapStudioL10nM27Strings['en']!.keys.toSet();
+      final Set<String> enM27 = CapStudioL10n.translations['en']!.keys.where((String k) => k.startsWith('m27_')).toSet();
       expect(enM27.length, 15);
       for (final String locale in CapStudioL10n.supportedLocales) {
-        final Map<String, String>? table = kCapStudioL10nM27Strings[locale];
+        final Map<String, String>? table = CapStudioL10n.translations[locale];
         expect(table, isNotNull, reason: 'Missing M27 locale $locale');
-        expect(table!.keys.toSet(), equals(enM27));
+        expect(table!.keys.where((String k) => k.startsWith('m27_')).toSet(), equals(enM27));
       }
       expect(CapStudioL10n('hi').t('m27_glow_title'), isNotEmpty);
       expect(CapStudioL10n('ar').t('m27_adm_title'), isNotEmpty);

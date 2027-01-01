@@ -5,7 +5,6 @@ import 'package:capstudio_app/core/ffi/capstudio_engine_service.dart';
 import 'package:capstudio_app/core/ffi/capstudio_ffi_bindings.dart';
 import 'package:capstudio_app/core/ffi/capstudio_native_bridge.dart';
 import 'package:capstudio_app/core/l10n/capstudio_l10n.dart';
-import 'package:capstudio_app/core/l10n/capstudio_l10n_m24_strings.dart';
 import 'package:capstudio_app/features/studio/m24_pro_cards.dart';
 import 'package:capstudio_app/features/studio/m24_visual_cards.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -129,12 +128,12 @@ void main() {
   group('M24.6 12-Locale L10n, RTL & 4-Viewport Zero-Overflow UI', () {
     test('all 12 locales have 100% key parity including M24 keys', () {
       expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
-      final Set<String> enM24 = kCapStudioL10nM24Strings['en']!.keys.toSet();
+      final Set<String> enM24 = CapStudioL10n.translations['en']!.keys.where((String k) => k.startsWith('m24_')).toSet();
       expect(enM24.length, 15);
       for (final String locale in CapStudioL10n.supportedLocales) {
-        final Map<String, String>? table = kCapStudioL10nM24Strings[locale];
+        final Map<String, String>? table = CapStudioL10n.translations[locale];
         expect(table, isNotNull, reason: 'Missing M24 locale $locale');
-        expect(table!.keys.toSet(), equals(enM24));
+        expect(table!.keys.where((String k) => k.startsWith('m24_')).toSet(), equals(enM24));
       }
       expect(CapStudioL10n('hi').t('m24_lens_title'), isNotEmpty);
       expect(CapStudioL10n('ar').t('m24_reconform_title'), isNotEmpty);

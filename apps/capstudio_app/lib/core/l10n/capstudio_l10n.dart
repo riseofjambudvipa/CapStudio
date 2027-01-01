@@ -3,21 +3,13 @@
 
 import 'package:flutter/widgets.dart';
 
-import 'capstudio_l10n_m21_strings.dart';
-import 'capstudio_l10n_m22_strings.dart';
-import 'capstudio_l10n_m23_strings.dart';
-import 'capstudio_l10n_m24_strings.dart';
-import 'capstudio_l10n_m25_strings.dart';
-import 'capstudio_l10n_m26_strings.dart';
-import 'capstudio_l10n_m27_strings.dart';
-import 'capstudio_l10n_m28_strings.dart';
-import 'capstudio_l10n_m29_strings.dart';
-import 'capstudio_l10n_m30_strings.dart';
-import 'capstudio_l10n_m31_strings.dart';
-import 'capstudio_l10n_m34_m37_strings.dart';
-import 'capstudio_l10n_m38_strings.dart';
-import 'capstudio_l10n_m39_strings.dart';
-import 'capstudio_l10n_m40_strings.dart';
+import 'capstudio_l10n_audio_strings.dart';
+import 'capstudio_l10n_broadcast_interchange_strings.dart';
+import 'capstudio_l10n_color_optics_strings.dart';
+import 'capstudio_l10n_creator_studio_strings.dart';
+import 'capstudio_l10n_pro_suites_strings.dart';
+import 'capstudio_l10n_timeline_editing_strings.dart';
+import 'capstudio_l10n_vfx_vision_strings.dart';
 import 'capstudio_l10n_strings.dart';
 
 /// Metadata for a supported CapStudio UI locale.
@@ -219,17 +211,13 @@ class CapStudioL10n {
             in _baseTranslations.entries)
           entry.key: <String, String>{
             ...entry.value,
-            ...?kCapStudioL10nM21Strings[entry.key],
-            ...?kCapStudioL10nM22Strings[entry.key],
-            ...?kCapStudioL10nM23Strings[entry.key],
-          ...?kCapStudioL10nM24Strings[entry.key],
-          ...?kCapStudioL10nM25Strings[entry.key],
-          ...?kCapStudioL10nM26Strings[entry.key],
-          ...?kCapStudioL10nM27Strings[entry.key],
-          ...?kCapStudioL10nM28Strings[entry.key],
-          ...?kCapStudioL10nM29Strings[entry.key],
-          ...?kCapStudioL10nM30Strings[entry.key],
-          ...?kCapStudioL10nM31Strings[entry.key], ...?kCapStudioL10nM34M37Strings[entry.key], ...?kCapStudioL10nM38Strings[entry.key], ...?kCapStudioL10nM39Strings[entry.key], ...?kCapStudioL10nM40Strings[entry.key],
+            ...?kCapStudioL10nAudioStrings[entry.key],
+            ...?kCapStudioL10nBroadcastInterchangeStrings[entry.key],
+            ...?kCapStudioL10nColorOpticsStrings[entry.key],
+            ...?kCapStudioL10nCreatorStudioStrings[entry.key],
+            ...?kCapStudioL10nProSuitesStrings[entry.key],
+            ...?kCapStudioL10nTimelineEditingStrings[entry.key],
+            ...?kCapStudioL10nVfxVisionStrings[entry.key],
           },
       };
 

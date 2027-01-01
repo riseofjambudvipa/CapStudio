@@ -5,7 +5,6 @@ import 'package:capstudio_app/core/ffi/capstudio_engine_service.dart';
 import 'package:capstudio_app/core/ffi/capstudio_ffi_bindings.dart';
 import 'package:capstudio_app/core/ffi/capstudio_native_bridge.dart';
 import 'package:capstudio_app/core/l10n/capstudio_l10n.dart';
-import 'package:capstudio_app/core/l10n/capstudio_l10n_m21_strings.dart';
 import 'package:capstudio_app/features/studio/audio_reactive_fft_card.dart';
 import 'package:capstudio_app/features/studio/loudness_compliance_card.dart';
 import 'package:capstudio_app/features/studio/optical_flow_slowmo_card.dart';
@@ -148,12 +147,12 @@ void main() {
   group('M21.6 12-Locale L10n & RTL Parity', () {
     test('all 12 locales have 100% key parity including M21 keys', () {
       expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
-      final Set<String> enM21 = kCapStudioL10nM21Strings['en']!.keys.toSet();
+      final Set<String> enM21 = CapStudioL10n.translations['en']!.keys.where((String k) => k.startsWith('m21_')).toSet();
       expect(enM21.length, 15);
       for (final String locale in CapStudioL10n.supportedLocales) {
-        final Map<String, String>? table = kCapStudioL10nM21Strings[locale];
+        final Map<String, String>? table = CapStudioL10n.translations[locale];
         expect(table, isNotNull, reason: 'Missing M21 locale $locale');
-        expect(table!.keys.toSet(), equals(enM21));
+        expect(table!.keys.where((String k) => k.startsWith('m21_')).toSet(), equals(enM21));
       }
 
       final CapStudioL10n ar = CapStudioL10n('ar');

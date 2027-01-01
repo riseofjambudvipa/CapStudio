@@ -8,7 +8,6 @@ import 'package:capstudio_app/core/ffi/capstudio_ffi_bindings_m27.dart';
 import 'package:capstudio_app/core/ffi/capstudio_ffi_bindings_m28.dart';
 import 'package:capstudio_app/core/ffi/capstudio_native_bridge.dart';
 import 'package:capstudio_app/core/l10n/capstudio_l10n.dart';
-import 'package:capstudio_app/core/l10n/capstudio_l10n_m28_strings.dart';
 import 'package:capstudio_app/features/content_tools/content_tools_catalog.dart';
 import 'package:capstudio_app/features/content_tools/story_studio_screen.dart';
 import 'package:capstudio_app/features/studio/pro_ai_workspace_hub.dart';
@@ -68,10 +67,10 @@ void main() {
 
     test('maintains 100% 12-locale key parity including M28 keys', () {
       expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
-      final Set<String> enKeys = kCapStudioL10nM28Strings['en']!.keys.toSet();
+      final Set<String> enKeys = CapStudioL10n.translations['en']!.keys.where((String k) => k.startsWith('m28_')).toSet();
       expect(enKeys.length, greaterThanOrEqualTo(10));
       for (final String locale in CapStudioL10n.supportedLocales) {
-        expect(kCapStudioL10nM28Strings[locale]?.keys.toSet(), equals(enKeys));
+        expect(CapStudioL10n.translations[locale]?.keys.where((String k) => k.startsWith('m28_')).toSet(), equals(enKeys));
         expect(CapStudioL10n(locale).t('tools_subtitle'), contains('94'));
         expect(CapStudioL10n(locale).t('search_hint'), contains('94'));
       }

@@ -3,7 +3,6 @@
 
 import 'package:capstudio_app/core/ffi/capstudio_engine_service.dart';
 import 'package:capstudio_app/core/l10n/capstudio_l10n.dart';
-import 'package:capstudio_app/core/l10n/capstudio_l10n_m30_strings.dart';
 import 'package:capstudio_app/features/content_tools/content_tools_catalog.dart';
 import 'package:capstudio_app/features/content_tools/transitions_gallery_v2_card.dart';
 import 'package:capstudio_app/features/content_tools/voice_foley_card.dart';
@@ -18,10 +17,10 @@ void main() {
   });
 
   test('M30 L10n has 100% key parity across all 12 locales including Arabic RTL', () {
-    final enKeys = kCapStudioL10nM30Strings['en']!.keys.toSet();
-    expect(kCapStudioL10nM30Strings.keys.length, 12);
-    for (final entry in kCapStudioL10nM30Strings.entries) {
-      expect(entry.value.keys.toSet(), enKeys);
+    final enKeys = CapStudioL10n.translations['en']!.keys.where((String k) => k.startsWith('m30_')).toSet();
+    expect(CapStudioL10n.translations.keys.length, 12);
+    for (final entry in CapStudioL10n.translations.entries) {
+      expect(entry.value.keys.where((String k) => k.startsWith('m30_')).toSet(), enKeys);
       for (final v in entry.value.values) {
         expect(v.trim().isNotEmpty, isTrue);
       }

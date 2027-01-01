@@ -4,7 +4,6 @@
 
 import 'package:capstudio_app/core/ffi/capstudio_engine_service.dart';
 import 'package:capstudio_app/core/l10n/capstudio_l10n.dart';
-import 'package:capstudio_app/core/l10n/capstudio_l10n_m31_strings.dart';
 import 'package:capstudio_app/features/content_tools/content_tools_catalog.dart';
 import 'package:capstudio_app/features/content_tools/magic_erase_brush_canvas_card.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,11 +18,11 @@ void main() {
   });
 
   test('M31 L10n has 100% key parity across all 12 locales including Arabic RTL', () {
-    final Set<String> enKeys = kCapStudioL10nM31Strings['en']!.keys.toSet();
-    expect(kCapStudioL10nM31Strings.keys.length, 12);
+    final Set<String> enKeys = CapStudioL10n.translations['en']!.keys.where((String k) => k.startsWith('m31_')).toSet();
+    expect(CapStudioL10n.translations.keys.length, 12);
     for (final MapEntry<String, Map<String, String>> entry
-        in kCapStudioL10nM31Strings.entries) {
-      expect(entry.value.keys.toSet(), equals(enKeys), reason: entry.key);
+        in CapStudioL10n.translations.entries) {
+      expect(entry.value.keys.where((String k) => k.startsWith('m31_')).toSet(), equals(enKeys), reason: entry.key);
       for (final String v in entry.value.values) {
         expect(v.trim().isNotEmpty, isTrue, reason: entry.key);
       }
