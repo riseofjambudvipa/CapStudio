@@ -15,6 +15,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 import 'caption_style_preset_model.dart';
 
 /// Quick brand kit color/typography preset applied to the active caption style.
@@ -172,46 +173,42 @@ class _ActionPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
+    final Color ink = adaptiveAccentInk(context, accent);
     return Semantics(
       button: true,
       selected: highlighted,
       label: label.isEmpty ? 'Caption style action' : label,
       child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: label.isEmpty ? 7 : 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: highlighted ? accent.withValues(alpha: 0.18) : Colors.white.withValues(alpha: 0.045),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: highlighted ? accent.withValues(alpha: 0.72) : StudioTokens.borderGlass,
-            width: 0.85,
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: label.isEmpty ? 7 : 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: highlighted ? ink.withValues(alpha: 0.14) : g.cardSurface,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: highlighted ? ink.withValues(alpha: 0.72) : g.borderGlass, width: 0.85),
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(icon, size: 12.5, color: highlighted ? accent : accent.withValues(alpha: 0.9)),
-            if (label.isNotEmpty) ...<Widget>[
-              const SizedBox(width: 4),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: highlighted ? accent : StudioTokens.textPrimary,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w600,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(icon, size: 12.5, color: ink),
+              if (label.isNotEmpty) ...<Widget>[
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: highlighted ? ink : g.textPrimary, fontSize: 10.5, fontWeight: FontWeight.w600),
                   ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
-    ));
+    );
   }
 }
 
@@ -223,14 +220,16 @@ Future<ProCaptionStylePreset?> showSaveCaptionPresetDialog(
   final TextEditingController ctrl = TextEditingController(text: '${currentPreset.name} Custom');
   final String? savedName = await showDialog<String>(
     context: context,
-    builder: (BuildContext dialogCtx) => AlertDialog(
-      backgroundColor: StudioTokens.bgWindow,
-      title: const Text('Save Style Preset', style: TextStyle(color: StudioTokens.textPrimary, fontSize: 15, fontWeight: FontWeight.w700)),
-      content: TextField(
-        key: const ValueKey<String>('save_preset_name_input'),
-        controller: ctrl,
-        autofocus: true,
-        style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 13),
+    builder: (BuildContext dialogCtx) {
+      final StudioGlassTheme g = StudioGlassTheme.of(dialogCtx);
+      return AlertDialog(
+        backgroundColor: g.windowSurface,
+        title: Text('Save Style Preset', style: TextStyle(color: g.textPrimary, fontSize: 15, fontWeight: FontWeight.w700)),
+        content: TextField(
+          key: const ValueKey<String>('save_preset_name_input'),
+          controller: ctrl,
+          autofocus: true,
+          style: TextStyle(color: g.textPrimary, fontSize: 13),
         decoration: const InputDecoration(
           labelText: 'Preset Name',
           hintText: 'e.g. Podcast Gold',
@@ -247,7 +246,8 @@ Future<ProCaptionStylePreset?> showSaveCaptionPresetDialog(
           child: const Text('Save'),
         ),
       ],
-    ),
+    );
+    },
   );
   ctrl.dispose();
   if (savedName == null) return null;
@@ -279,14 +279,15 @@ Future<QuickBrandKit?> showBrandKitsQuickDialog(BuildContext context) {
   return showDialog<QuickBrandKit>(
     context: context,
     builder: (BuildContext dialogCtx) {
+      final StudioGlassTheme g = StudioGlassTheme.of(dialogCtx);
       final bool tight = MediaQuery.sizeOf(dialogCtx).width < 260;
       return AlertDialog(
-        backgroundColor: StudioTokens.bgWindow,
+        backgroundColor: g.windowSurface,
         insetPadding: EdgeInsets.symmetric(horizontal: tight ? 6 : 12, vertical: tight ? 6 : 12),
         titlePadding: EdgeInsetsDirectional.fromSTEB(tight ? 10 : 20, tight ? 10 : 18, tight ? 10 : 20, 6),
         contentPadding: EdgeInsetsDirectional.fromSTEB(tight ? 8 : 16, 4, tight ? 8 : 16, 8),
         actionsPadding: EdgeInsetsDirectional.fromSTEB(8, 0, 8, tight ? 4 : 8),
-        title: Text('Brand Kits', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioTokens.textPrimary, fontSize: tight ? 12 : 15, fontWeight: FontWeight.w700)),
+        title: Text('Brand Kits', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: g.textPrimary, fontSize: tight ? 12 : 15, fontWeight: FontWeight.w700)),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),
           child: SingleChildScrollView(
@@ -308,12 +309,12 @@ Future<QuickBrandKit?> showBrandKitsQuickDialog(BuildContext context) {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Text(kit.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioTokens.textPrimary, fontSize: tight ? 11 : 12.5, fontWeight: FontWeight.w700)),
-                              Text(kit.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: StudioTokens.textMuted, fontSize: 10.5)),
+                              Text(kit.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: g.textPrimary, fontSize: tight ? 11 : 12.5, fontWeight: FontWeight.w700)),
+                              Text(kit.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: g.textMuted, fontSize: 10.5)),
                             ],
                           ),
                         ),
-                        if (!tight) const Icon(Icons.chevron_right_rounded, size: 18, color: StudioTokens.textMuted),
+                        if (!tight) Icon(Icons.chevron_right_rounded, size: 18, color: g.textMuted),
                       ],
                     ),
                   ),
@@ -335,14 +336,15 @@ Future<CommunityStylePack?> showCommunityPacksDialog(BuildContext context) {
   return showDialog<CommunityStylePack>(
     context: context,
     builder: (BuildContext dialogCtx) {
+      final StudioGlassTheme g = StudioGlassTheme.of(dialogCtx);
       final bool tight = MediaQuery.sizeOf(dialogCtx).width < 260;
       return AlertDialog(
-        backgroundColor: StudioTokens.bgWindow,
+        backgroundColor: g.windowSurface,
         insetPadding: EdgeInsets.symmetric(horizontal: tight ? 6 : 12, vertical: tight ? 6 : 12),
         titlePadding: EdgeInsetsDirectional.fromSTEB(tight ? 10 : 20, tight ? 10 : 18, tight ? 10 : 20, 6),
         contentPadding: EdgeInsetsDirectional.fromSTEB(tight ? 8 : 16, 4, tight ? 8 : 16, 8),
         actionsPadding: EdgeInsetsDirectional.fromSTEB(8, 0, 8, tight ? 4 : 8),
-        title: Text('Community Style Packs', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioTokens.textPrimary, fontSize: tight ? 12 : 15, fontWeight: FontWeight.w700)),
+        title: Text('Community Style Packs', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: g.textPrimary, fontSize: tight ? 12 : 15, fontWeight: FontWeight.w700)),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),
           child: SingleChildScrollView(
@@ -357,19 +359,19 @@ Future<CommunityStylePack?> showCommunityPacksDialog(BuildContext context) {
                     padding: EdgeInsets.symmetric(horizontal: tight ? 4 : 8, vertical: tight ? 5 : 8),
                     child: Row(
                       children: <Widget>[
-                        Icon(Icons.auto_awesome_rounded, size: tight ? 14 : 18, color: pack.accent),
+                        Icon(Icons.auto_awesome_rounded, size: tight ? 14 : 18, color: adaptiveAccentInk(dialogCtx, pack.accent)),
                         SizedBox(width: tight ? 6 : 12),
                         Expanded(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Text(pack.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: StudioTokens.textPrimary, fontSize: tight ? 11 : 12.5, fontWeight: FontWeight.w700)),
-                              Text('${pack.author} • ${pack.styleCount} styles', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: StudioTokens.textMuted, fontSize: 10.5)),
+                              Text(pack.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: g.textPrimary, fontSize: tight ? 11 : 12.5, fontWeight: FontWeight.w700)),
+                              Text('${pack.author} • ${pack.styleCount} styles', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: g.textMuted, fontSize: 10.5)),
                             ],
                           ),
                         ),
-                        if (!tight) const Icon(Icons.arrow_forward_rounded, size: 16, color: StudioTokens.textMuted),
+                        if (!tight) Icon(Icons.arrow_forward_rounded, size: 16, color: g.textMuted),
                       ],
                     ),
                   ),

@@ -106,15 +106,17 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final Color amber = StudioTokens.accentAmber;
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
+    final Color accentInk = adaptiveAccentInk(context, g.accent);
+    final Color amber = adaptiveAccentInk(context, StudioTokens.accentAmber);
     final List<EmojiCatalogTile> tiles = _filteredTiles;
 
     return Dialog(
       key: const ValueKey<String>('emoji_pack_picker_dialog'),
-      backgroundColor: const Color(0xFF141418),
+      backgroundColor: g.windowSurface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: StudioTokens.borderGlass),
+        side: BorderSide(color: g.borderGlass),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460, maxHeight: 540),
@@ -123,10 +125,7 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Builder(builder: (BuildContext ctx) {
-                final StudioGlassTheme g = StudioGlassTheme.of(ctx);
-                final Color accentInk = adaptiveAccentInk(ctx, g.accent);
-                return Row(
+              Row(
                   children: <Widget>[
                     Expanded(
                       child: Text(
@@ -174,13 +173,12 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
                       ),
                     ),
                   ],
-                );
-              }),
+                ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'STYLE PACK',
                 style: TextStyle(
-                  color: StudioTokens.textMuted,
+                  color: g.textMuted,
                   fontSize: 9.5,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.7,
@@ -227,9 +225,9 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
                         height: 36,
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         decoration: BoxDecoration(
-                          color: StudioTokens.bgWindow,
+                          color: g.cardSurface,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: StudioTokens.borderGlass),
+                          border: Border.all(color: g.borderGlass),
                         ),
                         child: Row(
                           children: <Widget>[
@@ -238,14 +236,14 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
                                 _activePack.label,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: StudioTokens.textPrimary,
+                                style: TextStyle(
+                                  color: g.textPrimary,
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
-                            const Icon(Icons.arrow_drop_down_rounded, size: 18, color: StudioTokens.textSecondary),
+                            Icon(Icons.arrow_drop_down_rounded, size: 18, color: g.textSecondary),
                           ],
                         ),
                       ),
@@ -259,18 +257,18 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
                       child: TextField(
                         key: const ValueKey<String>('emoji_picker_search_input'),
                         onChanged: (String v) => setState(() => _searchQuery = v),
-                        style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 12),
+                        style: TextStyle(color: g.textPrimary, fontSize: 12),
                         decoration: InputDecoration(
                           isDense: true,
                           hintText: 'Search...',
-                          hintStyle: const TextStyle(color: StudioTokens.textMuted, fontSize: 11.5),
-                          prefixIcon: const Icon(Icons.search_rounded, size: 15, color: StudioTokens.textMuted),
+                          hintStyle: TextStyle(color: g.textMuted, fontSize: 11.5),
+                          prefixIcon: Icon(Icons.search_rounded, size: 15, color: g.textMuted),
                           filled: true,
-                          fillColor: StudioTokens.bgWindow,
+                          fillColor: g.cardSurface,
                           contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: StudioTokens.borderGlass),
+                            borderSide: BorderSide(color: g.borderGlass),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
@@ -307,10 +305,10 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                           decoration: BoxDecoration(
-                            color: active ? amber.withValues(alpha: 0.16) : StudioTokens.bgWindow,
+                            color: active ? amber.withValues(alpha: 0.16) : g.cardSurface,
                             borderRadius: BorderRadius.circular(7),
                             border: Border.all(
-                              color: active ? amber : StudioTokens.borderGlass,
+                              color: active ? amber : g.borderGlass,
                             ),
                           ),
                           child: Text(c.badge, style: const TextStyle(fontSize: 14)),
@@ -323,10 +321,10 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
               const SizedBox(height: 10),
               Expanded(
                 child: tiles.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Text(
                           'No matching emojis',
-                          style: TextStyle(color: StudioTokens.textMuted, fontSize: 12),
+                          style: TextStyle(color: g.textMuted, fontSize: 12),
                         ),
                       )
                     : GridView.builder(
@@ -345,9 +343,9 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
                               decoration: BoxDecoration(
-                                color: StudioTokens.bgWindow,
+                                color: g.cardSurface,
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: StudioTokens.borderGlass),
+                                border: Border.all(color: g.borderGlass),
                               ),
                               child: Stack(
                                 children: <Widget>[
@@ -357,18 +355,26 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
                                   PositionedDirectional(
                                     top: 3,
                                     start: 3,
-                                    child: GestureDetector(
-                                      onTap: () => setState(() {
-                                        if (fav) {
-                                          _favorites.remove(tile.glyph);
-                                        } else {
-                                          _favorites.add(tile.glyph);
-                                        }
-                                      }),
-                                      child: Icon(
-                                        fav ? Icons.star_rounded : Icons.star_border_rounded,
-                                        size: 12,
-                                        color: fav ? amber : StudioTokens.textMuted,
+                                    child: Tooltip(
+                                      message: fav ? 'Remove from favorites' : 'Add to favorites',
+                                      child: Semantics(
+                                        button: true,
+                                        toggled: fav,
+                                        label: fav ? 'Remove ${tile.glyph} from favorites' : 'Add ${tile.glyph} to favorites',
+                                        child: GestureDetector(
+                                          onTap: () => setState(() {
+                                            if (fav) {
+                                              _favorites.remove(tile.glyph);
+                                            } else {
+                                              _favorites.add(tile.glyph);
+                                            }
+                                          }),
+                                          child: Icon(
+                                            fav ? Icons.star_rounded : Icons.star_border_rounded,
+                                            size: 12,
+                                            color: fav ? amber : g.textMuted,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),

@@ -8,6 +8,7 @@ import '../../core/l10n/capstudio_l10n.dart';
 import '../../core/theme/studio_palettes.dart';
 import 'nextgen_dubbing_localize_section.dart';
 import 'nextgen_splat_sort_section.dart';
+import 'nextgen_dubbing_timeline_section.dart';
 import 'nextgen_render_3d_relight_section.dart';
 import 'nextgen_splat_flythrough_section.dart';
 
@@ -163,28 +164,15 @@ class _NextGen3dLipSyncStudioCardState
                 const SizedBox(height: 10),
                 _buildLipSyncSection(p, compact, accentInk),
                 const SizedBox(height: 10),
-                NextGenDubbingLocalizeSection(
-                  engine: widget.engine,
-                  palette: p,
-                  compact: compact,
-                  accentInk: accentInk,
-                  onStatus: (String s) => setState(() => _statusLine = s),
-                ),
+                NextGenDubbingLocalizeSection(engine: widget.engine, palette: p, compact: compact, accentInk: accentInk, onStatus: (String s) => setState(() => _statusLine = s)),
                 const SizedBox(height: 10),
-                NextGenSplatSortSection(
-                  engine: widget.engine, palette: p, compact: compact,
-                  accentInk: accentInk, onStatus: (String s) => setState(() => _statusLine = s),
-                ),
+                NextGenDubbingTimelineSection(engine: widget.engine, palette: p, compact: compact, accentInk: accentInk, onStatus: (String s) => setState(() => _statusLine = s)),
                 const SizedBox(height: 10),
-                NextGenSplatFlythroughSection(
-                  engine: widget.engine, palette: p, compact: compact,
-                  accentInk: accentInk, onStatus: (String s) => setState(() => _statusLine = s),
-                ),
+                NextGenSplatSortSection(engine: widget.engine, palette: p, compact: compact, accentInk: accentInk, onStatus: (String s) => setState(() => _statusLine = s)),
                 const SizedBox(height: 10),
-                NextGenRender3dRelightSection(
-                  engine: widget.engine, palette: p, compact: compact,
-                  accentInk: accentInk, onStatus: (String s) => setState(() => _statusLine = s),
-                ),
+                NextGenSplatFlythroughSection(engine: widget.engine, palette: p, compact: compact, accentInk: accentInk, onStatus: (String s) => setState(() => _statusLine = s)),
+                const SizedBox(height: 10),
+                NextGenRender3dRelightSection(engine: widget.engine, palette: p, compact: compact, accentInk: accentInk, onStatus: (String s) => setState(() => _statusLine = s)),
                 const SizedBox(height: 10),
                 Semantics(
                   liveRegion: true,

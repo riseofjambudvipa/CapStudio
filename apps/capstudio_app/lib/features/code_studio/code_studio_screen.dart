@@ -161,12 +161,16 @@ class _CodeStudioScreenState extends State<CodeStudioScreen> {
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.labelMedium,
         ),
-        Slider(
-          key: const Key('code_studio_scrub_slider'),
-          min: 0,
-          max: _controller.totalFrames.toDouble(),
-          value: _controller.currentFrame.toDouble(),
-          onChanged: (double value) => _controller.scrubToFrame(value.round()),
+        Semantics(
+          label: 'Timeline frame scrubber',
+          child: Slider(
+            key: const Key('code_studio_scrub_slider'),
+            min: 0,
+            max: _controller.totalFrames.toDouble(),
+            value: _controller.currentFrame.toDouble(),
+            semanticFormatterCallback: (double v) => 'Frame ${v.round()} of ${_controller.totalFrames}',
+            onChanged: (double value) => _controller.scrubToFrame(value.round()),
+          ),
         ),
         Wrap(
           spacing: 6,
