@@ -180,6 +180,37 @@ mixin CapStudioEngineNextGenVisionMixin on ChangeNotifier {
         },
       );
 
+  /// `#175` Evaluates Prompt-to-Mask Behind-Subject Text & Selective Grade compositing.
+  Map<String, Object?> evalPromptMaskComposite({
+    String modelId = 'sam2.1-hiera-tiny-int8',
+    String license = 'Apache-2.0',
+    int estimatedRamMib = 96,
+    int width = 16,
+    int height = 16,
+    double bgDesaturate = 0.35,
+    double bgGain = 0.85,
+    double subjectGain = 1.05,
+    double captionOpacity = 0.90,
+    int featherRadius = 1,
+    bool bypass = false,
+  }) =>
+      _callNextGenVisionJson(
+        (CapStudioFfiBindingsNextGenVision b) => b.promptMaskCompositeJson,
+        <String, Object?>{
+          'model_id': modelId,
+          'license': license,
+          'estimated_ram_mib': estimatedRamMib,
+          'width': width,
+          'height': height,
+          'bg_desaturate': bgDesaturate,
+          'bg_gain': bgGain,
+          'subject_gain': subjectGain,
+          'caption_opacity': captionOpacity,
+          'feather_radius': featherRadius,
+          'bypass': bypass,
+        },
+      );
+
   Map<String, Object?> _callNextGenVisionJson(
     CapStudioJsonFn Function(CapStudioFfiBindingsNextGenVision) selector,
     Map<String, Object?> payload,

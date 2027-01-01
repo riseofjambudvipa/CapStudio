@@ -289,6 +289,13 @@ fn handle_tool_call(id: Value, params: &Value, state: &Mutex<Value>) -> Value {
             Ok(req) => tool_ok(id, "planned offline Next-Gen ONNX LRU pipeline", crate::nextgen_onnx_tool::execute_nextgen_onnx_plan(&req)),
             Err(msg) => jsonrpc_err(id, -32602, msg),
         },
+        "vfx.prompt_mask_composite" => match crate::mask_composite_tool::parse_mask_composite_request(&args) {
+            Ok(req) => match crate::mask_composite_tool::execute_mask_composite_tool(&req) {
+                Ok(v) => tool_ok(id, "planned behind-subject mask composite", v),
+                Err(e) => jsonrpc_err(id, -32602, e.to_string()),
+            },
+            Err(e) => jsonrpc_err(id, -32602, e.to_string()),
+        },
         "media.semantic_broll_plan" => match crate::semantic_broll_tool::parse_semantic_broll_request(&args) {
             Ok(req) => tool_ok(id, "planned offline semantic B-roll cutaways", crate::semantic_broll_tool::execute_semantic_broll_plan(&req)),
             Err(msg) => jsonrpc_err(id, -32602, msg),

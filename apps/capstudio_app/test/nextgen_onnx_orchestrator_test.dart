@@ -8,8 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('C-ABI #174 capstudio_nextgen_onnx_plan_json is registered and dry-run safe', () {
-    expect(CapStudioFfiBindingsNextGenVision.totalSymbolCount, equals(174));
-    expect(CapStudioFfiBindingsNextGenVision.nextGenVisionSymbolCount, equals(7));
+    expect(CapStudioFfiBindingsNextGenVision.totalSymbolCount, equals(175));
+    expect(CapStudioFfiBindingsNextGenVision.nextGenVisionSymbolCount, equals(8));
     expect(
       CapStudioFfiBindingsNextGenVision.symbolNames,
       contains('capstudio_nextgen_onnx_plan_json'),
@@ -25,15 +25,15 @@ void main() {
   });
 
   test('ContentToolsCatalog exposes 90 unique tools including nextgen_onnx_pipeline_planner with 12-locale parity', () {
-    expect(ContentToolsCatalog.allTools.length, equals(90));
+    expect(ContentToolsCatalog.allTools.length, equals(91));
     final Set<String> ids = ContentToolsCatalog.allTools.map((ContentToolDefinition t) => t.id).toSet();
-    expect(ids.length, equals(90));
+    expect(ids.length, equals(91));
     expect(ids, contains('nextgen_onnx_pipeline_planner'));
 
     for (final String locale in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(locale);
-      expect(l10n.t('tools_subtitle'), contains('90'));
-      expect(l10n.t('search_hint'), contains('90'));
+      expect(l10n.t('tools_subtitle'), contains('91'));
+      expect(l10n.t('search_hint'), contains('91'));
     }
   });
 }

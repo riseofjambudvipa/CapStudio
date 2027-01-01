@@ -13,7 +13,7 @@ use serde_json::json;
 #[test]
 fn registry_contains_25th_tool_semantic_broll_plan() {
     let tools = capstudio_mcp_tools();
-    assert_eq!(tools.len(), 26, "expected 26 CapStudio MCP tools");
+    assert_eq!(tools.len(), 27, "expected 27 CapStudio MCP tools");
     assert!(
         tools.iter().any(|t| t.name == "media.semantic_broll_plan"),
         "media.semantic_broll_plan must be registered"

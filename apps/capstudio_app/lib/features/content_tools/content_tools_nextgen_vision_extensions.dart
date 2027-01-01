@@ -134,4 +134,22 @@ const List<ContentToolDefinition> kNextGenVisionContentTools =
           'Emit verified residency schedule with 0-LSB bypass & RFC 6902 dry-run patch',
         ],
       ),
+      ContentToolDefinition(
+        id: 'prompt_mask_behind_subject_composite',
+        title: 'Behind-Subject Captions & Selective Grade',
+        description:
+            'Sandwich behind-subject captions and selective background/subject color grading behind SAM 2.1 Hiera-Tiny (Apache-2.0, <= 128 MiB) mattes with exact 0-LSB bypass.',
+        category: ContentToolCategory.editing,
+        offlineCapable: true,
+        icon: Icons.layers_rounded,
+        inputPlaceholder: 'bg_desaturate=0.35; bg_gain=0.85; caption_opacity=0.90; feather=1',
+        defaultSampleInput:
+            'model=sam2.1-hiera-tiny-int8; bg_desaturate=0.35; bg_gain=0.85; subject_gain=1.05; caption_opacity=0.90',
+        estimatedSeconds: 1,
+        pipelineStages: <String>[
+          'Validate SAM 2.1 Apache-2.0 license firewall and <= 128 MiB mobile cap',
+          'Grade background and sandwich behind-subject caption plate',
+          'Blend feathered foreground subject with exact 0-LSB bypass verification',
+        ],
+      ),
     ];

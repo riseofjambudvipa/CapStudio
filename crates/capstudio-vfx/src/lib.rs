@@ -19,6 +19,7 @@ pub mod musetalk_lipsync;
 pub mod planar_homography;
 pub mod prompt_mask;
 pub mod prompt_mask_flow;
+pub mod prompt_mask_composite;
 pub mod prompt_mask_track;
 pub mod rolling_shutter_crop;
 pub mod roto_bezier_mask;
