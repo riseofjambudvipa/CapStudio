@@ -326,8 +326,9 @@ pub fn validate_hex_color(field: &str, value: &str) -> StorageResult<()> {
 /// Rejects empty paths, NUL bytes, and parent-directory (`..`) path traversal segments.
 pub fn validate_safe_path(field: &str, raw_path: &str) -> StorageResult<()> {
     let trimmed = raw_path.trim();
-    if trimmed.is_empty() || trimmed.contains('\0') {
-        return Err(StorageError::InvalidInput(format!("{field} is empty or contains NUL")));
+    let lower = trimmed.to_ascii_lowercase();
+    if trimmed.is_empty() || trimmed.bytes().any(|b| b < 0x20 || b == 0x7f) || lower.contains("%2e") || lower.contains("%2f") || lower.contains("%5c") {
+        return Err(StorageError::InvalidInput(format!("{field} contains forbidden path characters")));
     }
     if trimmed.starts_with('/')
         || trimmed.starts_with('\\')

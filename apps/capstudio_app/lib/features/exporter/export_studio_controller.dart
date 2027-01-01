@@ -253,31 +253,37 @@ class ExportStudioController extends ChangeNotifier {
     _realExportStatus = 'Starting real MP4 export...';
     _safeNotify();
 
-    final ExportJobStatus started = await service.startExportJob(outputPath: outputPath, params: params);
-    if (_disposed) {
+    late final ExportJobStatus latest;
+    try {
+      final ExportJobStatus started = await service.startExportJob(outputPath: outputPath, params: params);
+      if (_disposed) {
+        if (started.ok && started.jobId > 0) service.cancelExportJob(started.jobId).ignore();
+        return const ExportJobStatus(ok: false, jobId: 0, state: ExportJobState.cancelled, error: 'Export controller disposed');
+      }
+      if (!started.ok) return _failRealExport(started.error ?? 'Failed to start export job', base: started);
+      _activeExportJobId = started.jobId;
+      _realExportStatus = 'Exporting MP4 (job #${started.jobId})...';
+      _safeNotify();
+
+      latest = await pollRealMp4ExportJob(
+        service: service, started: started, pollInterval: pollInterval, timeout: timeout,
+        isCancelled: () => _disposed,
+        onUpdate: (ExportJobStatus st) {
+          if (_disposed) return;
+          _realExportProgress = (st.progressPct / 100.0).clamp(0.0, 1.0);
+          _realExportStatus = 'Exporting MP4: ${st.progressPct}% (${st.framesCompleted}/${st.frameCount} frames)';
+          _safeNotify();
+        },
+      );
+    } catch (err) {
+      if (_disposed) {
+        return const ExportJobStatus(ok: false, jobId: 0, state: ExportJobState.cancelled, error: 'Export controller disposed');
+      }
+      return _failRealExport(err.toString());
+    } finally {
       _isRealExportRunning = false;
       _activeExportJobId = null;
-      if (started.ok && started.jobId > 0) {
-        service.cancelExportJob(started.jobId).ignore();
-      }
-      return const ExportJobStatus(ok: false, jobId: 0, state: ExportJobState.cancelled, error: 'Export controller disposed');
     }
-    if (!started.ok) return _failRealExport(started.error ?? 'Failed to start export job', base: started);
-    _activeExportJobId = started.jobId;
-    _realExportStatus = 'Exporting MP4 (job #${started.jobId})...';
-    _safeNotify();
-
-    final ExportJobStatus latest = await pollRealMp4ExportJob(
-      service: service, started: started, pollInterval: pollInterval, timeout: timeout,
-      onUpdate: (ExportJobStatus st) {
-        if (_disposed) return;
-        _realExportProgress = (st.progressPct / 100.0).clamp(0.0, 1.0);
-        _realExportStatus = 'Exporting MP4: ${st.progressPct}% (${st.framesCompleted}/${st.frameCount} frames)';
-        _safeNotify();
-      },
-    );
-    _isRealExportRunning = false;
-    _activeExportJobId = null;
     if (_disposed) return latest;
     if (latest.state == ExportJobState.completed) {
       final String resolvedOutPath = latest.outputPath.isNotEmpty ? latest.outputPath : outputPath;
@@ -362,6 +368,10 @@ class ExportStudioController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    final int? activeJob = _activeExportJobId;
+    if (activeJob != null && activeJob > 0) {
+      _activeEngine?.cancelExportJob(activeJob).ignore();
+    }
     if (_ownsEngine) _activeEngine?.dispose();
     super.dispose();
   }

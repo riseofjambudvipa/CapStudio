@@ -417,18 +417,16 @@ impl VideoEncoderRouter {
 fn validate_safe_library_path(path: &str) -> ContainerResult<()> {
     let trimmed = path.trim();
     if trimmed.is_empty()
-        || trimmed.contains('\0')
+        || trimmed.bytes().any(|b| b < 0x20 || b == 0x7f)
         || trimmed.split(['/', '\\']).any(|seg| seg == "..")
     {
         return Err(ContainerError::InvalidArgument(
             "unsafe dynamic library path rejected".to_string(),
         ));
     }
-    let lower = trimmed.to_ascii_lowercase();
-    let has_shared_ext = lower.ends_with(".so")
-        || lower.contains(".so.")
-        || lower.ends_with(".dylib")
-        || lower.ends_with(".dll");
+    let fname = trimmed.rsplit(['/', '\\']).next().unwrap_or(trimmed).to_ascii_lowercase();
+    let versioned_so = fname.split_once(".so.").is_some_and(|(_, ver)| !ver.is_empty() && ver.bytes().all(|b| b.is_ascii_digit() || b == b'.'));
+    let has_shared_ext = fname.ends_with(".so") || versioned_so || fname.ends_with(".dylib") || fname.ends_with(".dll");
     if !has_shared_ext {
         return Err(ContainerError::InvalidArgument(
             "Cisco OpenH264 path must point to a shared library (.so/.dylib/.dll)".to_string(),

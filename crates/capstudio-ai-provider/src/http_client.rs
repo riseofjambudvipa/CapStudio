@@ -125,6 +125,9 @@ fn build_completions_url(base_url: &str) -> ApiResult<String> {
     if trimmed.is_empty() {
         return Err(ApiError::ProviderError("provider base_url is empty".into()));
     }
+    if trimmed.bytes().any(|b| b < 0x20 || b == 0x7f) || trimmed.contains('\\') {
+        return Err(ApiError::ProviderError("provider base_url contains forbidden characters".into()));
+    }
     let lower = trimmed.to_ascii_lowercase();
     let is_https = lower.starts_with("https://");
     let is_http = lower.starts_with("http://");

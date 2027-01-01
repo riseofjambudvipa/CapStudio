@@ -310,8 +310,14 @@ pub fn render_sroll_foley_mono(
         }
     }
 
+    const MAX_SROLL_FOLEY_SAMPLES: usize = 28_800_000;
     let sr = f64::from(config.sample_rate_hz);
-    let total_samples = ((config.duration_ms as f64 * sr) / 1000.0).round() as usize;
+    let total_samples_u64 = (config.duration_ms.saturating_mul(u64::from(config.sample_rate_hz)) + 500) / 1000;
+    let total_samples = usize::try_from(total_samples_u64)
+        .map_err(|_| AudioError::InvalidArgument("sroll_foley sample count overflow".to_string()))?;
+    if total_samples > MAX_SROLL_FOLEY_SAMPLES {
+        return Err(AudioError::InvalidArgument("sroll_foley total samples exceed safety cap".to_string()));
+    }
     let mut rng = XorShift64::new(config.seed);
 
     // Layer 1: Paul Kellet pink-noise + 120 Hz room-tone bed normalized to bed_gain_db RMS.

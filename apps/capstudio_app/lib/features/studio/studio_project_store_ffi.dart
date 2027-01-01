@@ -152,7 +152,7 @@ class NativeStorageBindings {
       while (length < maxNativeBytes && ptr[length] != 0) {
         length++;
       }
-      if (length == maxNativeBytes && ptr[length] != 0) {
+      if (length >= maxNativeBytes) {
         throw const StudioStorageException(
           'Native storage FFI string exceeded 64 MiB safety cap',
         );

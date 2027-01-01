@@ -290,8 +290,11 @@ pub unsafe extern "C" fn capstudio_chroma_key_preview_json(
             return error_json("null request_json pointer");
         }
         // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
-        let raw = unsafe { CStr::from_ptr(request_json) };
-        let Ok(text) = raw.to_str() else {
+        let bytes = unsafe { CStr::from_ptr(request_json) }.to_bytes();
+        if bytes.len() > crate::ffi_abi::MAX_FFI_PAYLOAD_BYTES {
+            return error_json("request_json exceeds FFI payload size limit");
+        }
+        let Ok(text) = std::str::from_utf8(bytes) else {
             return error_json("request_json is not valid UTF-8");
         };
         match handle_chroma_key_preview(text) {

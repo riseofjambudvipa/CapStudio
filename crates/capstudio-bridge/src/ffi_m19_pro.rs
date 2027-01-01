@@ -267,8 +267,11 @@ fn invoke_m19_json_ffi(
             return error_json("req_json pointer must not be null");
         }
         // SAFETY: Caller guarantees a valid NUL-terminated C string when non-null.
-        let raw = unsafe { CStr::from_ptr(req_json) };
-        let Ok(spec) = raw.to_str() else {
+        let bytes = unsafe { CStr::from_ptr(req_json) }.to_bytes();
+        if bytes.len() > crate::ffi_abi::MAX_FFI_PAYLOAD_BYTES {
+            return error_json("req_json exceeds FFI payload size limit");
+        }
+        let Ok(spec) = std::str::from_utf8(bytes) else {
             return error_json("req_json must be valid UTF-8");
         };
         match handler(spec) {

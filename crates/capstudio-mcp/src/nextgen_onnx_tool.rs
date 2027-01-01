@@ -285,6 +285,21 @@ pub fn parse_nextgen_onnx_request(args: &Value) -> Result<NextGenOnnxPlanMcpRequ
 
 /// Executes deterministic sequential LRU planning and optional RFC 6902 dry-run patch preview.
 pub fn execute_nextgen_onnx_plan(req: &NextGenOnnxPlanMcpRequest) -> Value {
+    let pid = req.pipeline_id.trim();
+    if pid.is_empty() || pid.len() > 128 || !pid.is_ascii() || pid.contains('/') || pid.contains('~') || pid.bytes().any(|b| b.is_ascii_control()) {
+        return json!({ "ok": false, "error": "invalid pipeline_id (RFC 6901 guard)" });
+    }
+    if req.ram_ceiling_mib == 0 || req.ram_ceiling_mib > ONNX_MCP_RAM_CEILING_MIB || req.stages.is_empty() || req.stages.len() > MAX_MCP_ONNX_STAGES {
+        return json!({ "ok": false, "error": "invalid ram_ceiling_mib or stages count" });
+    }
+    for st in &req.stages {
+        if let Err(e) = validate_nextgen_onnx_mcp_stage(&st.model_id, &st.license) {
+            return json!({ "ok": false, "error": e });
+        }
+        if st.ram_mib == 0 || st.ram_mib > req.ram_ceiling_mib {
+            return json!({ "ok": false, "error": "stage ram_mib exceeds ram_ceiling_mib" });
+        }
+    }
     let mut lru: Vec<(String, u32)> = Vec::new();
     let mut resident: u32 = 0;
     let mut peak: u32 = 0;

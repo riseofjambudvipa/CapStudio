@@ -177,11 +177,12 @@ fn handle_color_wheels_grade(request_json: &str) -> Result<String, String> {
 }
 
 fn check_unmasked_preserved(src: &[u8], dst: &[u8], width: u32, height: u32, mask: &[f32], thr: f32, dil: u32) -> bool {
-    let (w, h, r) = (width as usize, height as usize, dil as isize);
+    let (w, h) = (width as usize, height as usize);
+    let r = usize::try_from(dil).unwrap_or(w.max(h));
     for y in 0..h {
         for x in 0..w {
-            let (y0, y1) = ((y as isize - r).max(0) as usize, (y as isize + r).min(h as isize - 1) as usize);
-            let (x0, x1) = ((x as isize - r).max(0) as usize, (x as isize + r).min(w as isize - 1) as usize);
+            let (y0, y1) = (y.saturating_sub(r), y.saturating_add(r).min(h.saturating_sub(1)));
+            let (x0, x1) = (x.saturating_sub(r), x.saturating_add(r).min(w.saturating_sub(1)));
             let mut near = false;
             'scan: for ny in y0..=y1 {
                 for nx in x0..=x1 {

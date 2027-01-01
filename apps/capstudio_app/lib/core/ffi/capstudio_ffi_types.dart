@@ -53,11 +53,11 @@ class CapStudioFfiMarshaler {
     }
     try {
       int length = 0;
-      while (ptr[length] != 0) {
+      while (length < maxRustStringBytes && ptr[length] != 0) {
         length++;
-        if (length > maxRustStringBytes) {
-          throw StateError('Rust FFI string exceeded 64 MiB safety cap');
-        }
+      }
+      if (length >= maxRustStringBytes) {
+        throw StateError('Rust FFI string exceeded 64 MiB safety cap');
       }
       final Uint8List bytes = Uint8List.fromList(ptr.asTypedList(length));
       return utf8.decode(bytes);

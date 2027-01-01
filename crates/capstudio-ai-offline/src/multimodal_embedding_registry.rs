@@ -103,6 +103,12 @@ pub fn validate_commercial_multimodal_model(
     model_id: &str,
     license_spdx: &str,
 ) -> OfflineAiResult<()> {
+    if !model_id.is_ascii() || !license_spdx.is_ascii() {
+        return Err(OfflineAiError::DisallowedLicense {
+            model_id: model_id.to_string(),
+            license: "non-ASCII homoglyph characters rejected".to_string(),
+        });
+    }
     let lower = model_id.trim().to_ascii_lowercase();
     let compact = normalize_model_token(model_id);
     if lower.is_empty() || compact.is_empty() {

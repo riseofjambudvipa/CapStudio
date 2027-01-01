@@ -236,8 +236,11 @@ pub fn import_otio_markers_json(json: &str) -> Result<Vec<ReviewMarkerRecord>> {
 
         let sv = item.marked_range.start_time.value;
         let dv = item.marked_range.duration.value;
-        if !sv.is_finite() || !dv.is_finite() || !item.marked_range.duration.rate.is_finite() || item.marked_range.duration.rate <= 0.0 {
-            return Err(InterchangeError::InvalidRationalTime("marker time or rate is non-finite/non-positive".into()));
+        let sr = item.marked_range.start_time.rate;
+        let dr = item.marked_range.duration.rate;
+        const MAX_SAFE_FRAME_F64: f64 = 9_007_199_254_740_991.0; // 2^53 - 1
+        if !sv.is_finite() || !dv.is_finite() || sv < 0.0 || dv < 0.0 || sv > MAX_SAFE_FRAME_F64 || dv > MAX_SAFE_FRAME_F64 || !sr.is_finite() || !dr.is_finite() || sr <= 0.0 || dr <= 0.0 || (sr - dr).abs() > 1e-6 {
+            return Err(InterchangeError::InvalidRationalTime("marker time or rate is out of bounds or mismatched".into()));
         }
         let rec = ReviewMarkerRecord {
             id,

@@ -250,6 +250,16 @@ pub fn parse_semantic_broll_request(args: &Value) -> Result<SemanticBrollPlanReq
 /// Executes deterministic offline B-roll cutaway planning and optional RFC 6902
 /// dry-run timeline patch generation for `media.semantic_broll_plan`.
 pub fn execute_semantic_broll_plan(req: &SemanticBrollPlanRequest) -> Value {
+    let tid = req.track_id.trim();
+    if tid.is_empty() || tid.len() > 128 || !tid.is_ascii() || tid.contains('/') || tid.contains('~') || tid.bytes().any(|b| b.is_ascii_control()) {
+        return json!({ "ok": false, "error": "invalid track_id (RFC 6901 guard)" });
+    }
+    if req.estimated_ram_mib == 0 || req.estimated_ram_mib > BROLL_MCP_RAM_CEILING_MIB {
+        return json!({ "ok": false, "error": "estimated_ram_mib exceeds 128 MiB mobile ceiling" });
+    }
+    if let Err(e) = validate_semantic_broll_firewall(&req.model_id, &req.license) {
+        return json!({ "ok": false, "error": e });
+    }
     let mut cutaways: Vec<Value> = Vec::new();
     let mut total_broll_ms: u64 = 0;
 

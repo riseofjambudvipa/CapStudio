@@ -91,8 +91,11 @@ unsafe fn read_c_str<'a>(ptr: *const c_char, field: &str) -> Result<&'a str, Str
         return Err(format!("null {field} pointer"));
     }
     // SAFETY: Caller guarantees `ptr` is a valid NUL-terminated C string when non-null.
-    unsafe { CStr::from_ptr(ptr) }
-        .to_str()
+    let bytes = unsafe { CStr::from_ptr(ptr) }.to_bytes();
+    if bytes.len() > crate::ffi_abi::MAX_FFI_PAYLOAD_BYTES {
+        return Err(format!("{field} exceeds FFI payload size limit"));
+    }
+    std::str::from_utf8(bytes)
         .map_err(|_| format!("{field} is not valid UTF-8"))
 }
 

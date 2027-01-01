@@ -172,6 +172,9 @@ pub fn validate_musetalk_license(model_id: &str, license: &str) -> VfxResult<Str
             reason: "lip-sync license is blocked by CapStudio Zero-GPL policy",
         });
     }
+    if model_id.split(|c: char| !c.is_ascii_alphanumeric()).any(|tok| tok.eq_ignore_ascii_case("nc")) {
+        return Err(VfxError::InvalidConfig { reason: "blocked non-commercial model token" });
+    }
     const ALLOWED_MODEL_PREFIXES: &[&str] = &["musetalk", "capstudio"];
     if !ALLOWED_MODEL_PREFIXES.iter().any(|p| norm_id.starts_with(p)) {
         return Err(VfxError::InvalidConfig {

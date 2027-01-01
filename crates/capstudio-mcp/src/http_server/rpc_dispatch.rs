@@ -88,7 +88,7 @@ fn handle_subscription_listen(id: Value, params: &Value, state: &Mutex<Value>) -
         Ok(r) => r,
         Err(err) => return jsonrpc_err(id, -32603, err.to_string()),
     };
-    let entry = match reg.register(&filter) {
+    let mut entry = match reg.register(&filter) {
         Ok(e) => e,
         Err(err) => return jsonrpc_err(id, -32602, err.to_string()),
     };
@@ -98,6 +98,7 @@ fn handle_subscription_listen(id: Value, params: &Value, state: &Mutex<Value>) -
     };
     let count = guard.get("subscriptions").and_then(Value::as_array).map_or(0, Vec::len);
     if count >= 64 { return jsonrpc_err(id, -32603, "subscription limit (64) reached"); }
+    entry.subscription_id = format!("sub-{:06}", count + 1);
     push_array_field(&mut guard, "subscriptions", json!(entry));
     jsonrpc_ok(id, json!(entry))
 }

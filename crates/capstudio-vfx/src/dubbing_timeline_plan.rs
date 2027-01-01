@@ -202,9 +202,9 @@ pub fn validate_dubbing_timeline_firewall(model_id: &str, license: &str) -> VfxR
     if has_nc_segment {
         return Err(invalid("blocked non-commercial model token"));
     }
-    let allowed_family = m_compact.contains("musetalk")
-        || m_compact.contains("purerustlipsync")
-        || m_compact.contains("purerustoffline");
+    let allowed_family = m_compact.starts_with("musetalk")
+        || m_compact.starts_with("purerustlipsync")
+        || m_compact.starts_with("purerustoffline");
     if !allowed_family {
         return Err(invalid("model is outside the approved MuseTalk Apache-2.0 / pure-Rust allowlist"));
     }

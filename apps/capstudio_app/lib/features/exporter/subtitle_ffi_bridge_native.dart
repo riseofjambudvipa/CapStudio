@@ -264,7 +264,7 @@ class SubtitleFfiBridge {
       while (length < _maxNativeCStringBytes && ptr[length] != 0) {
         length++;
       }
-      if (length == _maxNativeCStringBytes && ptr[length] != 0) {
+      if (length >= _maxNativeCStringBytes) {
         throw StateError('Rust FFI string exceeded 64 MiB safety cap');
       }
       final Uint8List bytes = Uint8List.fromList(ptr.asTypedList(length));
@@ -282,10 +282,15 @@ Future<ExportJobStatus> pollRealMp4ExportJob({
   required Duration pollInterval,
   required Duration timeout,
   required void Function(ExportJobStatus status) onUpdate,
+  bool Function()? isCancelled,
 }) async {
   final DateTime deadline = DateTime.now().add(timeout);
   ExportJobStatus latest = started;
   while (!latest.state.isTerminal) {
+    if (isCancelled != null && isCancelled()) {
+      await service.cancelExportJob(started.jobId);
+      return ExportJobStatus(ok: false, jobId: started.jobId, state: ExportJobState.cancelled, error: 'Export cancelled');
+    }
     if (DateTime.now().isAfter(deadline)) {
       await service.cancelExportJob(started.jobId);
       return ExportJobStatus(

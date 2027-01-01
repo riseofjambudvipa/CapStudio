@@ -274,7 +274,10 @@ pub fn scrub_secrets(input: &str) -> String {
                 working = format!("{scheme_or_user}:[REDACTED]@{host_rest}");
                 url_changed = true;
             }
-            if let Some((base, q)) = working.split_once('?') {
+            if let Some(split_idx) = working.find(['?', '#']) {
+                let (base, rest) = working.split_at(split_idx);
+                let delim = &rest[..1];
+                let q = &rest[1..];
                 let mut q_changed = false;
                 let safe_base = if is_telegram_secret(base) {
                     q_changed = true;
@@ -282,21 +285,27 @@ pub fn scrub_secrets(input: &str) -> String {
                 } else {
                     base
                 };
-                let rebuilt_q: Vec<String> = q
-                    .split('&')
-                    .map(|pair| {
-                        if let Some((k, v)) = pair.split_once('=')
-                            && is_telegram_secret(v)
-                        {
-                            q_changed = true;
-                            format!("{k}=[REDACTED]")
-                        } else {
-                            pair.to_owned()
-                        }
-                    })
-                    .collect();
+                let mut rebuilt_q = String::with_capacity(q.len());
+                let mut rem = q;
+                while !rem.is_empty() {
+                    let (pair, sep, next) = match rem.find(['&', '#', ';']) {
+                        Some(idx) => (&rem[..idx], &rem[idx..idx + 1], &rem[idx + 1..]),
+                        None => (rem, "", ""),
+                    };
+                    if let Some((k, v)) = pair.split_once('=')
+                        && is_telegram_secret(v)
+                    {
+                        q_changed = true;
+                        rebuilt_q.push_str(k);
+                        rebuilt_q.push_str("=[REDACTED]");
+                    } else {
+                        rebuilt_q.push_str(pair);
+                    }
+                    rebuilt_q.push_str(sep);
+                    rem = next;
+                }
                 if q_changed {
-                    working = format!("{safe_base}?{}", rebuilt_q.join("&"));
+                    working = format!("{safe_base}{delim}{rebuilt_q}");
                     url_changed = true;
                 }
             }

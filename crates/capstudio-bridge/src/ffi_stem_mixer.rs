@@ -106,8 +106,11 @@ fn parse_c_json<T: for<'de> Deserialize<'de>>(
         return Err(format!("{label} pointer must not be null"));
     }
     // SAFETY: Caller passed a non-null NUL-terminated C string for this call.
-    let raw = unsafe { CStr::from_ptr(ptr) }
-        .to_str()
+    let bytes = unsafe { CStr::from_ptr(ptr) }.to_bytes();
+    if bytes.len() > crate::ffi_abi::MAX_FFI_PAYLOAD_BYTES {
+        return Err(format!("{label} exceeds FFI payload size limit"));
+    }
+    let raw = std::str::from_utf8(bytes)
         .map_err(|_| format!("{label} must be valid UTF-8"))?;
     if raw.trim().is_empty() {
         return Err(format!("{label} must not be empty"));

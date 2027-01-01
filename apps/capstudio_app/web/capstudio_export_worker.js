@@ -156,7 +156,10 @@
   }
 
   function commitSegmentBytes(session, segmentBytes) {
-    if (session.cancelled) return;
+    if (session.cancelled) {
+      workerScope.postMessage({ type: "cancelled", segmentsWritten: session.sequenceNumber });
+      return;
+    }
     session.sequenceNumber += 1;
     const MAX_FALLBACK_BYTES = 256 * 1024 * 1024;
     if (session.syncHandle) {

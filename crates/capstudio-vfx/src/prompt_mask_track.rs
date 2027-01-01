@@ -199,10 +199,15 @@ pub fn validate_prompt_mask_model_firewall(model_id: &str, license: &str) -> Vfx
             });
         }
     }
-    if !(norm_model.contains("sam2")
-        || norm_model.contains("hiera")
-        || norm_model.contains("promptmask")
-        || norm_model.contains("bilateral"))
+    if model_id.split(|c: char| !c.is_ascii_alphanumeric()).any(|seg| seg.eq_ignore_ascii_case("nc")) {
+        return Err(VfxError::InvalidConfig {
+            reason: "blocked non-commercial segmentation model token",
+        });
+    }
+    if !(norm_model.starts_with("sam21")
+        || norm_model.starts_with("sam2")
+        || norm_model.starts_with("capstudiobilateral")
+        || norm_model.starts_with("promptmask"))
     {
         return Err(VfxError::InvalidConfig {
             reason: "Prompt-to-Mask model must be SAM 2.1 Hiera-Tiny or bilateral offline backend",

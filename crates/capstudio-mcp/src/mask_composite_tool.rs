@@ -200,6 +200,7 @@ pub fn parse_mask_composite_request(args: &Value) -> Result<MaskCompositeToolReq
 
 /// Executes deterministic behind-subject compositor planning and optional RFC 6902 patch.
 pub fn execute_mask_composite_tool(req: &MaskCompositeToolRequest) -> Result<Value, McpError> {
+    let clip_id = validate_clip_id(&req.clip_id)?;
     let canonical_license =
         validate_mask_composite_mcp_firewall(&req.model_id, &req.license, req.estimated_ram_mib)?;
     let neutral = req.bg_desaturate == 0.0
@@ -210,7 +211,7 @@ pub fn execute_mask_composite_tool(req: &MaskCompositeToolRequest) -> Result<Val
 
     let mut out = json!({
         "tool": "vfx.prompt_mask_composite",
-        "clip_id": req.clip_id,
+        "clip_id": clip_id,
         "model_id": req.model_id,
         "canonical_license": canonical_license,
         "estimated_ram_mib": req.estimated_ram_mib,
@@ -228,7 +229,7 @@ pub fn execute_mask_composite_tool(req: &MaskCompositeToolRequest) -> Result<Val
         out["dry_run_patch"] = json!([
             {
                 "op": "add",
-                "path": format!("/clips/{}/mask_composite", req.clip_id),
+                "path": format!("/clips/{clip_id}/mask_composite"),
                 "value": {
                     "model_id": req.model_id,
                     "bg_desaturate": req.bg_desaturate,

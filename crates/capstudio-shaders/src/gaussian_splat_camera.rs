@@ -333,28 +333,33 @@ pub fn evaluate_gaussian_splat_flythrough(
     for frame_index in 0..config.frame_count {
         let time_sec = frame_index as f32 / config.fps;
         let pose = evaluate_catmull_rom_camera(keyframes, time_sec)?;
-        let mut visible = Vec::new();
-        for s in splats {
-            let z_t = s.position[2] + s.velocity_4d[2] * time_sec;
-            let depth = z_t - pose.position[2];
-            if depth >= config.near_plane && depth <= config.far_plane {
-                visible.push(*s);
-            }
-        }
-        let visible_splats = visible.len();
-        let culled_splats = splats.len().saturating_sub(visible_splats);
-        let bitonic_passes = if config.bypass || visible.is_empty() {
-            0
+        let (visible_splats, culled_splats, bitonic_passes) = if config.bypass {
+            (0, 0, 0)
         } else {
-            let cam = GaussianSplatCamera {
-                position: pose.position,
-                focal_px: (config.width as f32) * 0.5 / (pose.fov_deg.to_radians() * 0.5).tan().max(1e-3),
-                near_plane: config.near_plane,
-                far_plane: config.far_plane,
+            let mut visible = Vec::new();
+            for s in splats {
+                let z_t = s.position[2] + s.velocity_4d[2] * time_sec;
+                let depth = z_t - pose.position[2];
+                if depth >= config.near_plane && depth <= config.far_plane {
+                    visible.push(*s);
+                }
+            }
+            let vis_len = visible.len();
+            let culled = splats.len().saturating_sub(vis_len);
+            let passes = if visible.is_empty() {
+                0
+            } else {
+                let cam = GaussianSplatCamera {
+                    position: pose.position,
+                    focal_px: (config.width as f32) * 0.5 / (pose.fov_deg.to_radians() * 0.5).tan().max(1e-3),
+                    near_plane: config.near_plane,
+                    far_plane: config.far_plane,
+                };
+                let (_order, sort_report) =
+                    run_bitonic_depth_sort_cpu_oracle(&visible, &cam, time_sec)?;
+                sort_report.pass_count
             };
-            let (_order, sort_report) =
-                run_bitonic_depth_sort_cpu_oracle(&visible, &cam, time_sec)?;
-            sort_report.pass_count
+            (vis_len, culled, passes)
         };
         let estimated_frame_ms = if config.bypass {
             0.0

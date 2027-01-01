@@ -224,7 +224,13 @@ pub fn validate_cine_focus_depth_license(model_id: &str, license: &str) -> Shade
             )));
         }
     }
-    if !(norm_model.contains("small") || norm_model.contains("tiny") || norm_model.contains("cinefocus")) {
+    if model_id.split(|c: char| !c.is_ascii_alphanumeric()).any(|seg| seg.eq_ignore_ascii_case("nc")) {
+        return Err(invalid("cine_focus_rack", format!("blocked non-commercial model token: {model_id}")));
+    }
+    if !(norm_model.starts_with("videodepthanythingsmall")
+        || norm_model.starts_with("depthanythingv2small")
+        || norm_model.starts_with("cinefocus"))
+    {
         return Err(invalid("cine_focus_rack", format!(
             "CineFocus depth model must be a verified commercial-safe Small/Tiny variant: {model_id}"
         )));

@@ -249,6 +249,9 @@ fn rms_slice(buf: &[f32]) -> f64 {
 
 fn handle_dynamic_eq_isolate(request_json: &str) -> Result<String, String> {
     let req: DynamicEqIsolateReq = parse_req(request_json, "dynamic EQ isolate")?;
+    if req.sample_rate_hz == 0 {
+        return Err("sample_rate_hz must be greater than zero".to_string());
+    }
     if !req.eq_freq_hz.is_finite() || !req.eq_threshold_db.is_finite() || !req.eq_max_cut_db.is_finite()
         || !req.deess_threshold_db.is_finite() || !req.isolate_strength.is_finite() || !req.spectral_floor_beta.is_finite()
     {

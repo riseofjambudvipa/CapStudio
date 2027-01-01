@@ -110,6 +110,12 @@ pub fn validate_asr_license_and_model_id(
     if id_trimmed.is_empty() {
         return Err(OfflineAiError::InvalidArgument("ASR model_id must not be empty".to_string()));
     }
+    if !id_trimmed.is_ascii() || !license_spdx.is_ascii() {
+        return Err(OfflineAiError::DisallowedLicense {
+            model_id: id_trimmed.to_string(),
+            license: "non-ASCII homoglyph characters rejected".to_string(),
+        });
+    }
     let id_lower = id_trimmed.to_ascii_lowercase();
     let id_compact = crate::multimodal_embedding_registry::normalize_model_token(id_trimmed);
     for banned in BANNED_ASR_MODEL_PATTERNS {

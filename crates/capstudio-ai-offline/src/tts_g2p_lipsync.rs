@@ -30,6 +30,7 @@ pub fn validate_g2p_backend_id(backend_id: &str) -> OfflineAiResult<()> {
     if trimmed.is_empty() {
         return Err(OfflineAiError::InvalidArgument("G2P/TTS backend id must not be empty".into()));
     }
+    if !trimmed.is_ascii() { return Err(OfflineAiError::DisallowedLicense { model_id: trimmed.to_string(), license: "non-ASCII homoglyph rejected".into() }); }
     let norm: String = trimmed.to_ascii_lowercase().chars().filter(|c| c.is_ascii_alphanumeric()).collect();
     for banned in BANNED_TTS_G2P_BACKENDS {
         let stem = banned.split('-').next().unwrap_or(banned);

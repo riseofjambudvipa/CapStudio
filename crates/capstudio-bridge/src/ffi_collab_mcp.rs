@@ -383,8 +383,11 @@ pub unsafe extern "C" fn capstudio_collab_review_branch_json(
             return error_json("spec_json pointer must not be null");
         }
         // SAFETY: Caller guarantees a valid NUL-terminated C string when non-null.
-        let raw = unsafe { CStr::from_ptr(spec_json) };
-        let Ok(spec) = raw.to_str() else {
+        let bytes = unsafe { CStr::from_ptr(spec_json) }.to_bytes();
+        if bytes.len() > crate::ffi_abi::MAX_FFI_PAYLOAD_BYTES {
+            return error_json("spec_json exceeds FFI payload size limit");
+        }
+        let Ok(spec) = std::str::from_utf8(bytes) else {
             return error_json("spec_json must be valid UTF-8");
         };
         match handle_collab_review_branch(spec) {
@@ -411,8 +414,11 @@ pub unsafe extern "C" fn capstudio_mcp_telemetry_json(spec_json: *const c_char) 
             return error_json("spec_json pointer must not be null");
         }
         // SAFETY: Caller guarantees a valid NUL-terminated C string when non-null.
-        let raw = unsafe { CStr::from_ptr(spec_json) };
-        let Ok(spec) = raw.to_str() else {
+        let bytes = unsafe { CStr::from_ptr(spec_json) }.to_bytes();
+        if bytes.len() > crate::ffi_abi::MAX_FFI_PAYLOAD_BYTES {
+            return error_json("spec_json exceeds FFI payload size limit");
+        }
+        let Ok(spec) = std::str::from_utf8(bytes) else {
             return error_json("spec_json must be valid UTF-8");
         };
         match handle_mcp_telemetry(spec) {

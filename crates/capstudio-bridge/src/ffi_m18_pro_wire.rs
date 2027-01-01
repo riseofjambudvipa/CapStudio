@@ -136,7 +136,7 @@ fn sample_bmff_mp4() -> Vec<u8> {
 
 fn parse_seed32(hex: &str) -> Result<[u8; 32], String> {
     let trimmed = hex.trim();
-    if trimmed.len() != 64 {
+    if !trimmed.is_ascii() || trimmed.len() != 64 {
         return Err(format!(
             "signer_seed_hex must be exactly 64 hex chars, got {}",
             trimmed.len()

@@ -280,6 +280,16 @@ pub fn parse_neural_stem_six_request(args: &Value) -> Result<NeuralStemSixReques
 
 /// Executes offline 6-stem remix planning and optional RFC 6902 dry-run patch preview.
 pub fn execute_neural_stem_six_remix(req: &NeuralStemSixRequest) -> Value {
+    let cid = req.clip_id.trim();
+    if cid.is_empty() || cid.len() > 128 || !cid.is_ascii() || cid.contains('/') || cid.contains('~') || cid.bytes().any(|b| b.is_ascii_control()) {
+        return json!({ "ok": false, "error": "invalid clip_id (RFC 6901 guard)" });
+    }
+    if req.estimated_ram_mib == 0 || req.estimated_ram_mib > SIX_STEM_MCP_RAM_CEILING_MIB {
+        return json!({ "ok": false, "error": "estimated_ram_mib exceeds 128 MiB mobile ceiling" });
+    }
+    if let Err(e) = validate_neural_stem_six_firewall(&req.model_id, &req.license) {
+        return json!({ "ok": false, "error": e });
+    }
     let unity = req.solo_stem.is_none()
         && req.vocal_duck_db == 0.0
         && (req.vocals_gain - 1.0).abs() <= f64::EPSILON

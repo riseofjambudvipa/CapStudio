@@ -153,7 +153,8 @@ fn push_redacted_token(out: &mut String, token: &str, prev_was_bearer: bool) -> 
     for sep in ['=', ':'] {
         if let Some((prefix, value)) = token.rsplit_once(sep)
             && !prefix.is_empty()
-            && (is_sensitive_token(value) || is_email_token(value))
+            && !value.is_empty()
+            && (is_sensitive_key_name(prefix) || is_sensitive_token(value) || is_email_token(value))
         {
             out.push_str(prefix);
             out.push(sep);

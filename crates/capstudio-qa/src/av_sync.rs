@@ -76,9 +76,15 @@ impl AvSyncTestSpec {
                 "fps_num and fps_den must be > 0".into(),
             ));
         }
-        if !self.duration_secs.is_finite() || self.duration_secs < 2.0 {
+        let fps = self.fps();
+        if !fps.is_finite() || !(1.0..=240.0).contains(&fps) {
             return Err(QaError::InvalidSyncSpec(
-                "duration_secs must be finite and >= 2.0".into(),
+                "fps must be finite and in 1.0..=240.0".into(),
+            ));
+        }
+        if !self.duration_secs.is_finite() || !(2.0..=600.0).contains(&self.duration_secs) {
+            return Err(QaError::InvalidSyncSpec(
+                "duration_secs must be finite and in 2.0..=600.0".into(),
             ));
         }
         if self.pulse_count < 2 || self.pulse_count > 64 {

@@ -80,7 +80,7 @@ fn push_redacted_token(out: &mut String, token: &str) {
             Some((b, q)) => (b, Some(q)),
             None => (token, None),
         };
-        if let Some((scheme_user, host_rest)) = base.split_once('@')
+        if let Some((scheme_user, host_rest)) = base.rsplit_once('@')
             && scheme_user.contains("://")
             && let Some((scheme_or_user, cred)) = scheme_user.rsplit_once(':')
             && !cred.is_empty()
@@ -117,14 +117,14 @@ fn push_redacted_token(out: &mut String, token: &str) {
             return;
         }
     }
-    if let Some((prefix, value)) = token.split_once('=')
+    if let Some((prefix, value)) = token.rsplit_once('=')
         && is_sensitive_token(value)
     {
         out.push_str(prefix);
         out.push_str("=[REDACTED]");
         return;
     }
-    if let Some((prefix, value)) = token.split_once(':')
+    if let Some((prefix, value)) = token.rsplit_once(':')
         && !prefix.is_empty()
         && (is_sensitive_token(value)
             || prefix.eq_ignore_ascii_case("authorization")

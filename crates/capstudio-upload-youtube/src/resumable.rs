@@ -124,9 +124,12 @@ pub fn build_resumable_init_request(
         });
     }
     let mime = mime_type.trim().to_ascii_lowercase();
-    if !mime.starts_with("video/") {
+    if !mime.starts_with("video/")
+        || mime.len() == 6
+        || mime.bytes().any(|b| !(b.is_ascii_alphanumeric() || matches!(b, b'/' | b'-' | b'.' | b'+')))
+    {
         return Err(YouTubeUploadError::InvalidMetadata {
-            reason: format!("expected video/* MIME type (got '{mime}')"),
+            reason: format!("expected clean video/* MIME type (got '{mime}')"),
         });
     }
 

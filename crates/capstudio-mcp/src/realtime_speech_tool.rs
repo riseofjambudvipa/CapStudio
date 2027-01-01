@@ -126,9 +126,12 @@ pub fn validate_realtime_speech_mcp_firewall(
         }
     };
 
-    if model_norm.contains("voxtral") {
+    if model_id.split(|c: char| !c.is_ascii_alphanumeric()).any(|seg| seg.eq_ignore_ascii_case("nc")) {
+        return Err(format!("commercial license firewall blocked non-commercial token in '{model_id}'"));
+    }
+    if model_norm.starts_with("voxtralmini4brealtime") || model_norm.starts_with("voxtralrealtime") {
         Ok((allowed_lic, 40, 118))
-    } else if model_norm.contains("whisper") {
+    } else if model_norm.starts_with("whisperlargev3turbo") || model_norm.starts_with("whisper") {
         Ok((allowed_lic, 60, 108))
     } else {
         Err(format!(

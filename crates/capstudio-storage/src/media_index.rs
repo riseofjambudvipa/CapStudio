@@ -350,7 +350,8 @@ impl ProjectStore {
             .map_err(|_| StorageError::InvalidInput("alpha strip exceeds i64".to_string()))?;
         if let Some(ref p) = record.blob_path {
             let pt = p.trim();
-            if pt.is_empty() || pt.contains('\0') || pt.contains("..") || pt.starts_with('/') || pt.starts_with('\\') || (pt.len() >= 2 && pt.as_bytes()[1] == b':') {
+            let pl = pt.to_ascii_lowercase();
+            if pt.is_empty() || pt.bytes().any(|b| b < 0x20 || b == 0x7f) || pt.contains("..") || pl.contains("%2e") || pl.contains("%2f") || pl.contains("%5c") || pt.starts_with('/') || pt.starts_with('\\') || (pt.len() >= 2 && pt.as_bytes()[1] == b':') {
                 return Err(StorageError::InvalidInput("unsafe blob_path rejected".to_string()));
             }
         }
