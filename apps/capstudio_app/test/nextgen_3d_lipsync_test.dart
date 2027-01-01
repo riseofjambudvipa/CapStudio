@@ -8,8 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('FFI bindings #164-#168 expose exact 3DGS, MuseTalk, Dubbing, Sort & Fly-Through symbols (168/168)', () {
-    expect(CapStudioFfiBindingsNextGen3dLipSync.nextGen3dLipSyncSymbolCount, 6);
-    expect(CapStudioFfiBindingsNextGen3dLipSync.totalSymbolCount, 176);
+    expect(CapStudioFfiBindingsNextGen3dLipSync.nextGen3dLipSyncSymbolCount, 7);
+    expect(CapStudioFfiBindingsNextGen3dLipSync.totalSymbolCount, 178);
     expect(
       CapStudioFfiBindingsNextGen3dLipSync.symbolNames,
       <String>[
@@ -19,6 +19,7 @@ void main() {
         'capstudio_gaussian_splat_sort_json',
         'capstudio_gaussian_splat_flythrough_json',
         'capstudio_render_3d_splat_relight_json',
+        'capstudio_dubbing_timeline_plan_json',
       ],
     );
   });
@@ -95,11 +96,11 @@ void main() {
   });
 
   test('ContentToolsCatalog expands to 90 unique offline tools with 12-locale L10n', () {
-    expect(ContentToolsCatalog.allTools.length, 93);
+    expect(ContentToolsCatalog.allTools.length, 94);
     final Set<String> ids = ContentToolsCatalog.allTools
         .map((ContentToolDefinition t) => t.id)
         .toSet();
-    expect(ids.length, 93);
+    expect(ids.length, 94);
     expect(ids.contains('gaussian_splat_3d_relight'), isTrue);
     expect(ids.contains('musetalk_zero_shot_lipsync'), isTrue);
     expect(ids.contains('dubbing_lipsync_localize'), isTrue);
@@ -108,8 +109,8 @@ void main() {
 
     for (final String code in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(code);
-      expect(l10n.t('tools_subtitle').contains('93'), isTrue, reason: 'locale=$code');
-      expect(l10n.t('search_hint').contains('93'), isTrue, reason: 'locale=$code');
+      expect(l10n.t('tools_subtitle').contains('94'), isTrue, reason: 'locale=$code');
+      expect(l10n.t('search_hint').contains('94'), isTrue, reason: 'locale=$code');
     }
     expect(CapStudioL10n('ar').isRtl, isTrue);
   });

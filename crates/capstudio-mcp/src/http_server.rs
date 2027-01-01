@@ -84,6 +84,7 @@ pub fn capstudio_mcp_tools() -> Vec<McpToolDescriptor> {
         crate::mask_composite_tool::mask_composite_tool_descriptor(),
         crate::render_3d_relight_tool::render_3d_relight_tool_descriptor(),
         crate::realtime_diarized_tool::realtime_diarized_tool_descriptor(),
+        crate::dubbing_timeline_tool::dubbing_timeline_tool_descriptor(),
     ]
 }
 

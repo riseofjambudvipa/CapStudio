@@ -230,16 +230,17 @@ void main() {
       '3DGS WebGPU Bitonic Depth Sort',
       '3DGS Camera Fly-Through (100+ FPS)',
           '3DGS Virtual Studio Relight & Fly-To',
+          'Batch Multilingual Dubbing & Lip-Sync Plan',
     ];
 
     test('contains all 30 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(93));
+      expect(ContentToolsCatalog.allTools.length, equals(94));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(93),
+        equals(94),
       );
       expect(
         ContentToolsCatalog.allTools

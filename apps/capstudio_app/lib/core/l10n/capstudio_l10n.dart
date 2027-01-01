@@ -238,8 +238,8 @@ class CapStudioL10n {
         'en': <String, String>{
           'app_title': 'CapStudio',
           'tools_title': 'Creator Content Tools',
-          'tools_subtitle': '93 viral production utilities with offline dry-run',
-          'search_hint': 'Search 93 creator tools...',
+          'tools_subtitle': '94 viral production utilities with offline dry-run',
+          'search_hint': 'Search 94 creator tools...',
           'category_all': 'All',
           'category_creation': 'Creation',
           'category_editing': 'Editing',
@@ -290,8 +290,8 @@ class CapStudioL10n {
         'hi': <String, String>{
           'app_title': 'कैपस्टूडियो',
           'tools_title': 'क्रिएटर कंटेंट टूल्स',
-          'tools_subtitle': 'ऑफ़लाइन ड्राई-रन के साथ 93 वायरल क्रिएटर टूल',
-          'search_hint': '93 क्रिएटर टूल खोजें...',
+          'tools_subtitle': 'ऑफ़लाइन ड्राई-रन के साथ 94 वायरल क्रिएटर टूल',
+          'search_hint': '94 क्रिएटर टूल खोजें...',
           'category_all': 'सभी',
           'category_creation': 'निर्माण',
           'category_editing': 'संपादन',
@@ -342,8 +342,8 @@ class CapStudioL10n {
         'ar': <String, String>{
           'app_title': 'كاب ستوديو',
           'tools_title': 'أدوات صناعة المحتوى',
-          'tools_subtitle': '93 أداة إنتاج احترافية مع تشغيل تجريبي محلي',
-          'search_hint': 'ابحث في 93 أداة محتوى...',
+          'tools_subtitle': '94 أداة إنتاج احترافية مع تشغيل تجريبي محلي',
+          'search_hint': 'ابحث في 94 أداة محتوى...',
           'category_all': 'الكل',
           'category_creation': 'إنشاء',
           'category_editing': 'تحرير',
@@ -394,8 +394,8 @@ class CapStudioL10n {
         'de': <String, String>{
           'app_title': 'CapStudio',
           'tools_title': 'Creator-Content-Tools',
-          'tools_subtitle': '93 virale Studio-Werkzeuge mit Offline-Testlauf',
-          'search_hint': '93 Creator-Tools durchsuchen...',
+          'tools_subtitle': '94 virale Studio-Werkzeuge mit Offline-Testlauf',
+          'search_hint': '94 Creator-Tools durchsuchen...',
           'category_all': 'Alle',
           'category_creation': 'Erstellung',
           'category_editing': 'Schnitt',

@@ -117,4 +117,22 @@ const List<ContentToolDefinition> kNextGen3dLipSyncContentTools =
           'Shade 3-point linear studio relighting (key/fill/rim) with 0-LSB bypass proof',
         ],
       ),
+          ContentToolDefinition(
+        id: 'dubbing_timeline_plan',
+        title: 'Batch Multilingual Dubbing & Lip-Sync Plan',
+        description:
+            'Schedule multi-segment, multi-locale offline dubbing tracks with shot-aware WSOLA isochrony bounds, overlap/trim QA, and Apache-2.0 MuseTalk 1.5 lip-sync (<=128 MiB RAM, 0-LSB bypass).',
+        category: ContentToolCategory.editing,
+        offlineCapable: true,
+        icon: Icons.translate_rounded,
+        inputPlaceholder: 'locales=hi-IN,es-ES,ar-SA; segments=4; fps=30',
+        defaultSampleInput:
+            'model=musetalk-1.5-int8; locales=hi-IN,es-ES,ar-SA; segments=4',
+        estimatedSeconds: 2,
+        pipelineStages: <String>[
+          'Verify Apache-2.0 MuseTalk allowlist, Zero-GPL firewall, and <=128 MiB mobile RAM cap',
+          'Compute per-segment shot-aware WSOLA stretch ratios, overlap collisions, and trim warnings',
+          'Schedule multi-locale mouth-ROI lip-sync frames with VoiceOver 0-LSB bypass',
+        ],
+      ),
     ];

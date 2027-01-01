@@ -18,16 +18,16 @@ void main() {
 
   test('M38 creator tools extend ContentToolsCatalog to 90 unique tools & 12-locale RTL parity', () {
     expect(kM38ExtendedContentTools.length, 4);
-    expect(ContentToolsCatalog.allTools.length, 93);
+    expect(ContentToolsCatalog.allTools.length, 94);
     final Set<String> ids =
         ContentToolsCatalog.allTools.map((ContentToolDefinition t) => t.id).toSet();
-    expect(ids.length, 93);
+    expect(ids.length, 94);
     expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
     for (final String loc in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l = CapStudioL10n(loc);
       expect(l.t('m38_title'), isNotEmpty);
-      expect(l.t('tools_subtitle'), contains('93'));
-      expect(l.t('search_hint'), contains('93'));
+      expect(l.t('tools_subtitle'), contains('94'));
+      expect(l.t('search_hint'), contains('94'));
     }
     expect(CapStudioL10n('ar').isRtl, isTrue);
   });

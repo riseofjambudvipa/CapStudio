@@ -39,7 +39,7 @@ fn gaussian_splat_mcp_firewall_blocks_inria_gpl_and_nc_and_permits_apache2_gspla
 #[test]
 fn gaussian_splat_mcp_tool_registers_as_20th_tool_and_dispatches_over_loopback() {
     let tools = capstudio_mcp_tools();
-    assert_eq!(tools.len(), 29);
+    assert_eq!(tools.len(), 30);
     assert!(tools.iter().any(|t| t.name == "scene.gaussian_splat_render"));
 
     let server = LocalMcpHttpServer::bind_loopback(0, "capstudio_3dgs_e2e_session_01".to_string())

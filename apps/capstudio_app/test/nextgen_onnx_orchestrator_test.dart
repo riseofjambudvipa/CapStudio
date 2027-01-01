@@ -25,15 +25,15 @@ void main() {
   });
 
   test('ContentToolsCatalog exposes 90 unique tools including nextgen_onnx_pipeline_planner with 12-locale parity', () {
-    expect(ContentToolsCatalog.allTools.length, equals(93));
+    expect(ContentToolsCatalog.allTools.length, equals(94));
     final Set<String> ids = ContentToolsCatalog.allTools.map((ContentToolDefinition t) => t.id).toSet();
-    expect(ids.length, equals(93));
+    expect(ids.length, equals(94));
     expect(ids, contains('nextgen_onnx_pipeline_planner'));
 
     for (final String locale in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(locale);
-      expect(l10n.t('tools_subtitle'), contains('93'));
-      expect(l10n.t('search_hint'), contains('93'));
+      expect(l10n.t('tools_subtitle'), contains('94'));
+      expect(l10n.t('search_hint'), contains('94'));
     }
   });
 }

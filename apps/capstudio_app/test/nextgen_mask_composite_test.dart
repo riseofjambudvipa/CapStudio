@@ -36,7 +36,7 @@ void main() {
   });
 
   test('ContentToolsCatalog exposes 91 unique tools including prompt_mask_behind_subject_composite with 12-locale parity', () {
-    expect(ContentToolsCatalog.allTools.length, 93);
+    expect(ContentToolsCatalog.allTools.length, 94);
     final ContentToolDefinition? tool =
         ContentToolsCatalog.byId('prompt_mask_behind_subject_composite');
     expect(tool, isNotNull);
@@ -48,8 +48,8 @@ void main() {
     expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
     for (final String locale in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(locale);
-      expect(l10n.t('search_hint'), contains('93'));
-      expect(l10n.t('tools_subtitle'), contains('93'));
+      expect(l10n.t('search_hint'), contains('94'));
+      expect(l10n.t('tools_subtitle'), contains('94'));
     }
   });
 }

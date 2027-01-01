@@ -15,6 +15,7 @@ pub mod magic_erase;
 pub mod magic_erase_types;
 pub mod motion_tracker;
 pub mod multi_object_tracker;
+pub mod dubbing_timeline_plan;
 pub mod musetalk_lipsync;
 pub mod planar_homography;
 pub mod prompt_mask;
@@ -65,6 +66,12 @@ pub use multi_object_tracker::{
     MultiObjectTracker, MultiObjectTrackerConfig, PrivacyBlurConfig, PrivacyBlurMode,
     TrackLifecycle, TrackedObjectState, MAX_DETECTIONS_PER_FRAME, MAX_PRIVACY_BLOCK_PX,
     MAX_PRIVACY_FEATHER_PX, MAX_TRACKER_DIM, MAX_TRACKS,
+};
+pub use dubbing_timeline_plan::{
+    DEFAULT_DUBBING_BATCH_LICENSE, DEFAULT_DUBBING_BATCH_MODEL_ID, DubbingBatchPlanReport,
+    DubbingBatchPlanRequest, DubbingBatchShotKind, DubbingSegmentSpec, MAX_DUBBING_BATCH_LOCALES,
+    MAX_DUBBING_BATCH_RAM_MIB, MAX_DUBBING_BATCH_SEGMENTS, PlannedDubbingSegment,
+    plan_dubbing_timeline_timeline, validate_dubbing_timeline_firewall,
 };
 pub use musetalk_lipsync::{
     MAX_LIPSYNC_AUDIO_SAMPLES, MAX_LIPSYNC_DIM, MOBILE_MUSETALK_RAM_CAP_BYTES,

@@ -9,7 +9,7 @@ use serde_json::json;
 #[test]
 fn realtime_diarized_tool_is_29th_and_emits_rfc6902_patch() {
     let tools = capstudio_mcp_tools();
-    assert_eq!(tools.len(), 29);
+    assert_eq!(tools.len(), 30);
     assert!(tools.iter().any(|t| t.name == "audio.realtime_diarized_index"));
 
     let req = parse_realtime_diarized_request(&json!({

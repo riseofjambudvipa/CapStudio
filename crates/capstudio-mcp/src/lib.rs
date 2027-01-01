@@ -24,6 +24,7 @@ pub mod protocol_2026_tasks;
 pub mod review_edit_loop;
 pub mod security;
 pub mod mask_composite_tool;
+pub mod dubbing_timeline_tool;
 pub mod realtime_diarized_tool;
 pub mod render_3d_relight_tool;
 pub mod nextgen_onnx_tool;
@@ -98,6 +99,10 @@ pub use render_3d_relight_tool::{
     MCP_RENDER_3D_RELIGHT_MAX_VRAM_MIB, Render3dRelightToolRequest, execute_render_3d_relight_tool,
     parse_render_3d_relight_request, render_3d_relight_tool_descriptor,
     validate_render_3d_relight_mcp_firewall,
+};
+pub use dubbing_timeline_tool::{
+    DUBBING_BATCH_PLAN_TOOL_NAME, DubbingBatchToolRequest, dubbing_timeline_tool_descriptor,
+    execute_dubbing_timeline_tool, parse_dubbing_timeline_request, validate_dubbing_timeline_mcp_firewall,
 };
 pub use realtime_diarized_tool::{
     MCP_REALTIME_DIARIZED_MAX_RAM_MIB, RealtimeDiarizedToolRequest,

@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Next-Gen Realtime Diarized Speech-to-FTS5 Index (#177)', () {
-    test('registers C-ABI #177 symbol and 93rd offline creator tool', () {
+    test('registers C-ABI #177 symbol and 94rd offline creator tool', () {
       expect(
         CapStudioFfiBindingsNextGenAudio.symbolNames,
         contains('capstudio_realtime_diarized_index_json'),
@@ -16,7 +16,7 @@ void main() {
       expect(CapStudioFfiBindingsNextGenAudio.nextGenAudioSymbolCount, 5);
       expect(CapStudioFfiBindingsNextGenAudio.totalSymbolCount, 177);
 
-      expect(ContentToolsCatalog.allTools.length, 93);
+      expect(ContentToolsCatalog.allTools.length, 94);
       final ContentToolDefinition? tool =
           ContentToolsCatalog.byId('realtime_diarized_fts_index');
       expect(tool, isNotNull);
@@ -44,7 +44,7 @@ void main() {
       expect(res.containsKey('ok'), isTrue);
     });
 
-    test('keeps 12-locale + Arabic RTL L10n parity at 93 creator tools', () {
+    test('keeps 12-locale + Arabic RTL L10n parity at 94 creator tools', () {
       const List<String> locales = <String>[
         'en',
         'hi',
@@ -61,12 +61,12 @@ void main() {
       ];
       for (final String code in locales) {
         final CapStudioL10n l10n = CapStudioL10n(code);
-        expect(l10n.t('tools_subtitle'), contains('93'));
-        expect(l10n.t('search_hint'), contains('93'));
+        expect(l10n.t('tools_subtitle'), contains('94'));
+        expect(l10n.t('search_hint'), contains('94'));
       }
       final CapStudioL10n ar = CapStudioL10n('ar');
       expect(ar.isRtl, isTrue);
-      expect(ar.t('tools_subtitle'), contains('93'));
+      expect(ar.t('tools_subtitle'), contains('94'));
     });
   });
 }

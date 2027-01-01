@@ -9,7 +9,7 @@ use serde_json::json;
 #[test]
 fn render_3d_relight_tool_is_28th_and_emits_rfc6902_patch() {
     let tools = capstudio_mcp_tools();
-    assert_eq!(tools.len(), 29);
+    assert_eq!(tools.len(), 30);
     assert!(tools.iter().any(|t| t.name == "scene.render_3d_relight"));
 
     let req = parse_render_3d_relight_request(&json!({
