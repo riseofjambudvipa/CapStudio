@@ -3,7 +3,7 @@
 """
 CapStudio — Cross-Platform Professional Repository Backup Utility
 Module:      tools/capstudio-backup.py
-Purpose:     Create clean, professionally named Git backup bundles
+Purpose:     Create and verify clean, professionally named Git backup bundles
              (capstudio-backup-YYYYMMDD-HHMMSS.bundle) using dynamic OS paths
              with zero hardcoded user directories.
 Platforms:   Windows, macOS, Linux
@@ -37,22 +37,33 @@ def create_backup(out_dir: pathlib.Path) -> pathlib.Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M%S")
     bundle_path = out_dir / f"capstudio-backup-{stamp}.bundle"
+    root = str(repo_root())
     subprocess.run(
         ["git", "bundle", "create", str(bundle_path), "--all"],
-        cwd=str(repo_root()),
+        cwd=root,
+        check=True,
+    )
+    subprocess.run(
+        ["git", "bundle", "verify", str(bundle_path)],
+        cwd=root,
         check=True,
     )
     return bundle_path
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Create a portable CapStudio Git backup bundle.")
+    parser = argparse.ArgumentParser(description="Create and verify a portable CapStudio Git backup bundle.")
     parser.add_argument("--out-dir", type=pathlib.Path, default=default_backup_dir())
     args = parser.parse_args()
 
     bundle = create_backup(args.out_dir)
-    size_kb = bundle.stat().st_size / 1024.0
-    print(f"Backup created: {bundle} ({size_kb:.1f} KiB)")
+    size_mb = bundle.stat().st_size / (1024.0 * 1024.0)
+    head = subprocess.check_output(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd=str(repo_root()),
+        text=True,
+    ).strip()
+    print(f"Verified backup created: {bundle} ({size_mb:.2f} MiB, HEAD {head})")
     return 0
 
 

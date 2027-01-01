@@ -7,3 +7,6 @@ apps/capstudio_app/build/
 apps/capstudio_app/.flutter-plugins
 apps/capstudio_app/.flutter-plugins-dependencies
 dhat-heap.json
+__pycache__/
+*.pyc
+*.bundle

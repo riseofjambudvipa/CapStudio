@@ -77,9 +77,11 @@ class CapStudioNativeBridge {
             ? 'libcapstudio_bridge.dylib'
             : 'libcapstudio_bridge.so';
 
+    final String exeDir = File(Platform.resolvedExecutable).parent.path;
     return <String>[
       if (cargoTarget.isNotEmpty) '$cargoTarget/release/$libName',
       if (cargoTarget.isNotEmpty) '$cargoTarget/debug/$libName',
+      if (Platform.isMacOS) '$exeDir/../Frameworks/$libName',
       libName,
     ];
   }

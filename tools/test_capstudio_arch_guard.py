@@ -24,7 +24,12 @@ class CapStudioArchGuardTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.guard = load_guard_module()
 
-    def _run_check_file(self, rel_path: str, content: str) -> list[str]:
+    def _run_check_file(
+        self,
+        rel_path: str,
+        content: str,
+        naming_ratchet: set[str] | None = None,
+    ) -> list[str]:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_root = pathlib.Path(tmp)
             target = tmp_root / rel_path
@@ -34,7 +39,7 @@ class CapStudioArchGuardTests(unittest.TestCase):
             try:
                 self.guard.ROOT = tmp_root
                 errors: list[str] = []
-                self.guard.check_file(target, errors)
+                self.guard.check_file(target, errors, naming_ratchet=naming_ratchet)
                 return errors
             finally:
                 self.guard.ROOT = orig_root
@@ -102,6 +107,30 @@ class CapStudioArchGuardTests(unittest.TestCase):
         self.assertTrue(any("[BRAND]" in e for e in errors))
         self.assertTrue(any("[STUB]" in e for e in errors))
         self.assertTrue(any("[HOLLOW_TEST]" in e for e in errors))
+
+    def test_naming_ratchet_blocks_new_roadmap_files_and_allows_legit_and_grandfathered(self) -> None:
+        clean_src = "// SPDX-License-Identifier: Apache-2.0\npub fn ok() -> i32 { 1 }\n"
+        for bad_rel in (
+            "crates/capstudio-bridge/src/ffi_m41_foo.rs",
+            "crates/capstudio-bridge/src/ffi_wave4.rs",
+            "apps/capstudio_app/test/v1_parity_test.dart",
+            "apps/capstudio_app/lib/sprint2_panel.dart",
+        ):
+            errors = self._run_check_file(bad_rel, clean_src, naming_ratchet=set())
+            self.assertTrue(any("[NAMING]" in e for e in errors), f"expected [NAMING] for {bad_rel}")
+
+        # Legitimate domain filename on NAMING_ALLOWLIST must pass.
+        self.assertEqual(
+            self._run_check_file("crates/capstudio-audio/src/phase_vocoder_stretch.rs", clean_src, naming_ratchet=set()),
+            [],
+        )
+
+        # Frozen legacy debt entry is tolerated only while listed in the ratchet.
+        legacy_rel = "crates/capstudio-bridge/src/ffi_m17_pro.rs"
+        self.assertEqual(
+            self._run_check_file(legacy_rel, clean_src, naming_ratchet={legacy_rel}),
+            [],
+        )
 
     def test_hardcoded_os_path_and_layer_violation_fail_closed(self) -> None:
         src = (

@@ -22,6 +22,7 @@ Copyright:   2026 CapStudio Contributors
 
 from __future__ import annotations
 
+import json
 import pathlib
 import re
 import sys
@@ -69,7 +70,24 @@ IGNORE_DIRS = {
 }
 STUB_PATTERN = re.compile(r"\b(?:todo!|unimplemented!)|\bUnimplementedError\b")
 FORBIDDEN_BRAND_PATTERN = re.compile(r"\bCapStudio[\s_-]?v\d+\b", re.IGNORECASE)
-NOOB_FILENAME_PATTERN = re.compile(r"(^|[_-])(wave|batch|lane|team|schedule|w_\d+|run_\d+)([_.-]|$)", re.IGNORECASE)
+NOOB_FILENAME_PATTERN = re.compile(
+    r"(^|[_.-])(m\d+|milestone\d*|sprint\d*|wave\d*|batch\d*|lane\d*|team\d*|schedule\d*|w_?\d+|run_?\d+|phase_?\d+|v\d+_parity)([_.-]|$)",
+    re.IGNORECASE,
+)
+NAMING_ALLOWLIST = {
+    "sound_wave.png",
+    "phase_vocoder_stretch.rs",
+    "phase_vocoder_types.rs",
+    "phase_vocoder_stretch_e2e.rs",
+}
+RATCHET_PATH = ROOT / "tools" / "naming_debt_ratchet.json"
+
+
+def load_naming_ratchet() -> set[str]:
+    if not RATCHET_PATH.is_file():
+        return set()
+    data = json.loads(RATCHET_PATH.read_text(encoding="utf-8"))
+    return set(data.get("files", []))
 HOLLOW_TEST_PATTERN = re.compile(r"(assert!\(\s*true\s*\)|expect\(\s*true\s*,\s*isTrue\s*\))")
 HARDCODED_PATH_PATTERN = re.compile(r'["\'](/home/[A-Za-z0-9._-]+/|/Users/[A-Za-z0-9._-]+/|[A-Za-z]:\\\\Users\\\\[A-Za-z0-9._-]+\\\\)')
 
@@ -109,13 +127,14 @@ def strip_rust_test_module(text: str) -> str:
     return text[:idx] if idx != -1 else text
 
 
-def check_file(path: pathlib.Path, errors: list[str]) -> None:
+def check_file(path: pathlib.Path, errors: list[str], naming_ratchet: set[str] | None = None) -> None:
     rel = path.relative_to(ROOT).as_posix()
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
 
-    if NOOB_FILENAME_PATTERN.search(path.name):
-        errors.append(f"[NAMING] {rel} uses forbidden AI-meta filename (wave/batch/lane/team/schedule/w_)")
+    if path.name not in NAMING_ALLOWLIST and NOOB_FILENAME_PATTERN.search(path.name):
+        if naming_ratchet is None or rel not in naming_ratchet:
+            errors.append(f"[NAMING] {rel} uses forbidden roadmap/meta filename (m#/milestone/wave/sprint/v#_parity)")
 
     if len(lines) > MAX_LOC:
         errors.append(f"[LOC>{MAX_LOC}] {rel} has {len(lines)} lines")
@@ -187,6 +206,11 @@ def main() -> int:
         if not (ROOT / doc).is_file():
             errors.append(f"[DOCS] Missing required living doc: {doc}")
 
+    naming_ratchet = load_naming_ratchet()
+    for stale in sorted(naming_ratchet):
+        if not (ROOT / stale).is_file():
+            errors.append(f"[NAMING-RATCHET] {stale} was removed/renamed; delete it from tools/naming_debt_ratchet.json to lock in progress")
+
     checked = 0
     for path in ROOT.rglob("*"):
         if not path.is_file():
@@ -203,7 +227,7 @@ def main() -> int:
             continue
         if path.suffix in SOURCE_EXTS:
             checked += 1
-            check_file(path, errors)
+            check_file(path, errors, naming_ratchet)
 
     if errors:
         print(f"CapStudio Arch Guard FAILED ({len(errors)} violations across {checked} source/tool files):")
