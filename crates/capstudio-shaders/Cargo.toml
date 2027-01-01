@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "WGSL shader registry, single-pass chroma key + despill + light-wrap, Oklab MKL color match, and 2.5D virtual relighting passes for CapStudio."
 

@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
+//
+// Module:     apps/capstudio_app/test/m15_ffi_settings_test.dart
+// Purpose:    FFI bridge settings persistence, subtitle roundtrip, and denoise/matting tests.
+// Platforms:  Windows, macOS, Linux
+// Invariants: Verifies schema v3 persistence, path traversal rejection, and symbol completeness.
+// License:    Apache-2.0 (Zero-GPL; see LICENSE and NOTICE)
 
 import 'dart:io';
 
@@ -81,7 +87,7 @@ void main() {
     );
     expect(s1.ok, isTrue, reason: s1.error);
     expect(s1.journalMode, 'wal');
-    expect(s1.schemaVersion, 2);
+    expect(s1.schemaVersion, 3);
     expect(s1.updatedAtMs, 1765900001000);
 
     final StorageSetSettingResult s2 = service.setSetting(
@@ -174,7 +180,7 @@ void main() {
     );
     expect(saved.ok, isTrue, reason: saved.error);
     expect(saved.journalMode, 'wal');
-    expect(saved.schemaVersion, 2);
+    expect(saved.schemaVersion, 3);
 
     final StorageListProjectsResult listed = service.listStorageProjects(dbPath);
     expect(listed.ok, isTrue);

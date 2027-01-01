@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "Pure-Rust Evidence Wall PDF ingestion (hayro-syntax), zero-Chromium Paste-a-Link metadata extraction, and Oklab Brand-Kit + WCAG 2.x contrast guard for CapStudio."
 

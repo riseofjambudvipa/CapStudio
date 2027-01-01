@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "Official YouTube Data API v3 resumable uploader with containsSyntheticMedia disclosure, embeddable/publicStatsViewable protection, 256 KiB chunk resume, thumbnail, and caption upload planners for CapStudio."
 

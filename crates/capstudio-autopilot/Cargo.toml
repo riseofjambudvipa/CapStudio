@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "End-to-end autonomous creator pipeline orchestrator (Topic -> Script -> Storyboard -> Code-to-Video -> Voice/Captions -> Render -> Thumbnail -> C2PA -> Approval Gate) with checkpoint resume and budget guards for CapStudio."
 

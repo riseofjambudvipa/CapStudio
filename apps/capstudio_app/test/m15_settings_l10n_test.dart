@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
+//
+// Module:     apps/capstudio_app/test/m15_settings_l10n_test.dart
+// Purpose:    Settings controller JSON roundtrip, SQLite WAL persistence, and 12-locale L10n tests.
+// Platforms:  Windows, macOS, Linux, Android, iOS, Web
+// Invariants: Enforces secret redaction, loopback-only hosts, and zero overflow from 120x240 to 4K.
+// License:    Apache-2.0 (Zero-GPL; see LICENSE and NOTICE)
 
 import 'dart:convert';
 import 'dart:io';
@@ -214,7 +220,7 @@ void main() {
       expect(ctrl2.whisperThreads, equals(8));
       expect(ctrl2.mcpPort, equals(48123));
       expect(ctrl2.mcpTokenGeneration, equals(2));
-      expect(ctrl2.byokRedactedPreview, equals('sk-o...7766'));
+      expect(ctrl2.byokRedactedPreview, equals('****7766'));
     });
 
     test('fails closed on uninitialized engine, traversal paths, and SQLite URIs', () {

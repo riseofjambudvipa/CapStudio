@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "Sandboxed .vskill / SKILL.md / Motion.md runtime loader, Ed25519 signature verifier, and AI Code-to-Video skill registry for CapStudio."
 

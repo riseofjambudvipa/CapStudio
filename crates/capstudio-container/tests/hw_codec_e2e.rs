@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
+//
+// Module:     crates/capstudio-container/tests/hw_codec_e2e.rs
+// Purpose:    End-to-end hardware and software video codec roundtrip tests.
+// Platforms:  Windows, macOS, Linux, Android, iOS, Web
+// Invariants: Preserves rational PTS and validates platform-native GPU surfaces or RGBA8 CPU fallback.
+// License:    Apache-2.0 (Zero-GPL; see LICENSE and NOTICE)
 
 //! End-to-end tests for the 6-Platform Zero-GPL Hardware Video Codec Layer
 //! (`hw_codec`): Annex-B <-> AVCC roundtrip, HEVC `hvcC` & AV1 `av1C` validation,
@@ -356,11 +362,20 @@ fn factory_selects_backend_and_roundtrips_all_codecs_preserving_rational_time() 
             assert_eq!(frame.pts, expected_pts);
             assert_eq!(frame.width, width);
             assert_eq!(frame.height, height);
-            let rgba = frame.rgba8.as_ref().expect("decoded frame should contain RGBA8 pixels");
-            assert_eq!(rgba[0], (idx as u8) * 40 + 10);
-            assert_eq!(rgba[1], 0x55);
-            assert_eq!(rgba[2], 0xAA);
-            assert_eq!(rgba[3], 0xFF);
+            if selected == HardwareBackendKind::SoftwareFallback {
+                let rgba = frame.rgba8.as_ref().expect("software frame should contain RGBA8");
+                assert_eq!(&rgba[..4], &[(idx as u8) * 40 + 10, 0x55, 0xAA, 0xFF]);
+            } else {
+                assert!(frame.rgba8.is_none());
+                assert!(matches!(
+                    (selected, &frame.surface),
+                    (HardwareBackendKind::AppleVideoToolbox, SurfaceHandleMeta::CvPixelBuffer { io_surface_backed: true, .. })
+                        | (HardwareBackendKind::WindowsMediaFoundation, SurfaceHandleMeta::DxgiSharedHandle { .. })
+                        | (HardwareBackendKind::LinuxVaApi, SurfaceHandleMeta::DmaBufFd { .. })
+                        | (HardwareBackendKind::AndroidMediaCodec, SurfaceHandleMeta::AHardwareBuffer { .. })
+                        | (HardwareBackendKind::WebCodecs, SurfaceHandleMeta::WebVideoFrame { .. })
+                ));
+            }
         }
     }
 

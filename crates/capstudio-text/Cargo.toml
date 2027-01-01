@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "Cross-platform font catalog (fontique, Devanagari/RTL/COLR v1), kurbo arclength SVG stroke-draw trim_path, and offline CLDR + Ultra-HD Emoji Pack index for CapStudio."
 

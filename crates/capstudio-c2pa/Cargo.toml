@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "C2PA 2.4/2.5 (c2pa.hash.bmff.v3) Content Credentials signer, verifier, and ISO-BMFF box exclusion hasher for CapStudio."
 

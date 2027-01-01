@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "Platform safe-zone overlay masks (YouTube/Instagram/TikTok), cross-post metadata validators, and local Retention CSV heatmap importer for CapStudio."
 

@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
+//
+// Module:     apps/capstudio_app/test/ffi_full_coverage_test.dart
+// Purpose:    Live FFI integration suite covering all 96 capstudio-bridge C-ABI symbols.
+// Platforms:  Windows, macOS, Linux
+// Invariants: Validates MP4 export/probe, RGBA frame rendering, async jobs, and fail-closed bounds.
+// License:    Apache-2.0 (Zero-GPL; see LICENSE and NOTICE)
 
 import 'dart:io';
 import 'dart:math' as math;
@@ -236,12 +242,10 @@ void main() {
     expect(missingAudio.ok, isFalse);
     expect(missingAudio.error, isNotNull);
 
-    final RenderedRgbaFrame badDims = bridge.renderFrameRgba(
-      width: 0,
-      height: 0,
+    expect(
+      () => bridge.renderFrameRgba(width: 0, height: 0),
+      throwsArgumentError,
     );
-    expect(badDims.ok, isFalse);
-    expect(badDims.errorCode, -2);
 
     final SurfaceLifecycleStatus badResize = bridge.resizeSurface(
       surfaceId: 999999999,

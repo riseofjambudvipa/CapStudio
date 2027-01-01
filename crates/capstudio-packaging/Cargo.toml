@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "Portable .capstudio project archive packager and ADR-005 Ultra-HD Emoji Pack installer with typed-path Zip-Slip protection, deterministic sorting, and SHA-256 verification."
 

@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
+//
+// Module:     apps/capstudio_app/test/studio_spring_shortcuts_wcag_rtl_test.dart
+// Purpose:    Tests for spring physics, R128 loudness card, WCAG-AA contrast, and RTL mirroring.
+// Platforms:  Windows, macOS, Linux, Android, iOS, Web
+// Invariants: Verifies PaperLight >= 4.5:1 contrast, RTL directional positioning, and overlay guards.
+// License:    Apache-2.0 (Zero-GPL; see LICENSE and NOTICE)
 
 import 'dart:math' as math;
 
@@ -197,8 +203,9 @@ void main() {
       expect(muteCount, 0);
       expect(clearRangeCount, 0);
       expect(find.text('Mute / Unmute Preview'), findsOneWidget);
-      expect(find.text('Set / Clear In-Out Range'), findsOneWidget);
-      expect(find.text('Toggle Snap / Safe Zone'), findsOneWidget);
+      expect(find.text('Set / Jump / Clear In-Out'), findsOneWidget);
+      expect(find.text('Toggle Timeline Snap'), findsOneWidget);
+      expect(find.text('Toggle Safe Zone Grid'), findsOneWidget);
     });
   });
 

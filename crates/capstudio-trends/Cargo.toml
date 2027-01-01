@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "Autonomous topic and trend discovery engine with pure-Rust RSS/Atom parsing, zero-duplicate Jaccard/URL topic queue, and deterministic hook/angle scoring for CapStudio."
 

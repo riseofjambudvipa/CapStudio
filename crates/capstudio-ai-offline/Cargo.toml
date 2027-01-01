@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "Offline quantized ONNX session manager contracts (VAD/ASR/TTS/Matting/Aesthetic), earshot neural VAD, feature-gated ort Whisper STT backing, ADR-005 semantic emoji matcher, and strsim voice-synced teleprompter tracker for CapStudio."
 

@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
+//
+// Module:     apps/capstudio_app/test/studio_shell_interactions_test.dart
+// Purpose:    Widget tests for studio shell splitters, safe zones, snap guides, and shortcuts.
+// Platforms:  Windows, macOS, Linux, Android, iOS, Web
+// Invariants: Verifies pan gestures, safe-zone silhouettes, and desktop NLE shortcut dispatch.
+// License:    Apache-2.0 (Zero-GPL; see LICENSE and NOTICE)
 
 // =============================================================================
 // CapStudio — Pro Studio NLE Interactions Test Suite (Milestone 6 Wave 3)
@@ -175,7 +181,9 @@ void main() {
       // Hold drag active near center so magnetic guides render
       final TestGesture gesture = await tester.startGesture(center);
       await tester.pump();
-      await gesture.moveBy(const Offset(2, -4));
+      await gesture.moveBy(const Offset(0, 40));
+      await tester.pump();
+      await gesture.moveBy(const Offset(0, -40));
       await tester.pump();
 
       expect(find.byKey(const ValueKey<String>('stage_snap_guide_vertical')), findsOneWidget);

@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "Pure-Rust deterministic AI Code-to-Video scene compiler supporting procedural motion, kinetic typography, animated charts, stickman/roundfolk actors, and WGSL post-effects."
 

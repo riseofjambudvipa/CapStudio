@@ -81,6 +81,8 @@ NAMING_ALLOWLIST = {
     "phase_vocoder_stretch_e2e.rs",
 }
 RATCHET_PATH = ROOT / "tools" / "naming_debt_ratchet.json"
+HEADER_RATCHET_PATH = ROOT / "tools" / "header_debt_ratchet.json"
+REQUIRED_HEADER_FIELDS = ("Module:", "Purpose:", "Invariants:")
 
 
 def load_naming_ratchet() -> set[str]:
@@ -88,6 +90,23 @@ def load_naming_ratchet() -> set[str]:
         return set()
     data = json.loads(RATCHET_PATH.read_text(encoding="utf-8"))
     return set(data.get("files", []))
+
+
+def load_header_ratchet() -> set[str]:
+    if not HEADER_RATCHET_PATH.is_file():
+        return set()
+    data = json.loads(HEADER_RATCHET_PATH.read_text(encoding="utf-8"))
+    return set(data.get("files", []))
+
+
+def missing_rich_header_fields(head: str) -> list[str]:
+    missing: list[str] = []
+    if "copyright" not in head.lower():
+        missing.append("Copyright")
+    for field in REQUIRED_HEADER_FIELDS:
+        if field not in head:
+            missing.append(field)
+    return missing
 HOLLOW_TEST_PATTERN = re.compile(r"(assert!\(\s*true\s*\)|expect\(\s*true\s*,\s*isTrue\s*\))")
 HARDCODED_PATH_PATTERN = re.compile(r'["\'](/home/[A-Za-z0-9._-]+/|/Users/[A-Za-z0-9._-]+/|[A-Za-z]:\\\\Users\\\\[A-Za-z0-9._-]+\\\\)')
 
@@ -127,7 +146,12 @@ def strip_rust_test_module(text: str) -> str:
     return text[:idx] if idx != -1 else text
 
 
-def check_file(path: pathlib.Path, errors: list[str], naming_ratchet: set[str] | None = None) -> None:
+def check_file(
+    path: pathlib.Path,
+    errors: list[str],
+    naming_ratchet: set[str] | None = None,
+    header_ratchet: set[str] | None = None,
+) -> None:
     rel = path.relative_to(ROOT).as_posix()
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
@@ -142,6 +166,28 @@ def check_file(path: pathlib.Path, errors: list[str], naming_ratchet: set[str] |
     head = "\n".join(lines[:25])
     if "SPDX-License-Identifier: Apache-2.0" not in head:
         errors.append(f"[HEADER] {rel} missing SPDX-License-Identifier: Apache-2.0 in top 25 lines")
+    if header_ratchet is not None:
+        missing_meta = missing_rich_header_fields(head)
+        if rel in header_ratchet:
+            if not missing_meta:
+                errors.append(
+                    f"[HEADER-RATCHET] {rel} now has full professional header; delete it from tools/header_debt_ratchet.json"
+                )
+        elif missing_meta:
+            errors.append(
+                f"[HEADER-META] {rel} missing professional header fields ({', '.join(missing_meta)}) in top 25 lines"
+            )
+    if header_ratchet is not None:
+        missing_meta = missing_rich_header_fields(head)
+        if rel in header_ratchet:
+            if not missing_meta:
+                errors.append(
+                    f"[HEADER-RATCHET] {rel} now has full professional header; delete it from tools/header_debt_ratchet.json"
+                )
+        elif missing_meta:
+            errors.append(
+                f"[HEADER-META] {rel} missing professional header fields ({', '.join(missing_meta)}) in top 25 lines"
+            )
 
     if FORBIDDEN_BRAND_PATTERN.search(text):
         errors.append(f"[BRAND] {rel} contains forbidden versioned CapStudio brand tag (v2/v3/v4/...)")
@@ -166,7 +212,11 @@ def check_file(path: pathlib.Path, errors: list[str], naming_ratchet: set[str] |
                 errors.append(f"[LAYER] {rel} ({crate_name}) imports forbidden crate {forbidden}")
 
 
-def check_tool_script(path: pathlib.Path, errors: list[str]) -> None:
+def check_tool_script(
+    path: pathlib.Path,
+    errors: list[str],
+    header_ratchet: set[str] | None = None,
+) -> None:
     rel = path.relative_to(ROOT).as_posix()
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
@@ -211,6 +261,11 @@ def main() -> int:
         if not (ROOT / stale).is_file():
             errors.append(f"[NAMING-RATCHET] {stale} was removed/renamed; delete it from tools/naming_debt_ratchet.json to lock in progress")
 
+    header_ratchet = load_header_ratchet()
+    for stale in sorted(header_ratchet):
+        if not (ROOT / stale).is_file():
+            errors.append(f"[HEADER-RATCHET] {stale} was removed/renamed; delete it from tools/header_debt_ratchet.json to lock in progress")
+
     checked = 0
     for path in ROOT.rglob("*"):
         if not path.is_file():
@@ -223,11 +278,11 @@ def main() -> int:
         rel_parts = path.relative_to(ROOT).parts
         if len(rel_parts) >= 2 and rel_parts[0] == "tools" and path.suffix in TOOL_SCRIPT_EXTS:
             checked += 1
-            check_tool_script(path, errors)
+            check_tool_script(path, errors, header_ratchet)
             continue
         if path.suffix in SOURCE_EXTS:
             checked += 1
-            check_file(path, errors, naming_ratchet)
+            check_file(path, errors, naming_ratchet, header_ratchet)
 
     if errors:
         print(f"CapStudio Arch Guard FAILED ({len(errors)} violations across {checked} source/tool files):")

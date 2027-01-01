@@ -1,5 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Positive and negative unit tests for tools/capstudio-arch-guard.py."""
+"""
+CapStudio — Mechanical Architecture Guard Unit Tests
+Module:      tools/test_capstudio_arch_guard.py
+Purpose:     Positive and negative unit tests for tools/capstudio-arch-guard.py.
+Platforms:   Windows, macOS, Linux (CI & Local)
+Invariants:  Validates naming ratchet, professional header ratchet, LOC, and Zero-GPL checks.
+License:     SPDX-License-Identifier: Apache-2.0
+Copyright:   2026 CapStudio Contributors
+"""
 
 from __future__ import annotations
 
@@ -29,6 +37,7 @@ class CapStudioArchGuardTests(unittest.TestCase):
         rel_path: str,
         content: str,
         naming_ratchet: set[str] | None = None,
+        header_ratchet: set[str] | None = None,
     ) -> list[str]:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_root = pathlib.Path(tmp)
@@ -39,7 +48,7 @@ class CapStudioArchGuardTests(unittest.TestCase):
             try:
                 self.guard.ROOT = tmp_root
                 errors: list[str] = []
-                self.guard.check_file(target, errors, naming_ratchet=naming_ratchet)
+                self.guard.check_file(target, errors, naming_ratchet=naming_ratchet, header_ratchet=header_ratchet)
                 return errors
             finally:
                 self.guard.ROOT = orig_root
@@ -161,6 +170,32 @@ class CapStudioArchGuardTests(unittest.TestCase):
         errors = self._run_check_cargo("crates/capstudio-container/Cargo.toml", bad_toml)
         self.assertEqual(len(errors), 3)
         self.assertTrue(all("[ZERO-GPL]" in e for e in errors))
+
+    def test_header_ratchet_enforces_rich_header_on_new_files_and_shrinks_monotonically(self) -> None:
+        minimal_src = "// SPDX-License-Identifier: Apache-2.0\npub fn ok() -> i32 { 1 }\n"
+        rich_src = (
+            "// SPDX-License-Identifier: Apache-2.0\n"
+            "// Copyright (c) 2026 CapStudio Contributors\n"
+            "// Module:     crates/capstudio-api/src/clean.rs\n"
+            "// Purpose:    Sample clean module.\n"
+            "// Invariants: Zero panics.\n"
+            "pub fn ok() -> i32 { 1 }\n"
+        )
+        # New file without rich header must fail when header_ratchet is active.
+        errors = self._run_check_file("crates/capstudio-api/src/new_file.rs", minimal_src, header_ratchet=set())
+        self.assertTrue(any("[HEADER-META]" in e for e in errors))
+
+        # New file with full 9-line header must pass.
+        self.assertEqual(
+            self._run_check_file("crates/capstudio-api/src/clean.rs", rich_src, header_ratchet=set()),
+            [],
+        )
+
+        # Legacy ratcheted file is tolerated while still minimal, and flagged once upgraded.
+        legacy = "crates/capstudio-api/src/legacy.rs"
+        self.assertEqual(self._run_check_file(legacy, minimal_src, header_ratchet={legacy}), [])
+        shrink_errors = self._run_check_file(legacy, rich_src, header_ratchet={legacy})
+        self.assertTrue(any("[HEADER-RATCHET]" in e for e in shrink_errors))
 
     def test_live_repository_passes_arch_guard(self) -> None:
         self.assertEqual(self.guard.main(), 0)

@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "User delivery and approval adapters: Telegram Bot API preview with Approve/Reject inline keyboards, Discord/Webhook embeds, and local desktop/mobile alerts with strict secret redaction for CapStudio."
 

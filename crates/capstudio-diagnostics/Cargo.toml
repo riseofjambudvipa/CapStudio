@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "ADR-004 zero-silent-telemetry opt-in anonymous bug report builder, secret/PII redactor, local bundle exporter, and pre-filled GitHub Issue URL generator for CapStudio."
 

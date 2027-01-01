@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+publish = false
 authors.workspace = true
 description = "Hardened MCP 2026-07-28 localhost security middleware, RFC 6902 json-patch dry-run diff preview planner, and Ed25519 .vskill verifier for CapStudio."
 

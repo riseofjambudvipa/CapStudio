@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 CapStudio Contributors
+//
+// Module:     apps/capstudio_app/test/m15_shortcuts_pickers_export_test.dart
+// Purpose:    Widget tests for NLE shortcuts, media picker tabs, and export progress sheets.
+// Platforms:  Windows, macOS, Linux, Android, iOS, Web
+// Invariants: Ensures EditableText shortcut guards and zero RenderFlex overflow across viewports.
+// License:    Apache-2.0 (Zero-GPL; see LICENSE and NOTICE)
 
 // =============================================================================
 // CapStudio — Milestone 15.5 Shortcuts, Pickers & Export Progress Test Suite
@@ -127,7 +133,9 @@ void main() {
         MaterialApp(home: Scaffold(body: StudioShortcutHintBar(isUnsaved: false, onOpenShortcuts: () => opened = true))),
       );
       expect(find.text('Saved'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey<String>('studio_hint_bar_help_btn')));
+      final Finder helpBtn = find.byKey(const ValueKey<String>('studio_hint_bar_help_btn'));
+      await tester.ensureVisible(helpBtn);
+      await tester.tap(helpBtn);
       expect(opened, isTrue);
 
       await tester.pumpWidget(const MaterialApp(home: Scaffold(body: StudioShortcutHintBar(isUnsaved: true))));

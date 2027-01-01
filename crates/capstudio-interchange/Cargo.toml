@@ -3,6 +3,7 @@ name = "capstudio-interchange"
 version = "0.1.0"
 edition = "2024"
 license = "Apache-2.0"
+publish = false
 description = "Zero-GPL SMPTE ST 12-1 timecode, OpenTimelineIO (.otio), and FCPXML 1.11 / DaVinci Resolve conform interchange"
 
 [dependencies]

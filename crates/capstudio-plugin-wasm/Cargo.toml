@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.95"
 license = "Apache-2.0"
+publish = false
 authors = ["CapStudio Contributors"]
 description = "Zero-GPL, 6-platform (including iOS no-JIT and wasm32) sandboxed .vskill WebAssembly plugin runtime for CapStudio."
 
