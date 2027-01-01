@@ -340,13 +340,21 @@ impl NeuralSixStemSeparator {
             let rem_after_vocals = harmonic - s_vocals;
 
             let guitar_band = (lp_guitar_hi - lp_guitar_lo) * (1.0 - transient_ratio);
-            let s_guitar =
-                (guitar_band * 0.40).clamp(-rem_after_vocals.abs(), rem_after_vocals.abs());
+            let g_bound = rem_after_vocals.abs();
+            let s_guitar = if g_bound.is_finite() && guitar_band.is_finite() {
+                (guitar_band * 0.40).clamp(-g_bound, g_bound)
+            } else {
+                0.0
+            };
             let rem_after_guitar = rem_after_vocals - s_guitar;
 
             let piano_band = (lp_piano_hi - lp_bass) * (1.0 - transient_ratio);
-            let s_piano =
-                (piano_band * 0.45).clamp(-rem_after_guitar.abs(), rem_after_guitar.abs());
+            let p_bound = rem_after_guitar.abs();
+            let s_piano = if p_bound.is_finite() && piano_band.is_finite() {
+                (piano_band * 0.45).clamp(-p_bound, p_bound)
+            } else {
+                0.0
+            };
             let s_other = x - (s_bass + s_drums + s_vocals + s_guitar + s_piano);
 
             let sum = s_vocals + s_drums + s_bass + s_guitar + s_piano + s_other;

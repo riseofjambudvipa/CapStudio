@@ -104,6 +104,9 @@ fn normalize_firewall_token(raw: &str) -> String {
 /// Enforces CapStudio's separator-resistant Zero-GPL / commercial-safe license firewall
 /// for local lip-sync models (Apache-2.0 MuseTalk only; blocks Wav2Lip/SadTalker/LivePortrait/LatentSync/GPL/CC-BY-NC).
 pub fn validate_dubbing_lipsync_firewall(model_id: &str, license: &str) -> Result<(), String> {
+    if !model_id.is_ascii() || !license.is_ascii() {
+        return Err("non-ASCII homoglyph characters rejected in model_id or license".to_string());
+    }
     let norm_model = normalize_firewall_token(model_id);
     let norm_lic = normalize_firewall_token(license);
 
@@ -125,9 +128,9 @@ pub fn validate_dubbing_lipsync_firewall(model_id: &str, license: &str) -> Resul
 
     const BLOCKED_LICENSES: &[&str] = &["gpl", "agpl", "ccbync", "noncommercial", "researchonly"];
     for blocked in BLOCKED_LICENSES {
-        if norm_lic.contains(blocked) {
+        if norm_lic.contains(blocked) || norm_model.contains(blocked) {
             return Err(format!(
-                "blocked non-commercial or copyleft license `{license}`"
+                "blocked non-commercial or copyleft model/license `{model_id}` / `{license}`"
             ));
         }
     }

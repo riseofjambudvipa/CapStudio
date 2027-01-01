@@ -101,6 +101,13 @@ impl WasmPluginRuntime {
         export_name: &str,
         args: &[i32],
     ) -> Result<PluginExecutionReport, PluginWasmError> {
+        const MAX_WASM_MODULE_BYTES: usize = 16 * 1024 * 1024;
+        if wasm_bytes.len() > MAX_WASM_MODULE_BYTES {
+            return Err(PluginWasmError::CompileError(format!(
+                "wasm module size {} exceeds {MAX_WASM_MODULE_BYTES} byte sandbox cap",
+                wasm_bytes.len()
+            )));
+        }
         // 1. Fail-closed manifest & SHA-256 verification BEFORE touching the Wasm parser.
         manifest.validate()?;
         manifest.verify_wasm_sha256(wasm_bytes)?;

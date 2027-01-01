@@ -144,6 +144,7 @@ class RustVectorCaptionController extends ChangeNotifier {
   ui.Image? _image;
   RustCaptionStripPayload? _payload;
   int _frameGeneration = 0;
+  int _uploadRequestId = 0;
   int _disposedImageCount = 0;
   bool _disposed = false;
 
@@ -169,6 +170,7 @@ class RustVectorCaptionController extends ChangeNotifier {
     if (_disposed) {
       throw StateError('Cannot upload strip to a disposed RustVectorCaptionController');
     }
+    final int requestId = ++_uploadRequestId;
 
     final Completer<ui.Image> completer = Completer<ui.Image>();
     ui.decodeImageFromPixels(
@@ -184,7 +186,7 @@ class RustVectorCaptionController extends ChangeNotifier {
     );
 
     final ui.Image decoded = await completer.future;
-    if (_disposed) {
+    if (_disposed || requestId != _uploadRequestId) {
       decoded.dispose();
       _disposedImageCount += 1;
       return;
@@ -202,6 +204,7 @@ class RustVectorCaptionController extends ChangeNotifier {
     if (_disposed) {
       return;
     }
+    _uploadRequestId += 1;
     final bool hadContent = _image != null || _payload != null;
     _disposeCurrentImage();
     _payload = null;

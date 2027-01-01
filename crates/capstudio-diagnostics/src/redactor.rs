@@ -97,14 +97,14 @@ fn push_redacted_token(out: &mut String, token: &str, prev_was_bearer: bool) -> 
         return (false, true);
     }
 
-    if token.contains('?') || (token.contains("://") && token.contains('@')) {
+    if token.contains('?') || token.contains('#') || (token.contains("://") && token.contains('@')) {
         let mut changed = false;
         let mut rebuilt = String::with_capacity(token.len());
-        let (base, query_opt) = match token.split_once('?') {
-            Some((b, q)) => (b, Some(q)),
-            None => (token, None),
+        let (base, query_sep, query_opt) = match token.find(['?', '#']) {
+            Some(idx) => (&token[..idx], &token[idx..idx + 1], Some(&token[idx + 1..])),
+            None => (token, "", None),
         };
-        if let Some((scheme_user, host_rest)) = base.split_once('@')
+        if let Some((scheme_user, host_rest)) = base.rsplit_once('@')
             && scheme_user.contains("://")
             && let Some((scheme_or_user, cred)) = scheme_user.rsplit_once(':')
             && !cred.is_empty()
@@ -128,8 +128,8 @@ fn push_redacted_token(out: &mut String, token: &str, prev_was_bearer: bool) -> 
             rebuilt.push_str(base);
         }
         if let Some(query) = query_opt {
-            rebuilt.push('?');
-            for (idx, pair) in query.split('&').enumerate() {
+            rebuilt.push_str(query_sep);
+            for (idx, pair) in query.split(['&', '#', ';']).enumerate() {
                 if idx > 0 {
                     rebuilt.push('&');
                 }

@@ -257,6 +257,9 @@ class ExportStudioController extends ChangeNotifier {
     if (_disposed) {
       _isRealExportRunning = false;
       _activeExportJobId = null;
+      if (started.ok && started.jobId > 0) {
+        service.cancelExportJob(started.jobId).ignore();
+      }
       return const ExportJobStatus(ok: false, jobId: 0, state: ExportJobState.cancelled, error: 'Export controller disposed');
     }
     if (!started.ok) return _failRealExport(started.error ?? 'Failed to start export job', base: started);
@@ -312,6 +315,9 @@ class ExportStudioController extends ChangeNotifier {
     final CapStudioEngineService service = _ensureEngineService();
     if (!service.isNativeLoaded) return null;
     final ExportJobStatus status = await service.cancelExportJob(jobId);
+    if (_disposed || _activeExportJobId != jobId) {
+      return status;
+    }
     _realExportStatus = 'Cancelling export (job #$jobId)...';
     _safeNotify();
     return status;

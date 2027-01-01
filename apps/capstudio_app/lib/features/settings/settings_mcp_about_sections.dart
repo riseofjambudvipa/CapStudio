@@ -12,7 +12,8 @@ Widget buildMcpSettingsSection(
   bool isMicro,
 ) {
   final CapStudioL10n l10n = ctrl.l10n;
-  final String snippet = ctrl.mcpClientSnippet(selectedTarget);
+  final String displaySnippet = ctrl.mcpClientSnippet(selectedTarget, redacted: true);
+  final String copySnippet = ctrl.mcpClientSnippet(selectedTarget);
   return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
@@ -60,7 +61,7 @@ Widget buildMcpSettingsSection(
               key: const Key('settings_mcp_copy_button'),
               label: l10n.t('mcp_copy_snippet'),
               selected: true,
-              onTap: () => Clipboard.setData(ClipboardData(text: snippet)),
+              onTap: () => Clipboard.setData(ClipboardData(text: copySnippet)),
               glass: glass,
               isMicro: isMicro,
             ),
@@ -77,7 +78,7 @@ Widget buildMcpSettingsSection(
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Text(
-              snippet,
+              displaySnippet,
               key: const Key('settings_mcp_snippet'),
               style: TextStyle(color: glass.textPrimary, fontFamily: 'monospace', fontSize: isMicro ? 9 : 11),
             ),

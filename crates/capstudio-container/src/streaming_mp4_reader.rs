@@ -17,6 +17,7 @@ use crate::error::{ContainerError, ContainerResult};
 use crate::streaming_mp4::{StreamingDemuxedSample, StreamingTrackSummary};
 
 const MAX_METADATA_READ_BYTES: usize = 32 * 1024 * 1024;
+const MAX_TOTAL_METADATA_BYTES: usize = 128 * 1024 * 1024;
 const MAX_SAMPLE_PAYLOAD_BYTES: usize = 64 * 1024 * 1024;
 const MAX_DEMUX_INPUT_STEPS: usize = 4096;
 
@@ -46,6 +47,8 @@ impl<R: Read + Seek> StreamingMp4Reader<R> {
             ));
         }
         let mut demuxer = Mp4FileDemuxer::new();
+        let mut total_metadata_bytes: usize = 0;
+        let mut scratch = Vec::new();
         for _ in 0..MAX_DEMUX_INPUT_STEPS {
             let Some(req) = demuxer.required_input() else {
                 break;
@@ -72,10 +75,16 @@ impl<R: Read + Seek> StreamingMp4Reader<R> {
                     "MP4 metadata read ({read_len} B) exceeds 32 MiB cap"
                 )));
             }
+            total_metadata_bytes = total_metadata_bytes.saturating_add(read_len);
+            if total_metadata_bytes > MAX_TOTAL_METADATA_BYTES {
+                return Err(ContainerError::Mp4Codec(format!(
+                    "cumulative MP4 metadata I/O ({total_metadata_bytes} B) exceeds 128 MiB cap"
+                )));
+            }
             reader.seek(SeekFrom::Start(req.position)).map_err(stream_io)?;
-            let mut buf = vec![0_u8; read_len];
-            reader.read_exact(&mut buf).map_err(stream_io)?;
-            demuxer.handle_input(req.to_input(&buf));
+            scratch.resize(read_len, 0);
+            reader.read_exact(&mut scratch).map_err(stream_io)?;
+            demuxer.handle_input(req.to_input(&scratch));
         }
         if demuxer.required_input().is_some() {
             return Err(ContainerError::Mp4Codec(

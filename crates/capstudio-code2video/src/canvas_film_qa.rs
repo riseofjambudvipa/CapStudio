@@ -52,6 +52,10 @@ pub const MAX_AUDIT_DURATION_SEC: f64 = 14_400.0;
 
 /// Maximum resumable frame chunks accepted by `plan_resumable_frame_chunks`.
 pub const MAX_RESUMABLE_FRAME_CHUNKS: usize = 100_000;
+/// Maximum timed text regions audited in a single pass.
+pub const MAX_AUDIT_TEXT_REGIONS: usize = 256;
+/// Maximum collision findings accumulated before stopping early.
+pub const MAX_AUDIT_COLLISION_FINDINGS: usize = 10_000;
 
 pub fn audit_text_region_collisions(
     duration_sec: f64,
@@ -61,6 +65,11 @@ pub fn audit_text_region_collisions(
     if duration_sec <= 0.0 || !duration_sec.is_finite() || duration_sec > MAX_AUDIT_DURATION_SEC {
         return Err(Code2VideoError::InvalidTiming {
             reason: "duration_sec must be positive, finite, and within MAX_AUDIT_DURATION_SEC",
+        });
+    }
+    if regions.len() > MAX_AUDIT_TEXT_REGIONS {
+        return Err(Code2VideoError::InvalidTiming {
+            reason: "regions count exceeds MAX_AUDIT_TEXT_REGIONS",
         });
     }
     let steps = (duration_sec * 10.0).ceil() as usize;
@@ -90,6 +99,9 @@ pub fn audit_text_region_collisions(
 
         for i in 0..active.len() {
             for j in (i + 1)..active.len() {
+                if findings.len() >= MAX_AUDIT_COLLISION_FINDINGS {
+                    return Ok(findings);
+                }
                 if active[i].bounds.intersects(&active[j].bounds) {
                     findings.push(TextCollisionFinding {
                         sample_sec: (t * 10.0).round() / 10.0,
@@ -99,6 +111,9 @@ pub fn audit_text_region_collisions(
                     });
                 }
             }
+        }
+        if findings.len() >= MAX_AUDIT_COLLISION_FINDINGS {
+            return Ok(findings);
         }
     }
 

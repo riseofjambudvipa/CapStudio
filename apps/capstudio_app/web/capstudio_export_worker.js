@@ -320,7 +320,8 @@
       if (session.syncHandle && !session.cancelled) { session.syncHandle.flush(); }
       if (!session.cancelled) { flushSucceeded = true; }
     } finally {
-      await teardownSessionResources(session, !flushSucceeded);
+      pendingTeardown = teardownSessionResources(session, !flushSucceeded);
+      await pendingTeardown;
       if (activeSession === session) activeSession = null;
     }
     if (session.cancelled) return;
@@ -389,6 +390,13 @@
 
   workerScope.onmessage = (event) => {
     const msg = event.data || {};
+    if (msg.type === "cancel") {
+      if (sessionStarting && !activeSession) {
+        cancelRequestedWhileStarting = true;
+      } else if (activeSession) {
+        activeSession.cancelled = true;
+      }
+    }
     commandQueue = commandQueue
       .then(() => handleMessage(msg))
       .catch((err) => {

@@ -207,12 +207,23 @@ pub unsafe extern "C" fn capstudio_export_sample_mp4_json(
             return error_json("null params_json pointer");
         }
 
+        const MAX_FFI_PATH_BYTES: usize = 4096;
+        const MAX_FFI_PARAMS_BYTES: usize = 4 * 1024 * 1024;
         // SAFETY: Non-null pointers validated above; caller guarantees NUL-terminated C strings.
-        let path_str = match unsafe { CStr::from_ptr(output_path) }.to_str() {
+        let path_bytes = unsafe { CStr::from_ptr(output_path) }.to_bytes();
+        if path_bytes.len() > MAX_FFI_PATH_BYTES {
+            return error_json("output_path exceeds 4096-byte FFI limit");
+        }
+        let path_str = match std::str::from_utf8(path_bytes) {
             Ok(s) => s,
             Err(err) => return error_json(&format!("invalid utf-8 in output_path: {err}")),
         };
-        let params_str = match unsafe { CStr::from_ptr(params_json) }.to_str() {
+        // SAFETY: Non-null pointer validated above; caller guarantees NUL-terminated C string.
+        let params_bytes = unsafe { CStr::from_ptr(params_json) }.to_bytes();
+        if params_bytes.len() > MAX_FFI_PARAMS_BYTES {
+            return error_json("params_json exceeds 4 MiB FFI limit");
+        }
+        let params_str = match std::str::from_utf8(params_bytes) {
             Ok(s) => s,
             Err(err) => return error_json(&format!("invalid utf-8 in params_json: {err}")),
         };
@@ -250,8 +261,13 @@ pub unsafe extern "C" fn capstudio_probe_mp4_json(input_path: *const c_char) -> 
             return error_json("null input_path pointer");
         }
 
+        const MAX_FFI_PATH_BYTES: usize = 4096;
         // SAFETY: Non-null pointer validated above; caller guarantees NUL-terminated C string.
-        let path_str = match unsafe { CStr::from_ptr(input_path) }.to_str() {
+        let path_bytes = unsafe { CStr::from_ptr(input_path) }.to_bytes();
+        if path_bytes.len() > MAX_FFI_PATH_BYTES {
+            return error_json("input_path exceeds 4096-byte FFI limit");
+        }
+        let path_str = match std::str::from_utf8(path_bytes) {
             Ok(s) => s,
             Err(err) => return error_json(&format!("invalid utf-8 in input_path: {err}")),
         };

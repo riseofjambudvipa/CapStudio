@@ -249,11 +249,12 @@ pub fn scrub_secrets(input: &str) -> String {
             }
             let mut working = tok.to_owned();
             let mut url_changed = false;
-            if working.contains("/bot") && working.contains(':') {
+            if working.to_ascii_lowercase().contains("/bot") && working.contains(':') {
                 let mut parts: Vec<String> = Vec::new();
                 let mut bot_changed = false;
                 for seg in working.split('/') {
-                    if seg.starts_with("bot") && seg.contains(':') && seg.len() > 20 {
+                    let seg_low = seg.to_ascii_lowercase();
+                    if seg_low.starts_with("bot") && seg.contains(':') && seg.len() > 20 {
                         parts.push("[REDACTED]".to_owned());
                         bot_changed = true;
                     } else {
@@ -265,7 +266,7 @@ pub fn scrub_secrets(input: &str) -> String {
                     url_changed = true;
                 }
             }
-            if let Some((scheme_user, host_rest)) = working.split_once('@')
+            if let Some((scheme_user, host_rest)) = working.rsplit_once('@')
                 && scheme_user.contains("://")
                 && let Some((scheme_or_user, cred)) = scheme_user.rsplit_once(':')
                 && !cred.is_empty()

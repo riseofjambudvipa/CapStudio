@@ -127,6 +127,16 @@ class MediaImportService {
     final String trimmed = rawPath.trim();
     if (trimmed.isEmpty) return 'Media path must not be empty.';
     if (trimmed.contains('\u0000')) return 'Media path contains an invalid NUL character.';
+    if (trimmed.codeUnits.any((int c) => c < 0x20 || c == 0x7F)) {
+      return 'Media path contains invalid ASCII control characters.';
+    }
+    final String lower = trimmed.toLowerCase();
+    if (lower.startsWith('file://') ||
+        lower.contains('%2e') ||
+        lower.contains('%2f') ||
+        lower.contains('%5c')) {
+      return 'Encoded traversal or file:// URIs are not permitted.';
+    }
     if (trimmed.split(RegExp(r'[/\\]')).any((String s) => s == '..')) {
       return 'Path traversal ("..") is not permitted.';
     }

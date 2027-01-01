@@ -126,20 +126,22 @@ pub fn validate_splat_relight_firewall(
     let model_norm = canonical_ascii_token(model_id);
     let lic_norm = canonical_ascii_token(license);
 
-    const BLOCKED_MODELS: [&str; 6] = [
+    const BLOCKED_MODELS: [&str; 7] = [
         "inria",
         "graphdeco",
         "gpl",
         "agpl",
+        "ccbync",
         "noncommercial",
         "researchonly",
     ];
-    for blocked in BLOCKED_MODELS {
-        if model_norm.contains(blocked) {
-            return Err(Render3dError::LicenseFirewallBlocked {
-                reason: format!("blocked non-commercial/copyleft 3DGS model '{model_id}'"),
-            });
-        }
+    let has_nc_segment = model_id
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .any(|seg| seg.eq_ignore_ascii_case("nc"));
+    if has_nc_segment || BLOCKED_MODELS.iter().any(|b| model_norm.contains(b)) {
+        return Err(Render3dError::LicenseFirewallBlocked {
+            reason: format!("blocked non-commercial/copyleft 3DGS model '{model_id}'"),
+        });
     }
     let allowed_family = model_norm.starts_with("gsplat") || model_norm.starts_with("open3dgs");
     if !allowed_family {

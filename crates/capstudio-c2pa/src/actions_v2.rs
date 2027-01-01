@@ -277,16 +277,20 @@ impl TrustListPolicy {
         parse_iso8601_utc(evaluation_time_utc)?;
 
         let target = signer_sha256_hex.to_ascii_lowercase();
-        let matched = self
+        let matches: Vec<&TrustAnchorRecord> = self
             .anchors
             .iter()
-            .find(|a| a.sha256_fingerprint_hex.to_ascii_lowercase() == target)
-            .ok_or_else(|| C2paError::InvalidClaim {
+            .filter(|a| a.sha256_fingerprint_hex.to_ascii_lowercase() == target)
+            .collect();
+        if matches.is_empty() {
+            return Err(C2paError::InvalidClaim {
                 reason: format!("untrusted signer fingerprint `{target}`"),
-            })?;
-
-        self.validate_anchor(matched, evaluation_time_utc)?;
-        Ok(matched.clone())
+            });
+        }
+        for anchor in &matches {
+            self.validate_anchor(anchor, evaluation_time_utc)?;
+        }
+        Ok(matches[0].clone())
     }
 }
 

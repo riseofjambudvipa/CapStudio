@@ -121,8 +121,14 @@ pub fn validate_mask_composite_firewall(
     }
 
     let l = compact_ascii_alnum(license);
+    let has_nc_segment = model_id
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .any(|seg| seg.eq_ignore_ascii_case("nc"));
+    if has_nc_segment {
+        return Err(VfxError::InvalidConfig { reason: "blocked non-commercial model segment in Prompt-to-Mask compositor" });
+    }
     for banned_lic in ["gpl", "agpl", "lgpl", "ccbync", "noncommercial", "slab", "research"] {
-        if l.contains(banned_lic) {
+        if l.contains(banned_lic) || m.contains(banned_lic) {
             return Err(VfxError::InvalidConfig { reason: "blocked license in Prompt-to-Mask compositor" });
         }
     }

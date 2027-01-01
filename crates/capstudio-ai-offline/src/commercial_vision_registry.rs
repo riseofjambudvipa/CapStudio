@@ -75,6 +75,12 @@ pub fn validate_commercial_vision_model_id(model_id: &str) -> OfflineAiResult<()
             "model_id cannot be empty".to_string(),
         ));
     }
+    if !trimmed.is_ascii() {
+        return Err(OfflineAiError::DisallowedLicense {
+            model_id: trimmed.to_string(),
+            license: "non-ASCII homoglyph characters rejected in model_id".to_string(),
+        });
+    }
     let lowered = trimmed.to_ascii_lowercase();
     let compact = crate::multimodal_embedding_registry::normalize_model_token(trimmed);
     for banned in BANNED_COMMERCIAL_VISION_PATTERNS {
@@ -238,7 +244,7 @@ impl CommercialVisionOnnxRegistry {
             .get(model_id)
             .ok_or_else(|| OfflineAiError::ModelNotRegistered(model_id.to_string()))?;
         let actual = sha256_hex(payload_bytes);
-        if actual != desc.sha256_hex {
+        if !actual.eq_ignore_ascii_case(&desc.sha256_hex) {
             return Err(OfflineAiError::IntegrityMismatch {
                 model_id: model_id.to_string(),
                 expected: desc.sha256_hex.clone(),

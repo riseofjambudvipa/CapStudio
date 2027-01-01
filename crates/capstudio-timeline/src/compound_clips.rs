@@ -11,6 +11,8 @@ use serde::{Deserialize, Serialize};
 
 /// Maximum permitted nesting depth for compound clips.
 pub const MAX_NEST_DEPTH: usize = 8;
+/// Maximum total flattened clip instances per compound flatten call (DAG DoS cap).
+pub const MAX_FLATTENED_INSTANCES: usize = 16_384;
 
 /// Errors returned by compound clip validation, duration, or flattening operations.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -357,6 +359,13 @@ impl CompoundRegistry {
                 let eff_in = clip.source_in.checked_add(trim_left).map_err(map_time_err)?;
                 let eff_dur = overlap_end.checked_sub(overlap_start).map_err(map_time_err)?;
 
+                if out.len() >= MAX_FLATTENED_INSTANCES {
+                    return Err(CompoundClipError::InvalidRange {
+                        reason: format!(
+                            "compound clip flattening exceeded MAX_FLATTENED_INSTANCES ({MAX_FLATTENED_INSTANCES})"
+                        ),
+                    });
+                }
                 out.push(FlattenedClipInstance {
                     source_clip_id: clip.id.clone(),
                     compound_path: path.clone(),

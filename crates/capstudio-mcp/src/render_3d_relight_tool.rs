@@ -211,6 +211,18 @@ pub fn parse_render_3d_relight_request(
 pub fn execute_render_3d_relight_tool(
     req: &Render3dRelightToolRequest,
 ) -> Result<Value, McpError> {
+    if req.scene_id.is_empty()
+        || req.scene_id.len() > 64
+        || req
+            .scene_id
+            .chars()
+            .any(|c| c == '/' || c == '~' || c.is_control() || !c.is_ascii())
+    {
+        return Err(McpError::InvalidArgument(
+            "scene_id must be 1..=64 safe ASCII chars without '/', '~', or control chars"
+                .to_owned(),
+        ));
+    }
     let canonical_license =
         validate_render_3d_relight_mcp_firewall(&req.model_id, &req.license, req.estimated_vram_mib)?;
     let is_zero_lsb_bypass = req.bypass

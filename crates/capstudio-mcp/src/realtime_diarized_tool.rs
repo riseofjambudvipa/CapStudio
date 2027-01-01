@@ -228,6 +228,18 @@ pub fn parse_realtime_diarized_request(
 pub fn execute_realtime_diarized_tool(
     req: &RealtimeDiarizedToolRequest,
 ) -> Result<Value, McpError> {
+    if req.media_id.is_empty()
+        || req.media_id.len() > 64
+        || req
+            .media_id
+            .chars()
+            .any(|c| c == '/' || c == '~' || c.is_control() || !c.is_ascii())
+    {
+        return Err(McpError::InvalidArgument(
+            "media_id must be 1..=64 safe ASCII chars without '/', '~', or control chars"
+                .to_owned(),
+        ));
+    }
     let canonical_license =
         validate_realtime_diarized_mcp_firewall(&req.model_id, &req.license, req.estimated_ram_mib)?;
     let is_zero_lsb_bypass = req.bypass || req.speech_activity_ratio == 0.0;

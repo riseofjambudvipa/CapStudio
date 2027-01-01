@@ -226,6 +226,39 @@ pub fn apply_tetrahedral_lut_rgba8(
             reason: "RGBA8 buffer length must be a multiple of 4".to_owned(),
         });
     }
+    if !(2..=MAX_LUT_3D_SIZE).contains(&lut.size) {
+        return Err(ShaderError::InvalidUniform {
+            field: "lut.size",
+            reason: format!("expected LUT size in 2..={MAX_LUT_3D_SIZE}, got {}", lut.size),
+        });
+    }
+    let expected_len = lut
+        .size
+        .checked_mul(lut.size)
+        .and_then(|v| v.checked_mul(lut.size))
+        .ok_or_else(|| ShaderError::InvalidUniform {
+            field: "lut.size",
+            reason: "LUT size^3 overflow".to_owned(),
+        })?;
+    if lut.table.len() != expected_len {
+        return Err(ShaderError::InvalidBuffer {
+            reason: format!(
+                "LUT table length {} does not match size^3 ({expected_len})",
+                lut.table.len()
+            ),
+        });
+    }
+    for ch in 0..3 {
+        if !lut.domain_min[ch].is_finite()
+            || !lut.domain_max[ch].is_finite()
+            || lut.domain_min[ch] >= lut.domain_max[ch]
+        {
+            return Err(ShaderError::InvalidUniform {
+                field: "lut.domain",
+                reason: "LUT domain bounds must be finite with domain_min < domain_max".to_owned(),
+            });
+        }
+    }
     if config.bypass || config.mix_amount <= 0.0 {
         return Ok(rgba.to_vec());
     }

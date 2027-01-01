@@ -298,8 +298,13 @@ pub unsafe extern "C" fn capstudio_extract_waveform_peaks_json(
             ));
         }
 
+        const MAX_FFI_PATH_BYTES: usize = 4096;
         // SAFETY: Non-null pointer validated above; caller guarantees NUL-terminated C string.
-        let path_str = match unsafe { CStr::from_ptr(input_path) }.to_str() {
+        let path_bytes = unsafe { CStr::from_ptr(input_path) }.to_bytes();
+        if path_bytes.len() > MAX_FFI_PATH_BYTES {
+            return error_json("input_path exceeds 4096-byte FFI limit");
+        }
+        let path_str = match std::str::from_utf8(path_bytes) {
             Ok(s) => s,
             Err(err) => return error_json(&format!("invalid utf-8 in input_path: {err}")),
         };

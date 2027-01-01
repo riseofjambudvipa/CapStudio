@@ -116,6 +116,9 @@ fn normalize_token(raw: &str) -> String {
 /// Permits MIT `HTDemucs` / `Demucs-v4` and CapStudio's Apache-2.0 spectral fallback; blocks
 /// GPL/AGPL/LGPL, CC-BY-NC, MMAudio, AudioCraft, MusicGen, and separator-evasion forms.
 pub fn validate_neural_stem_firewall(model_id: &str, license: &str) -> Result<&'static str, String> {
+    if !model_id.is_ascii() || !license.is_ascii() {
+        return Err("non-ASCII homoglyph characters rejected in model_id or license".to_string());
+    }
     let model_norm = normalize_token(model_id);
     let lic_norm = normalize_token(license);
     if model_norm.is_empty() || lic_norm.is_empty() {

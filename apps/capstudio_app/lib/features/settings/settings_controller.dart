@@ -347,8 +347,9 @@ class StudioSettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  String mcpClientSnippet(McpClientTarget target) {
-    final Map<String, String> headers = <String, String>{'Authorization': 'Bearer $mcpToken'};
+  String mcpClientSnippet(McpClientTarget target, {bool redacted = false}) {
+    final String tokenValue = redacted ? mcpRedactedToken : mcpToken;
+    final Map<String, String> headers = <String, String>{'Authorization': 'Bearer $tokenValue'};
     final Map<String, Object?> entry = target == McpClientTarget.windsurf
         ? <String, Object?>{'serverUrl': mcpEndpointUrl, 'headers': headers}
         : <String, Object?>{'transport': 'streamable-http', 'url': mcpEndpointUrl, 'headers': headers};

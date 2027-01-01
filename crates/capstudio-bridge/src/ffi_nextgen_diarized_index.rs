@@ -16,6 +16,26 @@ use crate::ffi_abi::{error_json, into_c_string};
 
 const MAX_FFI_JSON_BYTES: usize = 4 * 1024 * 1024;
 
+fn strict_u32(args: &Value, key: &str, default: u32) -> Result<u32, String> {
+    match args.get(key) {
+        None | Some(Value::Null) => Ok(default),
+        Some(v) => v
+            .as_u64()
+            .and_then(|n| u32::try_from(n).ok())
+            .ok_or_else(|| format!("{key} must be a non-negative 32-bit integer")),
+    }
+}
+
+fn strict_u8(args: &Value, key: &str, default: u8) -> Result<u8, String> {
+    match args.get(key) {
+        None | Some(Value::Null) => Ok(default),
+        Some(v) => v
+            .as_u64()
+            .and_then(|n| u8::try_from(n).ok())
+            .ok_or_else(|| format!("{key} must be an integer in 0..=255")),
+    }
+}
+
 fn finite_f32(args: &Value, key: &str, default: f32) -> Result<f32, String> {
     let Some(v) = args.get(key) else {
         return Ok(default);
@@ -47,26 +67,10 @@ fn eval_diarized_index_inner(raw: &str) -> Result<Value, String> {
             .and_then(Value::as_str)
             .unwrap_or("Apache-2.0")
             .to_owned(),
-        estimated_ram_mib: args
-            .get("estimated_ram_mib")
-            .and_then(Value::as_u64)
-            .and_then(|v| u32::try_from(v).ok())
-            .unwrap_or(118),
-        chunk_ms: args
-            .get("chunk_ms")
-            .and_then(Value::as_u64)
-            .and_then(|v| u32::try_from(v).ok())
-            .unwrap_or(80),
-        chunk_count: args
-            .get("chunk_count")
-            .and_then(Value::as_u64)
-            .and_then(|v| u32::try_from(v).ok())
-            .unwrap_or(8),
-        max_speakers: args
-            .get("max_speakers")
-            .and_then(Value::as_u64)
-            .and_then(|v| u8::try_from(v).ok())
-            .unwrap_or(2),
+        estimated_ram_mib: strict_u32(&args, "estimated_ram_mib", 118)?,
+        chunk_ms: strict_u32(&args, "chunk_ms", 80)?,
+        chunk_count: strict_u32(&args, "chunk_count", 8)?,
+        max_speakers: strict_u8(&args, "max_speakers", 2)?,
         language_tag: args
             .get("language_tag")
             .and_then(Value::as_str)
