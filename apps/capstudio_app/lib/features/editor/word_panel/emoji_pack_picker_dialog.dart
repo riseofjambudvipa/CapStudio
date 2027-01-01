@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/studio_glass.dart';
+import '../../../core/theme/studio_glass_theme.dart';
 import 'emoji_pack_catalog.dart';
 
 export 'emoji_pack_catalog.dart';
@@ -122,68 +123,59 @@ class _EmojiPackPickerDialogState extends State<EmojiPackPickerDialog> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  const Expanded(
-                    child: Text(
-                      'SELECT EMOJI',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: StudioTokens.textPrimary,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.9,
+              Builder(builder: (BuildContext ctx) {
+                final StudioGlassTheme g = StudioGlassTheme.of(ctx);
+                final Color accentInk = adaptiveAccentInk(ctx, g.accent);
+                return Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        'SELECT EMOJI',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: g.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w900, letterSpacing: 0.9),
                       ),
                     ),
-                  ),
-                  PopupMenuButton<String>(
-                    key: const ValueKey<String>('emoji_picker_lang_btn'),
-                    onSelected: (String code) => setState(() => _selectedLang = code),
-                    itemBuilder: (BuildContext _) => kEmojiLangOptions
-                        .map(
-                          ((String, String) l) => PopupMenuItem<String>(
-                            value: l.$1,
-                            child: Text('${l.$2} (${l.$1})'),
+                    Flexible(
+                      flex: 0,
+                      child: PopupMenuButton<String>(
+                        key: const ValueKey<String>('emoji_picker_lang_btn'),
+                        onSelected: (String code) => setState(() => _selectedLang = code),
+                        itemBuilder: (BuildContext _) => kEmojiLangOptions
+                            .map(((String, String) l) => PopupMenuItem<String>(value: l.$1, child: Text('${l.$2} (${l.$1})')))
+                            .toList(growable: false),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                          decoration: BoxDecoration(color: g.windowSurface, borderRadius: BorderRadius.circular(6), border: Border.all(color: g.borderGlass)),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Icon(Icons.translate_rounded, size: 13, color: accentInk),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(_activeLangBadge, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: g.textPrimary, fontSize: 10.5, fontWeight: FontWeight.w800)),
+                              ),
+                            ],
                           ),
-                        )
-                        .toList(growable: false),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: StudioTokens.bgWindow,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: StudioTokens.borderGlass),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          const Icon(Icons.translate_rounded, size: 13, color: StudioTokens.accentCyan),
-                          const SizedBox(width: 4),
-                          Text(
-                            _activeLangBadge,
-                            style: const TextStyle(
-                              color: StudioTokens.textPrimary,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  InkWell(
-                    key: const ValueKey<String>('emoji_picker_close_btn'),
-                    onTap: () => Navigator.of(context).pop(),
-                    borderRadius: BorderRadius.circular(6),
-                    child: const Padding(
-                      padding: EdgeInsets.all(4),
-                      child: Icon(Icons.close_rounded, size: 18, color: StudioTokens.textSecondary),
+                    const SizedBox(width: 4),
+                    Tooltip(
+                      message: 'Close emoji picker',
+                      child: Semantics(
+                        button: true, label: 'Close emoji picker',
+                        child: InkWell(
+                          key: const ValueKey<String>('emoji_picker_close_btn'),
+                          onTap: () => Navigator.of(context).pop(),
+                          borderRadius: BorderRadius.circular(6),
+                          child: Padding(padding: const EdgeInsets.all(4), child: Icon(Icons.close_rounded, size: 18, color: g.textSecondary)),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                );
+              }),
               const SizedBox(height: 12),
               const Text(
                 'STYLE PACK',

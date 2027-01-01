@@ -7,6 +7,7 @@ import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/l10n/capstudio_l10n.dart';
 import '../../core/theme/studio_palettes.dart';
 import 'nextgen_neural_stem_six_section.dart';
+import 'nextgen_diarized_index_section.dart';
 import 'nextgen_speech_captions_section.dart';
 
 /// Interactive studio card exposing CapStudio's local Zero-GPL Next-Gen Audio &
@@ -137,6 +138,8 @@ class _NextGenAudioStudioCardState extends State<NextGenAudioStudioCard> {
                 NextGenNeuralStemSixSection(engine: widget.engine, palette: p, compact: compact, accentInk: highContrastInkFor(p.accent), onStatus: (String s) => setState(() => _statusLine = s)),
                 const SizedBox(height: 10),
                 NextGenSpeechCaptionsSection(engine: widget.engine, palette: p, compact: compact, accentInk: highContrastInkFor(p.accent), onStatus: (String s) => setState(() => _statusLine = s)),
+                const SizedBox(height: 10),
+                NextGenDiarizedIndexSection(engine: widget.engine, palette: p, compact: compact, accentInk: highContrastInkFor(p.accent), onStatus: (String s) => setState(() => _statusLine = s)),
                 const SizedBox(height: 10),
                 Semantics(
                   liveRegion: true,
@@ -410,11 +413,7 @@ class _NextGenAudioStudioCardState extends State<NextGenAudioStudioCard> {
               Text(
                 '$_chunks ch',
                 key: const ValueKey<String>('speech_chunks_value'),
-                style: TextStyle(
-                  color: p.onSurface,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(color: p.onSurface, fontSize: 11, fontWeight: FontWeight.w600),
               ),
               Tooltip(
                 message: 'Increase stream chunks',

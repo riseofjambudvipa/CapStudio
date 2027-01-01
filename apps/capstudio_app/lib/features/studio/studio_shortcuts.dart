@@ -174,12 +174,12 @@ class StudioShortcutHost extends StatelessWidget {
     const SingleActivator(LogicalKeyboardKey.period): const NudgeFrameForwardIntent(),
     const SingleActivator(LogicalKeyboardKey.comma, shift: true): const NudgeFiveFramesBackwardIntent(),
     const SingleActivator(LogicalKeyboardKey.period, shift: true): const NudgeFiveFramesForwardIntent(),
-    const SingleActivator(LogicalKeyboardKey.space, alt: true, shift: true): const PlayInToOutIntent(),
+    const SingleActivator(LogicalKeyboardKey.space, alt: true, shift: true, includeRepeats: false): const PlayInToOutIntent(),
     const SingleActivator(LogicalKeyboardKey.keyV, shift: true, includeRepeats: false): const ToggleCaptionsVisibilityIntent(),
     const SingleActivator(LogicalKeyboardKey.keyT, shift: true, includeRepeats: false): const ToggleTimelineVisibilityIntent(),
     const SingleActivator(LogicalKeyboardKey.keyS, shift: true, includeRepeats: false): const ToggleCleanAudioIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyI, shift: true): const JumpToInPointIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyO, shift: true): const JumpToOutPointIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyI, shift: true, includeRepeats: false): const JumpToInPointIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyO, shift: true, includeRepeats: false): const JumpToOutPointIntent(),
     const SingleActivator(LogicalKeyboardKey.arrowUp): const JumpPrevEditIntent(),
     const SingleActivator(LogicalKeyboardKey.arrowDown): const JumpNextEditIntent(),
     const SingleActivator(LogicalKeyboardKey.keyZ, control: true): const StudioUndoIntent(),
@@ -188,9 +188,9 @@ class StudioShortcutHost extends StatelessWidget {
     const SingleActivator(LogicalKeyboardKey.keyY, meta: true): const StudioRedoIntent(),
     const SingleActivator(LogicalKeyboardKey.keyZ, control: true, shift: true): const StudioRedoIntent(),
     const SingleActivator(LogicalKeyboardKey.keyZ, meta: true, shift: true): const StudioRedoIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyZ, shift: true): const ZoomTimelineToFitIntent(),
-    const SingleActivator(LogicalKeyboardKey.digit0): const ZoomTimelineToFitIntent(),
-    const SingleActivator(LogicalKeyboardKey.numpad0): const ZoomTimelineToFitIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyZ, shift: true, includeRepeats: false): const ZoomTimelineToFitIntent(),
+    const SingleActivator(LogicalKeyboardKey.digit0, includeRepeats: false): const ZoomTimelineToFitIntent(),
+    const SingleActivator(LogicalKeyboardKey.numpad0, includeRepeats: false): const ZoomTimelineToFitIntent(),
     const SingleActivator(LogicalKeyboardKey.equal): const ZoomTimelineInIntent(),
     const SingleActivator(LogicalKeyboardKey.equal, shift: true): const ZoomTimelineInIntent(),
     const SingleActivator(LogicalKeyboardKey.add): const ZoomTimelineInIntent(),
@@ -200,12 +200,12 @@ class StudioShortcutHost extends StatelessWidget {
     const SingleActivator(LogicalKeyboardKey.keyG, includeRepeats: false): const ToggleSnapIntent(),
     const SingleActivator(LogicalKeyboardKey.keyN, includeRepeats: false): const ToggleSnapIntent(),
     const SingleActivator(LogicalKeyboardKey.keyG, shift: true, includeRepeats: false): const ToggleSafeZoneIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyS, control: true): const SaveProjectIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyS, meta: true): const SaveProjectIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyF, control: true): const FindInStudioIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyF, meta: true): const FindInStudioIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyE, control: true): const ExportProjectIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyE, meta: true): const ExportProjectIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyS, control: true, includeRepeats: false): const SaveProjectIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyS, meta: true, includeRepeats: false): const SaveProjectIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyF, control: true, includeRepeats: false): const FindInStudioIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyF, meta: true, includeRepeats: false): const FindInStudioIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyE, control: true, includeRepeats: false): const ExportProjectIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyE, meta: true, includeRepeats: false): const ExportProjectIntent(),
     const SingleActivator(LogicalKeyboardKey.keyS, includeRepeats: false): const SplitAtPlayheadIntent(),
     const SingleActivator(LogicalKeyboardKey.keyB, includeRepeats: false): const SplitAtPlayheadIntent(),
     const SingleActivator(LogicalKeyboardKey.keyC, includeRepeats: false): const SplitAtPlayheadIntent(),
@@ -219,28 +219,27 @@ class StudioShortcutHost extends StatelessWidget {
     const SingleActivator(LogicalKeyboardKey.delete, includeRepeats: false): const RippleDeleteIntent(),
     const SingleActivator(LogicalKeyboardKey.delete, shift: true, includeRepeats: false): const RippleDeleteIntent(),
     const SingleActivator(LogicalKeyboardKey.backspace, includeRepeats: false): const RippleDeleteIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyI): const SetInPointIntent(),
-    const SingleActivator(LogicalKeyboardKey.bracketLeft): const SetInPointIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyO): const SetOutPointIntent(),
-    const SingleActivator(LogicalKeyboardKey.bracketRight): const SetOutPointIntent(),
-    const SingleActivator(LogicalKeyboardKey.home): const JumpStartIntent(),
-    const SingleActivator(LogicalKeyboardKey.end): const JumpEndIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyI, includeRepeats: false): const SetInPointIntent(),
+    const SingleActivator(LogicalKeyboardKey.bracketLeft, includeRepeats: false): const SetInPointIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyO, includeRepeats: false): const SetOutPointIntent(),
+    const SingleActivator(LogicalKeyboardKey.bracketRight, includeRepeats: false): const SetOutPointIntent(),
+    const SingleActivator(LogicalKeyboardKey.home, includeRepeats: false): const JumpStartIntent(),
+    const SingleActivator(LogicalKeyboardKey.end, includeRepeats: false): const JumpEndIntent(),
     const SingleActivator(LogicalKeyboardKey.keyF, includeRepeats: false): const ToggleFullscreenIntent(),
     const SingleActivator(LogicalKeyboardKey.keyM, includeRepeats: false): const ToggleMuteIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyX, alt: true): const ClearRangeMarkersIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyX, shift: true): const ClearRangeMarkersIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyX, alt: true, includeRepeats: false): const ClearRangeMarkersIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyX, shift: true, includeRepeats: false): const ClearRangeMarkersIntent(),
     const SingleActivator(LogicalKeyboardKey.slash, shift: true, includeRepeats: false): const ToggleShortcutsOverlayIntent(),
     const SingleActivator(LogicalKeyboardKey.question, includeRepeats: false): const ToggleShortcutsOverlayIntent(),
     const SingleActivator(LogicalKeyboardKey.question, shift: true, includeRepeats: false): const ToggleShortcutsOverlayIntent(),
-    const SingleActivator(LogicalKeyboardKey.escape): const DismissShortcutsOverlayIntent(),
+    const SingleActivator(LogicalKeyboardKey.escape, includeRepeats: false): const DismissShortcutsOverlayIntent(),
   };
 
-  CallbackAction<T> _guarded<T extends Intent>(VoidCallback? callback, {bool allowInText = false, bool allowWhenOverlayOpen = false}) =>
-      CallbackAction<T>(onInvoke: (T _) {
-        if (callback == null || (!allowWhenOverlayOpen && isShortcutsOverlayOpen) || (!allowInText && _isTextInputFocused())) return null;
-        callback();
-        return null;
-      });
+  Action<T> _guarded<T extends Intent>(VoidCallback? callback, {bool allowInText = false, bool allowWhenOverlayOpen = false}) =>
+      _GuardedStudioAction<T>(
+        callback: callback,
+        canRun: () => callback != null && (allowWhenOverlayOpen || !isShortcutsOverlayOpen) && (allowInText || !_isTextInputFocused()),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -395,3 +394,20 @@ class StudioShortcutHintBar extends StatelessWidget {
   }
 }
 
+
+class _GuardedStudioAction<T extends Intent> extends Action<T> {
+  _GuardedStudioAction({required this.callback, required this.canRun});
+
+  final VoidCallback? callback;
+  final bool Function() canRun;
+
+  @override
+  bool isEnabled(T intent) => canRun();
+
+  @override
+  Object? invoke(T intent) {
+    if (!canRun()) return null;
+    callback?.call();
+    return null;
+  }
+}

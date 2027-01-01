@@ -5,6 +5,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
+
 import '../exporter/subtitle_ffi_bridge.dart';
 import 'editor_studio_controller.dart';
 import 'teleprompter_controller.dart';
@@ -229,36 +232,43 @@ class _DualLangTeleprompterPanelState extends State<DualLangTeleprompterPanel> {
   @override
   void dispose() { _importTextCtrl.dispose(); _asrInputCtrl.dispose(); super.dispose(); }
 
-  Widget _pill(String label, bool active, VoidCallback onTap, bool compact, {Key? key}) => InkWell(
+  Widget _pill(BuildContext context, String label, bool active, VoidCallback onTap, bool compact, {Key? key}) {
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
+    return Semantics(
+      button: true, selected: active, label: label,
+      child: InkWell(
         key: key, borderRadius: BorderRadius.circular(8), onTap: onTap,
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 10, vertical: compact ? 3 : 6),
-          decoration: BoxDecoration(color: active ? const Color(0xFF2563EB) : const Color(0xFF1E222B), borderRadius: BorderRadius.circular(8)),
-          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: compact ? 10 : 12, fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
+          decoration: BoxDecoration(color: active ? g.accent : g.elevatedSurface, borderRadius: BorderRadius.circular(8), border: Border.all(color: g.borderGlass)),
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: active ? adaptiveAccentInk(context, g.accent) : g.textPrimary, fontSize: compact ? 10 : 12, fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
         ),
-      );
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: Listenable.merge(<Listenable>[widget.captionController, widget.teleprompterController]),
         builder: (BuildContext context, _) => LayoutBuilder(builder: (BuildContext context, BoxConstraints c) {
           final bool compact = c.maxWidth < 260;
+          final StudioGlassTheme g = StudioGlassTheme.of(context);
           return ColoredBox(
-            color: const Color(0xFF111318),
+            color: g.canvasBackground,
             child: Padding(
               padding: EdgeInsets.all(compact ? 4.0 : 12.0),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(mainAxisSize: MainAxisSize.min, children: DualLangTeleprompterTab.values
-                      .map((DualLangTeleprompterTab t) => Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: _pill(t.label, t == _activeTab, () => setState(() => _activeTab = t), compact, key: ValueKey<String>('dlt_tab_${t.name}'))))
+                      .map((DualLangTeleprompterTab t) => Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: _pill(context, t.label, t == _activeTab, () => setState(() => _activeTab = t), compact, key: ValueKey<String>('dlt_tab_${t.name}'))))
                       .toList(growable: false)),
                 ),
                 SizedBox(height: compact ? 4 : 8),
                 Expanded(child: switch (_activeTab) {
-                  DualLangTeleprompterTab.dualCaptions => _buildDualCaptionsTab(compact),
-                  DualLangTeleprompterTab.importSubtitles => _buildImportTab(compact),
-                  DualLangTeleprompterTab.teleprompter => _buildTeleprompterTab(compact),
+                  DualLangTeleprompterTab.dualCaptions => _buildDualCaptionsTab(context, compact),
+                  DualLangTeleprompterTab.importSubtitles => _buildImportTab(context, compact),
+                  DualLangTeleprompterTab.teleprompter => _buildTeleprompterTab(context, compact),
                 }),
               ]),
             ),
@@ -266,48 +276,51 @@ class _DualLangTeleprompterPanelState extends State<DualLangTeleprompterPanel> {
         }),
       );
 
-  Widget _buildDualCaptionsTab(bool compact) {
+  Widget _buildDualCaptionsTab(BuildContext context, bool compact) {
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
     final DualLanguageCaptionController ctrl = widget.captionController;
     final double baseSize = compact ? 11.0 : 15.0;
     return ListView(padding: EdgeInsets.zero, children: <Widget>[
-      Wrap(spacing: 4, runSpacing: 4, children: DualCaptionDisplayMode.values.map((DualCaptionDisplayMode m) => _pill(m.label, ctrl.displayMode == m, () => ctrl.setDisplayMode(m), compact)).toList(growable: false)),
+      Wrap(spacing: 4, runSpacing: 4, children: DualCaptionDisplayMode.values.map((DualCaptionDisplayMode m) => _pill(context, m.label, ctrl.displayMode == m, () => ctrl.setDisplayMode(m), compact)).toList(growable: false)),
       const SizedBox(height: 6),
-      Text('Ratio ${ctrl.fontSizeRatio.toStringAsFixed(2)}x', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11)),
+      Text('Ratio ${ctrl.fontSizeRatio.toStringAsFixed(2)}x', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: g.textSecondary, fontSize: 11)),
       Slider(value: ctrl.fontSizeRatio, min: DualLanguageCaptionController.minFontSizeRatio, max: DualLanguageCaptionController.maxFontSizeRatio, semanticFormatterCallback: (double v) => '${v.toStringAsFixed(2)}x font ratio', onChanged: ctrl.setFontSizeRatio),
       ...ctrl.lines.map((DualCaptionLine line) => Container(
         margin: const EdgeInsets.only(bottom: 6), padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(color: const Color(0xFF1A1E27), borderRadius: BorderRadius.circular(8)),
+        decoration: BoxDecoration(color: g.cardSurface, borderRadius: BorderRadius.circular(8), border: Border.all(color: g.borderGlass)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-          if (ctrl.displayMode != DualCaptionDisplayMode.secondaryOnly) Text(line.primaryText, style: TextStyle(color: Colors.white, fontSize: baseSize, fontWeight: FontWeight.w600)),
-          if (ctrl.displayMode != DualCaptionDisplayMode.primaryOnly) Padding(padding: const EdgeInsets.only(top: 2), child: Text(line.secondaryText, style: TextStyle(color: const Color(0xFFFACC15), fontSize: baseSize * ctrl.fontSizeRatio))),
+          if (ctrl.displayMode != DualCaptionDisplayMode.secondaryOnly) Text(line.primaryText, style: TextStyle(color: g.textPrimary, fontSize: baseSize, fontWeight: FontWeight.w600)),
+          if (ctrl.displayMode != DualCaptionDisplayMode.primaryOnly) Padding(padding: const EdgeInsets.only(top: 2), child: Text(line.secondaryText, style: TextStyle(color: adaptiveAccentInk(context, StudioTokens.accentAmber), fontSize: baseSize * ctrl.fontSizeRatio))),
         ]),
       )),
     ]);
   }
 
-  Widget _buildImportTab(bool compact) {
+  Widget _buildImportTab(BuildContext context, bool compact) {
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
     final DualLanguageCaptionController ctrl = widget.captionController;
     return ListView(padding: EdgeInsets.zero, children: <Widget>[
-      Wrap(spacing: 4, runSpacing: 4, children: DualLanguageCaptionController.supportedFormats.map((String f) => _pill(f.toUpperCase(), _selectedFormat == f, () => setState(() => _selectedFormat = f), compact)).toList(growable: false)),
+      Wrap(spacing: 4, runSpacing: 4, children: DualLanguageCaptionController.supportedFormats.map((String f) => _pill(context, f.toUpperCase(), _selectedFormat == f, () => setState(() => _selectedFormat = f), compact)).toList(growable: false)),
       const SizedBox(height: 6),
-      TextField(key: const ValueKey<String>('dlt_import_input'), controller: _importTextCtrl, maxLines: compact ? 2 : 4, style: const TextStyle(color: Colors.white, fontSize: 11), decoration: const InputDecoration(isDense: true, hintText: 'Paste SRT/VTT/ASS...', border: OutlineInputBorder())),
+      TextField(key: const ValueKey<String>('dlt_import_input'), controller: _importTextCtrl, maxLines: compact ? 2 : 4, style: TextStyle(color: g.textPrimary, fontSize: 11), decoration: const InputDecoration(isDense: true, hintText: 'Paste SRT/VTT/ASS...', border: OutlineInputBorder())),
       const SizedBox(height: 6),
       Wrap(spacing: 4, runSpacing: 4, children: <Widget>[
-        _pill('Import', true, () => ctrl.importSubtitleText(content: _importTextCtrl.text, format: _selectedFormat), compact, key: const ValueKey<String>('dlt_import_btn')),
-        _pill('Translate', false, ctrl.autoTranslateAll, compact),
+        _pill(context, 'Import', true, () => ctrl.importSubtitleText(content: _importTextCtrl.text, format: _selectedFormat), compact, key: const ValueKey<String>('dlt_import_btn')),
+        _pill(context, 'Translate', false, ctrl.autoTranslateAll, compact),
       ]),
       if (ctrl.lastError != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(ctrl.lastError!, style: const TextStyle(color: Color(0xFFF87171), fontSize: 11))),
       if (ctrl.lastImportSummary.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(ctrl.lastImportSummary, style: const TextStyle(color: Color(0xFF4ADE80), fontSize: 11))),
     ]);
   }
 
-  Widget _buildTeleprompterTab(bool compact) {
+  Widget _buildTeleprompterTab(BuildContext context, bool compact) {
+    final StudioGlassTheme g = StudioGlassTheme.of(context);
     final VoiceTeleprompterController tp = widget.teleprompterController;
     return ListView(padding: EdgeInsets.zero, children: <Widget>[
       Wrap(spacing: 4, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: <Widget>[
-        Text('Speed ${tp.scrollSpeed.toStringAsFixed(1)}x', style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11)),
-        _pill(tp.mirrorHorizontal ? 'Mirror ON' : 'Mirror', tp.mirrorHorizontal, tp.toggleMirrorHorizontal, compact, key: const ValueKey<String>('dlt_mirror_chip')),
-        _pill('Reset', false, tp.reset, compact),
+        Text('Speed ${tp.scrollSpeed.toStringAsFixed(1)}x', style: TextStyle(color: g.textSecondary, fontSize: 11)),
+        _pill(context, tp.mirrorHorizontal ? 'Mirror ON' : 'Mirror', tp.mirrorHorizontal, tp.toggleMirrorHorizontal, compact, key: const ValueKey<String>('dlt_mirror_chip')),
+        _pill(context, 'Reset', false, tp.reset, compact),
       ]),
       Slider(value: tp.scrollSpeed, min: VoiceTeleprompterController.minScrollSpeed, max: VoiceTeleprompterController.maxScrollSpeed, semanticFormatterCallback: (double v) => '${v.toStringAsFixed(1)}x scroll speed', onChanged: tp.setScrollSpeed),
       Transform(
@@ -315,15 +328,15 @@ class _DualLangTeleprompterPanelState extends State<DualLangTeleprompterPanel> {
         transform: tp.mirrorHorizontal ? Matrix4.diagonal3Values(-1.0, 1.0, 1.0) : Matrix4.identity(),
         child: Container(
           key: const ValueKey<String>('dlt_teleprompter_glass'), padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(color: const Color(0xFF0B0D12), borderRadius: BorderRadius.circular(8)),
+          decoration: BoxDecoration(color: g.cardSurface, borderRadius: BorderRadius.circular(8), border: Border.all(color: g.borderGlass)),
           child: Wrap(spacing: 4, runSpacing: 3, children: List<Widget>.generate(tp.scriptWords.length, (int i) => Text(
             tp.scriptWords[i],
-            style: TextStyle(fontSize: compact ? math.min(tp.fontSize, 13.0) : tp.fontSize * 0.65, fontWeight: i == tp.currentWordIndex ? FontWeight.w800 : FontWeight.w500, color: i == tp.currentWordIndex ? const Color(0xFF38BDF8) : i < tp.currentWordIndex ? const Color(0xFF94A3B8) : Colors.white),
+            style: TextStyle(fontSize: compact ? math.min(tp.fontSize, 13.0) : tp.fontSize * 0.65, fontWeight: i == tp.currentWordIndex ? FontWeight.w800 : FontWeight.w500, color: i == tp.currentWordIndex ? adaptiveAccentInk(context, g.accent) : i < tp.currentWordIndex ? g.textMuted : g.textPrimary),
           ))),
         ),
       ),
       const SizedBox(height: 6),
-      TextField(key: const ValueKey<String>('dlt_asr_input'), controller: _asrInputCtrl, style: const TextStyle(color: Colors.white, fontSize: 11), decoration: const InputDecoration(isDense: true, hintText: 'ASR words...', border: OutlineInputBorder()), onSubmitted: tp.advanceWithAsr),
+      TextField(key: const ValueKey<String>('dlt_asr_input'), controller: _asrInputCtrl, style: TextStyle(color: g.textPrimary, fontSize: 11), decoration: const InputDecoration(isDense: true, hintText: 'ASR words...', border: OutlineInputBorder()), onSubmitted: tp.advanceWithAsr),
     ]);
   }
 }
