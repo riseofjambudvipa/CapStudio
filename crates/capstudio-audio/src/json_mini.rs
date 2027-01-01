@@ -45,7 +45,13 @@ impl JsonValue {
     }
 
     pub(crate) fn get_f32(&self, key: &str) -> Result<Option<f32>, String> {
-        self.get_f64(key).map(|opt| opt.map(|v| v as f32))
+        match self.get_f64(key)? {
+            None => Ok(None),
+            Some(v) => {
+                let f = v as f32;
+                if f.is_finite() { Ok(Some(f)) } else { Err(format!("field '{key}' overflows f32")) }
+            }
+        }
     }
 
     pub(crate) fn get_u32(&self, key: &str) -> Result<Option<u32>, String> {
@@ -89,7 +95,7 @@ impl JsonValue {
                 let mut out = Vec::with_capacity(arr.len());
                 for item in arr {
                     match item {
-                        JsonValue::Number(n) if n.is_finite() => out.push(*n as f32),
+                        JsonValue::Number(n) if n.is_finite() && (*n as f32).is_finite() => out.push(*n as f32),
                         _ => return Err(format!("field '{key}' must contain only finite numbers")),
                     }
                 }

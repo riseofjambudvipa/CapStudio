@@ -34,7 +34,7 @@ class DiagnosticRedactor {
       r'(?:sk-or-|sk-|ghp_|github_pat_|AIza|ya29\.|AKIA|ASIA|xox[bp]-|glpat-|gsk_|hf_|eyJ)[A-Za-z0-9_\-\.]{6,}',
     ),
     RegExp(
-      r'["\x27]?(?:api[_-]?key|access[_-]?token|token|secret|password)["\x27]?\s*[=:]\s*["\x27]?[^\s,;}"\x27]+["\x27]?',
+      r'["\x27]?(?:api[_-]?key|access[_-]?token|token|secret|password)["\x27]?\s*[=:]\s*(?:"[^"\r\n]*"|\x27[^\x27\r\n]*\x27|[^\s,;}"\x27&]+)',
       caseSensitive: false,
     ),
     RegExp(r'file://[^\s"]+'),

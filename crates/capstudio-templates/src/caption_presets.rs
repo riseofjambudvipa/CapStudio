@@ -220,7 +220,7 @@ pub fn schedule_caption_sfx_cues(
                 let count = chars.len().max(1) as u64;
                 let span = word.end_ms - word.start_ms;
                 for idx in 0..count {
-                    let offset = (span * idx) / count;
+                    let offset = ((u128::from(span) * u128::from(idx)) / u128::from(count)) as u64;
                     let (variant_index, pitch_ratio) =
                         next_humanized_variant(step_counter, prev_variant);
                     prev_variant = Some(variant_index);

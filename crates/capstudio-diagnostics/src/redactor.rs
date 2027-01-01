@@ -91,7 +91,8 @@ fn push_redacted_token(out: &mut String, token: &str, prev_was_bearer: bool) -> 
         return (true, false);
     }
 
-    if token.eq_ignore_ascii_case("bearer") || token.to_ascii_lowercase().ends_with(":bearer") {
+    let b_norm = token.trim_matches(|c: char| matches!(c, '"' | '\'')).to_ascii_lowercase();
+    if b_norm == "bearer" || b_norm.ends_with(":bearer") || b_norm.ends_with("=bearer") {
         out.push_str(token);
         return (false, true);
     }
@@ -115,6 +116,14 @@ fn push_redacted_token(out: &mut String, token: &str, prev_was_bearer: bool) -> 
         } else if is_sensitive_token(base) || is_email_token(base) {
             rebuilt.push_str("[REDACTED]");
             changed = true;
+        } else if let Some((bp, bv)) = base.rsplit_once('=').or_else(|| base.rsplit_once(':'))
+            && !bp.is_empty()
+            && (is_sensitive_token(bv) || is_email_token(bv))
+        {
+            rebuilt.push_str(bp);
+            rebuilt.push(if base.as_bytes().get(bp.len()) == Some(&b'=') { '=' } else { ':' });
+            rebuilt.push_str("[REDACTED]");
+            changed = true;
         } else {
             rebuilt.push_str(base);
         }
@@ -125,7 +134,7 @@ fn push_redacted_token(out: &mut String, token: &str, prev_was_bearer: bool) -> 
                     rebuilt.push('&');
                 }
                 if let Some((k, v)) = pair.split_once('=')
-                    && (is_sensitive_token(v) || is_email_token(v))
+                    && (!v.is_empty() && (is_sensitive_key_name(k) || is_sensitive_token(v) || is_email_token(v)))
                 {
                     rebuilt.push_str(k);
                     rebuilt.push_str("=[REDACTED]");
@@ -168,7 +177,7 @@ fn push_redacted_token(out: &mut String, token: &str, prev_was_bearer: bool) -> 
 }
 
 fn is_sensitive_token(token: &str) -> bool {
-    let trimmed = token.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | ')' | '(' | '{' | '}' | '[' | ']'));
+    let trimmed = token.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | ')' | '(' | '{' | '}' | '[' | ']' | '<' | '>'));
     let lower = trimmed.to_ascii_lowercase();
     let stripped = lower
         .strip_prefix("file://localhost")
@@ -223,4 +232,15 @@ fn is_email_token(token: &str) -> bool {
     } else {
         false
     }
+}
+
+fn is_sensitive_key_name(key: &str) -> bool {
+    let k = key
+        .trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | ')' | '(' | '{' | '}' | '[' | ']'))
+        .to_ascii_lowercase();
+    matches!(
+        k.as_str(),
+        "api_key" | "api-key" | "apikey" | "access_token" | "access-token"
+            | "token" | "secret" | "password" | "passwd" | "auth" | "authorization"
+    )
 }

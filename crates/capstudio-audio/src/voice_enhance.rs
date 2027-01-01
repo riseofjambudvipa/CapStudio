@@ -126,8 +126,11 @@ pub fn enhance_voice_mono(
     cfg: &VoiceEnhanceConfig,
 ) -> Result<(Vec<f32>, VoiceEnhanceReport), AudioError> {
     cfg.validate()?;
-    if samples.is_empty() {
-        return Err(AudioError::InvalidArgument("audio samples must not be empty".into()));
+    const MAX_VOICE_ENHANCE_SAMPLES: usize = 2_880_000;
+    if samples.is_empty() || samples.len() > MAX_VOICE_ENHANCE_SAMPLES {
+        return Err(AudioError::InvalidArgument(format!(
+            "audio sample count must be in 1..={MAX_VOICE_ENHANCE_SAMPLES}"
+        )));
     }
     if !samples.iter().all(|s| s.is_finite()) {
         return Err(AudioError::InvalidArgument(

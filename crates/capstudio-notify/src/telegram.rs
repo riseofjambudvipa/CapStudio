@@ -242,9 +242,8 @@ pub fn scrub_secrets(input: &str) -> String {
                 redact_next_bearer = false;
                 return "[REDACTED]".to_owned();
             }
-            if tok.eq_ignore_ascii_case("bearer")
-                || tok.to_ascii_lowercase().ends_with(":bearer")
-            {
+            let b_norm = tok.trim_matches(|c: char| matches!(c, '"' | '\'')).to_ascii_lowercase();
+            if b_norm == "bearer" || b_norm.ends_with(":bearer") || b_norm.ends_with("=bearer") {
                 redact_next_bearer = true;
                 return tok.to_owned();
             }
@@ -303,11 +302,14 @@ pub fn scrub_secrets(input: &str) -> String {
             if url_changed {
                 return working;
             }
-            if let Some((prefix, val)) = tok.split_once('=')
+            let low_tok = tok.to_ascii_lowercase();
+            if low_tok.contains("discord.com/api/webhooks/") || low_tok.contains("discordapp.com/api/webhooks/") {
+                "[REDACTED]".to_owned()
+            } else if let Some((prefix, val)) = tok.rsplit_once('=')
                 && is_telegram_secret(val)
             {
                 format!("{prefix}=[REDACTED]")
-            } else if let Some((prefix, val)) = tok.split_once(':')
+            } else if let Some((prefix, val)) = tok.rsplit_once(':')
                 && !prefix.is_empty()
                 && !is_telegram_secret(tok)
                 && is_telegram_secret(val)

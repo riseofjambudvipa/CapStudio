@@ -80,12 +80,20 @@ pub fn anamorphic_tap_offset(k: i32, anamorphic_ratio: f32) -> i32 {
 #[inline]
 #[must_use]
 pub fn load_clamped_rgb(buf: &[[f32; 3]], width: u32, height: u32, x: i32, y: i32) -> [f32; 3] {
-    if width == 0 || height == 0 || buf.is_empty() {
+    let Some(expected) = (width as usize).checked_mul(height as usize) else {
+        return [0.0, 0.0, 0.0];
+    };
+    if width == 0 || height == 0 || buf.len() < expected {
         return [0.0, 0.0, 0.0];
     }
-    let cx = x.clamp(0, width as i32 - 1) as usize;
-    let cy = y.clamp(0, height as i32 - 1) as usize;
-    buf[cy * width as usize + cx]
+    let max_x = i64::from(width.saturating_sub(1));
+    let max_y = i64::from(height.saturating_sub(1));
+    let cx = i64::from(x).clamp(0, max_x) as usize;
+    let cy = i64::from(y).clamp(0, max_y) as usize;
+    cy.checked_mul(width as usize)
+        .and_then(|row| row.checked_add(cx))
+        .and_then(|idx| buf.get(idx).copied())
+        .unwrap_or([0.0, 0.0, 0.0])
 }
 
 /// Bilinearly samples a tightly packed linear RGB buffer at floating-point coordinates

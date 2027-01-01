@@ -146,6 +146,7 @@ class _StudioMediaPickerSheetState extends State<StudioMediaPickerSheet> {
   List<CldrEmojiMatch> _emojiResults = _kStarterEmojis;
   bool _emojiLoading = false;
   int _localeCount = 153;
+  int _emojiSearchSeq = 0;
 
   @override
   void initState() {
@@ -177,6 +178,7 @@ class _StudioMediaPickerSheetState extends State<StudioMediaPickerSheet> {
   }
 
   Future<void> _runEmojiSearch(String rawQuery) async {
+    final int seq = ++_emojiSearchSeq;
     final String q = rawQuery.trim();
     if (q.isEmpty) {
       if (mounted) setState(() { _emojiResults = _kStarterEmojis; _emojiLoading = false; });
@@ -184,7 +186,8 @@ class _StudioMediaPickerSheetState extends State<StudioMediaPickerSheet> {
     }
     setState(() => _emojiLoading = true);
     final List<CldrEmojiMatch> hits = await _emojiRepo.search(q, localeCode: _emojiLocale, limit: 24);
-    if (mounted) setState(() { _emojiResults = hits; _emojiLoading = false; });
+    if (!mounted || seq != _emojiSearchSeq) return;
+    setState(() { _emojiResults = hits; _emojiLoading = false; });
   }
 
   List<StudioSfxItem> get _filteredSfx {

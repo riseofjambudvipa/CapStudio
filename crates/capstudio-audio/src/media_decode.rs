@@ -165,8 +165,14 @@ fn decode_from_media_source(
         if sample_buf.as_ref().is_none_or(|b| b.capacity() < needed) {
             sample_buf = Some(SampleBuffer::<f32>::new(decoded.capacity() as u64, spec));
         }
+        const MAX_DECODED_PCM_SAMPLES: usize = 57_600_000;
         if let Some(buf) = sample_buf.as_mut() {
             buf.copy_interleaved_ref(decoded);
+            if samples.len().saturating_add(buf.samples().len()) > MAX_DECODED_PCM_SAMPLES {
+                return Err(AudioError::Decode(format!(
+                    "decoded PCM stream exceeds safety ceiling of {MAX_DECODED_PCM_SAMPLES} samples"
+                )));
+            }
             samples.extend(
                 buf.samples()
                     .iter()

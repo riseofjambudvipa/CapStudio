@@ -16,6 +16,16 @@ use crate::ffi_abi::{error_json, into_c_string};
 
 const MAX_FFI_JSON_BYTES: usize = 4 * 1024 * 1024;
 
+
+fn finite_f32(args: &Value, key: &str, default: f32) -> Result<f32, String> {
+    let Some(v) = args.get(key) else { return Ok(default); };
+    if v.is_null() { return Ok(default); }
+    let raw = v.as_f64().ok_or_else(|| format!("{key} must be a finite number"))?;
+    let f = raw as f32;
+    if !f.is_finite() { return Err(format!("{key} must be a finite f32")); }
+    Ok(f)
+}
+
 fn eval_mask_composite_inner(raw: &str) -> Result<Value, String> {
     let args: Value =
         serde_json::from_str(raw).map_err(|e| format!("invalid mask composite JSON: {e}"))?;
@@ -47,19 +57,10 @@ fn eval_mask_composite_inner(raw: &str) -> Result<Value, String> {
             .unwrap_or(96),
         width,
         height,
-        bg_desaturate: args
-            .get("bg_desaturate")
-            .and_then(Value::as_f64)
-            .unwrap_or(0.35) as f32,
-        bg_gain: args.get("bg_gain").and_then(Value::as_f64).unwrap_or(0.85) as f32,
-        subject_gain: args
-            .get("subject_gain")
-            .and_then(Value::as_f64)
-            .unwrap_or(1.05) as f32,
-        caption_opacity: args
-            .get("caption_opacity")
-            .and_then(Value::as_f64)
-            .unwrap_or(0.90) as f32,
+        bg_desaturate: finite_f32(&args, "bg_desaturate", 0.35)?,
+        bg_gain: finite_f32(&args, "bg_gain", 0.85)?,
+        subject_gain: finite_f32(&args, "subject_gain", 1.05)?,
+        caption_opacity: finite_f32(&args, "caption_opacity", 0.90)?,
         feather_radius: args
             .get("feather_radius")
             .and_then(Value::as_u64)

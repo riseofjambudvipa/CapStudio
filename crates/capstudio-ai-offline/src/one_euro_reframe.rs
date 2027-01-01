@@ -50,8 +50,10 @@ impl OneEuroFilter {
 
     /// Resets filter state to `value` (e.g., on a hard shot boundary).
     pub fn reset(&mut self, value: f32) {
-        self.prev_x = Some(value);
-        self.prev_dx = 0.0;
+        if value.is_finite() {
+            self.prev_x = Some(value);
+            self.prev_dx = 0.0;
+        }
     }
 
     /// Filters a new scalar sample `x` arriving after `dt_seconds > 0.0`.
@@ -145,6 +147,15 @@ pub fn plan_one_euro_reframe_916(
             && b.confidence >= 0.25
         {
             let (rx, ry) = b.center();
+            if !rx.is_finite() || !ry.is_finite() {
+                raw_xs.push(cur_cx);
+                snapped.push(false);
+                smooth_xs.push(cur_cx);
+                let crop_x = ((cur_cx - crop_w as f32 * 0.5).round() as i64).clamp(0, i64::from(max_x)) as u32;
+                let crop_y = ((cur_cy - crop_h as f32 * 0.5).round() as i64).clamp(0, i64::from(max_y)) as u32;
+                crops.push(CropRect { x: crop_x, y: crop_y, width: crop_w, height: crop_h });
+                continue;
+            }
             let cx = rx.clamp(0.0, frame_width as f32);
             let cy = ry.clamp(0.0, frame_height as f32);
             raw_xs.push(cx);

@@ -263,7 +263,13 @@ pub fn extract_luma_hist16(
     y1: u32,
 ) -> [f64; LUMA_HIST_BINS] {
     let mut hist = [0.0_f64; LUMA_HIST_BINS];
-    if width == 0 || height == 0 || rgba8.len() < (width as usize * height as usize * 4) {
+    let Some(expected_len) = (width as usize)
+        .checked_mul(height as usize)
+        .and_then(|px| px.checked_mul(4))
+    else {
+        return hist;
+    };
+    if width == 0 || height == 0 || rgba8.len() < expected_len {
         return hist;
     }
     let sx0 = x0.min(width);

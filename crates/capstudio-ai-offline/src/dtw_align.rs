@@ -87,7 +87,9 @@ pub fn median_filter_attention(
         return weights.to_vec();
     }
 
-    let eff_kernel = if kernel.is_multiple_of(2) { kernel + 1 } else { kernel };
+    let max_kernel = cols.saturating_mul(2).saturating_add(1).min(4_095);
+    let capped = kernel.min(max_kernel);
+    let eff_kernel = if capped.is_multiple_of(2) { capped.saturating_add(1) } else { capped };
     let radius = eff_kernel / 2;
     let mut out = vec![0.0_f32; weights.len()];
     let mut window = Vec::with_capacity(eff_kernel);

@@ -172,10 +172,18 @@ pub fn validate_gaussian_splat_license(model_id: &str, license: &str) -> ShaderR
         "researchonly",
         "inria",
     ];
-    if BLOCKED_LICENSES.iter().any(|b| norm_lic.contains(b)) {
+    let has_nc_seg = model_id.to_ascii_lowercase().split(|c: char| !c.is_ascii_alphanumeric()).any(|t| t == "nc");
+    if has_nc_seg || BLOCKED_LICENSES.iter().any(|b| norm_lic.contains(b) || norm_id.contains(b)) {
         return Err(ShaderError::InvalidUniform {
             field: "license",
             reason: format!("license `{license}` is blocked by CapStudio Zero-GPL policy"),
+        });
+    }
+    const ALLOWED_MODEL_PREFIXES: &[&str] = &["gsplat", "brush", "nerfstudio", "capstudio"];
+    if !ALLOWED_MODEL_PREFIXES.iter().any(|p| norm_id.starts_with(p)) {
+        return Err(ShaderError::InvalidUniform {
+            field: "model_id",
+            reason: format!("model `{model_id}` is not in the commercial-safe 3DGS allowlist"),
         });
     }
 

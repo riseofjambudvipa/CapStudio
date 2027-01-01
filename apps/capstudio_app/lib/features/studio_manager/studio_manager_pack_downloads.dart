@@ -55,8 +55,11 @@ class EmojiPackDownloadCoordinator extends ChangeNotifier {
   final PackTransferRunner? transferRunner;
   final Duration stepDelay;
   final Map<String, PackTransferProgress> _transfers = {};
-  final Set<String> _cancelledIds = {};
+  final Map<String, int> _activeTokens = {};
+  int _nextToken = 0;
   bool _disposed = false;
+
+  bool _isStale(String packId, int token) => _disposed || _activeTokens[packId] != token;
 
   /// All official emoji packs from the backing controller.
   List<DownloadablePack> get emojiPacks =>
@@ -94,24 +97,29 @@ class EmojiPackDownloadCoordinator extends ChangeNotifier {
     final pack = _findPack(packId);
     if (pack == null || progressFor(packId).isActive) return false;
     final totalBytes = pack.sizeMb * 1024 * 1024;
-    _cancelledIds.remove(packId);
+    final int token = ++_nextToken;
+    _activeTokens[packId] = token;
 
     try {
       final runner = transferRunner;
       if (runner != null) {
-        await runner(pack, (p) => _setProgress(packId, p), () => _cancelledIds.contains(packId) || _disposed);
+        await runner(
+          pack,
+          (p) { if (!_isStale(packId, token)) _setProgress(packId, p); },
+          () => _isStale(packId, token),
+        );
       } else {
-        await _runSimulatedTransfer(pack, totalBytes);
+        await _runSimulatedTransfer(pack, totalBytes, token);
       }
     } catch (error) {
+      if (_isStale(packId, token)) return false;
+      _activeTokens.remove(packId);
       _setProgress(packId, PackTransferProgress(phase: PackTransferPhase.failed, totalBytes: totalBytes, errorMessage: error.toString()));
       return false;
     }
 
-    if (_cancelledIds.remove(packId) || _disposed) {
-      _setProgress(packId, PackTransferProgress(phase: PackTransferPhase.cancelled, totalBytes: totalBytes));
-      return false;
-    }
+    if (_isStale(packId, token)) return false;
+    _activeTokens.remove(packId);
 
     if (controller.verifyAndInstallPack(packId, actualSha256: actualSha256)) {
       _setProgress(packId, PackTransferProgress(phase: PackTransferPhase.installed, progress01: 1.0, bytesReceived: totalBytes, totalBytes: totalBytes));
@@ -123,20 +131,20 @@ class EmojiPackDownloadCoordinator extends ChangeNotifier {
   }
 
   void cancelPack(String packId) {
-    _cancelledIds.add(packId);
+    _activeTokens.remove(packId);
     final totalBytes = (_findPack(packId)?.sizeMb ?? 0) * 1024 * 1024;
     _setProgress(packId, PackTransferProgress(phase: PackTransferPhase.cancelled, totalBytes: totalBytes));
   }
 
   bool removePack(String packId) {
-    _cancelledIds.add(packId);
+    _activeTokens.remove(packId);
     if (!controller.removePack(packId)) return false;
     _transfers[packId] = PackTransferProgress.idle;
     _notifySafe();
     return true;
   }
 
-  Future<void> _runSimulatedTransfer(DownloadablePack pack, int totalBytes) async {
+  Future<void> _runSimulatedTransfer(DownloadablePack pack, int totalBytes, int token) async {
     const steps = <(PackTransferPhase, double, int)>[
       (PackTransferPhase.downloading, 0.35, 4),
       (PackTransferPhase.downloading, 0.75, 2),
@@ -144,7 +152,7 @@ class EmojiPackDownloadCoordinator extends ChangeNotifier {
       (PackTransferPhase.extracting, 0.97, 1),
     ];
     for (final (phase, pct, eta) in steps) {
-      if (_cancelledIds.contains(pack.id) || _disposed) return;
+      if (_isStale(pack.id, token)) return;
       _setProgress(pack.id, PackTransferProgress(phase: phase, progress01: pct, bytesReceived: (totalBytes * pct).round(), totalBytes: totalBytes, etaSeconds: eta));
       if (stepDelay > Duration.zero) await Future<void>.delayed(stepDelay);
     }
@@ -170,6 +178,7 @@ class EmojiPackDownloadCoordinator extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _activeTokens.clear();
     controller.removeListener(_onControllerChanged);
     super.dispose();
   }

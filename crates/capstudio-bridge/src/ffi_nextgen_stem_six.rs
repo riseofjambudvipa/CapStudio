@@ -67,6 +67,9 @@ fn eval_neural_stem_six_inner(raw: &str) -> Result<Value, String> {
         .unwrap_or(DEFAULT_SIX_STEM_LICENSE)
         .to_owned();
     let sample_rate_hz = u32_field(&input, "sample_rate_hz", 48_000)?;
+    if !(8_000..=384_000).contains(&sample_rate_hz) {
+        return Err("sample_rate_hz must be in 8000..=384000".to_owned());
+    }
     let estimated_ram_mib = u32_field(&input, "estimated_ram_mib", DEFAULT_SIX_STEM_RAM_MIB)?;
     let sample_count = (u32_field(&input, "sample_count", DEFAULT_ORACLE_SAMPLES as u32)? as usize)
         .clamp(256, MAX_ORACLE_SAMPLES);

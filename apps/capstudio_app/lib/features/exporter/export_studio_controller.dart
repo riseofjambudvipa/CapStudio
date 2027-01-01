@@ -237,6 +237,12 @@ class ExportStudioController extends ChangeNotifier {
     Duration pollInterval = const Duration(milliseconds: 20),
     Duration timeout = const Duration(seconds: 30),
   }) async {
+    if (_disposed) {
+      return const ExportJobStatus(ok: false, jobId: 0, state: ExportJobState.failed, error: 'Export controller disposed');
+    }
+    if (_isRealExportRunning) {
+      return const ExportJobStatus(ok: false, jobId: 0, state: ExportJobState.failed, error: 'An MP4 export is already running');
+    }
     final CapStudioEngineService service = _ensureEngineService();
     if (!service.isNativeLoaded) {
       return _failRealExport(service.lastError ?? 'Native engine bridge unavailable');
@@ -248,6 +254,11 @@ class ExportStudioController extends ChangeNotifier {
     _safeNotify();
 
     final ExportJobStatus started = await service.startExportJob(outputPath: outputPath, params: params);
+    if (_disposed) {
+      _isRealExportRunning = false;
+      _activeExportJobId = null;
+      return const ExportJobStatus(ok: false, jobId: 0, state: ExportJobState.cancelled, error: 'Export controller disposed');
+    }
     if (!started.ok) return _failRealExport(started.error ?? 'Failed to start export job', base: started);
     _activeExportJobId = started.jobId;
     _realExportStatus = 'Exporting MP4 (job #${started.jobId})...';
@@ -256,6 +267,7 @@ class ExportStudioController extends ChangeNotifier {
     final ExportJobStatus latest = await pollRealMp4ExportJob(
       service: service, started: started, pollInterval: pollInterval, timeout: timeout,
       onUpdate: (ExportJobStatus st) {
+        if (_disposed) return;
         _realExportProgress = (st.progressPct / 100.0).clamp(0.0, 1.0);
         _realExportStatus = 'Exporting MP4: ${st.progressPct}% (${st.framesCompleted}/${st.frameCount} frames)';
         _safeNotify();
@@ -263,6 +275,7 @@ class ExportStudioController extends ChangeNotifier {
     );
     _isRealExportRunning = false;
     _activeExportJobId = null;
+    if (_disposed) return latest;
     if (latest.state == ExportJobState.completed) {
       final String resolvedOutPath = latest.outputPath.isNotEmpty ? latest.outputPath : outputPath;
       if (!platformFileExistsSync(resolvedOutPath) || platformFileLengthSync(resolvedOutPath) <= 0) {

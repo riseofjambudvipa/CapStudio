@@ -49,12 +49,11 @@ unsafe fn parse_c_json<T: for<'de> Deserialize<'de>>(
         return Err(format!("null {field} pointer"));
     }
     // SAFETY: Caller guarantees `ptr` is a valid NUL-terminated C string when non-null.
-    let raw = unsafe { CStr::from_ptr(ptr) }
-        .to_str()
-        .map_err(|_| format!("{field} is not valid UTF-8"))?;
-    if raw.len() > 4 * 1024 * 1024 {
+    let bytes = unsafe { CStr::from_ptr(ptr) }.to_bytes();
+    if bytes.len() > 4 * 1024 * 1024 {
         return Err(format!("{field} exceeds 4 MiB payload limit"));
     }
+    let raw = std::str::from_utf8(bytes).map_err(|_| format!("{field} is not valid UTF-8"))?;
     if raw.trim().is_empty() {
         return Err(format!("{field} must not be empty"));
     }

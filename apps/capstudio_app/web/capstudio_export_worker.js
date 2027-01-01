@@ -254,7 +254,7 @@
     if (probe.mode !== "singleThreadWasmSimdFallback" && probe.hasOpfsSyncAccessHandle) {
       try {
         session.syncHandle = await openOpfsSyncHandle(outputFilename);
-        if (cancelRequestedWhileStarting) {
+        if (cancelRequestedWhileStarting || session.cancelled) {
           throw new Error("Export session cancelled during startup");
         }
         session.canvas = new OffscreenCanvas(width, height);

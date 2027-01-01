@@ -250,15 +250,23 @@ pub fn handle_cacheable_tools_list(
 /// All steps are staged against a deep clone of `timeline_state`. If any step fails
 /// validation or patch application, `timeline_state` is left completely untouched
 /// (all-or-nothing rollback) and an error identifying the failing step is returned.
+const MAX_ATOMIC_BATCH_STEPS: usize = 64;
+const MAX_ATOMIC_BATCH_OPS: usize = 64;
+const MAX_ATOMIC_BATCH_STATE_BYTES: usize = 2 * 1024 * 1024;
+
+/// Executes a bounded sequence of atomic RFC 6902 JSON Patch steps with full rollback on failure.
 pub fn execute_atomic_tool_batch(
     timeline_state: &mut Value,
     steps: &[AtomicToolBatchStep],
 ) -> McpResult<AtomicBatchReport> {
-    if steps.is_empty() {
-        return Err(McpError::InvalidArgument("atomic tool batch must contain at least one step".into()));
+    if steps.is_empty() || steps.len() > MAX_ATOMIC_BATCH_STEPS {
+        return Err(McpError::InvalidArgument(format!(
+            "atomic tool batch must contain 1..={MAX_ATOMIC_BATCH_STEPS} steps"
+        )));
     }
     let mut staged = timeline_state.clone();
     let mut touched_paths = BTreeSet::new();
+    let mut total_ops = 0usize;
 
     for (idx, step) in steps.iter().enumerate() {
         if step.tool_name.trim().is_empty() {
@@ -267,10 +275,23 @@ pub fn execute_atomic_tool_batch(
         if step.patch.0.is_empty() {
             return Err(McpError::InvalidArgument(format!("batch step {idx} (`{}`) has empty patch", step.tool_name)));
         }
-        json_patch::patch(&mut staged, &step.patch.0).map_err(|err| {
-            McpError::DryRunPatchFailed(format!("atomic batch rolled back at step {idx} (`{}`): {err}", step.tool_name))
-        })?;
+        total_ops = total_ops.saturating_add(step.patch.0.len());
+        if total_ops > MAX_ATOMIC_BATCH_OPS {
+            return Err(McpError::InvalidArgument(format!(
+                "atomic batch exceeds max {MAX_ATOMIC_BATCH_OPS} total patch operations"
+            )));
+        }
         for op in &step.patch.0 {
+            json_patch::patch(&mut staged, std::slice::from_ref(op)).map_err(|err| {
+                McpError::DryRunPatchFailed(format!("atomic batch rolled back at step {idx} (`{}`): {err}", step.tool_name))
+            })?;
+            let state_bytes = serde_json::to_vec(&staged).map(|v| v.len()).unwrap_or(usize::MAX);
+            if state_bytes > MAX_ATOMIC_BATCH_STATE_BYTES {
+                return Err(McpError::DryRunPatchFailed(format!(
+                    "atomic batch rolled back at step {idx} (`{}`): simulated state exceeds {MAX_ATOMIC_BATCH_STATE_BYTES} bytes",
+                    step.tool_name
+                )));
+            }
             touched_paths.insert(op.path().as_str().to_string());
         }
     }

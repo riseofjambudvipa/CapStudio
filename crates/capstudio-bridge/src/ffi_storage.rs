@@ -28,8 +28,9 @@ fn ok_json(data: Value) -> *mut c_char {
 const MAX_FFI_PAYLOAD_BYTES: usize = 4 * 1024 * 1024;
 unsafe fn read_c_str<'a>(ptr: *const c_char, field: &str) -> Result<&'a str, String> { // SAFETY: Caller passes a valid non-null NUL-terminated C string pointer (checked before deref).
     if ptr.is_null() { return Err(format!("null {field} pointer")); }
-    let s = unsafe { CStr::from_ptr(ptr) }.to_str().map_err(|_| format!("{field} is not valid UTF-8"))?;
-    if s.len() > MAX_FFI_PAYLOAD_BYTES { return Err(format!("{field} exceeds {MAX_FFI_PAYLOAD_BYTES} byte limit")); }
+    let bytes = unsafe { CStr::from_ptr(ptr) }.to_bytes();
+    if bytes.len() > MAX_FFI_PAYLOAD_BYTES { return Err(format!("{field} exceeds {MAX_FFI_PAYLOAD_BYTES} byte limit")); }
+    let s = std::str::from_utf8(bytes).map_err(|_| format!("{field} is not valid UTF-8"))?;
     Ok(s)
 }
 

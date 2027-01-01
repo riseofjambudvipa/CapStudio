@@ -164,7 +164,14 @@ impl ConformReport {
             while end > 0 && !ctx.is_char_boundary(end) { end -= 1; }
             ctx.truncate(end);
         }
-        self.diagnostics.push(ConformDiagnostic { severity, code: code.into(), context: ctx, message: message.into() });
+        const MAX_MESSAGE_BYTES: usize = 512;
+        let mut msg = message.into();
+        if msg.len() > MAX_MESSAGE_BYTES {
+            let mut end = MAX_MESSAGE_BYTES;
+            while end > 0 && !msg.is_char_boundary(end) { end -= 1; }
+            msg.truncate(end);
+        }
+        self.diagnostics.push(ConformDiagnostic { severity, code: code.into(), context: ctx, message: msg });
     }
 
     /// Returns `true` if no `Warning` or `LossyDrop` diagnostics were recorded.
