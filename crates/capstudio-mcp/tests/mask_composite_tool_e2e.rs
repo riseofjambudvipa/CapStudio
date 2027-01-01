@@ -13,7 +13,7 @@ use serde_json::json;
 #[test]
 fn registry_contains_27th_tool_prompt_mask_composite() {
     let tools = capstudio_mcp_tools();
-    assert_eq!(tools.len(), 28, "expected 28 CapStudio MCP tools");
+    assert_eq!(tools.len(), 29, "expected 29 CapStudio MCP tools");
     assert!(
         tools.iter().any(|t| t.name == "vfx.prompt_mask_composite"),
         "vfx.prompt_mask_composite must be registered"

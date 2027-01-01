@@ -24,6 +24,7 @@ pub mod protocol_2026_tasks;
 pub mod review_edit_loop;
 pub mod security;
 pub mod mask_composite_tool;
+pub mod realtime_diarized_tool;
 pub mod render_3d_relight_tool;
 pub mod nextgen_onnx_tool;
 pub mod semantic_broll_tool;
@@ -97,6 +98,11 @@ pub use render_3d_relight_tool::{
     MCP_RENDER_3D_RELIGHT_MAX_VRAM_MIB, Render3dRelightToolRequest, execute_render_3d_relight_tool,
     parse_render_3d_relight_request, render_3d_relight_tool_descriptor,
     validate_render_3d_relight_mcp_firewall,
+};
+pub use realtime_diarized_tool::{
+    MCP_REALTIME_DIARIZED_MAX_RAM_MIB, RealtimeDiarizedToolRequest,
+    execute_realtime_diarized_tool, parse_realtime_diarized_request,
+    realtime_diarized_tool_descriptor, validate_realtime_diarized_mcp_firewall,
 };
 pub use nextgen_onnx_tool::{
     MAX_MCP_ONNX_STAGES, NextGenOnnxMcpStage, NextGenOnnxPlanMcpRequest,

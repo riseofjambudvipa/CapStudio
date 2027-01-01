@@ -81,4 +81,22 @@ const List<ContentToolDefinition> kNextGenAudioContentTools =
           'Apply per-stem solo/gain remix and vocal-priority instrumental ducking with 0-LSB bypass',
         ],
       ),
+      ContentToolDefinition(
+        id: 'realtime_diarized_fts_index',
+        title: 'Realtime Diarized Speech-to-FTS5 Index',
+        description:
+            'Stream <200ms multi-speaker diarized speech turns directly into SQLite FTS5 transcript segments and speaker-tagged WebVTT (Voxtral Mini 4B Realtime Apache-2.0, <=128 MiB RAM, 0-LSB silence bypass).',
+        category: ContentToolCategory.editing,
+        offlineCapable: true,
+        icon: Icons.spatial_audio_off_rounded,
+        inputPlaceholder: 'speakers=3; chunk_ms=80; lang=hi; chunks=8',
+        defaultSampleInput:
+            'model=voxtral-mini-4b-realtime-int8; speakers=3; chunk_ms=80; lang=hi',
+        estimatedSeconds: 1,
+        pipelineStages: <String>[
+          'Verify Apache-2.0 Voxtral/MIT Whisper allowlist and <=128 MiB mobile RAM cap',
+          'Stream 80 ms VAD chunks with multi-speaker turn clustering under <200 ms SLA',
+          'Emit FTS5-ready transcript records and speaker-tagged WebVTT with 0-LSB bypass',
+        ],
+      ),
     ];

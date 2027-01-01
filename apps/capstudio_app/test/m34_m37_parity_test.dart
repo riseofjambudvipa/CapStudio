@@ -31,10 +31,10 @@ void main() {
 
   test('M34-M37 creator tools extend ContentToolsCatalog to 90 unique tools', () {
     expect(kM34M37ExtendedContentTools.length, 16);
-    expect(ContentToolsCatalog.allTools.length, 92);
+    expect(ContentToolsCatalog.allTools.length, 93);
     final Set<String> ids =
         ContentToolsCatalog.allTools.map((ContentToolDefinition t) => t.id).toSet();
-    expect(ids.length, 92);
+    expect(ids.length, 93);
     expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
     expect(CapStudioL10n('ar').isRtl, isTrue);
     expect(CapStudioL10n('ar').t('m34_m37_title'), isNotEmpty);

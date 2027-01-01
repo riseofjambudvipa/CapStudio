@@ -41,7 +41,7 @@ fn post_mcp(addr: std::net::SocketAddr, session_id: &str, body: &Value) -> Value
 #[test]
 fn neural_stem_mcp_tool_registers_as_19th_tool_and_dispatches_over_loopback() {
     let tools = capstudio_mcp_tools();
-    assert_eq!(tools.len(), 28);
+    assert_eq!(tools.len(), 29);
     assert!(tools.iter().any(|t| t.name == "audio.neural_stem_separate"));
 
     let server = LocalMcpHttpServer::bind_loopback(0, "capstudio_stem_e2e_session_01".to_string())
@@ -55,7 +55,7 @@ fn neural_stem_mcp_tool_registers_as_19th_tool_and_dispatches_over_loopback() {
         &session_id,
         &json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {} }),
     );
-    assert_eq!(list_resp["result"]["tools"].as_array().map(Vec::len), Some(28));
+    assert_eq!(list_resp["result"]["tools"].as_array().map(Vec::len), Some(29));
 
     let call_resp = post_mcp(
         addr,

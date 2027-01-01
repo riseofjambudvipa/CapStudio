@@ -223,6 +223,7 @@ void main() {
       'Realtime Sub-200ms Speech Stream (Voxtral)',
       'Realtime Speech Live Captions (<200ms)',
       '6-Stem Neural Remix & Vocal Duck',
+          'Realtime Diarized Speech-to-FTS5 Index',
       '3D/4D Gaussian Splatting & Relighting (gsplat)',
       'Zero-Shot Local Lip-Sync (MuseTalk)',
       'Multilingual Dubbing & Lip-Sync Localizer',
@@ -232,13 +233,13 @@ void main() {
     ];
 
     test('contains all 30 tools with unique IDs and clean filtering', () {
-      expect(ContentToolsCatalog.allTools.length, equals(92));
+      expect(ContentToolsCatalog.allTools.length, equals(93));
       expect(
         ContentToolsCatalog.allTools
             .map((ContentToolDefinition t) => t.id)
             .toSet()
             .length,
-        equals(92),
+        equals(93),
       );
       expect(
         ContentToolsCatalog.allTools

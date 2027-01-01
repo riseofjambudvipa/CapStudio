@@ -23,6 +23,7 @@ pub mod nextgen_onnx_orchestrator;
 pub mod nextgen_post2027_onnx;
 pub mod nextgen_vision_onnx;
 pub mod onnx_manager;
+pub mod realtime_diarized_transcript;
 pub mod realtime_speech_captions;
 pub mod realtime_speech_voxtral;
 pub mod semantic_emoji;

@@ -118,6 +118,33 @@ mixin CapStudioEngineNextGenAudioMixin on ChangeNotifier {
         },
       );
 
+
+  Map<String, Object?> evalRealtimeDiarizedIndex({
+    String modelId = 'voxtral-mini-4b-realtime-int8',
+    String license = 'Apache-2.0',
+    int estimatedRamMib = 118,
+    int chunkMs = 80,
+    int chunkCount = 8,
+    int maxSpeakers = 2,
+    String languageTag = 'en',
+    double speechActivityRatio = 0.75,
+    bool bypass = false,
+  }) =>
+      _callNextGenAudioJson(
+        (CapStudioFfiBindingsNextGenAudio b) => b.realtimeDiarizedIndexJson,
+        <String, Object?>{
+          'model_id': modelId,
+          'license': license,
+          'estimated_ram_mib': estimatedRamMib,
+          'chunk_ms': chunkMs,
+          'chunk_count': chunkCount,
+          'max_speakers': maxSpeakers,
+          'language_tag': languageTag,
+          'speech_activity_ratio': speechActivityRatio,
+          'bypass': bypass,
+        },
+      );
+
   Map<String, Object?> _callNextGenAudioJson(
     CapStudioJsonFn Function(CapStudioFfiBindingsNextGenAudio) selector,
     Map<String, Object?> payload,

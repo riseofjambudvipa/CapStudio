@@ -9,8 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('Next-Gen Audio FFI bindings declare symbols #162-#163, #169 (169/169 total)', () {
-    expect(CapStudioFfiBindingsNextGenAudio.nextGenAudioSymbolCount, 4);
-    expect(CapStudioFfiBindingsNextGenAudio.totalSymbolCount, 172);
+    expect(CapStudioFfiBindingsNextGenAudio.nextGenAudioSymbolCount, 5);
+    expect(CapStudioFfiBindingsNextGenAudio.totalSymbolCount, 177);
     expect(
       CapStudioFfiBindingsNextGenAudio.symbolNames,
       equals(const <String>[
@@ -18,6 +18,7 @@ void main() {
         'capstudio_realtime_speech_stream_json',
         'capstudio_realtime_speech_captions_json',
         'capstudio_neural_stem_six_json',
+        'capstudio_realtime_diarized_index_json',
       ]),
     );
   });
@@ -64,12 +65,12 @@ void main() {
   });
 
   test('Creator Tools catalog expands to 90 unique tools with 12-locale + RTL parity', () {
-    expect(kNextGenAudioContentTools.length, 4);
-    expect(ContentToolsCatalog.allTools.length, 92);
+    expect(kNextGenAudioContentTools.length, 5);
+    expect(ContentToolsCatalog.allTools.length, 93);
     final Set<String> uniqueIds = ContentToolsCatalog.allTools
         .map((ContentToolDefinition t) => t.id)
         .toSet();
-    expect(uniqueIds.length, 92);
+    expect(uniqueIds.length, 93);
 
     for (final ContentToolDefinition tool in kNextGenAudioContentTools) {
       expect(tool.offlineCapable, isTrue);
@@ -89,8 +90,8 @@ void main() {
     expect(CapStudioL10n.verifyFullKeyParity(), isTrue);
     for (final String locale in CapStudioL10n.supportedLocales) {
       final CapStudioL10n l10n = CapStudioL10n(locale);
-      expect(l10n.t('tools_subtitle'), contains('92'));
-      expect(l10n.t('search_hint'), contains('92'));
+      expect(l10n.t('tools_subtitle'), contains('93'));
+      expect(l10n.t('search_hint'), contains('93'));
     }
     expect(CapStudioL10n('ar').isRtl, isTrue);
   });

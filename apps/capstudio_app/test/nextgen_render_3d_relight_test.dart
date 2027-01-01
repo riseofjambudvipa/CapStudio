@@ -16,7 +16,7 @@ void main() {
       expect(CapStudioFfiBindingsNextGen3dLipSync.nextGen3dLipSyncSymbolCount, 6);
       expect(CapStudioFfiBindingsNextGen3dLipSync.totalSymbolCount, 176);
 
-      expect(ContentToolsCatalog.allTools.length, 92);
+      expect(ContentToolsCatalog.allTools.length, 93);
       final ContentToolDefinition? tool =
           ContentToolsCatalog.byId('render_3d_splat_relight');
       expect(tool, isNotNull);
@@ -44,7 +44,7 @@ void main() {
       expect(res.containsKey('ok'), isTrue);
     });
 
-    test('keeps 12-locale + Arabic RTL L10n parity at 92 creator tools', () {
+    test('keeps 12-locale + Arabic RTL L10n parity at 93 creator tools', () {
       const List<String> locales = <String>[
         'en',
         'hi',
@@ -61,12 +61,12 @@ void main() {
       ];
       for (final String code in locales) {
         final CapStudioL10n l10n = CapStudioL10n(code);
-        expect(l10n.t('tools_subtitle'), contains('92'));
-        expect(l10n.t('search_hint'), contains('92'));
+        expect(l10n.t('tools_subtitle'), contains('93'));
+        expect(l10n.t('search_hint'), contains('93'));
       }
       final CapStudioL10n ar = CapStudioL10n('ar');
       expect(ar.isRtl, isTrue);
-      expect(ar.t('tools_subtitle'), contains('92'));
+      expect(ar.t('tools_subtitle'), contains('93'));
     });
   });
 }

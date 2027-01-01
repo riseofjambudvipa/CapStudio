@@ -303,6 +303,13 @@ fn handle_tool_call(id: Value, params: &Value, state: &Mutex<Value>) -> Value {
             },
             Err(e) => jsonrpc_err(id, -32602, e.to_string()),
         },
+        "audio.realtime_diarized_index" => match crate::realtime_diarized_tool::parse_realtime_diarized_request(&args) {
+            Ok(req) => match crate::realtime_diarized_tool::execute_realtime_diarized_tool(&req) {
+                Ok(v) => tool_ok(id, "planned streaming diarized FTS5 transcript index", v),
+                Err(e) => jsonrpc_err(id, -32602, e.to_string()),
+            },
+            Err(e) => jsonrpc_err(id, -32602, e.to_string()),
+        },
         "media.semantic_broll_plan" => match crate::semantic_broll_tool::parse_semantic_broll_request(&args) {
             Ok(req) => tool_ok(id, "planned offline semantic B-roll cutaways", crate::semantic_broll_tool::execute_semantic_broll_plan(&req)),
             Err(msg) => jsonrpc_err(id, -32602, msg),
