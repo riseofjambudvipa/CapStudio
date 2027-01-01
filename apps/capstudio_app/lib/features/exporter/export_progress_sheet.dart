@@ -179,14 +179,19 @@ class _ExportProgressSheetState extends State<ExportProgressSheet> {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  Text(
-                    '${s.percent}%',
-                    key: const ValueKey<String>('export_progress_percent'),
-                    style: TextStyle(
-                      color: accent,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                  Flexible(
+                    flex: 0,
+                    child: Text(
+                      '${s.percent}%',
+                      key: const ValueKey<String>('export_progress_percent'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: accent,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                 ],

@@ -144,7 +144,10 @@ class ChunkCaptionCard extends StatelessWidget {
               runSpacing: 5,
               children: chunk.words.map((CaptionWord w) {
                 final bool wordActive = w.id == activeWordId;
-                return InkWell(
+                return Semantics(
+                  button: true,
+                  label: 'Select word ${w.text}',
+                  child: InkWell(
                   key: ValueKey<String>('chunk_word_${w.id}'),
                   onTap: () => onSelectWord(w),
                   borderRadius: BorderRadius.circular(6),
@@ -166,6 +169,7 @@ class ChunkCaptionCard extends StatelessWidget {
                         fontWeight: wordActive ? FontWeight.w800 : FontWeight.w600,
                       ),
                     ),
+                  ),
                   ),
                 );
               }).toList(growable: false),
@@ -195,17 +199,24 @@ class ChunkCaptionCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  InkWell(
-                    onTap: onAddWord,
-                    borderRadius: BorderRadius.circular(6),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: pillBg,
+                  Semantics(
+                    button: true,
+                    label: 'Add word to chunk',
+                    child: Tooltip(
+                      message: 'Add word',
+                      child: InkWell(
+                        onTap: onAddWord,
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: glass.borderGlass),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: pillBg,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: glass.borderGlass),
+                          ),
+                          child: Icon(Icons.add_rounded, size: 12, color: glass.textSecondary),
+                        ),
                       ),
-                      child: Icon(Icons.add_rounded, size: 12, color: glass.textSecondary),
                     ),
                   ),
                 ],
@@ -242,28 +253,42 @@ class ChunkCaptionCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                InkWell(
-                  key: ValueKey<String>('chunk_emoji_pack_btn_${chunk.chunkIndex}'),
-                  onTap: () => onOpenEmojiPackPicker(primaryWord),
-                  borderRadius: BorderRadius.circular(6),
-                  child: Padding(
-                    padding: const EdgeInsets.all(3),
-                    child: Text(
-                      chunk.firstEmoji.isEmpty ? '😀' : chunk.firstEmoji,
-                      style: const TextStyle(fontSize: 14),
+                Semantics(
+                  button: true,
+                  label: 'Choose emoji for chunk ${chunk.chunkIndex + 1}',
+                  child: Tooltip(
+                    message: 'Choose emoji',
+                    child: InkWell(
+                      key: ValueKey<String>('chunk_emoji_pack_btn_${chunk.chunkIndex}'),
+                      onTap: () => onOpenEmojiPackPicker(primaryWord),
+                      borderRadius: BorderRadius.circular(6),
+                      child: Padding(
+                        padding: const EdgeInsets.all(3),
+                        child: Text(
+                          chunk.firstEmoji.isEmpty ? '😀' : chunk.firstEmoji,
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-                InkWell(
-                  key: ValueKey<String>('chunk_sfx_btn_${chunk.chunkIndex}'),
-                  onTap: onApplyChunkSfx,
-                  borderRadius: BorderRadius.circular(6),
-                  child: Padding(
-                    padding: const EdgeInsets.all(3),
-                    child: Icon(
-                      Icons.volume_up_outlined,
-                      size: 15,
-                      color: chunk.firstSfx.isNotEmpty ? amber : glass.textMuted,
+                Semantics(
+                  button: true,
+                  label: 'Apply sound effect to chunk ${chunk.chunkIndex + 1}',
+                  child: Tooltip(
+                    message: 'Apply SFX',
+                    child: InkWell(
+                      key: ValueKey<String>('chunk_sfx_btn_${chunk.chunkIndex}'),
+                      onTap: onApplyChunkSfx,
+                      borderRadius: BorderRadius.circular(6),
+                      child: Padding(
+                        padding: const EdgeInsets.all(3),
+                        child: Icon(
+                          Icons.volume_up_outlined,
+                          size: 15,
+                          color: chunk.firstSfx.isNotEmpty ? amber : glass.textMuted,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -315,14 +340,18 @@ class ChunkCaptionCard extends StatelessWidget {
     required VoidCallback onTap,
     required Color color,
   }) {
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(5),
-        child: Padding(
-          padding: const EdgeInsets.all(4),
-          child: Icon(icon, size: 14.5, color: color),
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(5),
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: Icon(icon, size: 14.5, color: color),
+          ),
         ),
       ),
     );

@@ -261,9 +261,9 @@ class StudioStageTransportBar extends StatelessWidget {
           decoration: BoxDecoration(
             color: StudioGlassTheme.of(context).elevatedSurface,
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: StudioTokens.borderGlass, width: 0.8),
+            border: Border.all(color: StudioGlassTheme.of(context).borderGlass, width: 0.8),
           ),
-          child: const Icon(Icons.tune_rounded, size: 15, color: StudioTokens.textPrimary),
+          child: Icon(Icons.tune_rounded, size: 15, color: StudioGlassTheme.of(context).textPrimary),
         ),
       );
 
@@ -401,9 +401,9 @@ class StudioStageTransportBar extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: StudioGlassTheme.of(context).elevatedSurface,
                       borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: StudioTokens.borderGlass, width: 0.8),
+                      border: Border.all(color: StudioGlassTheme.of(context).borderGlass, width: 0.8),
                     ),
-                    child: Text('${playbackRate}x', style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 10.5, fontWeight: FontWeight.w700)),
+                    child: Text('${playbackRate}x', style: TextStyle(color: StudioGlassTheme.of(context).textPrimary, fontSize: 10.5, fontWeight: FontWeight.w700)),
                   ),
                 ),
                 const SizedBox(width: 4),

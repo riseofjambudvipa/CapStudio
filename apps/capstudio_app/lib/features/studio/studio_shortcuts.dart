@@ -163,9 +163,9 @@ class StudioShortcutHost extends StatelessWidget {
 
   static final Map<ShortcutActivator, Intent> _shortcutMap = <ShortcutActivator, Intent>{
     const SingleActivator(LogicalKeyboardKey.space, includeRepeats: false): const TogglePlayPauseIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyJ): const ShuttleReverseIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyK): const ShuttlePauseIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyL): const ShuttleForwardIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyJ, includeRepeats: false): const ShuttleReverseIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyK, includeRepeats: false): const ShuttlePauseIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyL, includeRepeats: false): const ShuttleForwardIntent(),
     const SingleActivator(LogicalKeyboardKey.arrowLeft): const StepBackwardIntent(),
     const SingleActivator(LogicalKeyboardKey.arrowRight): const StepForwardIntent(),
     const SingleActivator(LogicalKeyboardKey.arrowLeft, shift: true): const StepLargeBackwardIntent(),
@@ -215,10 +215,10 @@ class StudioShortcutHost extends StatelessWidget {
     const SingleActivator(LogicalKeyboardKey.keyK, meta: true, includeRepeats: false): const SplitAtPlayheadIntent(),
     const SingleActivator(LogicalKeyboardKey.keyQ, includeRepeats: false): const RippleTrimStartIntent(),
     const SingleActivator(LogicalKeyboardKey.keyW, includeRepeats: false): const RippleTrimEndIntent(),
-    const SingleActivator(LogicalKeyboardKey.keyX): const RippleDeleteIntent(),
-    const SingleActivator(LogicalKeyboardKey.delete): const RippleDeleteIntent(),
-    const SingleActivator(LogicalKeyboardKey.delete, shift: true): const RippleDeleteIntent(),
-    const SingleActivator(LogicalKeyboardKey.backspace): const RippleDeleteIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyX, includeRepeats: false): const RippleDeleteIntent(),
+    const SingleActivator(LogicalKeyboardKey.delete, includeRepeats: false): const RippleDeleteIntent(),
+    const SingleActivator(LogicalKeyboardKey.delete, shift: true, includeRepeats: false): const RippleDeleteIntent(),
+    const SingleActivator(LogicalKeyboardKey.backspace, includeRepeats: false): const RippleDeleteIntent(),
     const SingleActivator(LogicalKeyboardKey.keyI): const SetInPointIntent(),
     const SingleActivator(LogicalKeyboardKey.bracketLeft): const SetInPointIntent(),
     const SingleActivator(LogicalKeyboardKey.keyO): const SetOutPointIntent(),
@@ -326,14 +326,18 @@ class StudioShortcutHintBar extends StatelessWidget {
       (keys: '${mod}E', label: 'Export'),
       (keys: 'F', label: 'Full'),
     ];
-    final Color statusColor = isUnsaved ? StudioTokens.accentAmber : StudioTokens.accentMint;
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
+    final Color statusColor = adaptiveAccentInk(
+      context,
+      isUnsaved ? StudioTokens.accentAmber : StudioTokens.accentMint,
+    );
     return Container(
       key: const ValueKey<String>('studio_shortcut_hint_bar'),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: StudioTokens.bgWindow,
+        color: glass.cardSurface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: StudioTokens.borderGlass, width: 0.85),
+        border: Border.all(color: glass.borderGlass, width: 0.85),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -347,7 +351,7 @@ class StudioShortcutHintBar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: statusColor,
                 shape: BoxShape.circle,
-                boxShadow: <BoxShadow>[BoxShadow(color: statusColor.withValues(alpha: 0.55), blurRadius: 6)],
+                boxShadow: <BoxShadow>[BoxShadow(color: statusColor.withValues(alpha: 0.45), blurRadius: 6)],
               ),
             ),
             const SizedBox(width: 6),
@@ -360,19 +364,19 @@ class StudioShortcutHintBar extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: glass.elevatedSurface,
                   borderRadius: BorderRadius.circular(5),
-                  border: Border.all(color: StudioTokens.borderSpecular, width: 0.6),
+                  border: Border.all(color: glass.borderSpecular, width: 0.6),
                 ),
                 child: Text(
                   hint.keys,
-                  style: const TextStyle(color: StudioTokens.textPrimary, fontSize: 9.5, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: glass.textPrimary, fontSize: 9.5, fontWeight: FontWeight.w700),
                 ),
               ),
               const SizedBox(width: 4),
               Text(
                 hint.label,
-                style: const TextStyle(color: StudioTokens.textMuted, fontSize: 10, fontWeight: FontWeight.w500),
+                style: TextStyle(color: glass.textSecondary, fontSize: 10, fontWeight: FontWeight.w500),
               ),
               const SizedBox(width: 8),
             ],

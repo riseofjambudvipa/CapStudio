@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/ffi/capstudio_ffi_m18_models.dart';
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 
 /// Camera stabilization presets routed to `capstudio_vfx_stabilize_track_json`.
 enum VfxStabilizerPreset {
@@ -174,6 +175,9 @@ class _VfxStabilizerCardState extends State<VfxStabilizerCard> {
 
   @override
   Widget build(BuildContext context) {
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
+    final Color cyanInk = adaptiveAccentInk(context);
+    final Color mintInk = adaptiveAccentInk(context, StudioTokens.accentMint);
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints constraints) {
         final bool micro = constraints.maxWidth < 210;
@@ -191,21 +195,19 @@ class _VfxStabilizerCardState extends State<VfxStabilizerCard> {
                 spacing: 6,
                 runSpacing: 4,
                 children: <Widget>[
-                  const Text(
+                  Text(
                     'L1 Video Stabilizer',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: StudioTokens.textPrimary,
+                      color: glass.textPrimary,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   StudioBadgePill(
                     label: '${_snap.recommendedZoomScale.toStringAsFixed(2)}x Zoom',
-                    accent: _snap.usedNativeFfi && _snap.ok
-                        ? StudioTokens.accentMint
-                        : StudioTokens.accentCyan,
+                    accent: _snap.usedNativeFfi && _snap.ok ? mintInk : cyanInk,
                   ),
                 ],
               ),
@@ -223,7 +225,7 @@ class _VfxStabilizerCardState extends State<VfxStabilizerCard> {
                           icon: Icons.video_stable_rounded,
                           label: p.label,
                           active: _preset == p,
-                          accent: StudioTokens.accentCyan,
+                          accent: cyanInk,
                           onTap: () {
                             _preset = p;
                             _lambda = p.defaultLambda;
@@ -267,9 +269,7 @@ class _VfxStabilizerCardState extends State<VfxStabilizerCard> {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: _snap.usedNativeFfi && _snap.ok
-                      ? StudioTokens.accentMint
-                      : StudioTokens.textMuted,
+                  color: _snap.usedNativeFfi && _snap.ok ? mintInk : glass.textMuted,
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
                 ),
@@ -290,6 +290,8 @@ class _VfxStabilizerCardState extends State<VfxStabilizerCard> {
     required double max,
     required ValueChanged<double> onChanged,
   }) {
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
+    final Color cyanInk = adaptiveAccentInk(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -300,8 +302,8 @@ class _VfxStabilizerCardState extends State<VfxStabilizerCard> {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: StudioTokens.textSecondary,
+                style: TextStyle(
+                  color: glass.textSecondary,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
                 ),
@@ -311,28 +313,32 @@ class _VfxStabilizerCardState extends State<VfxStabilizerCard> {
             Text(
               valueText,
               style: TextStyle(
-                color: adaptiveAccentInk(context),
+                color: cyanInk,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
               ),
             ),
           ],
         ),
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            trackHeight: 3,
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-            overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
-            activeTrackColor: StudioTokens.accentCyan,
-            inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
-            thumbColor: StudioTokens.textPrimary,
-          ),
-          child: Slider(
-            key: key,
-            value: value,
-            min: min,
-            max: max,
-            onChanged: onChanged,
+        Semantics(
+          label: label,
+          child: SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 3,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+              activeTrackColor: cyanInk,
+              inactiveTrackColor: glass.borderGlass,
+              thumbColor: glass.textPrimary,
+            ),
+            child: Slider(
+              key: key,
+              value: value,
+              min: min,
+              max: max,
+              semanticFormatterCallback: (_) => valueText,
+              onChanged: onChanged,
+            ),
           ),
         ),
       ],

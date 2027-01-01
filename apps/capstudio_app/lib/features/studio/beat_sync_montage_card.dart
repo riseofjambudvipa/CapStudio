@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ffi/capstudio_engine_service.dart';
 import '../../core/theme/studio_glass.dart';
+import '../../core/theme/studio_glass_theme.dart';
 
 /// Single snapped montage cut decision from `capstudio_detect_beats_json`.
 class BeatSnappedCutEntry {
@@ -183,6 +184,10 @@ class _BeatSyncMontageCardState extends State<BeatSyncMontageCard> {
 
   @override
   Widget build(BuildContext context) {
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
+    final Color cyanInk = adaptiveAccentInk(context);
+    final Color mintInk = adaptiveAccentInk(context, StudioTokens.accentMint);
+    final Color amberInk = adaptiveAccentInk(context, StudioTokens.accentAmber);
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints c) {
         final bool micro = c.maxWidth < 210;
@@ -200,12 +205,12 @@ class _BeatSyncMontageCardState extends State<BeatSyncMontageCard> {
                 spacing: 6,
                 runSpacing: 4,
                 children: <Widget>[
-                  const Text(
+                  Text(
                     'Beat-Sync Auto-Cut',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: StudioTokens.textPrimary,
+                      color: glass.textPrimary,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -213,9 +218,7 @@ class _BeatSyncMontageCardState extends State<BeatSyncMontageCard> {
                   StudioBadgePill(
                     key: const ValueKey<String>('m17_beats_ffi_badge'),
                     label: _snapshot.usedNativeFfi ? '● Rust FFI' : 'Offline',
-                    accent: _snapshot.usedNativeFfi
-                        ? StudioTokens.accentMint
-                        : StudioTokens.textMuted,
+                    accent: _snapshot.usedNativeFfi ? mintInk : glass.textMuted,
                   ),
                 ],
               ),
@@ -232,7 +235,7 @@ class _BeatSyncMontageCardState extends State<BeatSyncMontageCard> {
                         icon: Icons.music_note_rounded,
                         label: '${bpm.round()} BPM',
                         active: (_targetBpm - bpm).abs() < 0.5,
-                        accent: StudioTokens.accentCyan,
+                        accent: cyanInk,
                         onTap: () {
                           _targetBpm = bpm;
                           _refresh();
@@ -244,13 +247,13 @@ class _BeatSyncMontageCardState extends State<BeatSyncMontageCard> {
               const SizedBox(height: 4),
               Row(
                 children: <Widget>[
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Prefer Downbeats',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: StudioTokens.textSecondary,
+                        color: glass.textSecondary,
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
                       ),
@@ -259,7 +262,7 @@ class _BeatSyncMontageCardState extends State<BeatSyncMontageCard> {
                   Switch(
                     key: const ValueKey<String>('m17_beats_downbeat_switch'),
                     value: _preferDownbeats,
-                    activeThumbColor: StudioTokens.accentCyan,
+                    activeThumbColor: cyanInk,
                     onChanged: (bool v) {
                       _preferDownbeats = v;
                       _refresh();
@@ -269,13 +272,13 @@ class _BeatSyncMontageCardState extends State<BeatSyncMontageCard> {
               ),
               Row(
                 children: <Widget>[
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Sensitivity',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: StudioTokens.textSecondary,
+                        color: glass.textSecondary,
                         fontSize: 10,
                       ),
                     ),
@@ -283,22 +286,26 @@ class _BeatSyncMontageCardState extends State<BeatSyncMontageCard> {
                   Text(
                     _sensitivity.toStringAsFixed(1),
                     style: TextStyle(
-                      color: adaptiveAccentInk(context),
+                      color: cyanInk,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
               ),
-              Slider(
-                key: const ValueKey<String>('m17_beats_sensitivity_slider'),
-                value: _sensitivity,
-                min: 0.5,
-                max: 1.8,
-                onChanged: (double v) {
-                  _sensitivity = v;
-                  _refresh();
-                },
+              Semantics(
+                label: 'Beat-Sync Sensitivity',
+                child: Slider(
+                  key: const ValueKey<String>('m17_beats_sensitivity_slider'),
+                  value: _sensitivity,
+                  min: 0.5,
+                  max: 1.8,
+                  semanticFormatterCallback: (double v) => v.toStringAsFixed(1),
+                  onChanged: (double v) {
+                    _sensitivity = v;
+                    _refresh();
+                  },
+                ),
               ),
               if (_snapshot.snappedCuts.isNotEmpty) ...<Widget>[
                 const SizedBox(height: 4),
@@ -310,9 +317,7 @@ class _BeatSyncMontageCardState extends State<BeatSyncMontageCard> {
                     return StudioBadgePill(
                       label:
                           '${e.snappedMs}ms ($sign${e.deltaMs}ms)${e.isDownbeat ? " ★" : ""}',
-                      accent: e.isDownbeat
-                          ? StudioTokens.accentAmber
-                          : StudioTokens.accentCyan,
+                      accent: e.isDownbeat ? amberInk : cyanInk,
                     );
                   }).toList(growable: false),
                 ),
@@ -324,9 +329,7 @@ class _BeatSyncMontageCardState extends State<BeatSyncMontageCard> {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: _snapshot.ok
-                      ? StudioTokens.accentMint
-                      : StudioTokens.textMuted,
+                  color: _snapshot.ok ? mintInk : glass.textMuted,
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
                 ),
