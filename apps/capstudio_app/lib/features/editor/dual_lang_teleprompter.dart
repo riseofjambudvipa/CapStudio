@@ -273,7 +273,7 @@ class _DualLangTeleprompterPanelState extends State<DualLangTeleprompterPanel> {
       Wrap(spacing: 4, runSpacing: 4, children: DualCaptionDisplayMode.values.map((DualCaptionDisplayMode m) => _pill(m.label, ctrl.displayMode == m, () => ctrl.setDisplayMode(m), compact)).toList(growable: false)),
       const SizedBox(height: 6),
       Text('Ratio ${ctrl.fontSizeRatio.toStringAsFixed(2)}x', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11)),
-      Slider(value: ctrl.fontSizeRatio, min: DualLanguageCaptionController.minFontSizeRatio, max: DualLanguageCaptionController.maxFontSizeRatio, onChanged: ctrl.setFontSizeRatio),
+      Slider(value: ctrl.fontSizeRatio, min: DualLanguageCaptionController.minFontSizeRatio, max: DualLanguageCaptionController.maxFontSizeRatio, semanticFormatterCallback: (double v) => '${v.toStringAsFixed(2)}x font ratio', onChanged: ctrl.setFontSizeRatio),
       ...ctrl.lines.map((DualCaptionLine line) => Container(
         margin: const EdgeInsets.only(bottom: 6), padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(color: const Color(0xFF1A1E27), borderRadius: BorderRadius.circular(8)),
@@ -309,7 +309,7 @@ class _DualLangTeleprompterPanelState extends State<DualLangTeleprompterPanel> {
         _pill(tp.mirrorHorizontal ? 'Mirror ON' : 'Mirror', tp.mirrorHorizontal, tp.toggleMirrorHorizontal, compact, key: const ValueKey<String>('dlt_mirror_chip')),
         _pill('Reset', false, tp.reset, compact),
       ]),
-      Slider(value: tp.scrollSpeed, min: VoiceTeleprompterController.minScrollSpeed, max: VoiceTeleprompterController.maxScrollSpeed, onChanged: tp.setScrollSpeed),
+      Slider(value: tp.scrollSpeed, min: VoiceTeleprompterController.minScrollSpeed, max: VoiceTeleprompterController.maxScrollSpeed, semanticFormatterCallback: (double v) => '${v.toStringAsFixed(1)}x scroll speed', onChanged: tp.setScrollSpeed),
       Transform(
         alignment: Alignment.center,
         transform: tp.mirrorHorizontal ? Matrix4.diagonal3Values(-1.0, 1.0, 1.0) : Matrix4.identity(),

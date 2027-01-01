@@ -141,6 +141,7 @@ class _TranscriptionPanelState extends State<TranscriptionPanel> {
                   max: 16,
                   divisions: 15,
                   label: '${cfg.cpuThreads}',
+                  semanticFormatterCallback: (double v) => '${v.round()} CPU threads',
                   onChanged: (double v) => _controller.setCpuThreads(v.round()),
                 ),
                 SwitchListTile(

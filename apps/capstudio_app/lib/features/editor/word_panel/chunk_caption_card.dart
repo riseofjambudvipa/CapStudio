@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/studio_glass.dart';
+import '../../../core/theme/studio_glass_theme.dart';
 import '../editor_studio_controller.dart';
 import 'caption_chunk_engine.dart';
 
@@ -53,17 +54,20 @@ class ChunkCaptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color amber = StudioTokens.accentAmber;
+    final StudioGlassTheme glass = StudioGlassTheme.of(context);
+    final Color amber = adaptiveAccentInk(context, glass.accent);
+    final Color surfaceBg = glass.cardSurface;
+    final Color pillBg = glass.isLight ? glass.elevatedSurface : const Color(0xFF1A1A20);
     final CaptionWord primaryWord = chunk.words.first;
 
     return Container(
       key: ValueKey<String>('caption_chunk_card_${chunk.chunkIndex}'),
       padding: EdgeInsets.all(isMicro ? 6 : 10),
       decoration: BoxDecoration(
-        color: isActive ? amber.withValues(alpha: 0.06) : StudioTokens.bgWindow,
+        color: isActive ? amber.withValues(alpha: 0.06) : surfaceBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isActive ? amber.withValues(alpha: 0.7) : StudioTokens.borderGlass,
+          color: isActive ? amber.withValues(alpha: 0.7) : glass.borderGlass,
           width: isActive ? 1.2 : 0.85,
         ),
       ),
@@ -80,8 +84,8 @@ class ChunkCaptionCard extends StatelessWidget {
               children: <Widget>[
                 Text(
                   'Chunk ${chunk.chunkIndex + 1}',
-                  style: const TextStyle(
-                    color: StudioTokens.textSecondary,
+                  style: TextStyle(
+                    color: glass.textSecondary,
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                   ),
@@ -95,24 +99,24 @@ class ChunkCaptionCard extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1A1A20),
+                      color: pillBg,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: StudioTokens.borderGlass),
+                      border: Border.all(color: glass.borderGlass),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        const Icon(Icons.person_outline_rounded, size: 11.5, color: StudioTokens.textMuted),
+                        Icon(Icons.person_outline_rounded, size: 11.5, color: glass.textMuted),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
                             isMicro ? 'S1' : chunk.speaker,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 10, fontWeight: FontWeight.w600),
+                            style: TextStyle(color: glass.textSecondary, fontSize: 10, fontWeight: FontWeight.w600),
                           ),
                         ),
-                        const Icon(Icons.arrow_drop_down_rounded, size: 13, color: StudioTokens.textMuted),
+                        Icon(Icons.arrow_drop_down_rounded, size: 13, color: glass.textMuted),
                       ],
                     ),
                   ),
@@ -157,7 +161,7 @@ class ChunkCaptionCard extends StatelessWidget {
                     child: Text(
                       w.emoji.isEmpty ? w.text : '${w.emoji} ${w.text}',
                       style: TextStyle(
-                        color: wordActive ? amber : StudioTokens.textPrimary,
+                        color: wordActive ? amber : glass.textPrimary,
                         fontSize: isMicro ? 11.5 : 13.5,
                         fontWeight: wordActive ? FontWeight.w800 : FontWeight.w600,
                       ),
@@ -178,16 +182,16 @@ class ChunkCaptionCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1A1A20),
+                      color: pillBg,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: StudioTokens.borderGlass),
+                      border: Border.all(color: glass.borderGlass),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        Icon(Icons.person_pin_outlined, size: 11.5, color: StudioTokens.textSecondary),
-                        SizedBox(width: 4),
-                        Text('A-roll', style: TextStyle(color: StudioTokens.textSecondary, fontSize: 10, fontWeight: FontWeight.w600)),
+                        Icon(Icons.person_pin_outlined, size: 11.5, color: glass.textSecondary),
+                        const SizedBox(width: 4),
+                        Text('A-roll', style: TextStyle(color: glass.textSecondary, fontSize: 10, fontWeight: FontWeight.w600)),
                       ],
                     ),
                   ),
@@ -197,11 +201,11 @@ class ChunkCaptionCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1A1A20),
+                        color: pillBg,
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: StudioTokens.borderGlass),
+                        border: Border.all(color: glass.borderGlass),
                       ),
-                      child: const Icon(Icons.add_rounded, size: 12, color: StudioTokens.textSecondary),
+                      child: Icon(Icons.add_rounded, size: 12, color: glass.textSecondary),
                     ),
                   ),
                 ],
@@ -218,9 +222,9 @@ class ChunkCaptionCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF18181E),
+                    color: pillBg,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: StudioTokens.borderGlass),
+                    border: Border.all(color: glass.borderGlass),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -232,7 +236,7 @@ class ChunkCaptionCard extends StatelessWidget {
                           CaptionChunkEngine.formatRange(chunk.startMs, chunk.endMs),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: StudioTokens.textSecondary, fontSize: 10, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: glass.textSecondary, fontSize: 10, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],
@@ -259,7 +263,7 @@ class ChunkCaptionCard extends StatelessWidget {
                     child: Icon(
                       Icons.volume_up_outlined,
                       size: 15,
-                      color: chunk.firstSfx.isNotEmpty ? amber : StudioTokens.textMuted,
+                      color: chunk.firstSfx.isNotEmpty ? amber : glass.textMuted,
                     ),
                   ),
                 ),
@@ -285,11 +289,12 @@ class ChunkCaptionCard extends StatelessWidget {
                 _toolIcon(
                   icon: chunk.isHidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                   tooltip: chunk.isHidden ? 'Show chunk' : 'Hide chunk',
+                  color: glass.textSecondary,
                   onTap: onToggleVisibility,
                 ),
-                _toolIcon(icon: Icons.content_cut_rounded, tooltip: 'Split chunk', onTap: onSplitChunk),
-                _toolIcon(icon: Icons.add_circle_outline_rounded, tooltip: 'Add word', onTap: onAddWord),
-                _toolIcon(icon: Icons.content_copy_rounded, tooltip: 'Duplicate chunk', onTap: onDuplicateChunk),
+                _toolIcon(icon: Icons.content_cut_rounded, tooltip: 'Split chunk', color: glass.textSecondary, onTap: onSplitChunk),
+                _toolIcon(icon: Icons.add_circle_outline_rounded, tooltip: 'Add word', color: glass.textSecondary, onTap: onAddWord),
+                _toolIcon(icon: Icons.content_copy_rounded, tooltip: 'Duplicate chunk', color: glass.textSecondary, onTap: onDuplicateChunk),
                 _toolIcon(
                   icon: Icons.delete_outline_rounded,
                   tooltip: 'Delete chunk',
@@ -308,7 +313,7 @@ class ChunkCaptionCard extends StatelessWidget {
     required IconData icon,
     required String tooltip,
     required VoidCallback onTap,
-    Color color = StudioTokens.textSecondary,
+    required Color color,
   }) {
     return Tooltip(
       message: tooltip,

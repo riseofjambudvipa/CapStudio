@@ -136,6 +136,7 @@ class AutoFillSoundsBar extends StatelessWidget {
               min: 0.25,
               max: 1.0,
               divisions: 3,
+              semanticFormatterCallback: (double v) => '${(v * 100).round()} percent SFX density',
               onChanged: onDensityChanged,
             ),
             Wrap(

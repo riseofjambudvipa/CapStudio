@@ -146,12 +146,16 @@ extension _StudioOnboardingStepsX on _StudioOnboardingWizardState {
                               decoration: BoxDecoration(shape: BoxShape.circle, color: p.accent),
                             ),
                             const SizedBox(width: 6),
-                            Text(
-                              p.name,
-                              style: TextStyle(
-                                color: StudioTokens.textPrimary,
-                                fontSize: 11,
-                                fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
+                            Flexible(
+                              child: Text(
+                                p.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: StudioTokens.textPrimary,
+                                  fontSize: 11,
+                                  fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
+                                ),
                               ),
                             ),
                           ],
